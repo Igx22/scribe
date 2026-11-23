@@ -50,9 +50,10 @@ RESOURCE_DIR = SOURCE_DIR / "resources"
 APP_DATA = APP_DIR / "data"
 VERSION = "2.22.0"
 CACHE_VERSION = "1.0.0"
-DEFAULT_MODEL = "gpt-6.2-astra"
+DEFAULT_MODEL = "gpt-6.2-sol"
+DEFAULT_EFFORT = "medium"
 DEFAULT_SUMMARY_MODEL = "gpt-6.2-sol"
-DEFAULT_EFFORT = "xhigh"
+DEFAULT_SUMMARY_EFFORT = "xhigh"
 REPORT_HEADER_MODEL = "gpt-6.2-sol"
 REPORT_HEADER_EFFORT = "medium"
 BARE_MODEL_EFFORT = "medium"
@@ -4749,9 +4750,9 @@ def build_parser():
     configured_model = os.getenv("SCRIBE_SUMMARIZE_MODEL")
     p.set_defaults(text_model_overridden=configured_model is not None)
     p.add_argument("--summarize-model", type=parse_model_spec, action=TextModelOverride, metavar="MODEL[:EFFORT]|none",
-                   default=configured_model if configured_model is not None else f"{DEFAULT_SUMMARY_MODEL}:{DEFAULT_EFFORT}",
+                   default=configured_model if configured_model is not None else f"{DEFAULT_SUMMARY_MODEL}:{DEFAULT_SUMMARY_EFFORT}",
                    help="Recording summary model/effort. An explicit model also overrides final reconciliation, "
-                        "which defaults to Astra xhigh. Local-file header inference uses Sol medium. "
+                        f"which defaults to {DEFAULT_MODEL}:{DEFAULT_EFFORT}. Local-file header inference uses Sol medium. "
                         "none disables reports; final reconciliation still runs unless --offline")
     p.add_argument("--report-tabs", type=parse_report_tabs, action=ReportTabsAction,
                    nargs="+", metavar="LEVEL[,LEVEL]",

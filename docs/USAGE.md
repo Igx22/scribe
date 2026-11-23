@@ -717,10 +717,10 @@ exports keep the standard skip behavior; `--summary-only` still uses the selecte
 internal final JSON without repeating reconciliation. Historical JSON migration
 retains the original request format.
 
-**Local recognition does not mean a fully offline run.** Ordinary runs use
-`gpt-6.2-astra:xhigh` for final reconciliation. Recording summaries use
-`gpt-6.2-sol:xhigh` by default.
-`none` disables reports but leaves final reconciliation on `gpt-6.2-astra:xhigh`.
+WhisperX recognizes speech locally. On a fresh ordinary run, Scribe sends the
+recognized text to `gpt-6.2-sol:medium` for final reconciliation by default.
+Recording summaries use `gpt-6.2-sol:xhigh` by default.
+`--summarize-model none` disables reports and still runs final reconciliation.
 Use `--offline` to disable every cloud request. A fallback log plus a successful
 report still counts as a completed pair on the next run; it is not silently
 replaced. Existing completed reports retain their previous final text until
@@ -772,11 +772,11 @@ values are `low`, `medium`, `high`, `xhigh`, and `max`; the chosen API model mus
 support the requested effort. The built-in summary default is `gpt-6.2-sol:xhigh`.
 
 An explicit selection controls recording summaries and final reconciliation.
-Reconciliation defaults to `gpt-6.2-astra:xhigh`. Local-file topics and
+Reconciliation defaults to `gpt-6.2-sol:medium`. Local-file topics and
 evidence-backed participant roles use `gpt-6.2-sol:medium` with their own
 checkpoint identity. YouTube comment sections use Luna with
-medium reasoning. `none` disables reports only: reconciliation still uses
-`gpt-6.2-astra:xhigh`. Use `--offline` to avoid all text-model and cloud-audio calls.
+medium reasoning. `none` disables reports and uses the default reconciliation
+model and effort. Use `--offline` to avoid all text-model and cloud-audio calls.
 
 The summary follows the predominant language of the conversation: mostly English
 speech produces an English summary; mostly Russian speech produces a Russian one.
@@ -813,8 +813,11 @@ The estimate includes recorded reconciliation, summary, report metadata,
 YouTube comment and cloud transcription responses. GPT-Transcribe is priced by
 the returned audio duration. Text pricing accounts for the model, service tier,
 context length, and prompt cache reads and writes. Output counts include reasoning.
-Reused Scribe checkpoints carry no new cost. Missing usage or prices leave the
-estimate partial or unavailable. The footer shows the date of the bundled rates.
+Reused Scribe checkpoints carry no new cost. The **Transcript reconciliation**
+row appears when the run records a new reconciliation response. Regenerating
+the HTML with `--summary-only` reuses the selected transcript and omits that row.
+Missing usage or prices leave the estimate partial or unavailable. The footer
+shows the date of the bundled rates.
 
 Level 1 captures the essentials, while higher levels retain more discussion,
 reasoning, alternatives and technical nuance. Detail controls coverage independently

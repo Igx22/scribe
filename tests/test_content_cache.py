@@ -408,14 +408,14 @@ class LegacyCacheTests(unittest.TestCase):
         words = [dict(start=.2, end=1., text='Original words.', unclear=False)]
         voices = [dict(start=0., end=2., speaker=1)]
         local = dict(duration=2., words=words, voices=voices, turns=app.assign_speakers(words, voices))
-        selection = {'transcription_model': 'whisperx', 'fusion': {'model': app.DEFAULT_MODEL, 'effort': app.DEFAULT_EFFORT,
+        selection = {'transcription_model': 'whisperx', 'fusion': {'model': 'gpt-6.2-astra', 'effort': 'xhigh',
             'version': 3, 'prompt': hashlib.sha256((app.FUSION_PROMPT + app.SINGLE_SOURCE_PROMPT).encode()).hexdigest()}}
         reply = json.dumps(dict(turns=[dict(id=0, text='Corrected words.')], unassigned_text='', speaker_names=[]))
         # Build actual historical requests, rather than labelling the current
         # planner's artifacts as legacy JSON after its request policy changes.
         for _, _, _, _, _, payload in app.reconciliation_inputs(app.transcript_chunks(local['turns']), local['turns'], None, []):
-            old_request = {'payload': payload, 'model': app.DEFAULT_MODEL,
-                           'effort': app.DEFAULT_EFFORT, 'prompt': app.SINGLE_SOURCE_PROMPT}
+            old_request = {'payload': payload, 'model': selection['fusion']['model'],
+                           'effort': selection['fusion']['effort'], 'prompt': app.SINGLE_SOURCE_PROMPT}
             identity = hashlib.sha256(json.dumps(old_request, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             app.save_json(old / 'fusion' / (identity + '.json'), json.loads(reply))
         token = app.CURRENT_LEGACY.set({'directory': old})

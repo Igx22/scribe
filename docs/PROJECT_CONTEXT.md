@@ -342,9 +342,10 @@ information. Reasoning effort and the number of selected levels affect response
 usage. Page guidance is not a padding quota.
 
 SCR-135 sets `gpt-6.2-sol:xhigh` as the default for recording summaries.
-Final reconciliation defaults to `gpt-6.2-astra:xhigh`. Explicit selections
-override both defaults. Both models use the documented 1,050,000-token context
-and 128,000-token output limit for reconciliation planning.
+SCR-145 sets `gpt-6.2-sol:medium` as the default for final transcript
+reconciliation. An explicit text model overrides both defaults. The Sol
+reconciliation planner uses a 1,050,000-token context and a 128,000-token
+output limit.
 
 Reports are standalone HTML with inline CSS/JavaScript and escaped model text and
 filenames. Every HTML report embeds the complete internal transcript and
@@ -448,7 +449,7 @@ experiments and preserve ordinary outputs; the mocked test command is below.
 ## Examples
 
 ```bash
-# Default: WhisperX Turbo + Nemotron voices, Astra reconciliation, Sol summaries
+# Default: WhisperX Turbo + Nemotron voices, Sol medium reconciliation, Sol xhigh summaries
 ./scribe.sh
 
 # API transcription and summary, without local voice models

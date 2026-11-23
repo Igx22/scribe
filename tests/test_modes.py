@@ -92,7 +92,7 @@ class ModeTests(unittest.TestCase):
             local.assert_not_called(); summary.assert_not_called()
             self.assertFalse(app.output_paths(source, args.output_dir)[0].exists())
 
-    def test_none_disables_summary_but_all_still_fuses_with_astra(self):
+    def test_none_disables_summary_but_combined_mode_reconciles_with_sol_medium(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, local, chunks = self.setup_case(Path(tmp), "--transcription-model", app.COMBINED_MODE, "--summarize-model", "none")
             with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
@@ -100,7 +100,7 @@ class ModeTests(unittest.TestCase):
                     patch.object(app, "fuse_transcripts", return_value=(local["turns"], [])) as fuse, \
                     patch.object(app, "summarize") as summary:
                 app.process_file(source, args, "key")
-            self.assertEqual(fuse.call_args.args[4:6], ("gpt-6.2-astra", "xhigh"))
+            self.assertEqual(fuse.call_args.args[4:6], ("gpt-6.2-sol", "medium"))
             summary.assert_not_called()
 
     def test_completed_pair_skips_before_cache_creation_and_model_checks(self):
@@ -142,7 +142,7 @@ class ModeTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             defaults = app.build_parser().parse_args([])
             self.assertEqual(defaults.summarize_model, ("gpt-6.2-sol", "xhigh"))
-            self.assertEqual(app.reconciliation_model(defaults), ("gpt-6.2-astra", "xhigh"))
+            self.assertEqual(app.reconciliation_model(defaults), ("gpt-6.2-sol", "medium"))
         with patch.dict(os.environ, {"SCRIBE_SUMMARIZE_MODEL": "gpt-6.2-astra:high"}):
             configured = app.build_parser()
             self.assertEqual(app.reconciliation_model(configured.parse_args([])), ("gpt-6.2-astra", "high"))
