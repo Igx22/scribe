@@ -6,9 +6,8 @@
 - Read [docs/USAGE.md](docs/USAGE.md) for detailed setup, CLI behavior and recovery.
 - Read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for design rationale,
   experiment findings, the test command, and unresolved limitations before changing the pipeline.
-- When available, read the local `docs/TASKS.md` for numbered requests, their
-  status, and the task-register rules. A listed task is not authorization to
-  start unrelated work.
+- Read `docs/agents/` for the issue tracker, triage labels and domain docs. An
+  open issue is not authorization to start unrelated work.
 - Inspect the current code and working tree. A previous chat is historical
   evidence, not a substitute for the current implementation or the user's request.
 
@@ -63,11 +62,11 @@
 
 ## Keep future chats informed
 
-- Register each new requested feature, fix, investigation, or documentation task in
-  the local `docs/TASKS.md`. Reuse its existing ID for clarifications of the same task. Use exactly
-  `Planned`, `In Progress`, `Done`, or `Cancelled`, following the rules in that file.
-  Set `In Progress` when work begins and update status/dates with the corresponding
-  code or documentation changes and verification. Leave unfinished work open.
+- Track each requested feature, fix, investigation, or documentation task as a
+  GitHub issue (see `docs/agents/issue-tracker.md`). Add clarifications as comments
+  on the existing issue. Close it with a note on the verification once the work is
+  done; leave unfinished work open. The repository is public: never put secrets or
+  private recording contents in issues.
 - Update README when installation, public options, or observable behavior changes;
   keep detailed instructions and recovery steps in `docs/USAGE.md`.
 - Update `docs/PROJECT_CONTEXT.md` when a durable decision, important finding, or
@@ -75,3 +74,17 @@
   results from assumptions. Keep this file short and link to canonical sources.
 - Do not copy chat transcripts, routine command logs, full prompts, or the CLI
   reference into these context files. The prompt constants remain in the source.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues of `Igx22/scribe`, managed with `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.

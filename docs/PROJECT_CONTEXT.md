@@ -40,7 +40,6 @@ scribe/
     resources/summary.html
   tests/
   docs/PROJECT_CONTEXT.md
-  docs/TASKS.md (local, ignored by Git)
   data/
     .gitkeep
     models/
