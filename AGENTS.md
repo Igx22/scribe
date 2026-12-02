@@ -4,8 +4,8 @@
 
 - Read [README.md](README.md) for quick start and reference tables.
 - Read [docs/USAGE.md](docs/USAGE.md) for detailed setup, CLI behavior and recovery.
-- Read [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) for design rationale,
-  experiment findings, the test command, and unresolved limitations before changing the pipeline.
+- Read [docs/adr/0001-key-design-decisions.md](docs/adr/0001-key-design-decisions.md)
+  for the reasons behind the pipeline's design before changing the pipeline.
 - Read `docs/agents/` for the issue tracker, triage labels and domain docs. An
   open issue is not authorization to start unrelated work.
 - Inspect the current code and working tree. A previous chat is historical
@@ -50,8 +50,11 @@
 
 ## Verification
 
-- Use the mocked unit suite documented in `docs/PROJECT_CONTEXT.md` for pipeline changes; it needs
-  no paid API calls. Choose checks appropriate to the change. Documentation-only
+- Run the mocked unit suite from the project root for pipeline changes; it needs
+  no paid API calls:
+  `./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t . -v`.
+  Keep `-t .`: under `-I` the `tests` package loads only through the explicit
+  top-level directory. Choose checks appropriate to the change. Documentation-only
   work does not require model downloads or a transcription run.
 - For summary/model experiments, reuse an existing log or cached sources whenever
   possible. Preserve baseline outputs and save experiments under ignored
@@ -62,24 +65,28 @@
 
 ## Keep future chats informed
 
-- Track each requested feature, fix, investigation, or documentation task as a
+- Track each requested feature, fix, investigation task as a
   GitHub issue (see `docs/agents/issue-tracker.md`). Add clarifications as comments
   on the existing issue. Close it with a note on the verification once the work is
   done; leave unfinished work open. The repository is public: never put secrets or
   private recording contents in issues.
 - Update README when installation, public options, or observable behavior changes;
   keep detailed instructions and recovery steps in `docs/USAGE.md`.
-- Update `docs/PROJECT_CONTEXT.md` when a durable decision, important finding, or
-  unresolved issue changes. Replace superseded conclusions and distinguish measured
-  results from assumptions. Keep this file short and link to canonical sources.
-- Do not copy chat transcripts, routine command logs, full prompts, or the CLI
-  reference into these context files. The prompt constants remain in the source.
+- Record each kind of knowledge in its one place:
+  - a resolved domain term in `GLOSSARY.md`, as a definition free of implementation detail;
+  - a decision that is hard to reverse, surprising without context and the result
+    of a real trade-off as a one-to-three-sentence entry in
+    `docs/adr/0001-key-design-decisions.md`, replacing the entry it supersedes;
+  - findings, experiment results, verification notes and unresolved limitations
+    on the GitHub issue, with measured results distinguished from assumptions.
+- Keep chat transcripts, routine command logs, test counts, full prompts and the
+  CLI reference out of repository documentation. The prompt constants remain in the source.
 
 ## Agent skills
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues of `Igx22/scribe`, managed with `gh`. See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues of `Igx22/scribe`, managed with `gh`. Refer to tickets as `#N`; `SCR-NNN` IDs are historical and not assigned to new tickets. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

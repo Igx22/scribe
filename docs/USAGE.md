@@ -331,8 +331,6 @@ Finder may also expose the action through **Finder → Services**. The Quick Act
 submenu was verified with the current registration metadata. If your default
 browser is a picker such as Velja, choose a browser in its popup to view the
 report; Scribe preserves that choice rather than forcing a browser.
-Actual UI acceptance and remaining limits are recorded in
-[project context](PROJECT_CONTEXT.md#finder-hooks-scr-097).
 
 If Finder reports **Not authorized to send Apple events to Terminal (-1743)**,
 open **System Settings → Privacy & Security → Automation**. Expand the requesting
@@ -907,8 +905,11 @@ See the [complete option table in the README](../README.md#options).
 `--transcribe-only` and `--summary-only` are mutually exclusive.
 Long options must be written in full.
 
-For implementation details, additional examples and test instructions, see the
-[development context](PROJECT_CONTEXT.md).
+Exit codes: `0` for success or skipped inputs, `1` when a recording failed, `2` for
+input or configuration errors, and `130` after an interruption.
+
+For the reasons behind the design, see the
+[key design decisions](adr/0001-key-design-decisions.md).
 
 ## License
 

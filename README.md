@@ -345,7 +345,8 @@ See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 ## Documentation
 
 - [Usage guide](docs/USAGE.md): installation alternatives, paths, monitoring, retries and configuration.
-- [Project context](docs/PROJECT_CONTEXT.md): design decisions, experiments, limitations and mocked tests.
+- [Glossary](GLOSSARY.md): the terms Scribe uses.
+- [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.
 
 ## License
 

@@ -2,6 +2,22 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
+## Ticket IDs
+
+A ticket's ID is its GitHub number, written `#N`. New issue titles are a short
+English title with no ID prefix.
+
+- In issues, PRs, comments, and commit messages, write `#N`; GitHub links it.
+  Close a ticket from a PR with `Fixes #N`.
+- In repository Markdown files (`README.md`, `docs/`), GitHub does not link `#N`,
+  so write `[#N](https://github.com/Igx22/scribe/issues/N)`.
+
+`SCR-NNN` IDs are historical. They come from the former local `TASKS.md` register
+and appear in older commits and docs; leave those mentions as they are. Tickets
+migrated from that register keep their old ID only as a title prefix
+(`SCR-NNN: Short title`), so they can be matched with that history. Refer to
+every ticket, migrated or new, as `#N`, and do not assign new `SCR-NNN` IDs.
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
