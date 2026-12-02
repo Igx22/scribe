@@ -13,6 +13,7 @@
 
 ## Development agreements
 
+- In chat replies and explanations to the user, be extremely concise. Sacrifice grammar for the sake of concision.
 - Keep code, comments, CLI messages, and repository documentation in English.
 - For browser verification, open local HTML explicitly in Mozilla Firefox and
   pass the file path, for example `open -a Firefox "/absolute/path/report.summary.html"`.
