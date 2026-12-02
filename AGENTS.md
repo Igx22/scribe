@@ -24,6 +24,10 @@
 - Keep this portable application simple: the entry point is `src/scribe.py`, the
   launcher is `scribe.sh`, static model metadata is in `src/resources`, and tests are
   in `tests`. Do not introduce packaging or dependencies without a task-related need.
+- Each feature is one sibling module in `src/` holding its code and its prompts;
+  `core.py` is the shared base and imports no sibling. Reference another module's
+  names module-qualified (`core.say` in place of `from core import say`): every
+  name then has one owner, and a test patches it in one place.
 - Preserve the mode boundaries, output protection, and resume behavior documented
   in README and docs/USAGE.md.
   Changes to these contracts need corresponding documentation and relevant tests.

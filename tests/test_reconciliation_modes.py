@@ -6,6 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import openai_api
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
 
 
@@ -28,7 +34,7 @@ class ReconciliationModeTests(unittest.TestCase):
             if offline:
                 raise AssertionError('Offline must never call the text API')
             if api_failure:
-                raise app.AppError('Reconciliation unavailable')
+                raise core.AppError('Reconciliation unavailable')
             payload = json.loads(text); payloads.append((prompt, payload, model, effort))
             anchors = payload['source_b_fixed_anchors']
             known = [a for a in anchors if a['speaker'] != 'UNKNOWN SPEAKER']
@@ -40,44 +46,44 @@ class ReconciliationModeTests(unittest.TestCase):
                     evidence=[dict(anchor_id=introduction['id'], quote='My name is Alice.')])]
             return json.dumps(dict(turns=[dict(id=a['id'], text=a['text']) for a in anchors],
                                    unassigned_text='', speaker_names=names))
-        with patch.object(app, 'extract_audio'), \
-                patch.object(app, 'local_recognition', side_effect=lambda *a, **k: copy.deepcopy(self.local())) as local, \
-                patch.object(app, 'transcribe_gpt', return_value=chunks) as audio, \
-                patch.object(app, 'api_request', side_effect=call) as api:
-            app.process_file(source, args, 'fixture-key')
+        with patch.object(recognition, 'extract_audio'), \
+                patch.object(recognition, 'local_recognition', side_effect=lambda *a, **k: copy.deepcopy(self.local())) as local, \
+                patch.object(recognition, 'transcribe_gpt', return_value=chunks) as audio, \
+                patch.object(openai_api, 'api_request', side_effect=call) as api:
+            recording_pipeline.process_file(source, args, 'fixture-key')
             first_count = api.call_count
-            app.process_file(source, args, 'fixture-key')
+            recording_pipeline.process_file(source, args, 'fixture-key')
         return source, args, payloads, first_count, api.call_count, local.call_count, audio.call_count
 
     def test_all_local_and_combined_modes_apply_names_globally_and_preserve_raw_sources(self):
-        for mode in ['all', 'whisperx', 'mlx', app.COMBINED_MODE]:
+        for mode in ['all', 'whisperx', 'mlx', core.COMBINED_MODE]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
                 source, args, payloads, first, repeated, _, audio = self.run_case(Path(tmp), mode)
-                log, _ = app.output_paths(source, args.output_dir)
+                log, _ = recording_pipeline.output_paths(source, args.output_dir)
                 final = log.read_text()
                 self.assertEqual(final.count('] Alice\n'), 2)
                 self.assertNotIn('] A\n', final)
                 self.assertEqual(payloads[0][2:], ('gpt-6.2-sol', 'medium'))
                 self.assertIn('reconciled by gpt-6.2-sol', final)
-                self.assertEqual(app.final_transcript_badge(final), 'GPT-6.2-sol')
+                self.assertEqual(report_html.final_transcript_badge(final), 'GPT-6.2-sol')
                 self.assertEqual((first, repeated), (1, 1), 'Resume must not repeat final GPT calls')
-                state = app.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
+                state = core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
                 self.assertTrue(state['pipeline_complete'])
-                cache = args.cache_dir / app.digest_file(source)
-                final = app.final_reference(cache, state['final'], required=True)['payload']
-                raw = next(r['text'] for r in app.final_sources(source, final) if r['id'] == ('mlx' if mode == 'mlx' else 'whisperx'))
+                cache = args.cache_dir / core.digest_file(source)
+                final = recording_pipeline.final_reference(cache, state['final'], required=True)['payload']
+                raw = next(r['text'] for r in recording_pipeline.final_sources(source, final) if r['id'] == ('mlx' if mode == 'mlx' else 'whisperx'))
                 self.assertIn('] A\n', raw)
                 self.assertNotIn('] Alice\n', raw)
                 if mode == 'all':
                     self.assertIn('additional_local_source', payloads[0][1])
                 if mode in ['whisperx', 'mlx']:
                     self.assertEqual(audio, 0, 'Local recognition must upload text only')
-                    self.assertEqual(payloads[0][0], app.SINGLE_SOURCE_PROMPT + app.FULL_CONTEXT_PROMPT)
+                    self.assertEqual(payloads[0][0], reconciliation.SINGLE_SOURCE_PROMPT + reconciliation.FULL_CONTEXT_PROMPT)
 
     def test_api_only_reconciles_without_inventing_speakers_or_loading_local_models(self):
         with tempfile.TemporaryDirectory() as tmp:
-            source, args, payloads, first, repeated, local, _ = self.run_case(Path(tmp), app.ONLINE_MODE)
-            text = app.output_paths(source, args.output_dir)[0].read_text()
+            source, args, payloads, first, repeated, local, _ = self.run_case(Path(tmp), core.ONLINE_MODE)
+            text = recording_pipeline.output_paths(source, args.output_dir)[0].read_text()
             self.assertEqual(local, 0)
             self.assertEqual((first, repeated), (1, 1))
             self.assertEqual(payloads[0][2:], ('gpt-6.2-sol', 'medium'))
@@ -85,12 +91,12 @@ class ReconciliationModeTests(unittest.TestCase):
             self.assertNotIn('] Alice\n', text)
             self.assertNotIn('] A\n', text)
             self.assertEqual(payloads[0][1]['speaker_context']['speaker_ids'], [])
-            self.assertEqual(app.final_transcript_badge(text), 'GPT-6.2-sol')
+            self.assertEqual(report_html.final_transcript_badge(text), 'GPT-6.2-sol')
 
     def test_explicit_offline_still_skips_gpt_and_name_discovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _, first, repeated, _, audio = self.run_case(Path(tmp), 'all', offline=True)
-            text = app.output_paths(source, args.output_dir)[0].read_text()
+            text = recording_pipeline.output_paths(source, args.output_dir)[0].read_text()
             self.assertEqual((first, repeated, audio), (0, 0, 0))
             self.assertIn('] A\n', text)
             self.assertNotIn('reconciled by', text)
@@ -98,8 +104,8 @@ class ReconciliationModeTests(unittest.TestCase):
     def test_failed_final_gpt_keeps_raw_text_and_marks_incomplete_for_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _, first, repeated, _, _ = self.run_case(Path(tmp), 'whisperx', api_failure=True)
-            text = app.output_paths(source, args.output_dir)[0].read_text()
-            state = app.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
+            text = recording_pipeline.output_paths(source, args.output_dir)[0].read_text()
+            state = core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
             self.assertIn('] A\n', text)
             self.assertNotIn('reconciled by', text)
             self.assertFalse(state['pipeline_complete'])
@@ -112,7 +118,7 @@ class ReconciliationModeTests(unittest.TestCase):
             with self.subTest(replacement=replacement, extra=extra), tempfile.TemporaryDirectory() as tmp:
                 result = dict(turns=[dict(id=0, text=replacement)], unassigned_text=extra, speaker_names=[])
                 issues = []
-                fused, extra = app.fuse_transcripts(app.transcript_chunks(turns), turns, Path(tmp), 'key', 'model', 'medium',
+                fused, extra = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), 'key', 'model', 'medium',
                                          single_source=True, issues=issues, call=lambda *a, **k: json.dumps(result))
                 self.assertEqual(fused, turns)
                 self.assertEqual(extra, [])

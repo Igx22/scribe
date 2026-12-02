@@ -9,7 +9,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import media_input
+import model_setup
+import recording_pipeline
 import scribe as app
+import urllib.error
+import urllib.request
 from tests import runtime_paths
 
 
@@ -20,11 +26,11 @@ class SetupTests(unittest.TestCase):
             for option, offline in (("--setup", False), ("--setup", True)):
                 with self.subTest(option=option, offline=offline), \
                         runtime_paths(models_dir=models), \
-                        patch.object(app, "load_env"), patch.dict(os.environ, {}, clear=True), \
-                        patch.object(app.media_input, "ensure_media_tools") as media, \
-                        patch.object(app, "ensure_models") as prepare, \
-                        patch.object(app, "process_file") as process, \
-                        patch.object(app.urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
+                        patch.object(core, "load_env"), patch.dict(os.environ, {}, clear=True), \
+                        patch.object(media_input, "ensure_media_tools") as media, \
+                        patch.object(model_setup, "ensure_models") as prepare, \
+                        patch.object(recording_pipeline, "process_file") as process, \
+                        patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
                     arguments = [option]
                     if offline:
                         arguments.append("--offline")
@@ -41,8 +47,8 @@ class SetupTests(unittest.TestCase):
             requirements = root / "requirements.txt"
             requirements.write_text("")
             launcher = root / "scribe.sh"
-            shutil.copy2(app.APP_DIR / "scribe.sh", launcher)
-            shutil.copy2(app.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
+            shutil.copy2(core.APP_DIR / "scribe.sh", launcher)
+            shutil.copy2(core.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
             environment = root / "data/.venv"
             subprocess.run([sys._base_executable, "-I", "-B", "-m", "venv", "--without-pip", "--symlinks",
                             str(environment)], check=True, capture_output=True)
@@ -65,7 +71,7 @@ class SetupTests(unittest.TestCase):
     def test_git_excludes_private_and_generated_files_but_keeps_sources(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            shutil.copy2(app.APP_DIR / ".gitignore", root / ".gitignore")
+            shutil.copy2(core.APP_DIR / ".gitignore", root / ".gitignore")
             subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
             for name in (".env", "data/.venv/lib/dependency.py", "data/models/weights.safetensors",
                          "data/.cache/stage.json", "data/recording.mkv", "data/comparison/usage.json",
@@ -84,9 +90,9 @@ class SetupTests(unittest.TestCase):
             root = Path(temporary)
             repo, checkout = root / "repo", root / "checkout"
             repo.mkdir(); checkout.mkdir()
-            shutil.copy2(app.APP_DIR / ".gitignore", repo / ".gitignore")
+            shutil.copy2(core.APP_DIR / ".gitignore", repo / ".gitignore")
             (repo / "data").mkdir()
-            shutil.copy2(app.APP_DIR / "data/.gitkeep", repo / "data/.gitkeep")
+            shutil.copy2(core.APP_DIR / "data/.gitkeep", repo / "data/.gitkeep")
             for name in ("recording.mkv", "notes.txt", "models/model.bin", ".cache/stage.json"):
                 path = repo / "data" / name
                 path.parent.mkdir(parents=True, exist_ok=True)

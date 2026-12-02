@@ -8,7 +8,16 @@ import unittest
 from unittest.mock import patch
 import wave
 
+import core
+import model_setup
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
+import urllib.error
+import urllib.request
 from tests import summary_answers
 from tests.test_source_reports import PanelText
 from tests.test_summary_html import Elements
@@ -21,7 +30,7 @@ class AllModeTests(unittest.TestCase):
         args = app.build_parser().parse_args(['--transcription-model', 'all',
             '--output-dir', str(root / 'out'), '--report-tabs', '1,3,5,10,transcript', *extra])
         args.cache_dir = root / 'cache'
-        cache = args.cache_dir / app.digest_file(source)
+        cache = args.cache_dir / core.digest_file(source)
         return source, args, cache
 
     @staticmethod
@@ -37,18 +46,18 @@ class AllModeTests(unittest.TestCase):
     def run_pipeline(self, source, args, *, fail_cloud=False, fail_mlx=False):
         def recognize(audio, models, language, vocabulary, backend, **kwargs):
             if fail_mlx and backend == 'mlx':
-                raise app.AppError('MLX unavailable')
+                raise core.AppError('MLX unavailable')
             return self.words(backend)
         voices = [{'start': 0., 'end': 4., 'speaker': 1}]
-        with patch.object(app, 'extract_audio', side_effect=self.extract) as extract, \
-             patch.object(app, 'gpt_audio_request', side_effect=app.AppError('API unavailable') if fail_cloud else None,
+        with patch.object(recognition, 'extract_audio', side_effect=self.extract) as extract, \
+             patch.object(recognition, 'gpt_audio_request', side_effect=core.AppError('API unavailable') if fail_cloud else None,
                           return_value={'text': 'GPT_ORIGINAL words.'}) as cloud, \
-             patch.object(app, 'recognize', side_effect=recognize) as asr, \
-             patch.object(app, 'diarize', return_value=voices) as diarize, \
-             patch.object(app, 'fuse_transcripts', side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
-             patch.object(app, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summarize, \
-             patch.object(app, 'extract_report_metadata', return_value={'topic': 'Recognition comparison', 'roles': {}}):
-            app.process_file(source, args, 'fixture-key')
+             patch.object(recognition, 'recognize', side_effect=recognize) as asr, \
+             patch.object(recognition, 'diarize', return_value=voices) as diarize, \
+             patch.object(reconciliation, 'fuse_transcripts', side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
+             patch.object(summarization, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summarize, \
+             patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Recognition comparison', 'roles': {}}):
+            recording_pipeline.process_file(source, args, 'fixture-key')
         return extract, cloud, asr, diarize, fuse, summarize
 
     def test_all_runs_three_recognizers_once_uses_one_diarization_and_embeds_every_source(self):
@@ -60,7 +69,7 @@ class AllModeTests(unittest.TestCase):
             summarize.assert_called_once()
             self.assertTrue(all('WHISPERX_ORIGINAL' in c.args[0] and 'MLX_ORIGINAL' not in c.args[0]
                                 and 'GPT_ORIGINAL' not in c.args[0] for c in summarize.call_args_list))
-            log, report = app.output_paths(source, args.output_dir)
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
             panels = PanelText(report.read_text()).text
             self.assertEqual(panels['panel-transcript'], log.read_text())
             for identifier, text in [('gpt', 'GPT_ORIGINAL'), ('whisperx', 'WHISPERX_ORIGINAL'), ('mlx', 'MLX_ORIGINAL')]:
@@ -68,8 +77,8 @@ class AllModeTests(unittest.TestCase):
             self.assertIn('Detected voices: 1', panels['panel-source-diarization'])
             self.assertEqual(len([a for _, a in Elements(report.read_text()).elements if a.get('role') == 'tab']), 9)
             for backend in ('whisperx', 'mlx'):
-                stage = app.backend_stage(backend)
-                saved = app.read_json(next(cache.glob(stage + '.*.json')))
+                stage = recognition.backend_stage(backend)
+                saved = core.read_json(next(cache.glob(stage + '.*.json')))
                 settings = saved['settings'].get('recognition', saved['settings'])
                 self.assertEqual(settings['recognizer']['backend'], backend)
             before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in (log, report)]
@@ -91,7 +100,7 @@ class AllModeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp))
             self.run_pipeline(source, args)
-            _, report = app.output_paths(source, args.output_dir)
+            _, report = recording_pipeline.output_paths(source, args.output_dir)
             original = PanelText(report.read_text()).text
             args.summary_only = True
             args.transcription_model = 'whisperx'
@@ -106,9 +115,9 @@ class AllModeTests(unittest.TestCase):
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
             self.run_pipeline(source, args)
             args.output_dir = Path(tmp) / 'new-revision'
-            manifest = copy.deepcopy(app.model_manifest())
+            manifest = copy.deepcopy(core.model_manifest())
             manifest['mlx']['identity']['adapter_version'] += 1
-            with patch.object(app, 'model_manifest', return_value=manifest):
+            with patch.object(core, 'model_manifest', return_value=manifest):
                 _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
             cloud.assert_not_called(); diarize.assert_not_called()
             self.assertEqual([c.args[-1] for c in asr.call_args_list], ['mlx'])
@@ -116,9 +125,9 @@ class AllModeTests(unittest.TestCase):
     def test_pre_speech_detection_whisperx_cache_invalidates_only_words(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
-            legacy = copy.deepcopy(app.model_manifest())
+            legacy = copy.deepcopy(core.model_manifest())
             legacy['whisperx']['identity']['adapter_version'] = 1
-            with patch.object(app, 'model_manifest', return_value=legacy):
+            with patch.object(core, 'model_manifest', return_value=legacy):
                 self.run_pipeline(source, args)
             args.output_dir = Path(tmp) / 'speech-detection'
             _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
@@ -144,7 +153,7 @@ class AllModeTests(unittest.TestCase):
                 source, args, cache = self.setup_case(root, '--transcribe-only')
                 args.transcription_model = backend
                 self.run_pipeline(source, args)
-                path = next(cache.glob(app.backend_stage(backend) + '.*.json'))
+                path = next(cache.glob(recognition.backend_stage(backend) + '.*.json'))
                 old = path.read_bytes()
                 args.transcription_model = 'all'; args.output_dir = root / 'all'
                 _, _, asr, diarize, *_ = self.run_pipeline(source, args)
@@ -156,22 +165,22 @@ class AllModeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.setup_case(Path(tmp), '--transcribe-only')
             self.run_pipeline(source, args, fail_cloud=True)
-            log, _ = app.output_paths(source, args.output_dir)
-            state_path = app.output_state_path(cache, log)
-            state = app.read_json(state_path)
+            log, _ = recording_pipeline.output_paths(source, args.output_dir)
+            state_path = recording_pipeline.output_state_path(cache, log)
+            state = core.read_json(state_path)
             self.assertFalse(state['pipeline_complete'])
             self.assertEqual(state['source_mode'], 'gpt-reconciled')
-            final = app.final_reference(cache, state['final'], required=True)['payload']
-            self.assertEqual([r['id'] for r in app.final_sources(source, final)],
+            final = recording_pipeline.final_reference(cache, state['final'], required=True)['payload']
+            self.assertEqual([r['id'] for r in recording_pipeline.final_sources(source, final)],
                              ['whisperx', 'mlx', 'diarization'])
             _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
             cloud.assert_called_once(); asr.assert_not_called(); diarize.assert_not_called()
-            self.assertTrue(app.read_json(state_path)['pipeline_complete'])
+            self.assertTrue(core.read_json(state_path)['pipeline_complete'])
 
     def test_failed_mlx_resumes_cached_gpt_whisperx_and_voice_stages(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
-            with self.assertRaisesRegex(app.AppError, 'MLX unavailable'):
+            with self.assertRaisesRegex(core.AppError, 'MLX unavailable'):
                 self.run_pipeline(source, args, fail_mlx=True)
             _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
             cloud.assert_not_called(); diarize.assert_not_called()
@@ -180,13 +189,13 @@ class AllModeTests(unittest.TestCase):
     def test_old_all_mode_log_is_protected_from_new_comparison_semantics(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.setup_case(Path(tmp), '--transcribe-only')
-            log, _ = app.output_paths(source, args.output_dir)
-            app.atomic_write(log, 'Historical reconciled log')
-            settings = app.recognition_settings(source, args)
+            log, _ = recording_pipeline.output_paths(source, args.output_dir)
+            core.atomic_write(log, 'Historical reconciled log')
+            settings = recording_pipeline.recognition_settings(source, args)
             settings.pop('additional_recognizers'); settings.pop('recognizer')
-            app.save_json(app.output_state_path(cache, log), {'settings': settings,
+            core.save_json(recording_pipeline.output_state_path(cache, log), {'settings': settings,
                 'selection': {'transcription_model': 'all'}, 'pipeline_complete': True})
-            with self.assertRaisesRegex(app.AppError, 'settings changed'):
+            with self.assertRaisesRegex(core.AppError, 'settings changed'):
                 self.run_pipeline(source, args)
 
     def test_all_setup_prepares_both_asr_models_and_only_the_selected_diarizer(self):
@@ -201,7 +210,7 @@ class AllModeTests(unittest.TestCase):
                 group = request.full_url.rsplit('/', 1)[-1]
                 downloaded.append(group)
                 return io.BytesIO(group.encode())
-            with patch.object(app, 'model_manifest', return_value=manifest), \
-                 patch.object(app.urllib.request, 'urlopen', side_effect=download):
-                app.ensure_models(root, transcription_model='all')
+            with patch.object(core, 'model_manifest', return_value=manifest), \
+                 patch.object(urllib.request, 'urlopen', side_effect=download):
+                model_setup.ensure_models(root, transcription_model='all')
             self.assertEqual(set(downloaded), {'whisperx', 'mlx', 'nemotron'})

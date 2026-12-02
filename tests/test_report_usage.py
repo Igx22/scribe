@@ -6,7 +6,10 @@ import unittest
 from unittest.mock import patch
 
 import report_usage
+import openai_api
+import recording_pipeline
 import scribe as app
+import summarization
 from tests import seed_final
 
 
@@ -78,29 +81,29 @@ class ReportUsageTests(unittest.TestCase):
                 "--summarize-model", "gpt-6.2-astra:xhigh"])
             args.cache_dir = root / "cache"
             seed_final(source, args)
-            _, summary = app.output_paths(source, args.output_dir)
+            _, summary = recording_pipeline.output_paths(source, args.output_dir)
 
             def summarize(transcript, key, model, effort, *, levels):
-                app.record_text_usage({"model": model + "-2026-11-18", "reasoning": {"effort": "high"},
+                openai_api.record_text_usage({"model": model + "-2026-11-18", "reasoning": {"effort": "high"},
                                        "service_tier": "default",
                                        "usage": {"input_tokens": 2_000, "output_tokens": 500}}, model, effort)
                 return dict.fromkeys(levels, "Recorded summary")
 
             def header_request(key, model, effort, *args, **kwargs):
-                app.record_text_usage({"service_tier": "default",
+                openai_api.record_text_usage({"service_tier": "default",
                                        "usage": {"input_tokens": 1_000, "output_tokens": 100}}, model, effort)
                 return json.dumps({"topic": "", "topic_evidence": [], "participant_roles": []})
 
-            with patch.object(app, "summarize", side_effect=summarize) as call, \
-                    patch.object(app, "api_request", side_effect=header_request) as header_call:
-                app.process_file(source, args, "test-key")
+            with patch.object(summarization, "summarize", side_effect=summarize) as call, \
+                    patch.object(openai_api, "api_request", side_effect=header_request) as header_call:
+                recording_pipeline.process_file(source, args, "test-key")
                 html = summary.read_text(encoding="utf-8")
                 self.assertIn("≈ 0.039", html)
                 self.assertIn("<details><summary>Cost breakdown</summary>", html)
                 self.assertIn("gpt-6.2-astra-2026-11-18<small>Reasoning: high", html)
                 self.assertIn("gpt-6.2-sol<small>Reasoning: medium", html)
                 self.assertFalse(summary.with_suffix(".err").exists())
-                app.process_file(source, args, "test-key")
+                recording_pipeline.process_file(source, args, "test-key")
                 call.assert_called_once()
                 header_call.assert_called_once()
                 html = summary.read_text(encoding="utf-8")

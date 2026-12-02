@@ -8,7 +8,8 @@ import shutil
 import subprocess
 import unittest
 
-import scribe as app
+import core
+import report_html
 
 
 class GenerationStamp(HTMLParser):
@@ -35,7 +36,7 @@ class GenerationStamp(HTMLParser):
 
 class GenerationTimeTests(unittest.TestCase):
     def render(self, generated_at=None):
-        return app.summary_html(Path('2026-09-25 16-55-39.mkv'), {1: 'A saved summary.'},
+        return report_html.summary_html(Path('2026-09-25 16-55-39.mkv'), {1: 'A saved summary.'},
             transcript='DETAILED TRANSCRIPT\nDuration: 01:34\n\nConversation.', generated_at=generated_at)
 
     def test_timestamp_is_current_render_time_and_not_recording_date(self):
@@ -58,7 +59,7 @@ class GenerationTimeTests(unittest.TestCase):
         self.assertNotIn('@@GENERATED_', content)
         later = GenerationStamp(self.render(generated + timedelta(hours=1)))
         self.assertNotEqual(later.attrs['datetime'], stamp.attrs['datetime'])
-        with self.assertRaisesRegex(app.AppError, 'timezone'):
+        with self.assertRaisesRegex(core.AppError, 'timezone'):
             self.render(generated.replace(tzinfo=None))
 
     def check_browser(self, generated, zone, scenarios):

@@ -8,7 +8,14 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import model_setup
+import openai_api
+import recognition
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
 from tests import runtime_paths, seed_final, summary_answers
 
 
@@ -22,7 +29,7 @@ class SummaryDetailTests(unittest.TestCase):
                 with self.assertRaises(SystemExit):
                     parser.parse_args(["--report-tabs", value])
         preview = io.StringIO()
-        with patch.object(app, "load_env"), contextlib.redirect_stdout(preview):
+        with patch.object(core, "load_env"), contextlib.redirect_stdout(preview):
             self.assertEqual(app.main(["--show-prompt", "--report-tabs", "5"]), 0)
         self.assertIn("5/10", preview.getvalue())
         self.assertIn("1200-2250", preview.getvalue())
@@ -30,8 +37,8 @@ class SummaryDetailTests(unittest.TestCase):
 
     def test_combined_schema_and_budget_cover_selected_levels(self):
         answer = {"summary_1": "Brief.", "summary_5": "fact " * 1500}
-        with patch.object(app, "api_request", return_value=json.dumps(answer)) as request:
-            result = app.summarize("source " * 8000, "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
+        with patch.object(openai_api, "api_request", return_value=json.dumps(answer)) as request:
+            result = summarization.summarize("source " * 8000, "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
         request.assert_called_once()
         self.assertEqual(request.call_args.args[1:3], ("gpt-6.2-sol", "xhigh"))
         self.assertEqual(request.call_args.kwargs["schema"]["required"], ["summary_1", "summary_5"])
@@ -40,24 +47,24 @@ class SummaryDetailTests(unittest.TestCase):
         self.assertEqual(len(result[5].split()), 1500)
 
     def test_short_answer_is_not_expanded_to_meet_page_guide(self):
-        with patch.object(app, "api_request", return_value='{"summary_10":"No decision was reached."}') as request:
-            result = app.summarize("Brief source.", "key", "gpt-6.2-sol", "xhigh", levels=[10])
+        with patch.object(openai_api, "api_request", return_value='{"summary_10":"No decision was reached."}') as request:
+            result = summarization.summarize("Brief source.", "key", "gpt-6.2-sol", "xhigh", levels=[10])
         self.assertEqual(result, {10: "No decision was reached."})
         request.assert_called_once()
 
     def test_invalid_levels_fail_without_a_second_request(self):
         for answer in ("not JSON", '{"summary_1":"One."}', '{"summary_1":"One.","summary_5":" "}',
                        json.dumps({"summary_1": "One.", "summary_5": "fact " * 2300})):
-            with self.subTest(answer=answer[:50]), patch.object(app, "api_request", return_value=answer) as request:
-                with self.assertRaisesRegex(app.AppError, "existing summaries are preserved"):
-                    app.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
+            with self.subTest(answer=answer[:50]), patch.object(openai_api, "api_request", return_value=answer) as request:
+                with self.assertRaisesRegex(core.AppError, "existing summaries are preserved"):
+                    summarization.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
                 request.assert_called_once()
 
     def test_output_budget_is_capped_at_model_limit(self):
         levels = list(range(1, 11))
         reply = json.dumps({f"summary_{level}": "Summary." for level in levels})
-        with patch.object(app, "api_request", return_value=reply) as request:
-            app.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=levels)
+        with patch.object(openai_api, "api_request", return_value=reply) as request:
+            summarization.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=levels)
         self.assertEqual(request.call_args.kwargs["max_output_tokens"], 128000)
 
 
@@ -77,7 +84,7 @@ class SummaryConfigurationTests(unittest.TestCase):
                 patch.dict(os.environ, {"SCRIBE_REPORT_TABS": "3,7"}, clear=True):
             env = Path(tmp) / ".env"
             env.write_text('SCRIBE_REPORT_TABS="1, 5, 10"\n')
-            app.load_env(env)
+            core.load_env(env)
             self.assertEqual(app.build_parser().parse_args([]).report_tabs, [3, 7])
             self.assertEqual(app.build_parser().parse_args(["--report-tabs", "5"]).report_tabs, [5])
 
@@ -90,7 +97,7 @@ class SummaryConfigurationTests(unittest.TestCase):
                                  [1, 5, 10])
 
     def test_main_uses_default_or_dotenv_tabs_and_cli_always_writes_html(self):
-        load_env = app.load_env
+        load_env = core.load_env
         for configured, options, tabs in (
                 (None, [], [1, 3, 5, 10]),
                 ('"1, 5, 10"', [], [1, 5, 10]),
@@ -107,27 +114,27 @@ class SummaryConfigurationTests(unittest.TestCase):
                                (f"SCRIBE_REPORT_TABS={configured}\n" if configured is not None else ""))
                 source = root / "meeting.mkv"; source.write_bytes(b"fixture")
                 output = root / "output"
-                log, _ = app.output_paths(source, output)
+                log, _ = recording_pipeline.output_paths(source, output)
                 seed_args = app.build_parser().parse_args(["--output-dir", str(output)])
                 seed_args.cache_dir = root / "cache"
                 seed_final(source, seed_args)
                 before = (log.read_bytes(), log.stat().st_mtime_ns)
                 with runtime_paths(cache_dir=root / "cache"), \
-                        patch.object(app, "load_env", side_effect=lambda: load_env(env)), \
-                        patch.object(app, "summarize", side_effect=summary_answers(lambda detail: f"Summary at level {detail}.")) as summarize, \
-                        patch.object(app, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}}), \
-                        patch.object(app, "extract_audio") as extract, patch.object(app, "ensure_models") as models:
+                        patch.object(core, "load_env", side_effect=lambda: load_env(env)), \
+                        patch.object(summarization, "summarize", side_effect=summary_answers(lambda detail: f"Summary at level {detail}.")) as summarize, \
+                        patch.object(report_html, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}}), \
+                        patch.object(recognition, "extract_audio") as extract, patch.object(model_setup, "ensure_models") as models:
                     self.assertEqual(app.main(["-f", str(source), "--summary-only", "--output-dir", str(output),
                                                *options]), 0)
                 self.assertEqual([call.kwargs["levels"] for call in summarize.call_args_list], [tabs] if tabs else [])
                 extract.assert_not_called(); models.assert_not_called()
                 self.assertEqual(before, (log.read_bytes(), log.stat().st_mtime_ns))
-                _, summary = app.output_paths(source, output)
+                _, summary = recording_pipeline.output_paths(source, output)
                 self.assertTrue(summary.is_file())
                 self.assertEqual(summary.suffix, ".html")
                 self.assertFalse(summary.with_suffix(".md").exists())
                 self.assertIn('id="tab-transcript"', summary.read_text())
-                for level in app.summary_levels(tabs):
+                for level in summarization.summary_levels(tabs):
                     self.assertIn(f"Summary at level {level}.", summary.read_text())
 
     def test_removed_summary_detail_option_is_rejected(self):

@@ -7,13 +7,21 @@ import unittest
 from unittest.mock import patch
 import wave
 
+import core
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
+import urllib.error
+import urllib.request
 from tests import summary_answers
 
 
 class BackendTests(unittest.TestCase):
     def setUp(self):
-        metadata = patch.object(app, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
+        metadata = patch.object(report_html, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
         metadata.start()
         self.addCleanup(metadata.stop)
 
@@ -22,7 +30,7 @@ class BackendTests(unittest.TestCase):
         source.write_bytes(b"input")
         args = app.build_parser().parse_args([
             "-f", str(source),
-            "--output-dir", str(root / "data"), "--report-tabs", "1", "--transcription-model", app.COMBINED_MODE])
+            "--output-dir", str(root / "data"), "--report-tabs", "1", "--transcription-model", core.COMBINED_MODE])
         args.cache_dir = root / "cache"
         local = {"duration": 2, "words": [], "voices": [], "turns": [
             {"start": 0, "end": 2, "speaker": 1, "uncertain": False, "text": "Local source text."}]}
@@ -36,16 +44,16 @@ class BackendTests(unittest.TestCase):
     def test_gpt_audio_failure_still_reconciles_local_text(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, local = self.make_pipeline(Path(tmp))
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", side_effect=app.AppError("credits exhausted")), \
-                    patch.object(app, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
-                    patch.object(app, "summarize", side_effect=summary_answers("Local-only summary")) as summarize:
-                app.process_file(source, args, "unit-test-key")
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("credits exhausted")), \
+                    patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Local-only summary")) as summarize:
+                recording_pipeline.process_file(source, args, "unit-test-key")
                 fuse.assert_called_once()
                 self.assertTrue(fuse.call_args.kwargs["single_source"])
                 self.assertIn("Local source text.", summarize.call_args.args[0])
                 self.assertNotIn("GPT-Transcribe text +", summarize.call_args.args[0])
-            log, summary = app.output_paths(source, args.output_dir)
+            log, summary = recording_pipeline.output_paths(source, args.output_dir)
             self.assertTrue(log.exists()); self.assertTrue(summary.exists())
 
     def test_successful_pipeline_summarizes_fused_log_and_reuses_it(self):
@@ -53,26 +61,26 @@ class BackendTests(unittest.TestCase):
             source, args, local = self.make_pipeline(Path(tmp))
             chunks = [{"index": 0, "start": 0, "end": 2, "text": "Better source."}]
             fused = [{**local["turns"][0], "text": "Corrected final text."}]
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", return_value=chunks) as gpt, \
-                    patch.object(app, "fuse_transcripts", return_value=(fused, [])) as fuse, \
-                    patch.object(app, "summarize", side_effect=summary_answers("Final summary")) as summarize:
-                app.process_file(source, args, "unit-test-key")
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", return_value=chunks) as gpt, \
+                    patch.object(reconciliation, "fuse_transcripts", return_value=(fused, [])) as fuse, \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Final summary")) as summarize:
+                recording_pipeline.process_file(source, args, "unit-test-key")
                 self.assertIn("Corrected final text.", summarize.call_args.args[0])
                 self.assertNotIn("Local source text.", summarize.call_args.args[0])
-                app.process_file(source, args, "unit-test-key")
+                recording_pipeline.process_file(source, args, "unit-test-key")
                 summarize.assert_called_once(); fuse.assert_called_once(); gpt.assert_called_once()
 
     def test_text_api_failure_still_saves_local_log(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, local = self.make_pipeline(Path(tmp))
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", side_effect=app.AppError("network")), \
-                    patch.object(app, "fuse_transcripts", side_effect=app.AppError("quota")), \
-                    patch.object(app, "summarize", side_effect=app.AppError("quota")):
-                with self.assertRaises(app.AppError):
-                    app.process_file(source, args, "unit-test-key")
-            log, summary = app.output_paths(source, args.output_dir)
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("network")), \
+                    patch.object(reconciliation, "fuse_transcripts", side_effect=core.AppError("quota")), \
+                    patch.object(summarization, "summarize", side_effect=core.AppError("quota")):
+                with self.assertRaises(core.AppError):
+                    recording_pipeline.process_file(source, args, "unit-test-key")
+            log, summary = recording_pipeline.output_paths(source, args.output_dir)
             self.assertIn("Local source text.", log.read_text())
             self.assertFalse(summary.exists())
 
@@ -81,15 +89,15 @@ class BackendTests(unittest.TestCase):
             source, args, local = self.make_pipeline(Path(tmp))
             chunks = [{"index": 0, "start": 0, "end": 2, "text": "Better source."}]
             fused = [{**local["turns"][0], "text": "Fused text."}]
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", return_value=chunks), \
-                    patch.object(app, "fuse_transcripts", return_value=(fused, [])), \
-                    patch.object(app, "summarize", side_effect=summary_answers("Old fused summary")):
-                app.process_file(source, args, "key")
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", return_value=chunks), \
+                    patch.object(reconciliation, "fuse_transcripts", return_value=(fused, [])), \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Old fused summary")):
+                recording_pipeline.process_file(source, args, "key")
                 args.transcription_model, args.transcribe_only = "mlx", True
                 args.force = True
-                app.process_file(source, args, "")
-            _, summary = app.output_paths(source, args.output_dir)
+                recording_pipeline.process_file(source, args, "")
+            _, summary = recording_pipeline.output_paths(source, args.output_dir)
             self.assertFalse(summary.exists())
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.html")))
 
@@ -98,24 +106,24 @@ class BackendTests(unittest.TestCase):
             root = Path(tmp)
             source, args, local = self.make_pipeline(root)
             args.transcription_model, args.transcribe_only = "mlx", True
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local):
-                app.process_file(source, args, "")
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local):
+                recording_pipeline.process_file(source, args, "")
                 args.output_dir = root / "another-output"
-                log, _ = app.output_paths(source, args.output_dir)
-                app.atomic_write(log, "Do not replace this unrelated log.")
-                with self.assertRaisesRegex(app.AppError, "ownership"):
-                    app.process_file(source, args, "")
+                log, _ = recording_pipeline.output_paths(source, args.output_dir)
+                core.atomic_write(log, "Do not replace this unrelated log.")
+                with self.assertRaisesRegex(core.AppError, "ownership"):
+                    recording_pipeline.process_file(source, args, "")
                 self.assertIn("unrelated", log.read_text())
 
     def test_fusion_failure_uses_local_and_keeps_gpt_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, local = self.make_pipeline(Path(tmp))
             chunks = [{"index": 0, "start": 0, "end": 2, "text": "Better source."}]
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", return_value=chunks), \
-                    patch.object(app, "fuse_transcripts", side_effect=app.AppError("invalid anchors")), \
-                    patch.object(app, "summarize", side_effect=summary_answers("Summary")) as summarize:
-                app.process_file(source, args, "unit-test-key")
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", return_value=chunks), \
+                    patch.object(reconciliation, "fuse_transcripts", side_effect=core.AppError("invalid anchors")), \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Summary")) as summarize:
+                recording_pipeline.process_file(source, args, "unit-test-key")
                 self.assertIn("Local source text.", summarize.call_args.args[0])
             self.assertTrue(any(args.cache_dir.glob("*/reconciliation.final-transcript.*.json")))
 
@@ -124,10 +132,10 @@ class BackendTests(unittest.TestCase):
             with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:
                 source, args, local = self.make_pipeline(Path(tmp))
                 args.transcription_model, args.transcribe_only = model, True
-                with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                        patch.object(app, "transcribe_gpt") as gpt, patch.object(app, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
-                        patch.object(app, "summarize") as summarize:
-                    app.process_file(source, args, "")
+                with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                        patch.object(recognition, "transcribe_gpt") as gpt, patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
+                        patch.object(summarization, "summarize") as summarize:
+                    recording_pipeline.process_file(source, args, "")
                     gpt.assert_not_called(); fuse.assert_called_once(); summarize.assert_not_called()
                     self.assertTrue(fuse.call_args.kwargs["single_source"])
 
@@ -141,7 +149,7 @@ class BackendTests(unittest.TestCase):
                                "speaker_names": []})
         with tempfile.TemporaryDirectory() as tmp:
             for _ in range(2):
-                fused, extra = app.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
+                fused, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
                 self.assertEqual(fused[0]["speaker"], 2)
                 self.assertEqual((fused[0]["start"], fused[0]["end"]), (1, 2))
                 self.assertEqual(fused[0]["text"], "Correct term.")
@@ -157,7 +165,7 @@ class BackendTests(unittest.TestCase):
                        {"turns": [{"id": 0, "text": "Words"}], "unassigned_text": "", "speaker_names": []}]:
             with self.subTest(result=result), tempfile.TemporaryDirectory() as tmp:
                 issues = []
-                fused, _ = app.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", issues=issues,
+                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", issues=issues,
                         call=lambda *a, **k: json.dumps(result))
                 self.assertIn('speaker uncertain', fused[0]['text'])
                 self.assertEqual(bool(issues), not bool(result['turns']))
@@ -172,13 +180,13 @@ class BackendTests(unittest.TestCase):
             def fail_third(part, *args):
                 calls.append(1)
                 if len(calls) == 3:
-                    raise app.AppError("network")
+                    raise core.AppError("network")
                 return {"text": "chunk"}
-            with patch.object(app, "AUDIO_CHUNK_SECONDS", 2):
-                with self.assertRaises(app.AppError):
-                    app.transcribe_gpt(wav_path, root / "cache", {}, "k", "auto", "", request_fn=fail_third)
+            with patch.object(recognition, "AUDIO_CHUNK_SECONDS", 2):
+                with self.assertRaises(core.AppError):
+                    recognition.transcribe_gpt(wav_path, root / "cache", {}, "k", "auto", "", request_fn=fail_third)
                 resumed = []
-                chunks = app.transcribe_gpt(wav_path, root / "cache", {}, "k", "auto", "",
+                chunks = recognition.transcribe_gpt(wav_path, root / "cache", {}, "k", "auto", "",
                     request_fn=lambda *a: resumed.append(1) or {"text": "last"})
                 self.assertEqual(len(resumed), 1)
                 self.assertEqual([(c["start"], c["end"]) for c in chunks], [(0, 2), (2, 4), (4, 5)])
@@ -190,9 +198,9 @@ class BackendTests(unittest.TestCase):
             def fake(request, **kwargs):
                 seen.append(request)
                 return io.BytesIO(json.dumps({"text": "Transcript", "languages": [{"code": "ru"}]}).encode())
-            with patch.object(app.urllib.request, "urlopen", fake):
-                self.assertEqual(app.gpt_audio_request(part, "test-key", "auto", "dstack, control plane")["text"], "Transcript")
-            self.assertEqual(seen[0].full_url, app.AUDIO_API_URL)
+            with patch.object(urllib.request, "urlopen", fake):
+                self.assertEqual(recognition.gpt_audio_request(part, "test-key", "auto", "dstack, control plane")["text"], "Transcript")
+            self.assertEqual(seen[0].full_url, recognition.AUDIO_API_URL)
             body = seen[0].data.decode()
             self.assertIn('name="languages[]"\r\n\r\nen', body)
             self.assertIn('name="languages[]"\r\n\r\nru', body)

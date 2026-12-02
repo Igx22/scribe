@@ -7,7 +7,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import openai_api
+import recognition
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
 from tests import seed_final
 from tests.test_summary_html import Elements
 
@@ -17,8 +22,8 @@ class ReportDropdownTests(unittest.TestCase):
         reports = [dict(id=identifier, label=label, description='Original source', text='Raw & <words>')
                    for identifier, label in [('gpt', 'GPT-Transcribe'), ('whisperx', 'WhisperX Turbo'),
                                               ('mlx', 'MLX Turbo'), ('diarization', 'Nemotron 3')]]
-        summaries = {level: 'Summary.' for level in app.summary_levels(options.get('tabs', [1]))}
-        return app.summary_html(Path('meeting.mkv'), summaries, transcript=transcript,
+        summaries = {level: 'Summary.' for level in summarization.summary_levels(options.get('tabs', [1]))}
+        return report_html.summary_html(Path('meeting.mkv'), summaries, transcript=transcript,
                                 source_reports=reports, **options)
 
     def test_menu_keeps_final_and_all_sources_with_processing_badges_and_sections(self):
@@ -70,24 +75,24 @@ class ReportDropdownTests(unittest.TestCase):
             ('GPT-Transcribe text + WhisperX / nemotron voice/time anchors; reconciled by gpt-6.1-sol', 'GPT-6.1-sol'),
             ('GPT-Transcribe text + WhisperX / community-1 voice/time anchors; reconciled by another-model', 'another-model')]:
             with self.subTest(provenance=provenance):
-                log = app.transcript_text(Path('meeting.mkv'), 1, [], provenance=provenance)
-                self.assertEqual(app.final_transcript_badge(log), badge)
+                log = recognition.transcript_text(Path('meeting.mkv'), 1, [], provenance=provenance)
+                self.assertEqual(report_html.final_transcript_badge(log), badge)
                 self.assertIn(f'class="processing-badge">{badge}</span>', self.render(log))
-        cloud = app.gpt_transcript_text(Path('meeting.mkv'), [])
-        self.assertEqual(app.final_transcript_badge(cloud), 'GPT-Transcribe')
+        cloud = recording_pipeline.gpt_transcript_text(Path('meeting.mkv'), [])
+        self.assertEqual(report_html.final_transcript_badge(cloud), 'GPT-Transcribe')
 
     def test_unknown_edited_and_dialogue_provenance_does_not_invent_a_model_badge(self):
         for text in ['Reviewed log', 'Sources: GPT-Transcribe only',
                      'DETAILED TRANSCRIPT\nSource file: meeting.mkv\nDuration: 00:01\n\n'
                      'Actual dialogue follows.\n\nSources: GPT-Transcribe only',
-                     app.transcript_text(Path('meeting.mkv'), 1, [], provenance='<script>guess</script>')]:
+                     recognition.transcript_text(Path('meeting.mkv'), 1, [], provenance='<script>guess</script>')]:
             with self.subTest(text=text):
-                self.assertEqual(app.final_transcript_badge(text), '')
+                self.assertEqual(report_html.final_transcript_badge(text), '')
 
     def test_detail_menu_has_only_configured_levels_and_the_actual_summary_model(self):
-        log = app.transcript_text(Path('meeting.mkv'), 1, [], provenance=
+        log = recognition.transcript_text(Path('meeting.mkv'), 1, [], provenance=
             'GPT-Transcribe text + WhisperX / nemotron voice/time anchors; reconciled by gpt-6-luna')
-        content = app.summary_html(Path('meeting.mkv'), {10: 'Detailed.', 1: 'Brief.', 5: 'Expanded.'},
+        content = report_html.summary_html(Path('meeting.mkv'), {10: 'Detailed.', 1: 'Brief.', 5: 'Expanded.'},
             transcript=log, tabs=[10, 1, 5, 'transcript'], summary_models=['GPT-6.1-sol'])
         menu = content.split('id="detail-options">')[1].split('</div></div>')[0]
         elements = Elements(menu).elements
@@ -117,18 +122,18 @@ class ReportDropdownTests(unittest.TestCase):
             args = app.build_parser().parse_args(['--summary-only', '--report-tabs', '10,transcript,1',
                 '--summarize-model', 'gpt-6-luna:low', '--output-dir', str(root / 'out')])
             args.cache_dir = root / 'cache'
-            log, report = app.output_paths(source, args.output_dir)
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
             seed_final(source, args, 'Saved final log.')
 
             def summarize(*_args, levels):
-                app.CURRENT_RESPONSES.get().append({'status': 'completed', 'model': 'gpt-6-luna-snapshot',
+                openai_api.CURRENT_RESPONSES.get().append({'status': 'completed', 'model': 'gpt-6-luna-snapshot',
                                                      'reasoning': {'effort': 'low'}})
                 return {level: f'Summary {level}.' for level in levels}
 
-            with patch.object(app, 'summarize', side_effect=summarize) as generate, \
-                    patch.object(app, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
-                app.process_file(source, args, 'fixture-key')
-                app.process_file(source, args, 'fixture-key')
+            with patch.object(summarization, 'summarize', side_effect=summarize) as generate, \
+                    patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
+                recording_pipeline.process_file(source, args, 'fixture-key')
+                recording_pipeline.process_file(source, args, 'fixture-key')
                 generate.assert_called_once()
             content = report.read_text()
             elements = Elements(content).elements

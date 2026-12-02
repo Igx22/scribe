@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import Mock
 
 import console_log as console
+import core
 import scribe as app
 
 
@@ -124,7 +125,7 @@ class DailyLogTests(unittest.TestCase):
 
 
 class ConsoleIntegrationTests(unittest.TestCase):
-    helper = app.SOURCE_DIR / "console_log.py"
+    helper = core.SOURCE_DIR / "console_log.py"
 
     def run_script(self, cwd, script, **kwargs):
         return subprocess.run([sys.executable, "-I", "-B", str(self.helper),
@@ -269,7 +270,7 @@ raise SystemExit(api['mirror']([sys.executable, '-c', 'import sys; print("CONTIN
     def test_import_has_no_file_side_effects(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run([sys.executable, "-I", "-B", "-c",
-                                     f"import runpy; runpy.run_path({str(app.SOURCE_DIR / 'scribe.py')!r})"],
+                                     f"import runpy; runpy.run_path({str(core.SOURCE_DIR / 'scribe.py')!r})"],
                                     cwd=tmp, capture_output=True, timeout=20)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse((Path(tmp) / "data").exists())
@@ -279,8 +280,8 @@ class LauncherLogTests(unittest.TestCase):
     def fixture(self, root):
         checkout = root / "app"
         (checkout / "src").mkdir(parents=True)
-        shutil.copy2(app.APP_DIR / "scribe.sh", checkout / "scribe.sh")
-        shutil.copy2(app.SOURCE_DIR / "console_log.py", checkout / "src/console_log.py")
+        shutil.copy2(core.APP_DIR / "scribe.sh", checkout / "scribe.sh")
+        shutil.copy2(core.SOURCE_DIR / "console_log.py", checkout / "src/console_log.py")
         # An existing legacy environment avoids any bootstrap or downloads.
         python = checkout / "data/runtime/python/bin/python3"
         python.parent.mkdir(parents=True)
@@ -295,6 +296,12 @@ class LauncherLogTests(unittest.TestCase):
         cwd = root / "caller"
         cwd.mkdir()
         return checkout, cwd, env
+
+    def copy_modules(self, checkout):
+        """Copy every application module except the entry point under test."""
+        for module in core.SOURCE_DIR.glob("*.py"):
+            if module.name not in ("scribe.py", "console_log.py"):
+                shutil.copy2(module, checkout / "src")
 
     def test_early_launcher_errors_and_legacy_handoff_share_one_log(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -323,20 +330,19 @@ class LauncherLogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             checkout, cwd, env = self.fixture(Path(tmp))
             # Exercise the real direct-entry guard without bootstrapping a venv.
-            source = (app.SOURCE_DIR / "scribe.py").read_text()
-            source = source.replace('managed = {APP_DATA / ".venv", APP_DATA / "runtime/python", APP_DATA / "runtime/venv"}',
+            source = (core.SOURCE_DIR / "scribe.py").read_text()
+            source = source.replace('managed = {core.APP_DATA / ".venv", core.APP_DATA / "runtime/python", core.APP_DATA / "runtime/venv"}',
                                     'managed = {Path(sys.prefix)}')
             # Setup uses fake model preparation while retaining the real CLI.
             source = source.replace('raise SystemExit(main())',
-                                    'ensure_models = lambda *a, **k: print("FAKE SETUP")\n'
-                                    '        process_files = lambda *a: print("FAKE BATCH") or 0\n'
-                                    '        monitor_directory = lambda *a: print("FAKE MONITOR") or 0\n'
+                                    'model_setup.ensure_models = lambda *a, **k: print("FAKE SETUP")\n'
+                                    '        recording_pipeline.process_files = lambda *a: print("FAKE BATCH") or 0\n'
+                                    '        recording_monitor.monitor_directory = lambda *a: print("FAKE MONITOR") or 0\n'
                                     '        raise SystemExit(main())')
             (checkout / "src/scribe.py").write_text(source)
-            for module in ("media_input.py", "report_usage.py"):
-                shutil.copy2(app.SOURCE_DIR / module, checkout / "src")
+            self.copy_modules(checkout)
             (checkout / "src/resources").mkdir()
-            shutil.copy2(app.RESOURCE_DIR / "models-manifest.json", checkout / "src/resources/models-manifest.json")
+            shutil.copy2(core.RESOURCE_DIR / "models-manifest.json", checkout / "src/resources/models-manifest.json")
             inputs = cwd / "inputs"
             inputs.mkdir()
             (inputs / "meeting.mkv").write_bytes(b"fixture")
@@ -362,14 +368,13 @@ class LauncherLogTests(unittest.TestCase):
     def test_direct_unmanaged_entry_through_launcher_and_failed_log_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout, cwd, env = self.fixture(Path(tmp))
-            source = (app.SOURCE_DIR / "scribe.py").read_text().replace(
-                'managed = {APP_DATA / ".venv", APP_DATA / "runtime/python", APP_DATA / "runtime/venv"}',
+            source = (core.SOURCE_DIR / "scribe.py").read_text().replace(
+                'managed = {core.APP_DATA / ".venv", core.APP_DATA / "runtime/python", core.APP_DATA / "runtime/venv"}',
                 'managed = {Path(sys.prefix)} if os.getenv("_TEST_READY") else set()')
             (checkout / "src/scribe.py").write_text(source)
-            for module in ("media_input.py", "report_usage.py"):
-                shutil.copy2(app.SOURCE_DIR / module, checkout / "src")
+            self.copy_modules(checkout)
             (checkout / "src/resources").mkdir()
-            shutil.copy2(app.RESOURCE_DIR / "models-manifest.json", checkout / "src/resources/models-manifest.json")
+            shutil.copy2(core.RESOURCE_DIR / "models-manifest.json", checkout / "src/resources/models-manifest.json")
             python = checkout / "data/runtime/python/bin/python3"
             python.unlink()
             python.write_text(f'#!/bin/bash\nexport _TEST_READY=1\nexec {sys.executable!r} "$@"\n')

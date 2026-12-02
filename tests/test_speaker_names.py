@@ -6,13 +6,20 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import openai_api
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
 from tests import summary_answers
 
 
 class SpeakerNameTests(unittest.TestCase):
     def setUp(self):
-        metadata = patch.object(app, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
+        metadata = patch.object(report_html, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
         metadata.start()
         self.addCleanup(metadata.stop)
 
@@ -34,7 +41,7 @@ class SpeakerNameTests(unittest.TestCase):
                 seen.append(json.loads(data))
             return json.dumps(response)
         with tempfile.TemporaryDirectory() as tmp:
-            return app.fuse_transcripts(chunks, turns, Path(tmp), "key", "model", "medium",
+            return reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "key", "model", "medium",
                                         call=reply)
 
     def test_two_person_reciprocal_address_needs_no_self_introductions(self):
@@ -77,7 +84,7 @@ class SpeakerNameTests(unittest.TestCase):
                                          for a in payload["source_b_fixed_anchors"]],
                                "unassigned_text": "", "speaker_names": []})
         with tempfile.TemporaryDirectory() as tmp:
-            fused, _ = app.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=reply)
+            fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=reply)
         self.assertEqual(len(seen), 1)
         for payload in seen:
             self.assertEqual(payload["speaker_context"], {"speaker_ids": ["A", "B", "C"],
@@ -104,7 +111,7 @@ class SpeakerNameTests(unittest.TestCase):
         self.assertEqual([(t["speaker"], t["start"], t["end"]) for t in fused],
                          [(t["speaker"], t["start"], t["end"]) for t in turns])
         self.assertEqual([t.get("speaker_name") for t in fused], ["Alice", "Bob", "Alice", None])
-        log = app.transcript_text(Path("meeting.mkv"), 8, fused, supplements=extra)
+        log = recognition.transcript_text(Path("meeting.mkv"), 8, fused, supplements=extra)
         self.assertIn("] Alice\nHello.", log)
         self.assertIn("] Bob\nI'm Bob.", log)
         self.assertIn("] C\nLet's start.", log)
@@ -116,7 +123,7 @@ class SpeakerNameTests(unittest.TestCase):
                  self.turn(4, None, "Overlapping speech.")]
         fused, _ = self.fuse(turns, [self.claim("A", "Alice", (0, "I'm Alice.")),
                                    self.claim("B", "Alice", (1, "My name is Alice."))])
-        log = app.transcript_text(Path("meeting.mkv"), 6, fused)
+        log = recognition.transcript_text(Path("meeting.mkv"), 6, fused)
         self.assertIn("] Alice (A)\n", log)
         self.assertIn("] Alice (B)\n", log)
         self.assertIn("] UNKNOWN SPEAKER\n", log)
@@ -137,7 +144,7 @@ class SpeakerNameTests(unittest.TestCase):
                                "unassigned_text": "", "speaker_names": claims})
         with tempfile.TemporaryDirectory() as tmp:
             for _ in range(2):
-                fused, _ = app.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
+                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
                 self.assertEqual([t.get("speaker_name") for t in fused], ["Bob", None, "Bob", "Bob"])
         self.assertEqual(len(calls), 1)
         self.assertEqual([a["id"] for a in calls[0]["source_b_fixed_anchors"]], [0, 1, 2, 3])
@@ -202,7 +209,7 @@ class SpeakerNameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "meeting.mkv"; source.write_bytes(b"input")
-            args = app.build_parser().parse_args(["--transcription-model", app.COMBINED_MODE, "--output-dir", str(root / "data"),
+            args = app.build_parser().parse_args(["--transcription-model", core.COMBINED_MODE, "--output-dir", str(root / "data"),
                                                   "--report-tabs", "1"])
             args.cache_dir = root / "cache"
             turns = [self.turn(0, 1, "I'm Alice."), self.turn(2, 2, "I'm Bob.")]
@@ -213,16 +220,16 @@ class SpeakerNameTests(unittest.TestCase):
                         "unassigned_text": "", "speaker_names": [
                             self.claim("A", "Alice", (0, "I'm Alice.")),
                             self.claim("B", "Bob", (1, "I'm Bob."))]}
-            with patch.object(app, "extract_audio"), patch.object(app, "local_recognition", return_value=local), \
-                    patch.object(app, "transcribe_gpt", return_value=chunks), \
-                    patch.object(app, "api_request", return_value=json.dumps(response)) as fusion, \
-                    patch.object(app, "summarize", side_effect=summary_answers("Alice and Bob discussed the plan.")) as summary:
-                app.process_file(source, args, "key")
-                log, summary_path = app.output_paths(source, args.output_dir)
+            with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
+                    patch.object(recognition, "transcribe_gpt", return_value=chunks), \
+                    patch.object(openai_api, "api_request", return_value=json.dumps(response)) as fusion, \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Alice and Bob discussed the plan.")) as summary:
+                recording_pipeline.process_file(source, args, "key")
+                log, summary_path = recording_pipeline.output_paths(source, args.output_dir)
                 self.assertIn("] Alice\n", log.read_text())
                 self.assertIn("] Bob\n", summary.call_args.args[0])
                 self.assertIn("Alice and Bob", summary_path.read_text())
-                app.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, "key")
                 fusion.assert_called_once(); summary.assert_called_once()
             schema = fusion.call_args.kwargs["schema"]
             self.assertIn("speaker_names", schema["required"])

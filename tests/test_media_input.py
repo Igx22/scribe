@@ -6,7 +6,14 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+import core
+import media_input
+import openai_api
+import os
+import recording_pipeline
+import report_html
 import scribe as app
+import subprocess
 
 
 ID = "FLoC0dhY4u4"
@@ -30,8 +37,8 @@ class MediaCLITests(unittest.TestCase):
                       ["--youtube", URL, "-f", "input.mp4"], ["--youtube", URL, "--input-dir", "."],
                       ["--youtube", URL, "--monitor-dir"], ["--cookies", "cookies.txt"],
                       ["--youtube", URL, "--cookies", "a", "--cookies-from-browser", "brave"]):
-            with self.subTest(flags=flags), patch.object(app, "load_env"), \
-                    patch.object(app, "process_youtube") as download, patch.object(app, "process_files") as process:
+            with self.subTest(flags=flags), patch.object(core, "load_env"), \
+                    patch.object(recording_pipeline, "process_youtube") as download, patch.object(recording_pipeline, "process_files") as process:
                 with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                     app.main(flags)
                 download.assert_not_called()
@@ -39,7 +46,7 @@ class MediaCLITests(unittest.TestCase):
 
     def test_download_source_title_and_link_are_escaped(self):
         transcript = "DETAILED TRANSCRIPT\n\n[00:00] SPEAKER A: Test."
-        rendered = app.summary_html(Path("video.webm"), {1: "Summary"}, transcript=transcript,
+        rendered = report_html.summary_html(Path("video.webm"), {1: "Summary"}, transcript=transcript,
                                     youtube={"id": ID, "title": 'A <video> & "title"'})
         self.assertIn(f'href="{URL}"', rendered)
         self.assertIn("A &lt;video&gt; &amp; &quot;title&quot;", rendered)
@@ -50,7 +57,7 @@ class DownloadTests(unittest.TestCase):
     def setUp(self):
         from types import SimpleNamespace
         self.args = SimpleNamespace(cookies=None, cookies_from_browser=None)
-        self.media = app.media_input
+        self.media = media_input
         self.say = Mock()
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -62,7 +69,7 @@ class DownloadTests(unittest.TestCase):
 
     def obtain(self, video_id=ID):
         return self.media.obtain_youtube(video_id, self.output, self.state, self.args, say=self.say,
-                                         read_json=app.read_json, save_json=app.save_json, digest_file=app.digest_file)
+                                         read_json=core.read_json, save_json=core.save_json, digest_file=core.digest_file)
 
     def downloaded(self, url, stage, say, **credentials):
         source = stage / "video.webm"
@@ -96,7 +103,7 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual(metadata["streams"], [{"vcodec": "av1"}, {"acodec": "opus"}])
             self.assertEqual(metadata["url"], URL)
             self.assertEqual(metadata["publication_date"], "2026-11-20")
-            self.assertEqual(app.read_json(self.state / f"{ID.encode().hex()}.json")["publication_date"],
+            self.assertEqual(core.read_json(self.state / f"{ID.encode().hex()}.json")["publication_date"],
                              "2026-11-20")
             self.assertEqual(download.call_args.kwargs, {"cookie_file": None, "browser": None})
             renamed = source.with_name(f"New title [{ID}].webm")
@@ -178,15 +185,15 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual(source.suffix, ".webm")
             self.assertEqual(args.output_dir, self.output)
             self.assertEqual(args.youtube_metadata["id"], ID)
-            for path in app.output_paths(source, self.output):
+            for path in recording_pipeline.output_paths(source, self.output):
                 path.write_text("finished")
 
         flags = ["--output-dir", str(self.output), "--transcription-model", "gpt-transcribe-online"]
-        with patch.object(app, "load_env"), patch.dict(app.os.environ, {}), \
+        with patch.object(core, "load_env"), patch.dict(os.environ, {}), \
                 patch.object(self.media, "verify_video", side_effect=self.playable), \
                 patch.object(self.media, "download_attempt", side_effect=self.downloaded) as download, \
-                patch.object(app, "process_file", side_effect=publish) as process, \
-                patch.object(app.subprocess, "run") as open_report:
+                patch.object(recording_pipeline, "process_file", side_effect=publish) as process, \
+                patch.object(subprocess, "run") as open_report:
             self.assertEqual(app.main(["--youtube", URL + "&list=PL123", *flags]), 0)
             self.assertEqual(app.main(["--youtube", f"https://youtu.be/{ID}", "--cookies", "missing", *flags]), 0)
         download.assert_called_once()
@@ -237,15 +244,15 @@ class DownloadTests(unittest.TestCase):
         args.cache_dir = self.root / "cache"
         args.youtube_metadata = {"id": ID, "title": "Title from YouTube", "publication_date": "2026-11-20"}
         seed_final(source, args, "[00:00–00:02] A\nThe final words are still here.")
-        with patch.object(app, "extract_report_metadata") as header, \
-                patch.object(app, "api_request") as api, \
+        with patch.object(report_html, "extract_report_metadata") as header, \
+                patch.object(openai_api, "api_request") as api, \
                 patch.object(self.media, "fetch_youtube_comments", return_value=("empty", [])):
-            app.process_file(source, args, "example-key")
+            recording_pipeline.process_file(source, args, "example-key")
             del args.youtube_metadata["title"]
-            app.process_file(source, args, "example-key")
+            recording_pipeline.process_file(source, args, "example-key")
         header.assert_not_called()
         api.assert_not_called()
-        path = app.output_paths(source, self.output)[1]
+        path = recording_pipeline.output_paths(source, self.output)[1]
         backup, = args.cache_dir.glob("*/outputs/*/previous-*.summary.html")
         report = backup.read_text()
         self.assertIn("The final words are still here.", report)
@@ -260,8 +267,8 @@ class DownloadTests(unittest.TestCase):
         source = self.output / f"Old clip [{ID}].webm"
         source.write_bytes(b"verified media")
         manifest = self.state / f"{ID.encode().hex()}.json"
-        metadata = {"id": ID, "sha256": app.digest_file(source), "filename": source.name, "media_path": str(source)}
-        app.save_json(manifest, metadata)
+        metadata = {"id": ID, "sha256": core.digest_file(source), "filename": source.name, "media_path": str(source)}
+        core.save_json(manifest, metadata)
         self.args.cookies = self.root / "missing.cookies"
         with patch.object(self.media, "download_attempt") as download, patch("yt_dlp.YoutubeDL") as extractor:
             self.assertEqual(self.obtain(), (source, metadata))
@@ -275,14 +282,14 @@ class DownloadTests(unittest.TestCase):
         self.assertNotIn("cookiefile", extractor.call_args.args[0])
         self.assertFalse(extractor.call_args.args[0].get("getcomments", False))
         download.assert_not_called()
-        self.assertEqual(app.read_json(manifest)["publication_date"], "2026-11-20")
+        self.assertEqual(core.read_json(manifest)["publication_date"], "2026-11-20")
 
     def test_failed_date_lookup_leaves_verified_media_available(self):
         source = self.output / f"{ID}.webm"
         source.write_bytes(b"verified media")
         manifest = self.state / f"{ID.encode().hex()}.json"
-        metadata = {"id": ID, "sha256": app.digest_file(source), "filename": source.name, "media_path": str(source)}
-        app.save_json(manifest, metadata)
+        metadata = {"id": ID, "sha256": core.digest_file(source), "filename": source.name, "media_path": str(source)}
+        core.save_json(manifest, metadata)
         self.args.summary_only = True
         with patch.object(self.media, "download_attempt") as download, patch("yt_dlp.YoutubeDL") as extractor:
             extract = extractor.return_value.__enter__.return_value.extract_info
@@ -294,7 +301,7 @@ class DownloadTests(unittest.TestCase):
                     extract.side_effect = None
                     extract.return_value = result
                 self.assertEqual(self.obtain(), (source, metadata))
-        self.assertEqual(app.read_json(manifest), metadata)
+        self.assertEqual(core.read_json(manifest), metadata)
         download.assert_not_called()
 
     def test_terminal_cache_miss_does_not_download_for_summary_only(self):
@@ -360,11 +367,11 @@ class FFmpegSetupTests(unittest.TestCase):
             binary = root / "ffmpeg"
             binary.write_text('#!/bin/sh\nprintf "ffmpeg version 7.1\\n"\n')
             binary.chmod(0o755)
-            with patch.object(app.media_input.sys, "prefix", str(prefix)), patch.dict(os.environ, {"PATH": str(root)}, clear=True):
-                self.assertTrue(app.media_input.prepare_ffmpeg())
-                self.assertEqual(app.media_input.system_ffmpeg(), str(binary))
+            with patch.object(media_input.sys, "prefix", str(prefix)), patch.dict(os.environ, {"PATH": str(root)}, clear=True):
+                self.assertTrue(media_input.prepare_ffmpeg())
+                self.assertEqual(media_input.system_ffmpeg(), str(binary))
                 with patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}, clear=True):
-                    self.assertEqual(app.media_input.system_ffmpeg(), str(binary))
+                    self.assertEqual(media_input.system_ffmpeg(), str(binary))
 
     def test_older_system_ffmpeg_is_ineligible_and_bundle_is_used(self):
         import os
@@ -373,9 +380,9 @@ class FFmpegSetupTests(unittest.TestCase):
             binary = root / "ffmpeg"
             binary.write_text('#!/bin/sh\nprintf "ffmpeg version 5.1\\n"\n')
             binary.chmod(0o755)
-            with patch.object(app.media_input.sys, "prefix", str(root)), patch.dict(os.environ, {"PATH": str(root)}, clear=True), \
-                    patch.object(app.media_input, "bundled_ffmpeg", return_value="/bundle/ffmpeg"):
-                self.assertIsNone(app.media_input.system_ffmpeg())
-                self.assertTrue(app.media_input.prepare_ffmpeg())
+            with patch.object(media_input.sys, "prefix", str(root)), patch.dict(os.environ, {"PATH": str(root)}, clear=True), \
+                    patch.object(media_input, "bundled_ffmpeg", return_value="/bundle/ffmpeg"):
+                self.assertIsNone(media_input.system_ffmpeg())
+                self.assertTrue(media_input.prepare_ffmpeg())
                 self.assertFalse((root / ".scribe-ffmpeg").exists())
-                self.assertEqual(app.media_input.ffmpeg_executable(), "/bundle/ffmpeg")
+                self.assertEqual(media_input.ffmpeg_executable(), "/bundle/ffmpeg")

@@ -8,7 +8,16 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import core
+import media_input
+import openai_api
+import recognition
+import recording_pipeline
+import report_html
 import scribe as app
+import subprocess
+import summarization
+import youtube_comments
 from tests import runtime_paths, seed_final, summary_answers
 
 
@@ -26,9 +35,9 @@ class ExtractionTests(unittest.TestCase):
         with patch("yt_dlp.YoutubeDL") as client:
             downloader = client.return_value.__enter__.return_value
             downloader.extract_info.return_value = {"id": VIDEO, "comments": entries, "comment_count": 3}
-            status, comments = app.media_input.fetch_youtube_comments(
+            status, comments = media_input.fetch_youtube_comments(
                 VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
-        downloader.extract_info.assert_called_once_with(app.media_input.watch_url(VIDEO), download=False)
+        downloader.extract_info.assert_called_once_with(media_input.watch_url(VIDEO), download=False)
         self.assertTrue(client.call_args.args[0]["getcomments"])
         self.assertEqual(client.call_args.args[0]["extractor_args"]["youtube"]["comment_sort"], ["new"])
         self.assertEqual(status, "complete")
@@ -39,9 +48,9 @@ class ExtractionTests(unittest.TestCase):
         with patch("yt_dlp.YoutubeDL") as client:
             downloader = client.return_value.__enter__.return_value
             downloader.extract_info.return_value = {"id": VIDEO, "comments": entries, "comment_count": len(entries)}
-            status, comments = app.media_input.fetch_youtube_comments(
+            status, comments = media_input.fetch_youtube_comments(
                 VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock(), top=True)
-        downloader.extract_info.assert_called_once_with(app.media_input.watch_url(VIDEO), download=False)
+        downloader.extract_info.assert_called_once_with(media_input.watch_url(VIDEO), download=False)
         options = client.call_args.args[0]["extractor_args"]["youtube"]
         self.assertEqual(options["comment_sort"], ["top"])
         self.assertEqual(options["max_comments"], ["100", "100", "0", "0"])
@@ -61,7 +70,7 @@ class ExtractionTests(unittest.TestCase):
                         client.call_args.args[0]["logger"].warning("[youtube] Youtube said: Comments are turned off.")
                     return {"id": VIDEO, **fields}
                 client.return_value.__enter__.return_value.extract_info.side_effect = info
-                status, _ = app.media_input.fetch_youtube_comments(
+                status, _ = media_input.fetch_youtube_comments(
                     VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
                 self.assertEqual(status, expected)
 
@@ -69,13 +78,13 @@ class ExtractionTests(unittest.TestCase):
         with patch("yt_dlp.YoutubeDL") as client:
             client.return_value.__enter__.return_value.extract_info.return_value = {
                 "id": VIDEO, "comments": [], "comment_count": 0}
-            result = app.media_input.fetch_youtube_comments(
+            result = media_input.fetch_youtube_comments(
                 VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
         self.assertEqual(result, ("unavailable", []))
 
     def test_missing_author_preserves_original_body(self):
         entry = {"id": "one", "parent": "root", "text": "Body"}
-        rows, invalid = app.media_input.normalize_youtube_comments([entry])
+        rows, invalid = media_input.normalize_youtube_comments([entry])
         self.assertEqual(rows, [{**entry, "author": ""}])
         self.assertFalse(invalid)
 
@@ -91,7 +100,7 @@ class ExtractionTests(unittest.TestCase):
                 return {"id": VIDEO, "comments": [row("one")], "comment_count": 1}
 
             downloader.extract_info.side_effect = extract
-            result = app.media_input.fetch_youtube_comments(
+            result = media_input.fetch_youtube_comments(
                 VIDEO, SimpleNamespace(cookies=None, cookies_from_browser="brave:Profile 1"), Mock())
         self.assertEqual(result, ("complete", [row("one")]))
         anonymous, authenticated = [call.args[0] for call in client.call_args_list]
@@ -106,8 +115,8 @@ class SnapshotTests(unittest.TestCase):
             pointer = cache / f"youtube.comments.{VIDEO.encode().hex()}.selected.json"
             pointer.mkdir()
             args = SimpleNamespace(force=False, summary_only=True)
-            with patch.object(app.media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])):
-                snapshot = app.youtube_comments_snapshot(cache, VIDEO, args)
+            with patch.object(media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])):
+                snapshot = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)
             self.assertEqual(snapshot["comments"], [row("one")])
             self.assertTrue(pointer.is_dir())
 
@@ -115,23 +124,23 @@ class SnapshotTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
             args = SimpleNamespace(force=False, summary_only=False)
-            with patch.object(app.media_input, "fetch_youtube_comments",
+            with patch.object(media_input, "fetch_youtube_comments",
                               side_effect=[("complete", [row("one")]), ("complete", [row("other")]),
                                            ("partial", [row("incomplete")]), ("empty", [])]) as fetch:
-                first = app.youtube_comments_snapshot(cache, VIDEO, args)
-                other = app.youtube_comments_snapshot(cache, OTHER, args)
+                first = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)
+                other = youtube_comments.youtube_comments_snapshot(cache, OTHER, args)
                 args.summary_only = args.force = True
-                self.assertEqual(first, app.youtube_comments_snapshot(cache, VIDEO, args))
+                self.assertEqual(first, youtube_comments.youtube_comments_snapshot(cache, VIDEO, args))
                 args.summary_only = False
-                stale = app.youtube_comments_snapshot(cache, VIDEO, args)
+                stale = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)
                 self.assertEqual(stale["comments"], first["comments"])
                 self.assertTrue(stale["refresh_failed"])
                 args.force = False
-                self.assertEqual(other, app.youtube_comments_snapshot(cache, OTHER, args))
+                self.assertEqual(other, youtube_comments.youtube_comments_snapshot(cache, OTHER, args))
                 path = next(cache.glob(f"youtube.comments.{VIDEO.encode().hex()}.selected.json"))
                 pointer = json.loads(path.read_text())
                 (cache / pointer["file"]).write_text("{}")
-                self.assertEqual(app.youtube_comments_snapshot(cache, VIDEO, args)["status"], "empty")
+                self.assertEqual(youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)["status"], "empty")
             self.assertEqual(fetch.call_count, 4)
 
     def test_ranked_snapshot_is_independent_and_cannot_replace_full_discussion(self):
@@ -140,15 +149,15 @@ class SnapshotTests(unittest.TestCase):
             args = SimpleNamespace(force=False, summary_only=True)
             full_rows = [row("new"), row("reply", "new"), row("popular")]
             top_rows = [row("popular"), row("new")]
-            with patch.object(app.media_input, "fetch_youtube_comments",
+            with patch.object(media_input, "fetch_youtube_comments",
                               side_effect=[("complete", full_rows), ("complete", top_rows)]) as fetch:
-                full = app.youtube_comments_snapshot(cache, VIDEO, args)
-                top = app.youtube_comments_snapshot(cache, VIDEO, args, top=True)
+                full = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)
+                top = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args, top=True)
                 self.assertEqual(full["comments"], full_rows)
                 self.assertEqual(top["comments"], top_rows)
-                self.assertEqual(app.youtube_comments_snapshot(cache, VIDEO, args), full)
-                self.assertEqual(app.youtube_comments_snapshot(cache, VIDEO, args, top=True), top)
-                self.assertFalse(app.valid_comment_snapshot(full, VIDEO, top=True))
+                self.assertEqual(youtube_comments.youtube_comments_snapshot(cache, VIDEO, args), full)
+                self.assertEqual(youtube_comments.youtube_comments_snapshot(cache, VIDEO, args, top=True), top)
+                self.assertFalse(youtube_comments.valid_comment_snapshot(full, VIDEO, top=True))
             self.assertEqual([call.kwargs["top"] for call in fetch.call_args_list], [False, True])
 
 
@@ -158,7 +167,7 @@ class CommentRenderingTests(unittest.TestCase):
                 row("c", "b", "Same reply"), row("orphan", "missing", "Last reply")]
         discussion = {"comments": rows, "status": "partial", "top_level": 1, "replies": 3,
                       "captured_at": "2026-11-21T07:13:00+00:00"}
-        report = app.summary_html(Path("video.webm"), {1: "Video brief", 5: "Video expanded"},
+        report = report_html.summary_html(Path("video.webm"), {1: "Video brief", 5: "Video expanded"},
                                   transcript="Final words", youtube={"id": VIDEO}, discussion=discussion,
                                   comment_digests={1: [{"title": "", "text": "Brief discussion"}],
                                                    5: [{"title": "Theme", "text": "Expanded <discussion>"}]},
@@ -202,7 +211,7 @@ class CommentRenderingTests(unittest.TestCase):
             self.assertEqual(html_tag, record["id"])
 
     def test_youtube_transcript_only_has_full_comments_and_no_ai_levels(self):
-        report = app.summary_html(Path("video.webm"), {}, transcript="Final words", youtube={"id": VIDEO})
+        report = report_html.summary_html(Path("video.webm"), {}, transcript="Final words", youtube={"id": VIDEO})
         self.assertIn('id="comments-choice-description">Full comments</span>', report)
         self.assertIn('id="panel-full-comments"', report)
         self.assertNotIn('id="tab-comments-1"', report)
@@ -214,7 +223,7 @@ class CommentRenderingTests(unittest.TestCase):
         ranked = [row("z", text="A <tag> & line\n" + "🙂 " * 500), row("a", text="Second")]
         top = {"comments": ranked, "status": "complete", "top_level": 2, "replies": 0,
                "captured_at": "2026-11-21T07:13:00+00:00"}
-        report = app.summary_html(
+        report = report_html.summary_html(
             Path("video.webm"), {1: "Video brief"}, transcript="Final words", youtube={"id": VIDEO},
             top_comments=top, comment_filter_models=["GPT-6 Luna Fast · no reasoning"],
             comment_summary_models=["GPT-6 Luna · medium reasoning"])
@@ -257,9 +266,9 @@ class CommentDigestTests(unittest.TestCase):
     def test_detail_language_and_source_identity_drive_comment_cache(self):
         snapshot = {"video_id": VIDEO, "comments": [row("a"), row("b", "a")], "status": "complete"}
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                app, "api_request", side_effect=lambda *_, schema, **kw: self.answer("a", schema=schema)) as api:
+                openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("a", schema=schema)) as api:
             cache = Path(tmp)
-            first = app.youtube_comment_digests(cache, snapshot, "Russian", [1, 3, 5, 10], "key", "model", "medium")
+            first = youtube_comments.youtube_comment_digests(cache, snapshot, "Russian", [1, 3, 5, 10], "key", "model", "medium")
             args = api.call_args.args
             self.assertIn("Russian", args[3])
             self.assertEqual(set(first), {1, 3, 5, 10})
@@ -268,11 +277,11 @@ class CommentDigestTests(unittest.TestCase):
                              ["level_1", "level_3", "level_5", "level_10", "comment_values"])
             self.assertEqual([r["id"] for r in json.loads(args[4])["comments"]], ["a", "b"])
             snapshot["captured_at"] = "new time"
-            self.assertEqual(first, app.youtube_comment_digests(cache, snapshot, "Russian", [10, 5, 3, 1], "key", "model", "medium"))
+            self.assertEqual(first, youtube_comments.youtube_comment_digests(cache, snapshot, "Russian", [10, 5, 3, 1], "key", "model", "medium"))
             self.assertEqual(api.call_count, 1)
-            app.youtube_comment_digests(cache, snapshot, "Russian", [5], "key", "model", "medium")
+            youtube_comments.youtube_comment_digests(cache, snapshot, "Russian", [5], "key", "model", "medium")
             snapshot["comments"][1]["text"] += " changed"
-            app.youtube_comment_digests(cache, snapshot, "Russian", [10, 5, 3, 1], "key", "model", "medium")
+            youtube_comments.youtube_comment_digests(cache, snapshot, "Russian", [10, 5, 3, 1], "key", "model", "medium")
             self.assertEqual(api.call_count, 3)
 
     def test_oversized_reply_is_covered_and_successful_notes_resume(self):
@@ -288,40 +297,40 @@ class CommentDigestTests(unittest.TestCase):
                 return self.answer(payload["comments"][-1]["id"], schema=_kwargs["schema"])
             return self.answer(payload["notes"][-1]["comment_ids"][0], schema=_kwargs["schema"])
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "COMMENT_INPUT_BYTES", 1200), \
-                patch.object(app, "comment_request_limit", return_value=3400), \
-                patch.object(app, "api_request", side_effect=request):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_INPUT_BYTES", 1200), \
+                patch.object(youtube_comments, "comment_request_limit", return_value=3400), \
+                patch.object(openai_api, "api_request", side_effect=request):
             cache = Path(tmp)
-            app.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
+            youtube_comments.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
             self.assertGreater(len(inputs), 2)
             self.assertEqual("".join(r["text"] for p in inputs for r in p["comments"] if r["id"] == "b"), text)
             self.assertTrue(any(p.get("parent_context") for p in inputs))
             count = len(inputs)
-            app.youtube_comment_digests(cache, snapshot, "English", [5], "key", "model", "medium")
+            youtube_comments.youtube_comment_digests(cache, snapshot, "English", [5], "key", "model", "medium")
             self.assertEqual(len(inputs), count)
 
     def test_fabricated_ids_do_not_enter_cache(self):
         snapshot = {"video_id": VIDEO, "comments": [row("a")]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", side_effect=lambda *_, schema, **kw: self.answer("invented", schema=schema)):
-            with self.assertRaisesRegex(app.AppError, "support"):
-                app.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("invented", schema=schema)):
+            with self.assertRaisesRegex(core.AppError, "support"):
+                youtube_comments.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium")
             self.assertFalse(list(Path(tmp).glob("*.json")))
 
     def test_request_local_support_ids_round_trip_to_youtube_ids(self):
         parent = "A-comment-id-that-is-too-long-to-repeat"
         reply = "B-comment-id-that-is-too-long-to-repeat"
         snapshot = {"video_id": VIDEO, "comments": [row(parent), row(reply, parent, "A specific reply.")]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request",
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 side_effect=lambda *_, schema, **kw: self.answer("c2", schema=schema)) as api:
             cache = Path(tmp)
-            args = (cache, snapshot, "English", [1], "key", app.COMMENT_SUMMARY_MODEL, "medium")
-            digest = app.youtube_comment_digests(*args)
+            args = (cache, snapshot, "English", [1], "key", youtube_comments.COMMENT_SUMMARY_MODEL, "medium")
+            digest = youtube_comments.youtube_comment_digests(*args)
             self.assertEqual(digest[1][0]["comment_ids"], [reply])
             request = json.loads(api.call_args.args[4])["comments"]
             self.assertEqual([r["id"] for r in request], ["c1", "c2"])
             self.assertEqual(request[1]["parent"], "c1")
             self.assertEqual(api.call_args.kwargs["schema"]["$defs"]["comment_id"]["enum"], ["c1", "c2"])
-            self.assertEqual(digest, app.youtube_comment_digests(*args))
+            self.assertEqual(digest, youtube_comments.youtube_comment_digests(*args))
             api.assert_called_once()
 
     def test_oversize_notes_split_preserves_batch_support_and_resumes_across_levels(self):
@@ -332,21 +341,21 @@ class CommentDigestTests(unittest.TestCase):
             payload = json.loads(raw)
             if "comments" in payload:
                 if "level_1" in _kwargs["schema"]["required"] or "level_5" in _kwargs["schema"]["required"]:
-                    raise app.ContextBudgetError("Context limit reached.")
+                    raise core.ContextBudgetError("Context limit reached.")
                 ids = [item["id"] for item in payload["comments"]]
                 seen.append(ids)
                 return self.answer(*ids, text="Oversized " + "x" * 300 if len(ids) > 1 else "A point")
             return self.answer(*(note["comment_ids"][0] for note in payload["notes"]), schema=_kwargs["schema"])
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "COMMENT_INPUT_BYTES", 1200), \
-                patch.object(app, "comment_request_limit", return_value=3400), \
-                patch.object(app, "api_request", side_effect=request):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_INPUT_BYTES", 1200), \
+                patch.object(youtube_comments, "comment_request_limit", return_value=3400), \
+                patch.object(openai_api, "api_request", side_effect=request):
             cache = Path(tmp)
-            first = app.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
+            first = youtube_comments.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
             self.assertEqual(first[1][0]["comment_ids"], ["0", "1", "2", "3", "4"])
             self.assertEqual(seen, [["0", "1"], ["0"], ["1"], ["2", "3"], ["2"], ["3"], ["4"]])
             calls = len(seen)
-            app.youtube_comment_digests(cache, snapshot, "English", [5], "key", "model", "medium")
+            youtube_comments.youtube_comment_digests(cache, snapshot, "English", [5], "key", "model", "medium")
             self.assertEqual(len(seen), calls)
 
     def test_empty_reduction_cannot_silently_erase_successful_reviewed_batches(self):
@@ -361,17 +370,17 @@ class CommentDigestTests(unittest.TestCase):
             seen.extend(row["id"] for row in payload["comments"])
             return self.answer(payload["comments"][0]["id"], text="Specific discussion " + "x" * 174)
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "COMMENT_INPUT_BYTES", 1200), \
-                patch.object(app, "comment_request_limit", return_value=3400), \
-                patch.object(app, "api_request", side_effect=answer):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_INPUT_BYTES", 1200), \
+                patch.object(youtube_comments, "comment_request_limit", return_value=3400), \
+                patch.object(openai_api, "api_request", side_effect=answer):
             cache = Path(tmp)
-            with self.assertRaisesRegex(app.AppError, "discarded all"):
-                app.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
+            with self.assertRaisesRegex(core.AppError, "discarded all"):
+                youtube_comments.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
             self.assertEqual(seen, [str(i) for i in range(14)])
             self.assertEqual(len(list(cache.glob("youtube.comment-notes.*.json"))), 14)
             self.assertFalse(list(cache.glob("youtube.comment-summary.*.json")))
-            with self.assertRaisesRegex(app.AppError, "discarded all"):
-                app.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
+            with self.assertRaisesRegex(core.AppError, "discarded all"):
+                youtube_comments.youtube_comment_digests(cache, snapshot, "English", [1], "key", "model", "medium")
             self.assertEqual(len(seen), 14)
 
     def test_five_thousand_comments_cover_all_input_before_one_combined_digest(self):
@@ -383,11 +392,11 @@ class CommentDigestTests(unittest.TestCase):
         snapshot = {"video_id": VIDEO, "comments": comments}
         seen = {}
         syntheses = []
-        model = app.COMMENT_SUMMARY_MODEL
+        model = youtube_comments.COMMENT_SUMMARY_MODEL
 
         def reply(_key, _model, _effort, prompt, raw, *, schema, max_output_tokens):
-            size = sum(len(part.encode("utf-8")) for part in (prompt, raw, app.reconciliation_json(schema)))
-            self.assertLessEqual(size, app.comment_request_limit(model, max_output_tokens))
+            size = sum(len(part.encode("utf-8")) for part in (prompt, raw, openai_api.compact_json(schema)))
+            self.assertLessEqual(size, youtube_comments.comment_request_limit(model, max_output_tokens))
             payload = json.loads(raw)
             if "comments" in payload:
                 self.assertEqual(schema["required"], ["themes"])
@@ -397,16 +406,16 @@ class CommentDigestTests(unittest.TestCase):
             syntheses.append(schema["required"])
             return self.answer(payload["notes"][0]["comment_ids"][0], schema=schema)
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", side_effect=reply) as api:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", side_effect=reply) as api:
             args = (Path(tmp), snapshot, "Russian", [1, 3, 5, 10], "key", model, "medium")
-            result = app.youtube_comment_digests(*args)
+            result = youtube_comments.youtube_comment_digests(*args)
             self.assertEqual({key: "".join(parts) for key, parts in seen.items()},
                              {item["id"]: item["text"] for item in comments})
             self.assertGreater(len(seen["4999"]), 1)
             self.assertEqual(syntheses, [["level_1", "level_3", "level_5", "level_10", "comment_values"]])
             self.assertEqual(set(result), {1, 3, 5, 10})
             calls = api.call_count
-            self.assertEqual(app.youtube_comment_digests(*args), result)
+            self.assertEqual(youtube_comments.youtube_comment_digests(*args), result)
             self.assertEqual(api.call_count, calls)
 
     def test_all_digest_levels_share_values_and_sort_themes_and_sources(self):
@@ -419,13 +428,13 @@ class CommentDigestTests(unittest.TestCase):
             {"comment_id": "c2", "value": 90},
         ]}
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                app, "api_request", return_value=json.dumps(answer)) as api:
-            args = (Path(tmp), snapshot, "English", [1, 10], "key", app.COMMENT_SUMMARY_MODEL, "medium")
-            result = app.youtube_comment_digests(*args)
+                openai_api, "api_request", return_value=json.dumps(answer)) as api:
+            args = (Path(tmp), snapshot, "English", [1, 10], "key", youtube_comments.COMMENT_SUMMARY_MODEL, "medium")
+            result = youtube_comments.youtube_comment_digests(*args)
             for themes in result.values():
                 self.assertEqual([theme["title"] for theme in themes], ["Higher", "Lower"])
                 self.assertEqual(themes[0]["comment_ids"], [identifiers[1], identifiers[2], identifiers[0]])
-            self.assertEqual(result, app.youtube_comment_digests(*args))
+            self.assertEqual(result, youtube_comments.youtube_comment_digests(*args))
             api.assert_called_once()
 
     def test_missing_scores_retry_without_repeating_summary_and_resume_from_cache(self):
@@ -436,29 +445,29 @@ class CommentDigestTests(unittest.TestCase):
                                     {"comment_id": "b", "value": 101}, {"comment_id": "unknown", "value": 99}]
         retry = {"comment_values": [{"comment_id": "c", "value": 95}]}
         recovery = {"comment_values": [{"comment_id": "b", "value": 60}]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", side_effect=[
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", side_effect=[
                 json.dumps(result), json.dumps(retry), json.dumps(recovery)]) as api:
             args = (Path(tmp), snapshot, "English", [1, 5], "key", "model", "medium")
             unranked = set()
-            first = app.youtube_comment_digests(*args, unranked_levels=unranked)
+            first = youtube_comments.youtube_comment_digests(*args, unranked_levels=unranked)
             self.assertEqual(first[1][0]["comment_ids"], ["a", "b", "c"])
             self.assertEqual(unranked, {1})
             self.assertEqual([r["id"] for r in json.loads(api.call_args.args[4])["comments"]], ["b", "c"])
             unranked.clear()
-            second = app.youtube_comment_digests(*args, unranked_levels=unranked)
+            second = youtube_comments.youtube_comment_digests(*args, unranked_levels=unranked)
             self.assertEqual(second[1][0]["comment_ids"], ["c", "a", "b"])
             self.assertEqual([r["id"] for r in json.loads(api.call_args.args[4])["comments"]], ["b"])
             self.assertEqual(unranked, set())
-            self.assertEqual(app.youtube_comment_digests(*args), second)
+            self.assertEqual(youtube_comments.youtube_comment_digests(*args), second)
             self.assertEqual(api.call_count, 3)
 
     def test_score_request_failure_preserves_valid_summary_and_model_order(self):
         snapshot = {"video_id": VIDEO, "comments": [row("a")]}
         response = self.answer("a", schema={"required": ["level_1"]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                app, "api_request", side_effect=[response, app.AppError("Score request failed.")]) as api:
+                openai_api, "api_request", side_effect=[response, core.AppError("Score request failed.")]) as api:
             unranked = set()
-            result = app.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium",
+            result = youtube_comments.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium",
                                                  unranked_levels=unranked)
             self.assertEqual(result[1][0]["text"], "Supported viewpoint.")
             self.assertEqual(unranked, {1})
@@ -467,9 +476,9 @@ class CommentDigestTests(unittest.TestCase):
     def test_combined_schema_declares_the_id_enum_only_once(self):
         snapshot = {"video_id": VIDEO, "comments": [row(str(i)) for i in range(838)]}
         with tempfile.TemporaryDirectory() as tmp, patch.object(
-                app, "api_request", side_effect=lambda *_, schema, **kw: self.answer("0", schema=schema)) as api:
-            app.youtube_comment_digests(Path(tmp), snapshot, "English", [1, 3, 5, 10], "key",
-                                        app.COMMENT_SUMMARY_MODEL, "medium")
+                openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("0", schema=schema)) as api:
+            youtube_comments.youtube_comment_digests(Path(tmp), snapshot, "English", [1, 3, 5, 10], "key",
+                                        youtube_comments.COMMENT_SUMMARY_MODEL, "medium")
         api.assert_called_once()
         schema = api.call_args.kwargs["schema"]
         self.assertEqual(len(schema["$defs"]["comment_id"]["enum"]), 838)
@@ -481,8 +490,8 @@ class BestCommentsTests(unittest.TestCase):
         comments = [row("first", text="example " * 70), row("longest", text="example " * 90),
                     row("second", "first", "example " * 70), row("below-cutoff", text="example " * 70)]
         comments.extend(row(str(i), text="example " * 59 + "🙂 " * 100) for i in range(5))
-        self.assertEqual([item["id"] for item in app.best_comment_candidates(comments)], ["longest", "first", "second"])
-        self.assertEqual(app.best_comment_candidates(comments[4:]), [])
+        self.assertEqual([item["id"] for item in youtube_comments.best_comment_candidates(comments)], ["longest", "first", "second"])
+        self.assertEqual(youtube_comments.best_comment_candidates(comments[4:]), [])
 
     def test_experience_selection_uses_best_candidates_context_value_order_and_cache(self):
         phrase_a = "I have lived here for seven years."
@@ -498,12 +507,12 @@ class BestCommentsTests(unittest.TestCase):
             {"title": "Local account", "text": "The resident reports seven years of living here.",
              "comment_ids": ["a"], "experience_evidence": phrase_a, "value": 80},
         ]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", return_value=json.dumps(answer)) as api:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", return_value=json.dumps(answer)) as api:
             args = (Path(tmp), snapshot, "The video compares two observations.", "English", "key", "model", "medium")
-            result = app.youtube_best_comments(*args)
+            result = youtube_comments.youtube_best_comments(*args)
             self.assertEqual([item["author"] for item in result], ["@operator", "@resident"])
             self.assertEqual([item["comment_id"] for item in result], ["b", "a"])
-            self.assertEqual(result, app.youtube_best_comments(*args))
+            self.assertEqual(result, youtube_comments.youtube_best_comments(*args))
             api.assert_called_once()
             request = json.loads(api.call_args.args[4])
             self.assertIn("video compares", request["video_context"])
@@ -534,10 +543,10 @@ class BestCommentsTests(unittest.TestCase):
                                            "comment_ids": [identifier], "experience_evidence": quote,
                                            "value": scores[identifier]}]})
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "COMMENT_INPUT_BYTES", 1400), \
-                patch.object(app, "api_request", side_effect=reply) as api:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_INPUT_BYTES", 1400), \
+                patch.object(openai_api, "api_request", side_effect=reply) as api:
             snapshot = {"video_id": VIDEO, "comments": comments}
-            result = app.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
+            result = youtube_comments.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
         self.assertEqual(api.call_count, 3)
         self.assertEqual([entry["comment_id"] for entry in result], ["first", "middle", "last"])
 
@@ -552,8 +561,8 @@ class BestCommentsTests(unittest.TestCase):
         answer = {"themes": [{"title": "Dock safety", "text": source, "comment_ids": ["dock"],
                              "experience_evidence": "I worked at the dock", "value": 85}]}
         snapshot = {"video_id": VIDEO, "comments": [row("dock", text=source)]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", return_value=json.dumps(answer)) as api:
-            result = app.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", return_value=json.dumps(answer)) as api:
+            result = youtube_comments.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
         self.assertEqual(result[0]["text"], source)
         instructions = " ".join(api.call_args.args[3].lower().split())
         self.assertIn("sequence of events", instructions)
@@ -569,8 +578,8 @@ class BestCommentsTests(unittest.TestCase):
                               "experience_evidence": "MY TEAM WORKED ON DOCKS!", "value": 70},
                              {"title": "B", "text": "Unverified", "comment_ids": ["b"],
                               "experience_evidence": "My team worked on docks.", "value": 90}]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", return_value=json.dumps(answer)):
-            result = app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", return_value=json.dumps(answer)):
+            result = youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
                                                "Dock design", "English", "key", "model", "medium")
             self.assertEqual([(entry["comment_id"], entry["text"]) for entry in result], [("a", "Verified")])
 
@@ -582,14 +591,14 @@ class BestCommentsTests(unittest.TestCase):
             model_answer = {"themes": [{"title": "Reply", "text": "Experience claim.",
                                         "comment_ids": ["reply"], "experience_evidence": quote, "value": 80}]}
             with self.subTest(quote=quote), tempfile.TemporaryDirectory() as tmp, \
-                    patch.object(app, "api_request", return_value=json.dumps(model_answer)):
-                self.assertEqual(app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+                    patch.object(openai_api, "api_request", return_value=json.dumps(model_answer)):
+                self.assertEqual(youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
                                                           "context", "English", "key", "model", "medium"), [])
                 self.assertFalse(list(Path(tmp).glob("*.json")))
 
     def test_short_discussion_makes_no_requests(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request") as api:
-            result = app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": [row("short")]},
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request") as api:
+            result = youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": [row("short")]},
                                                "context", "English", "key", "model", "medium")
         self.assertEqual(result, [])
         api.assert_not_called()
@@ -606,9 +615,9 @@ class CommentFilterTests(unittest.TestCase):
             sent.extend(json.loads(raw)["comments"].values())
             return '{"1":true}'
 
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "COMMENT_FILTER_BATCH_BYTES", 120), \
-                patch.object(app, "api_request", side_effect=request) as api:
-            selected, stats = app.filter_youtube_comments(Path(tmp), snapshot, "Title", "key")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_FILTER_BATCH_BYTES", 120), \
+                patch.object(openai_api, "api_request", side_effect=request) as api:
+            selected, stats = youtube_comments.filter_youtube_comments(Path(tmp), snapshot, "Title", "key")
         self.assertEqual(api.call_count, 2)
         self.assertCountEqual([entry["text"] for entry in sent], [original[0]["text"], original[2]["text"]])
         self.assertEqual(selected, snapshot)
@@ -618,10 +627,10 @@ class CommentFilterTests(unittest.TestCase):
         original = [row("a", text="Parent question?"), row("b", "a", "Concrete reply."),
                     row("c", text="Generic praise")]
         snapshot = {"video_id": VIDEO, "comments": original}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request",
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 return_value='{"1":false,"2":true,"3":false}') as api:
             cache = Path(tmp)
-            selected, stats = app.filter_youtube_comments(cache, snapshot, "Title", "key")
+            selected, stats = youtube_comments.filter_youtube_comments(cache, snapshot, "Title", "key")
             self.assertEqual(stats, {"kept": 1, "unfiltered": 0})
             self.assertEqual(selected["comments"], [{**original[1], "parent_context": "Parent question?"}])
             self.assertEqual(snapshot["comments"], original)
@@ -629,19 +638,19 @@ class CommentFilterTests(unittest.TestCase):
             self.assertEqual(args[1:3], ("gpt-6-luna", "none"))
             self.assertEqual(kwargs["service_tier"], "priority")
             self.assertEqual(json.loads(args[4])["comments"]["2"]["parent_context"], "Parent question?")
-            self.assertEqual(app.filter_youtube_comments(cache, snapshot, "Title", "key"), (selected, stats))
+            self.assertEqual(youtube_comments.filter_youtube_comments(cache, snapshot, "Title", "key"), (selected, stats))
             api.assert_called_once()
 
     def test_incomplete_verdict_retains_batch_and_is_retried_instead_of_cached(self):
         snapshot = {"video_id": VIDEO, "comments": [row("a"), row("b")]}
-        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request",
+        with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 side_effect=['{"1":false}', '{"1":false,"2":true}']):
             cache = Path(tmp)
-            kept, stats = app.filter_youtube_comments(cache, snapshot, "Title", "key")
+            kept, stats = youtube_comments.filter_youtube_comments(cache, snapshot, "Title", "key")
             self.assertEqual(kept, snapshot)
             self.assertEqual(stats, {"kept": 2, "unfiltered": 2})
             self.assertFalse(list(cache.glob("*.json")))
-            kept, stats = app.filter_youtube_comments(cache, snapshot, "Title", "key")
+            kept, stats = youtube_comments.filter_youtube_comments(cache, snapshot, "Title", "key")
             self.assertEqual([row["id"] for row in kept["comments"]], ["b"])
             self.assertEqual(stats, {"kept": 1, "unfiltered": 0})
 
@@ -655,14 +664,14 @@ class CommentPipelineTests(unittest.TestCase):
             args = app.build_parser().parse_args(["--output-dir", str(root), "--transcribe-only"])
             args.cache_dir = root / "cache"
             args.youtube_metadata = {"id": VIDEO}
-            app.configure_mode(args)
+            recording_pipeline.configure_mode(args)
             seed_final(source, args, "Original speech words.")
-            with patch.object(app.media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])) as fetch, \
-                    patch.object(app, "api_request") as ai:
-                app.process_file(source, args, "key")
+            with patch.object(media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])) as fetch, \
+                    patch.object(openai_api, "api_request") as ai:
+                recording_pipeline.process_file(source, args, "key")
             fetch.assert_called_once()
             ai.assert_not_called()
-            self.assertFalse(app.output_paths(source, root)[1].exists())
+            self.assertFalse(recording_pipeline.output_paths(source, root)[1].exists())
             self.assertEqual(len(list(args.cache_dir.glob("*/youtube.comments.*.selected.json"))), 1)
 
     def test_url_regeneration_reuses_snapshot_recovers_combined_digests_and_preserves_edit(self):
@@ -673,14 +682,14 @@ class CommentPipelineTests(unittest.TestCase):
             args = app.build_parser().parse_args(["--output-dir", str(root)])
             args.cache_dir = root / "cache"
             seed_final(source, args, "Original speech words.")
-            log, report = app.output_paths(source, root)
+            log, report = recording_pipeline.output_paths(source, root)
             log.write_text("Hand-edited export.")
             report.write_text("Old report with a single detail.")
-            request = ["--youtube", app.media_input.watch_url(VIDEO), "--output-dir", str(root)]
+            request = ["--youtube", media_input.watch_url(VIDEO), "--output-dir", str(root)]
             calls = []
 
             def answer(_key, model, effort, prompt, raw, **kwargs):
-                responses = app.CURRENT_RESPONSES.get()
+                responses = openai_api.CURRENT_RESPONSES.get()
                 if kwargs.get("service_tier") == "priority":
                     self.assertEqual((model, effort), ("gpt-6-luna", "none"))
                     self.assertIn("Excluded reaction", raw)
@@ -692,7 +701,7 @@ class CommentPipelineTests(unittest.TestCase):
                 self.assertIn("Viewer evidence", raw)
                 self.assertNotIn("Excluded reaction", raw)
                 if len(calls) == 1:
-                    raise app.AppError("Temporary failure.")
+                    raise core.AppError("Temporary failure.")
                 responses.append({"status": "completed", "model": "gpt-6-luna-snapshot",
                                   "service_tier": "default", "reasoning": {"effort": effort}})
                 return json.dumps({
@@ -706,15 +715,15 @@ class CommentPipelineTests(unittest.TestCase):
                     return "complete", [row("top", text="Ranked original")]
                 return "complete", [row("one", text="Viewer evidence"), row("two", text="Excluded reaction")]
 
-            with runtime_paths(cache_dir=args.cache_dir), patch.object(app, "load_env"), \
-                    patch.object(app.media_input, "obtain_youtube", return_value=(source, {"id": VIDEO})), \
-                    patch.object(app.media_input, "fetch_youtube_comments",
+            with runtime_paths(cache_dir=args.cache_dir), patch.object(core, "load_env"), \
+                    patch.object(media_input, "obtain_youtube", return_value=(source, {"id": VIDEO})), \
+                    patch.object(media_input, "fetch_youtube_comments",
                                  side_effect=fetch_comments) as fetch, \
-                    patch.object(app, "summarize", side_effect=summary_answers(lambda detail: f"Video detail {detail}")) as video, \
-                    patch.object(app, "youtube_best_comments", side_effect=[app.AppError("Best digest failure."),
+                    patch.object(summarization, "summarize", side_effect=summary_answers(lambda detail: f"Video detail {detail}")) as video, \
+                    patch.object(youtube_comments, "youtube_best_comments", side_effect=[core.AppError("Best digest failure."),
                                  [{"author": "@Author", "title": "Experience", "text": "Relevant firsthand details."}]]), \
-                    patch.object(app, "extract_audio") as audio, patch.object(app, "api_request", side_effect=answer), \
-                    patch.object(app.subprocess, "run"):
+                    patch.object(recognition, "extract_audio") as audio, patch.object(openai_api, "api_request", side_effect=answer), \
+                    patch.object(subprocess, "run"):
                 self.assertEqual(app.main(request), 0)
                 fetch.assert_not_called()
                 regen = [*request, "--summary-only", "--report-tabs", "1", "5"]

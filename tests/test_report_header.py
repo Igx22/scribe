@@ -5,7 +5,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
 from tests import seed_final, summary_answers
 
 
@@ -28,18 +32,18 @@ class ReportHeaderTests(unittest.TestCase):
 
     def test_turn_labels_and_unassigned_speech_are_kept_separate(self):
         transcript = self.log() + "\nADDITIONAL SPEECH — EXACT TIME AND SPEAKER UNRESOLVED\nAudio chunk: 00:00–01:00\nExtra words.\n"
-        turns = app.report_turns(transcript)
-        self.assertEqual(app.report_roster(turns), ["Alice", "Bob"])
+        turns = report_html.report_turns(transcript)
+        self.assertEqual(report_html.report_roster(turns), ["Alice", "Bob"])
         self.assertEqual(turns[-1]["speaker"], "UNKNOWN SPEAKER")
         self.assertEqual(turns[-1]["text"], "Extra words.")
         self.assertNotIn("Extra words", turns[-2]["text"])
 
     def test_role_citations_keep_supplied_names_without_identifying_people_anew(self):
-        turns = app.report_turns(self.log())
-        result = app.validate_report_metadata(self.response(), turns, app.report_roster(turns))
+        turns = report_html.report_turns(self.log())
+        result = report_html.validate_report_metadata(self.response(), turns, report_html.report_roster(turns))
         self.assertEqual(result["roles"], [{"speaker": "Alice", "role": "product manager"},
                                           {"speaker": "Bob", "role": "platform engineer"}])
-        header = app.report_header(Path("different-name.mkv"), self.log(), {
+        header = report_html.report_header(Path("different-name.mkv"), self.log(), {
             "topic": result["topic"], "roles": {row["speaker"]: row["role"] for row in result["roles"]}})
         self.assertEqual(header["participants"], [{"name": "Alice", "role": "product manager"},
                                                  {"name": "Bob", "role": "platform engineer"}])
@@ -49,7 +53,7 @@ class ReportHeaderTests(unittest.TestCase):
 
     def test_unknown_wrong_voice_uncertain_and_invented_role_evidence_is_ignored(self):
         transcript = self.log() + "\n[00:10–00:13] Alice\n[speaker uncertain: I'm a director.]\n"
-        turns = app.report_turns(transcript)
+        turns = report_html.report_turns(transcript)
         response = self.response()
         base = response["participant_roles"][0]
         wrong = []
@@ -62,46 +66,46 @@ class ReportHeaderTests(unittest.TestCase):
             {**base, "evidence": [{"turn_id": 999, "quote": "I'm the product manager."}]},
             {**base, "evidence": [{"turn_id": True, "quote": "I'm a platform engineer."}]}])
         response["participant_roles"] = wrong
-        self.assertEqual(app.validate_report_metadata(response, turns, app.report_roster(turns))["roles"], [])
+        self.assertEqual(report_html.validate_report_metadata(response, turns, report_html.report_roster(turns))["roles"], [])
 
     def test_unsupported_topic_or_malformed_metadata_fails_instead_of_publishing(self):
         for result in (None, {}, {**self.response(), "topic": "An invented topic.", "topic_evidence": []},
                        {**self.response(), "topic": "Two\nlines."},
                        {**self.response(), "topic_evidence": [{"turn_id": 0, "quote": "Not in this log."}]}):
-            with self.subTest(result=result), self.assertRaises(app.AppError):
-                app.validate_report_metadata(result, app.report_turns(self.log()), ["Alice", "Bob"])
+            with self.subTest(result=result), self.assertRaises(core.AppError):
+                report_html.validate_report_metadata(result, report_html.report_turns(self.log()), ["Alice", "Bob"])
 
     def test_dates_are_never_taken_from_spoken_text_or_filesystem_timestamps(self):
         transcript = "DETAILED TRANSCRIPT\nDuration: 07:05\n\n[00:00–00:01] A\nDate: 2026-09-25\n"
-        header = app.report_header(Path("meeting.mkv"), transcript, {})
+        header = report_html.report_header(Path("meeting.mkv"), transcript, {})
         self.assertEqual(header["duration"], "7 min 5 sec")
         self.assertEqual(header["date"], "Not recorded")
         self.assertEqual(header["participants"], [{"name": "A", "role": ""}])
         self.assertEqual(header["topic"], "Not established")
         transcript = transcript.replace("Duration: 07:05", "Duration: 07:05\nDate: 2026-11-06 10:30")
-        header = app.report_header(Path("2026-09-25 16-55-39.mkv"), transcript, {})
+        header = report_html.report_header(Path("2026-09-25 16-55-39.mkv"), transcript, {})
         self.assertEqual(header["date"], "6 November 2026 · 10:30")
         self.assertIn("transcript", header["date_note"])
         for name in ("2026-02-30.mkv", "2026-09-25 24-01-00.mkv", "meeting.mkv"):
-            self.assertEqual(app.report_header(Path(name), "", {})["date"], "Not recorded")
+            self.assertEqual(report_html.report_header(Path(name), "", {})["date"], "Not recorded")
 
     def test_api_only_log_has_duration_but_does_not_invent_participants(self):
-        transcript = app.gpt_transcript_text(Path("meeting.mkv"), [
+        transcript = recording_pipeline.gpt_transcript_text(Path("meeting.mkv"), [
             {"start": 0, "end": 425, "text": "Alice was mentioned; she may not be present."}])
-        header = app.report_header(Path("meeting.mkv"), transcript, {})
+        header = report_html.report_header(Path("meeting.mkv"), transcript, {})
         self.assertEqual(header["duration"], "7 min 5 sec")
         self.assertEqual(header["participants"], [])
-        self.assertEqual(app.report_turns(transcript)[0]["speaker"], "UNKNOWN SPEAKER")
+        self.assertEqual(report_html.report_turns(transcript)[0]["speaker"], "UNKNOWN SPEAKER")
 
     def test_youtube_date_uses_only_the_publication_day(self):
         source = Path("Video from 2020-12-31.webm")
         log = "DETAILED TRANSCRIPT\nDate: 2026-01-01 10:30\n\n[00:00–00:01] A\nDate: 2026-01-02"
-        header = app.report_header(source, log, {}, youtube={"publication_date": "2026-11-20"})
+        header = report_html.report_header(source, log, {}, youtube={"publication_date": "2026-11-20"})
         self.assertEqual(header["date"], "20 November 2026")
         self.assertEqual(header["date_note"], "Published on YouTube")
         for invalid in (None, "2026-02-29", "2026-11-20T23:59:59-08:00", 20261120):
             with self.subTest(invalid=invalid):
-                header = app.report_header(source, log, {}, youtube={"publication_date": invalid})
+                header = report_html.report_header(source, log, {}, youtube={"publication_date": invalid})
                 self.assertEqual(header["date"], "Not recorded")
                 self.assertEqual(header["date_note"], "")
 
@@ -116,17 +120,17 @@ class ReportHeaderTests(unittest.TestCase):
             with self.subTest(filename=filename):
                 # The original Source file metadata takes precedence over a renamed input.
                 log = f'DETAILED TRANSCRIPT\nSource file: {filename}\nDuration: 01:34\n\n'
-                header = app.report_header(Path('renamed.mkv'), log, {})
+                header = report_html.report_header(Path('renamed.mkv'), log, {})
                 self.assertEqual(header['date'], expected)
                 self.assertEqual(header['date_note'], 'Date from recording filename')
-                self.assertEqual(app.report_header(Path(filename), '', {})['date'], expected)
+                self.assertEqual(report_html.report_header(Path(filename), '', {})['date'], expected)
 
     def test_filename_dates_reject_invalid_partial_and_ambiguous_timestamps(self):
         for name in ['meeting 2026-02-30 review.mkv', '2026-11-07 24-01-00 (demo).mkv',
                      '2026-11-07 14-37-99 (demo).mkv', '2026-11-07 14-3 demo.mkv',
                      '12026-11-07 demo.mkv', 'meeting 2026-11-07 to 2026-11-08.mkv']:
             with self.subTest(name=name):
-                self.assertEqual(app.report_header(Path(name), '', {})['date'], 'Not recorded')
+                self.assertEqual(report_html.report_header(Path(name), '', {})['date'], 'Not recorded')
 
     def test_cached_metadata_is_revalidated_and_force_bypasses_it(self):
         calls = []
@@ -136,17 +140,17 @@ class ReportHeaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
             for _ in range(2):
-                result = app.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
+                result = report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
                 self.assertEqual(result["roles"], {"Alice": "product manager", "Bob": "platform engineer"})
             self.assertEqual(len(calls), 1)
-            app.extract_report_metadata(self.log(), "key", "model", "medium", cache, force=True, call=call)
+            report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, force=True, call=call)
             self.assertEqual(len(calls), 2)
             path = next(cache.glob("summary.header.*.json"))
             saved = json.loads(path.read_text()); saved["payload"]["result"]["topic_evidence"] = []
-            saved["payload_sha256"] = app.json_identity(saved["payload"])
-            app.save_json(path, saved)
-            with self.assertRaisesRegex(app.AppError, "unsupported evidence"):
-                app.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
+            saved["payload_sha256"] = core.json_identity(saved["payload"])
+            core.save_json(path, saved)
+            with self.assertRaisesRegex(core.AppError, "unsupported evidence"):
+                report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
 
     def test_long_log_covers_final_turns_and_conflicting_roles_remain_absent(self):
         transcript = ("[00:00–00:01] Alice\nI'm a product manager. We discussed deployment. " + "word " * 14000 +
@@ -154,7 +158,7 @@ class ReportHeaderTests(unittest.TestCase):
         payloads = []
         def call(key, model, effort, prompt, text, **kwargs):
             payload = json.loads(text); payloads.append(payload)
-            if prompt == app.REPORT_TOPIC_PROMPT:
+            if prompt == report_html.REPORT_TOPIC_PROMPT:
                 self.assertTrue(any("Security" in topic for topic in payload["topics"]))
                 return json.dumps({"topic": "Deployment and security planning."})
             roles = []
@@ -171,7 +175,7 @@ class ReportHeaderTests(unittest.TestCase):
                     evidence = [{"turn_id": turn["id"], "quote": topic}]
             return json.dumps({"topic": topic, "topic_evidence": evidence, "participant_roles": roles})
         with tempfile.TemporaryDirectory() as tmp:
-            result = app.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
+            result = report_html.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
         self.assertEqual(result["topic"], "Deployment and security planning.")
         self.assertEqual(result["roles"], {})
         self.assertGreater(sum("turns" in payload for payload in payloads), 1)
@@ -180,7 +184,7 @@ class ReportHeaderTests(unittest.TestCase):
         metadata = {"topic": '<script>alert("topic")</script>',
                     "participants": [{"name": "Alice & Bob", "role": "<img src=x>"}],
                     "duration": "1 hr 24 min", "date": "25 September 2026", "date_note": "Date from recording filename"}
-        result = app.summary_html(Path("meeting.mkv"), {1: "Brief.", 5: "Expanded."}, metadata, transcript=self.log())
+        result = report_html.summary_html(Path("meeting.mkv"), {1: "Brief.", 5: "Expanded."}, metadata, transcript=self.log())
         self.assertIn("&lt;script&gt;", result)
         self.assertIn("Alice &amp; Bob", result)
         self.assertIn("&lt;img src=x&gt;", result)
@@ -204,7 +208,7 @@ class ReportHeaderTests(unittest.TestCase):
                     {"turn_id": 0, "quote": "Bob is our platform engineer."},
                     {"turn_id": 1, "quote": "Yes, that's my role."}]}]})
         with tempfile.TemporaryDirectory() as tmp:
-            result = app.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
+            result = report_html.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
         self.assertGreater(len(parts), 1)
         self.assertTrue(parts[0]["context_turns"])
         self.assertEqual(result["roles"], {"Bob": "platform engineer"})
@@ -215,18 +219,18 @@ class ReportHeaderTests(unittest.TestCase):
             args = app.build_parser().parse_args(["--summary-only", "--report-tabs", "1,5",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
-            log, report = app.output_paths(source, args.output_dir)
-            seed_final(source, args, self.log()); app.atomic_write(report, "Reviewed report")
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
+            seed_final(source, args, self.log()); core.atomic_write(report, "Reviewed report")
             before = (report.read_bytes(), report.stat().st_mtime_ns)
-            with patch.object(app, "summarize", side_effect=summary_answers("New summary.")) as summaries, \
-                    patch.object(app, "extract_report_metadata", side_effect=app.AppError("Invalid topic")):
-                with self.assertRaises(app.AppError):
-                    app.process_file(source, args, "key")
+            with patch.object(summarization, "summarize", side_effect=summary_answers("New summary.")) as summaries, \
+                    patch.object(report_html, "extract_report_metadata", side_effect=core.AppError("Invalid topic")):
+                with self.assertRaises(core.AppError):
+                    recording_pipeline.process_file(source, args, "key")
             summaries.assert_called_once()
             self.assertEqual(before, (report.read_bytes(), report.stat().st_mtime_ns))
-            with patch.object(app, "summarize") as summaries, patch.object(app, "extract_report_metadata",
+            with patch.object(summarization, "summarize") as summaries, patch.object(report_html, "extract_report_metadata",
                     return_value={"topic": "Deployment planning.", "roles": {"Bob": "platform engineer"}}):
-                app.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, "key")
             summaries.assert_not_called()
             self.assertIn("Deployment planning.", report.read_text())
             self.assertIn("platform engineer", report.read_text())
@@ -238,12 +242,12 @@ class ReportHeaderTests(unittest.TestCase):
                 "--summarize-model", "gpt-6.2-astra:xhigh",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
-            log, summary = app.output_paths(source, args.output_dir)
+            log, summary = recording_pipeline.output_paths(source, args.output_dir)
             seed_final(source, args, self.log())
-            with patch.object(app, "summarize", side_effect=summary_answers("Plain summary.")) as summarize, \
-                    patch.object(app, "extract_report_metadata", return_value={
+            with patch.object(summarization, "summarize", side_effect=summary_answers("Plain summary.")) as summarize, \
+                    patch.object(report_html, "extract_report_metadata", return_value={
                         "topic": "Deployment planning.", "roles": {"Bob": "platform engineer"}}) as metadata:
-                app.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, "key")
             metadata.assert_called_once()
             self.assertEqual(metadata.call_args.args[2:4], ("gpt-6.2-sol", "medium"))
             self.assertEqual(summarize.call_args.args[2:4], ("gpt-6.2-astra", "xhigh"))
@@ -258,18 +262,18 @@ class ReportHeaderTests(unittest.TestCase):
             args = app.build_parser().parse_args(["--summary-only", "--report-tabs", "5",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
-            log, report = app.output_paths(source, args.output_dir)
-            seed_final(source, args, self.log()); app.atomic_write(report, "Previous report")
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
+            seed_final(source, args, self.log()); core.atomic_write(report, "Previous report")
             before = (report.read_bytes(), report.stat().st_mtime_ns)
-            with patch.object(app, "summarize", side_effect=summary_answers("Completed summary.")) as summary, \
-                    patch.object(app, "extract_report_metadata", side_effect=app.AppError("header failed")):
-                with self.assertRaisesRegex(app.AppError, "header failed"):
-                    app.process_file(source, args, "key")
+            with patch.object(summarization, "summarize", side_effect=summary_answers("Completed summary.")) as summary, \
+                    patch.object(report_html, "extract_report_metadata", side_effect=core.AppError("header failed")):
+                with self.assertRaisesRegex(core.AppError, "header failed"):
+                    recording_pipeline.process_file(source, args, "key")
             summary.assert_called_once()
             self.assertEqual(before, (report.read_bytes(), report.stat().st_mtime_ns))
-            with patch.object(app, "summarize") as summary, patch.object(app, "extract_report_metadata",
+            with patch.object(summarization, "summarize") as summary, patch.object(report_html, "extract_report_metadata",
                     return_value={"topic": "Deployment planning.", "roles": {}}):
-                app.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, "key")
             summary.assert_not_called()
             self.assertIn("Completed summary.", report.read_text())
             self.assertFalse(report.with_suffix(".md").exists())

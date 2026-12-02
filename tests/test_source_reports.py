@@ -9,7 +9,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import core
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
 from tests import summary_answers
 from tests.test_summary_html import Elements
 
@@ -50,7 +56,7 @@ class SourceReportTests(unittest.TestCase):
     def chunks(self):
         return [{'index': 0, 'start': 0, 'end': 4, 'text': 'GPT_ORIGINAL & words.'}]
 
-    def pipeline(self, root, mode=app.COMBINED_MODE):
+    def pipeline(self, root, mode=core.COMBINED_MODE):
         source = root / 'meeting.mkv'
         source.write_bytes(b'recording')
         args = app.build_parser().parse_args(['--transcription-model', mode,
@@ -62,21 +68,21 @@ class SourceReportTests(unittest.TestCase):
     def run_pipeline(self, source, args, *, cloud_failure=False, fusion_failure=False):
         local = self.local()
         fused = [{**local['turns'][0], 'text': 'FINAL_RECONCILED words.'}]
-        with patch.object(app, 'extract_audio'), patch.object(app, 'local_recognition', return_value=local), \
-             patch.object(app, 'transcribe_gpt', side_effect=app.AppError('Audio unavailable') if cloud_failure else None,
+        with patch.object(recognition, 'extract_audio'), patch.object(recognition, 'local_recognition', return_value=local), \
+             patch.object(recognition, 'transcribe_gpt', side_effect=core.AppError('Audio unavailable') if cloud_failure else None,
                           return_value=self.chunks()) as cloud, \
-             patch.object(app, 'fuse_transcripts', side_effect=app.AppError('Invalid anchors') if fusion_failure else None,
+             patch.object(reconciliation, 'fuse_transcripts', side_effect=core.AppError('Invalid anchors') if fusion_failure else None,
                           return_value=(fused, [])) as fusion, \
-             patch.object(app, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summary, \
-             patch.object(app, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
-            app.process_file(source, args, 'fixture-key')
+             patch.object(summarization, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summary, \
+             patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
+            recording_pipeline.process_file(source, args, 'fixture-key')
         return cloud.call_count, fusion.call_count, summary.call_count
 
     def test_combined_report_embeds_both_original_sources_and_fixed_voice_intervals(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args = self.pipeline(Path(tmp))
             self.assertEqual(self.run_pipeline(source, args), (1, 1, 1))
-            log, report = app.output_paths(source, args.output_dir)
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
             content = report.read_text()
             panels = PanelText(content).text
             self.assertEqual(panels['panel-transcript'], log.read_text())
@@ -95,12 +101,12 @@ class SourceReportTests(unittest.TestCase):
             self.assertTrue(all(a.get('class') == 'source-tab' for a in tabs[-3:]))
 
     def test_only_models_used_by_the_selected_mode_are_displayed(self):
-        for mode, expected in [(app.ONLINE_MODE, ['gpt']), ('whisperx', ['whisperx', 'diarization']),
+        for mode, expected in [(core.ONLINE_MODE, ['gpt']), ('whisperx', ['whisperx', 'diarization']),
                                ('mlx', ['mlx', 'diarization'])]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
                 source, args = self.pipeline(Path(tmp), mode)
                 self.run_pipeline(source, args)
-                _, report = app.output_paths(source, args.output_dir)
+                _, report = recording_pipeline.output_paths(source, args.output_dir)
                 panels = PanelText(report.read_text()).text
                 self.assertEqual([p for p in panels if p.startswith('panel-source-')],
                                  ['panel-source-' + key for key in expected])
@@ -111,7 +117,7 @@ class SourceReportTests(unittest.TestCase):
             with self.subTest(cloud_failure=failed_cloud), tempfile.TemporaryDirectory() as tmp:
                 source, args = self.pipeline(Path(tmp))
                 self.run_pipeline(source, args, cloud_failure=failed_cloud, fusion_failure=True)
-                log, report = app.output_paths(source, args.output_dir)
+                log, report = recording_pipeline.output_paths(source, args.output_dir)
                 panels = PanelText(report.read_text()).text
                 self.assertIn('LOCAL_UNRECONCILED', panels['panel-transcript'])
                 self.assertEqual([p for p in panels if p.startswith('panel-source-')],
@@ -122,52 +128,52 @@ class SourceReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, args = self.pipeline(Path(tmp))
             self.run_pipeline(source, args)
-            log, report = app.output_paths(source, args.output_dir)
+            log, report = recording_pipeline.output_paths(source, args.output_dir)
             original = PanelText(report.read_text()).text
             before = log.read_bytes(), log.stat().st_mtime_ns
             cache = args.cache_dir / hashlib.sha256(str(source).encode()).hexdigest()[:16]
-            app.atomic_write(cache / 'sources/local.log.md', 'STALE_OTHER_RUN')
-            app.save_json(cache / 'voices-stage.json', {'intervals': [{'speaker': 99}]})
+            core.atomic_write(cache / 'sources/local.log.md', 'STALE_OTHER_RUN')
+            core.save_json(cache / 'voices-stage.json', {'intervals': [{'speaker': 99}]})
             args.summary_only = True
             args.transcription_model = 'mlx'
             args.diarization_model = 'community-1'
-            with patch.object(app, 'extract_audio', side_effect=AssertionError('No extraction')), \
-                 patch.object(app, 'local_recognition', side_effect=AssertionError('No inference')), \
-                 patch.object(app, 'transcribe_gpt', side_effect=AssertionError('No audio API')), \
-                 patch.object(app, 'fuse_transcripts', side_effect=AssertionError('No fusion')), \
-                 patch.object(app, 'summarize', side_effect=summary_answers('Updated summary')), \
-                 patch.object(app, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
-                app.process_file(source, args, 'fixture-key')
+            with patch.object(recognition, 'extract_audio', side_effect=AssertionError('No extraction')), \
+                 patch.object(recognition, 'local_recognition', side_effect=AssertionError('No inference')), \
+                 patch.object(recognition, 'transcribe_gpt', side_effect=AssertionError('No audio API')), \
+                 patch.object(reconciliation, 'fuse_transcripts', side_effect=AssertionError('No fusion')), \
+                 patch.object(summarization, 'summarize', side_effect=summary_answers('Updated summary')), \
+                 patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
+                recording_pipeline.process_file(source, args, 'fixture-key')
             self.assertEqual(PanelText(report.read_text()).text, original)
             self.assertEqual((log.read_bytes(), log.stat().st_mtime_ns), before)
             self.assertNotIn('STALE_OTHER_RUN', report.read_text())
 
     def test_old_or_edited_logs_do_not_borrow_unproven_source_outputs(self):
         transcript = 'Final log'
-        reports = app.recognition_source_reports(Path('meeting.mkv'), local=self.local())
+        reports = recording_pipeline.recognition_source_reports(Path('meeting.mkv'), local=self.local())
         snapshot = {'version': 1, 'source': {'size': 1}, 'reports': reports,
                     'transcript_sha256': hashlib.sha256(transcript.encode()).hexdigest()}
         state = {'settings': {'source': {'size': 1}}, 'source_reports': snapshot}
-        self.assertEqual(app.saved_source_reports(state, transcript), reports)
-        self.assertEqual(app.saved_source_reports(state, transcript + ' edited'), [])
-        self.assertEqual(app.saved_source_reports({}, transcript), [])
+        self.assertEqual(recording_pipeline.saved_source_reports(state, transcript), reports)
+        self.assertEqual(recording_pipeline.saved_source_reports(state, transcript + ' edited'), [])
+        self.assertEqual(recording_pipeline.saved_source_reports({}, transcript), [])
         invalid = copy.deepcopy(state)
         invalid['source_reports']['source']['size'] = 2
-        self.assertEqual(app.saved_source_reports(invalid, transcript), [])
+        self.assertEqual(recording_pipeline.saved_source_reports(invalid, transcript), [])
         invalid = copy.deepcopy(state)
         invalid['source_reports']['reports'].append(reports[0])
-        self.assertEqual(app.saved_source_reports(invalid, transcript), [])
+        self.assertEqual(recording_pipeline.saved_source_reports(invalid, transcript), [])
 
     def test_sources_are_escaped_complete_and_portable_with_numeric_selection(self):
         text = '\nRAW_BEGIN\n' + '<script>example</script> & @@PANELS@@\n' * 10000 + 'RAW_END\n'
         reports = [{'id': 'gpt', 'label': '<GPT>', 'description': 'Original & raw', 'text': text}]
-        rendered = app.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
+        rendered = report_html.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
         self.assertEqual(PanelText(rendered).text['panel-source-gpt'], text)
         elements = Elements(rendered).elements
         self.assertEqual(sum(tag == 'script' for tag, _ in elements), 1)
         self.assertFalse(any(key in attrs for _, attrs in elements for key in ('src', 'href', 'srcset')))
         self.assertIn('&lt;GPT&gt;', rendered)
-        numeric = app.summary_html(Path('meeting.mkv'), {1: 'Brief'},
+        numeric = report_html.summary_html(Path('meeting.mkv'), {1: 'Brief'},
                                    transcript='Final', source_reports=reports, tabs=[1])
         self.assertEqual(PanelText(numeric).text['panel-source-gpt'], text)
         with tempfile.TemporaryDirectory() as tmp:
@@ -178,8 +184,8 @@ class SourceReportTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is optional for offline JavaScript checks')
     def test_all_source_tabs_support_theme_clicks_and_keyboard_navigation(self):
-        reports = app.recognition_source_reports(Path('meeting.mkv'), local=self.local(), gpt_chunks=self.chunks())
-        content = app.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
+        reports = recording_pipeline.recognition_source_reports(Path('meeting.mkv'), local=self.local(), gpt_chunks=self.chunks())
+        content = report_html.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
         result = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('report_theme_check.cjs'))],
                                 input=content, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -14,16 +14,26 @@ from unittest.mock import patch
 import urllib.error
 import wave
 
+import core
+import model_setup
+import openai_api
+import recognition
+import reconciliation
+import recording_pipeline
+import report_html
 import scribe as app
+import summarization
+import time
+import urllib.request
 from tests import runtime_paths, seed_final, summary_answers
 
 
 class AppTests(unittest.TestCase):
     def setUp(self):
-        final = patch.object(app, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, []))
+        final = patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, []))
         final.start()
         self.addCleanup(final.stop)
-        metadata = patch.object(app, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
+        metadata = patch.object(report_html, "extract_report_metadata", return_value={"topic": "Test conversation.", "roles": {}})
         metadata.start()
         self.addCleanup(metadata.stop)
 
@@ -31,20 +41,20 @@ class AppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             home = root / "home"
-            with patch.object(app.Path, "home", return_value=home):
-                self.assertEqual(app.portable_model_path(home / "project/models"),
+            with patch.object(Path, "home", return_value=home):
+                self.assertEqual(core.portable_model_path(home / "project/models"),
                                  "~/project/models")
-                self.assertEqual(app.portable_model_path(root / "shared/models"),
+                self.assertEqual(core.portable_model_path(root / "shared/models"),
                                  str(root / "shared/models"))
 
     def test_file_selection_and_output_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
-            with self.assertRaisesRegex(app.AppError, "data"):
+            with self.assertRaisesRegex(core.AppError, "data"):
                 app.collect_files([], root)
             data = root / "data"
             data.mkdir()
-            with self.assertRaisesRegex(app.AppError, "No MKV"):
+            with self.assertRaisesRegex(core.AppError, "No MKV"):
                 app.collect_files([], root)
             a, b = data / "recording 1.mkv", data / "recording 2.MKV"
             outside = root / "explicit input.mkv"
@@ -53,8 +63,8 @@ class AppTests(unittest.TestCase):
             self.assertEqual(set(app.collect_files([], root)), {a, b})
             self.assertEqual(app.collect_files([str(b), str(a), str(b)], root), [b, a])
             self.assertEqual(app.collect_files([str(outside)], root), [outside])
-            with patch.object(app.Path, "cwd", return_value=root):
-                self.assertEqual(app.output_paths(a), (data / "recording 1.log.md", data / "recording 1.summary.html"))
+            with patch.object(Path, "cwd", return_value=root):
+                self.assertEqual(recording_pipeline.output_paths(a), (data / "recording 1.log.md", data / "recording 1.summary.html"))
 
     def test_bare_names_search_data_and_movies_and_explicit_paths_use_cwd(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,21 +75,21 @@ class AppTests(unittest.TestCase):
             local, movie, explicit = data / "local.mkv", movies / "movie.mkv", cwd / "current.mkv"
             for path in (local, movie, explicit):
                 path.touch()
-            with patch.object(app.Path, "home", return_value=home):
+            with patch.object(Path, "home", return_value=home):
                 self.assertEqual(app.collect_files(["local.mkv", "movie.mkv", "local.mkv"], cwd), [local, movie])
                 self.assertEqual(app.collect_files(["./current.mkv", "data/local.mkv"], cwd), [explicit, local])
-                with self.assertRaisesRegex(app.AppError, "Searched:.*data.*Movies"):
+                with self.assertRaisesRegex(core.AppError, "Searched:.*data.*Movies"):
                     app.collect_files(["current.mkv"], cwd)
                 (movies / "local.mkv").touch()
-                with self.assertRaisesRegex(app.AppError, "Ambiguous filename"):
+                with self.assertRaisesRegex(core.AppError, "Ambiguous filename"):
                     app.collect_files(["local.mkv"], cwd)
                 (movies / "local.mkv").unlink()
                 (movies / "local.mkv").symlink_to(local)
                 self.assertEqual(app.collect_files(["local.mkv"], cwd), [local])
-            with patch.object(app.Path, "cwd", return_value=cwd):
-                self.assertEqual(app.output_paths(movie), (data / "movie.log.md", data / "movie.summary.html"))
+            with patch.object(Path, "cwd", return_value=cwd):
+                self.assertEqual(recording_pipeline.output_paths(movie), (data / "movie.log.md", data / "movie.summary.html"))
                 custom = root / "custom outputs"
-                self.assertEqual(app.output_paths(movie, custom), (custom / "movie.log.md", custom / "movie.summary.html"))
+                self.assertEqual(recording_pipeline.output_paths(movie, custom), (custom / "movie.log.md", custom / "movie.summary.html"))
 
     def test_input_directory_scans_only_mkv_files_and_deduplicates_symlinks(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -106,11 +116,11 @@ class AppTests(unittest.TestCase):
             (empty / "nested").mkdir(); (empty / "nested/hidden.mkv").touch()
             for directory, message in ((root / "missing", "Input directory"),
                                        (regular, "not a directory"), (empty, "No MKV")):
-                with self.subTest(directory=directory), patch.object(app, "load_env"), \
-                        patch.object(app, "ensure_models") as models, \
-                        patch.object(app, "process_file") as process, \
-                        patch.object(app.urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
-                    with self.assertRaisesRegex(app.AppError, message):
+                with self.subTest(directory=directory), patch.object(core, "load_env"), \
+                        patch.object(model_setup, "ensure_models") as models, \
+                        patch.object(recording_pipeline, "process_file") as process, \
+                        patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
+                    with self.assertRaisesRegex(core.AppError, message):
                         app.main(["--input-dir", str(directory)])
                     models.assert_not_called(); process.assert_not_called()
 
@@ -126,8 +136,8 @@ class AppTests(unittest.TestCase):
             root = Path(tmp).resolve()
             recordings = root / "recordings"
             recordings.mkdir(); (recordings / "meeting.mkv").touch()
-            with patch.object(app, "load_env"), patch.object(app.Path, "cwd", return_value=root), \
-                    patch.object(app, "process_file") as process:
+            with patch.object(core, "load_env"), patch.object(Path, "cwd", return_value=root), \
+                    patch.object(recording_pipeline, "process_file") as process:
                 self.assertEqual(app.main(["--input-dir", "recordings",
                                           "--transcription-model", "gpt-transcribe-online",
                                           "--summarize-model", "none"]), 0)
@@ -148,24 +158,24 @@ class AppTests(unittest.TestCase):
                        "--report-tabs", "1", "transcript"]
             chunks = [{"index": 0, "start": 0, "end": 2, "text": "Meeting words."}]
             with runtime_paths(cache_dir=root / "cache"), \
-                    patch.object(app, "load_env"), patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-key"}), \
-                    patch.object(app, "extract_audio"), patch.object(app, "transcribe_gpt", return_value=chunks) as gpt, \
-                    patch.object(app, "summarize", side_effect=summary_answers("Meeting summary.")) as summary, \
-                    patch.object(app, "ensure_models") as models:
+                    patch.object(core, "load_env"), patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-key"}), \
+                    patch.object(recognition, "extract_audio"), patch.object(recognition, "transcribe_gpt", return_value=chunks) as gpt, \
+                    patch.object(summarization, "summarize", side_effect=summary_answers("Meeting summary.")) as summary, \
+                    patch.object(model_setup, "ensure_models") as models:
                 self.assertEqual(app.main(options), 0)
             self.assertEqual(gpt.call_count, 1); self.assertEqual(summary.call_count, 2)
             models.assert_not_called()
-            outputs = [path for source in sources for path in app.output_paths(source, recordings)]
+            outputs = [path for source in sources for path in recording_pipeline.output_paths(source, recordings)]
             for source in sources:
                 self.assertEqual(source.read_bytes(), b"original recording")
-                log, report = app.output_paths(source, recordings)
+                log, report = recording_pipeline.output_paths(source, recordings)
                 self.assertIn("Meeting words.", log.read_text())
                 self.assertIn("Meeting summary.", report.read_text())
                 self.assertIn('id="tab-transcript"', report.read_text())
             before = [(path.read_bytes(), path.stat().st_mtime_ns) for path in outputs]
-            with patch.object(app, "load_env"), patch.dict(os.environ, {"OPENAI_API_KEY": ""}), \
-                    patch.object(app, "process_file") as process, patch.object(app, "ensure_models") as models, \
-                    patch.object(app.urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
+            with patch.object(core, "load_env"), patch.dict(os.environ, {"OPENAI_API_KEY": ""}), \
+                    patch.object(recording_pipeline, "process_file") as process, patch.object(model_setup, "ensure_models") as models, \
+                    patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
                 self.assertEqual(app.main(options), 0)
             process.assert_not_called(); models.assert_not_called()
             self.assertEqual(before, [(path.read_bytes(), path.stat().st_mtime_ns) for path in outputs])
@@ -174,7 +184,7 @@ class AppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"OPENAI_MODEL": "existing"}, clear=True):
             p = Path(tmp) / ".env"
             p.write_text('OPENAI_MODEL=ignored\nOPENAI_API_KEY="local-example"\nBAD=$(touch /tmp/no)\n')
-            app.load_env(p)
+            core.load_env(p)
             self.assertEqual(os.environ["OPENAI_MODEL"], "existing")
             self.assertEqual(os.environ["OPENAI_API_KEY"], "local-example")
             self.assertEqual(os.environ["BAD"], "$(touch /tmp/no)")
@@ -187,10 +197,10 @@ class AppTests(unittest.TestCase):
             movie = home / "Movies/recording.mkv"
             movie.touch()
             with patch.dict(os.environ, {"OPENAI_API_KEY": "unit-test-key"}), \
-                    patch.object(app, "load_env"), \
-                    patch.object(app.Path, "cwd", return_value=cwd), \
-                    patch.object(app.Path, "home", return_value=home), \
-                    patch.object(app, "process_file") as process:
+                    patch.object(core, "load_env"), \
+                    patch.object(Path, "cwd", return_value=cwd), \
+                    patch.object(Path, "home", return_value=home), \
+                    patch.object(recording_pipeline, "process_file") as process:
                 self.assertEqual(app.main(["-f", "recording.mkv", "--summary-only"]), 0)
                 process.assert_called_once()
                 source, args, _ = process.call_args.args
@@ -201,20 +211,20 @@ class AppTests(unittest.TestCase):
         intervals = [{"start": 0, "end": 2, "speaker": 1}, {"start": 2, "end": 4, "speaker": 2}]
         words = [{"start": .2, "end": 1, "text": " Answer.", "unclear": False},
                  {"start": 2.2, "end": 3, "text": " Question?", "unclear": False}]
-        turns = app.assign_speakers(words, intervals)
+        turns = recognition.assign_speakers(words, intervals)
         self.assertEqual([t["speaker"] for t in turns], [1, 2])
-        text = app.transcript_text(Path("example.mkv"), 4, turns)
+        text = recognition.transcript_text(Path("example.mkv"), 4, turns)
         self.assertIn("] A\n", text)
         self.assertIn("] B\n", text)
         self.assertNotIn("SPEAKER 1", text)
-        self.assertEqual([app.speaker_label(n) for n in (1, 2, 3, 4, 26, 27)],
+        self.assertEqual([recognition.speaker_label(n) for n in (1, 2, 3, 4, 26, 27)],
                          ["A", "B", "C", "D", "Z", "AA"])
         self.assertNotIn("#", text)
 
     def test_overlap_is_marked_and_unrecognized_turn_not_dropped(self):
         intervals = [{"start": 0, "end": 2, "speaker": 1}, {"start": .2, "end": 1, "speaker": 2},
                      {"start": 5, "end": 6, "speaker": 2}]
-        turns = app.assign_speakers([{"start": .3, "end": .7, "text": "Yes", "unclear": False}], intervals)
+        turns = recognition.assign_speakers([{"start": .3, "end": .7, "text": "Yes", "unclear": False}], intervals)
         self.assertTrue(turns[0]["uncertain"])
         self.assertTrue(any(t["start"] == 5 and t["text"] == "[unintelligible]" for t in turns))
 
@@ -224,12 +234,12 @@ class AppTests(unittest.TestCase):
         words = [{"start": .1, "end": .6, "text": "Clear beginning", "unclear": False},
                  {"start": 1.1, "end": 1.3, "text": " maybe", "unclear": True},
                  {"start": 2, "end": 2.5, "text": " clear ending.", "unclear": False}]
-        turns = app.assign_speakers(words, intervals)
+        turns = recognition.assign_speakers(words, intervals)
         self.assertEqual(len(turns), 1)
         self.assertFalse(turns[0]["uncertain"])
         self.assertEqual(turns[0]["text"],
             "Clear beginning [speaker uncertain; low-confidence speech: maybe] clear ending.")
-        text = app.transcript_text(Path("example.mkv"), 3, turns)
+        text = recognition.transcript_text(Path("example.mkv"), 3, turns)
         self.assertIn("] A\nClear beginning", text)
         self.assertNotIn("possible overlap / uncertain", text)
         self.assertNotIn("[unintelligible]\n", text)
@@ -237,7 +247,7 @@ class AppTests(unittest.TestCase):
     def test_tentative_recognized_words_are_retained(self):
         words = [{"start": 0, "end": .5, "text": "name", "unclear": True},
                  {"start": .5, "end": 1, "text": " afterwards", "unclear": False}]
-        turns = app.assign_speakers(words, [{"start": 0, "end": 2, "speaker": 1}])
+        turns = recognition.assign_speakers(words, [{"start": 0, "end": 2, "speaker": 1}])
         self.assertEqual(turns[0]["text"], "[low-confidence speech: name] afterwards")
 
     def response(self, value):
@@ -251,8 +261,8 @@ class AppTests(unittest.TestCase):
                 {"type": "reasoning", "summary": []},
                 {"type": "message", "content": [{"type": "output_text", "text": "Conversation outcome."}]}],
                 "usage": {"input_tokens": 100, "output_tokens": 200}})
-        with patch.object(app.urllib.request, "urlopen", fake):
-            self.assertEqual(app.api_request("unit-test-key", "gpt-6.1-sol", "high", "Prompt", "Text"), "Conversation outcome.")
+        with patch.object(urllib.request, "urlopen", fake):
+            self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "high", "Prompt", "Text"), "Conversation outcome.")
         payload = json.loads(seen[0].data)
         self.assertEqual(seen[0].full_url, "https://api.openai.com/v1/responses")
         self.assertEqual(payload["reasoning"], {"effort": "high"})
@@ -263,16 +273,16 @@ class AppTests(unittest.TestCase):
     def test_incomplete_or_empty_api_response_not_saved_as_success(self):
         for value in [{"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}},
                       {"status": "completed", "output": []}]:
-            with self.subTest(value=value), patch.object(app.urllib.request, "urlopen", return_value=self.response(value)):
-                with self.assertRaises(app.AppError):
-                    app.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+            with self.subTest(value=value), patch.object(urllib.request, "urlopen", return_value=self.response(value)):
+                with self.assertRaises(core.AppError):
+                    openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
 
     def test_credit_error_is_not_retried(self):
-        error = urllib.error.HTTPError(app.API_URL, 429, "quota", {},
+        error = urllib.error.HTTPError(openai_api.API_URL, 429, "quota", {},
             self.response({"error": {"code": "credit_balance_exhausted"}}))
-        with patch.object(app.urllib.request, "urlopen", side_effect=error) as request, patch.object(app.time, "sleep") as sleep:
-            with self.assertRaisesRegex(app.AppError, "credits"):
-                app.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+        with patch.object(urllib.request, "urlopen", side_effect=error) as request, patch.object(time, "sleep") as sleep:
+            with self.assertRaisesRegex(core.AppError, "credits"):
+                openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
             request.assert_called_once()
             sleep.assert_not_called()
 
@@ -282,9 +292,9 @@ class AppTests(unittest.TestCase):
         def fake(key, model, effort, instructions, data, **kwargs):
             calls.append((instructions, data))
             return '{"summary_1":"Outcome.","summary_10":"Detailed outcome."}'
-        result = app.summarize(text, "test", "gpt-6.2-sol", "xhigh", call=fake, levels=[1, 10])
+        result = summarization.summarize(text, "test", "gpt-6.2-sol", "xhigh", call=fake, levels=[1, 10])
         self.assertEqual(result, {1: "Outcome.", 10: "Detailed outcome."})
-        self.assertEqual(calls, [(app.summary_batch_prompt([1, 10]), text)])
+        self.assertEqual(calls, [(summarization.summary_batch_prompt([1, 10]), text)])
 
     def test_resume_api_failure_uses_internal_final(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -293,16 +303,16 @@ class AppTests(unittest.TestCase):
                                                  "--output-dir", str(root / "data"),
                                                  "--transcription-model", "mlx", "--report-tabs", "1"])
             args.cache_dir = root / "cache"
-            log, summary = app.output_paths(source, args.output_dir)
+            log, summary = recording_pipeline.output_paths(source, args.output_dir)
             seed_final(source, args)
-            with patch.object(app, "summarize", side_effect=app.AppError("network")), patch.object(app, "extract_audio") as extract:
-                with self.assertRaises(app.AppError):
-                    app.process_file(source, args, "test-key")
+            with patch.object(summarization, "summarize", side_effect=core.AppError("network")), patch.object(recognition, "extract_audio") as extract:
+                with self.assertRaises(core.AppError):
+                    recording_pipeline.process_file(source, args, "test-key")
                 extract.assert_not_called()
             self.assertTrue(log.is_file()); self.assertFalse(summary.exists())
-            with patch.object(app, "summarize", side_effect=summary_answers("Completed summary")) as summarize:
-                app.process_file(source, args, "test-key")
-                app.process_file(source, args, "test-key")
+            with patch.object(summarization, "summarize", side_effect=summary_answers("Completed summary")) as summarize:
+                recording_pipeline.process_file(source, args, "test-key")
+                recording_pipeline.process_file(source, args, "test-key")
                 summarize.assert_called_once()
             self.assertIn("Completed summary", summary.read_text())
 
@@ -316,16 +326,16 @@ class AppTests(unittest.TestCase):
             item = {"path": "diarization/segmentation.onnx", "size": len(data),
                     "sha256": hashlib.sha256(data).hexdigest(), "url": archive_path.as_uri(),
                     "archive_member": "directory/model.onnx", "download_size": archive_path.stat().st_size,
-                    "download_sha256": app.digest_file(archive_path)}
+                    "download_sha256": core.digest_file(archive_path)}
             resources = root / "resources"
-            app.save_json(resources / "models-manifest.json", {"files": [item]})
-            with patch.object(app, "RESOURCE_DIR", resources):
-                app.ensure_models(root / "models")
+            core.save_json(resources / "models-manifest.json", {"files": [item]})
+            with patch.object(core, "RESOURCE_DIR", resources):
+                model_setup.ensure_models(root / "models")
                 self.assertEqual((root / "models" / item["path"]).read_bytes(), data)
-                app.ensure_models(root / "models", offline=True, verify=True)
+                model_setup.ensure_models(root / "models", offline=True, verify=True)
                 (root / "models" / item["path"]).write_bytes(b"corrupt")
-                with self.assertRaises(app.AppError):
-                    app.ensure_models(root / "models", offline=True, verify=True)
+                with self.assertRaises(core.AppError):
+                    model_setup.ensure_models(root / "models", offline=True, verify=True)
 
 
 if __name__ == "__main__":
