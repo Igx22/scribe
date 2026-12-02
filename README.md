@@ -59,7 +59,8 @@ menu offers discussion digests and detailed retellings in **Smartest comments**.
 The selected comment digest levels share one final request. Large discussions
 can use bounded note batches first.
 Digest themes and Smartest comments appear in descending order of estimated
-value to the discussion.
+value to the discussion. Scribe retries missing digest scores once and shows
+any still unranked digest in the order returned by the model.
 Use the expand icon beside a retelling to read its original. **Top 100 YouTube
 comments** contains up to 100 original top-level comments in YouTube's order.
 **Full comments** contains the full retrieved discussion and replies for offline

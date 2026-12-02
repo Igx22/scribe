@@ -15,6 +15,14 @@ resources live in `src/resources`, with mocked tests in `tests`. Current native 
 Apple Silicon with Python 3.12-3.13. Cross-platform folder presets do not imply
 cross-platform model/runtime support. Docker integration is deferred.
 
+### ChatGPT plan feasibility (SCR-142)
+
+Scribe currently uses API keys for cloud calls. SCR-142 found that eligible
+Responses requests could use a connected user's ChatGPT allowance. Cloud audio
+transcription still requires an API key. SCR-147 tracks the proposed integration
+and account-level compatibility checks.
+[ChatGPT plans, billing, distribution rules and verification](CHATGPT_PLAN_USAGE.md).
+
 ## Data, models, Python environment, and caches
 
 Downloaded assets, the Python environment and default caches live under the
@@ -406,6 +414,27 @@ Video is not analyzed. OBS scripting/WebSocket bridges are not implemented.
 
 ## Experiments behind the current decisions
 
+SCR-144 ran API-only transcription on the same 69-minute video as SCR-143.
+Seven GPT-Transcribe responses reported 4,170 seconds, an estimated $0.31275
+at $0.0045 per minute. The HTML cost breakdown displayed $0.3128 for cloud
+transcription. Two GPT-6.2 Astra xhigh text reconciliation requests added
+$1.423746. The full run, including video and comment summaries, was estimated
+at $1.87906035 and reused the saved video, comment snapshots and comment filter.
+The original WhisperX transcript used GPT-6.1 Sol medium for reconciliation.
+The API-only run used the CLI defaults, so the change in total cost also
+reflects a different reconciliation model and effort.
+Local verification and the separate report are in `data/comparison/scr-144-jVBlkOF8sHk/`.
+
+SCR-143 compared the four combined video summary levels on one 69-minute
+recording. With the same transcript, prompt and input cache usage, the estimated
+stage costs were $0.1523 for GPT-6.2 Sol xhigh, $0.4825 for Astra medium and
+$0.5372 for Astra xhigh. All three preserved the main decisions and shipped
+outcome. Both Astra overviews retained more audit figures at level 3. At level
+10, Sol distinguished the initial size estimate from the observed PR size, and
+Astra xhigh preserved a review limit the others omitted. These single-response
+observations support retaining Sol for this example. Local evidence is under
+`data/comparison/scr-143-jVBlkOF8sHk/`.
+
 WhisperX Turbo retained more technical terms and disagreed less with cached GPT
 text than MLX on two recordings. Full large-v3 improved the longer recording but
 was slower and still introduced name errors. These observations support Turbo as
@@ -764,6 +793,31 @@ showed paired Summary sections and nested replies from an isolated HTML file in
 both themes. A live regeneration reused the verified video and internal final,
 embedded the single returned comment and applied the configured four levels.
 The generic praise in that comment produced an empty digest at each depth.
+
+On 2026-11-23, SCR-149 diagnosed a report with 490 retrieved comments and replies
+and 175 retained entries. GPT-6 Luna medium completed both requests. The combined
+digest failed score or citation validation across all four levels, and Smartest
+comments failed its source-evidence check. The report retained both original-text
+views and showed unavailable messages for the generated comment sections. The
+diagnostics record the validation branches without saving rejected response bodies.
+Replaying the same inputs through the production validators reproduced the digest
+failure. The response cited 79 valid IDs, repeated 15 score rows, and omitted
+scores for three cited IDs. Smartest comments passed on replay with 13 validated
+retellings. All 33 mocked YouTube comment tests passed.
+
+SCR-150 separates citation validation from digest sorting. Conflicting valid
+scores use the maximum. A bounded follow-up requests missing scores, and
+levels with incomplete scores keep the model's order with a status message.
+Regeneration can retry outstanding scores from the saved digests. Smartest
+comments accepts equivalent case and punctuation in supporting excerpts and
+keeps other verified retellings when one fails. All 346 mocked tests passed.
+
+SCR-151 reused the verified video, transcript, video summaries, both comment
+snapshots and the filter from SCR-148. The digest request returned eight
+invalid score rows. GPT-6 Luna medium recovered both missing scores in one
+follow-up and generated 19 linked retellings. The HTML opened in Firefox with
+all four digest levels ranked. Three requests used 24,431 input and 11,812
+output tokens. The report estimated $0.006.
 
 ### Report navigation and YouTube dates (SCR-109)
 

@@ -162,6 +162,7 @@ class CommentRenderingTests(unittest.TestCase):
                                   transcript="Final words", youtube={"id": VIDEO}, discussion=discussion,
                                   comment_digests={1: [{"title": "", "text": "Brief discussion"}],
                                                    5: [{"title": "Theme", "text": "Expanded <discussion>"}]},
+                                  unranked_comment_levels={5},
                                   best_comments=[{"comment_id": "a", "author": "@Alice <viewer>", "title": "Experience & detail",
                                                   "text": "An account of working with <equipment>."}])
         summary = report.split('id="panel-1"', 1)[1].split('</section>', 1)[0]
@@ -172,6 +173,8 @@ class CommentRenderingTests(unittest.TestCase):
         self.assertIn("Brief discussion", brief)
         self.assertNotIn("Video brief", brief)
         self.assertIn("Expanded &lt;discussion&gt;", expanded)
+        self.assertIn("Some value scores unavailable", expanded)
+        self.assertNotIn("Some value scores unavailable", brief)
         self.assertLess(report.index('id="detail-picker"'), report.index('id="comments-picker"'))
         self.assertLess(report.index('id="comments-picker"'), report.index('id="transcript-picker"'))
         comments_menu = report.split('id="comments-options">')[1].split('</div></div>', 1)[0]
@@ -425,12 +428,41 @@ class CommentDigestTests(unittest.TestCase):
             self.assertEqual(result, app.youtube_comment_digests(*args))
             api.assert_called_once()
 
-    def test_comment_values_reject_nonintegers_unknown_ids_duplicates_and_missing_scores(self):
-        for values in ([], [{"comment_id": "other", "value": 85}], [{"comment_id": "a", "value": 101}],
-                       [{"comment_id": "a", "value": True}], [{"comment_id": "a", "value": 85.0}],
-                       [{"comment_id": "a", "value": 45}, {"comment_id": "a", "value": 90}]):
-            with self.subTest(values=values), self.assertRaisesRegex(app.AppError, "value"):
-                app.validate_comment_values(values, {"a"})
+    def test_missing_scores_retry_without_repeating_summary_and_resume_from_cache(self):
+        snapshot = {"video_id": VIDEO, "comments": [row(i) for i in ("a", "b", "c")]}
+        result = json.loads(self.answer("a", "b", "c", schema={"required": ["level_1", "level_5"]}))
+        result["level_5"] = [{"title": "A scored theme", "text": "A supported point.", "comment_ids": ["a"]}]
+        result["comment_values"] = [{"comment_id": "a", "value": 80}, {"comment_id": "a", "value": 30},
+                                    {"comment_id": "b", "value": 101}, {"comment_id": "unknown", "value": 99}]
+        retry = {"comment_values": [{"comment_id": "c", "value": 95}]}
+        recovery = {"comment_values": [{"comment_id": "b", "value": 60}]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", side_effect=[
+                json.dumps(result), json.dumps(retry), json.dumps(recovery)]) as api:
+            args = (Path(tmp), snapshot, "English", [1, 5], "key", "model", "medium")
+            unranked = set()
+            first = app.youtube_comment_digests(*args, unranked_levels=unranked)
+            self.assertEqual(first[1][0]["comment_ids"], ["a", "b", "c"])
+            self.assertEqual(unranked, {1})
+            self.assertEqual([r["id"] for r in json.loads(api.call_args.args[4])["comments"]], ["b", "c"])
+            unranked.clear()
+            second = app.youtube_comment_digests(*args, unranked_levels=unranked)
+            self.assertEqual(second[1][0]["comment_ids"], ["c", "a", "b"])
+            self.assertEqual([r["id"] for r in json.loads(api.call_args.args[4])["comments"]], ["b"])
+            self.assertEqual(unranked, set())
+            self.assertEqual(app.youtube_comment_digests(*args), second)
+            self.assertEqual(api.call_count, 3)
+
+    def test_score_request_failure_preserves_valid_summary_and_model_order(self):
+        snapshot = {"video_id": VIDEO, "comments": [row("a")]}
+        response = self.answer("a", schema={"required": ["level_1"]})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+                app, "api_request", side_effect=[response, app.AppError("Score request failed.")]) as api:
+            unranked = set()
+            result = app.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium",
+                                                 unranked_levels=unranked)
+            self.assertEqual(result[1][0]["text"], "Supported viewpoint.")
+            self.assertEqual(unranked, {1})
+            self.assertEqual(api.call_count, 2)
 
     def test_combined_schema_declares_the_id_enum_only_once(self):
         snapshot = {"video_id": VIDEO, "comments": [row(str(i)) for i in range(838)]}
@@ -529,6 +561,19 @@ class BestCommentsTests(unittest.TestCase):
         self.assertIn("close to the original length", instructions)
         self.assertEqual(json.loads(api.call_args.args[4])["comments"], [{"id": "dock", "text": source}])
 
+    def test_unverified_retelling_does_not_hide_a_verified_retelling(self):
+        comments = [row("a", text="My team worked on docks. " + "example " * 70),
+                    row("b", text="I repair docks. " + "example " * 70)]
+        comments.extend(row(str(i), text="Short.") for i in range(6))
+        answer = {"themes": [{"title": "A", "text": "Verified", "comment_ids": ["a"],
+                              "experience_evidence": "MY TEAM WORKED ON DOCKS!", "value": 70},
+                             {"title": "B", "text": "Unverified", "comment_ids": ["b"],
+                              "experience_evidence": "My team worked on docks.", "value": 90}]}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "api_request", return_value=json.dumps(answer)):
+            result = app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+                                               "Dock design", "English", "key", "model", "medium")
+            self.assertEqual([(entry["comment_id"], entry["text"]) for entry in result], [("a", "Verified")])
+
     def test_parent_evidence_and_fabricated_quotes_are_rejected(self):
         comments = [row("reply", "parent", "This reply describes specific outcomes. " + "example " * 66),
                     row("parent", text="I have worked on this for fifteen years.")]
@@ -538,9 +583,8 @@ class BestCommentsTests(unittest.TestCase):
                                         "comment_ids": ["reply"], "experience_evidence": quote, "value": 80}]}
             with self.subTest(quote=quote), tempfile.TemporaryDirectory() as tmp, \
                     patch.object(app, "api_request", return_value=json.dumps(model_answer)):
-                with self.assertRaisesRegex(app.AppError, "invalid experience evidence"):
-                    app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
-                                              "context", "English", "key", "model", "medium")
+                self.assertEqual(app.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+                                                          "context", "English", "key", "model", "medium"), [])
                 self.assertFalse(list(Path(tmp).glob("*.json")))
 
     def test_short_discussion_makes_no_requests(self):

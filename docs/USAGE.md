@@ -205,9 +205,14 @@ the complete **Full comments** view.
 
 The digests share a 0–100 value score per cited comment across all levels.
 The score reflects practical usefulness, reasoning, concrete detail and
-demonstrated knowledge. Themes are ordered by their highest-valued supporting
-comment. Supporting IDs use the same order. Tied scores use the saved discussion
-order.
+demonstrated knowledge. Scribe checks the digest text and citations separately
+from the score table. Conflicting valid scores for a comment use the higher
+score. One follow-up request scores the cited comments whose scores are missing.
+Themes with complete scores are ordered by their highest-valued supporting
+comment when their level has complete coverage. Supporting IDs use the same
+order. Tied scores use the saved discussion order. A level with missing scores
+shows the themes in the model's order with a status message. Report regeneration
+reuses validated digests and retries any outstanding scores.
 
 **Smartest comments** appears above **Top 100 YouTube comments** when summary
 levels are enabled. Scribe takes the longest quarter of retained comments and replies
@@ -218,6 +223,9 @@ Each selected entry has its own detailed retelling and author attribution.
 Long entries can retain their sequence, concrete details, caveats and tone.
 Retellings use the same 0–100 rubric and are ordered by value across batches.
 Tied entries follow the saved discussion order.
+Evidence is matched against the cited comment's own words. Case, punctuation
+and spacing can differ. A retelling with unsupported evidence is skipped
+individually.
 Use the expand icon beside an entry to read the full original in the report.
 Close it with **Close** or **Esc**. Short discussions can yield an empty
 selection. Smartest comments results are cached with the
