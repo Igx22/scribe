@@ -32,15 +32,14 @@ An OpenAI API key is required for GPT processing; `--offline` needs no key.
 ## Pipeline
 
 select or download a recording ⇒
-extract 1st audio track ⇒
-transcribe and detect speakers (multiple formats)  ⇒
-aggregate using GPT 6 API ⇒ clean transcription with speakers
-⇒ summarize using GPT6 API (multiple formats)
-
-
-If this is your first installation, follow the setup steps below.
+extract the first audio track ⇒
+transcribe and detect speakers ⇒
+reconcile the text with the GPT API ⇒ clean transcript with speakers ⇒
+summarize with the GPT API at several detail levels
 
 ## Quick start
+
+For a first installation, follow [Install](#install) first.
 
 ```bash
 ./scribe.sh --setup
@@ -280,7 +279,7 @@ skips the HTML report. Local-file topics and participant roles use `gpt-6.2-sol:
 
 Summaries follow the conversation's predominant language.
 See [configuration details](docs/USAGE.md#api-key-and-configuration) and
-[summary behaviour](docs/USAGE.md#summary-and-fusion-model).
+[summary behaviour](docs/USAGE.md#summary-and-reconciliation-model).
 
 ## Summary detail
 

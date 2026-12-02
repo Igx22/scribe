@@ -47,7 +47,6 @@
 - Apply activation only within the scope the user specifies (for example, the
   current feature or task); do not carry activation into unrelated tasks or new
   chats without another explicit request.
-- Когда я явно выбираю скилл Matt Pocock, следуй ему и его зависимостям. До завершения этой задачи подключай Superpowers только по моей просьбе
 
 ## Verification
 
@@ -80,8 +79,8 @@
     `docs/adr/0001-key-design-decisions.md`, replacing the entry it supersedes;
   - findings, experiment results, verification notes and unresolved limitations
     on the GitHub issue, with measured results distinguished from assumptions.
-- Keep chat transcripts, routine command logs, test counts, full prompts and the
-  CLI reference out of repository documentation. The prompt constants remain in the source.
+- Keep chat transcripts, routine command logs, test counts and full prompts out
+  of repository documentation. The prompt constants remain in the source.
 
 ## Agent skills
 

@@ -44,7 +44,7 @@ cp -n .env.example .env
 open -e .env
 ```
 
-Set `OPENAI_API_KEY` in `.env` and save it for API recognition, fusion, or summaries.
+Set `OPENAI_API_KEY` in `.env` and save it for API recognition, reconciliation, or summaries.
 Do not copy `.env.example` over an existing configured `.env`. Fully offline
 recognition needs no API key; online downloads are still needed to prepare it once.
 
@@ -61,9 +61,7 @@ Default setup prepares:
 - **WhisperX Turbo**, English and Russian word-alignment models, and tokenizer data.
 - **Nemotron 3** and its native runtime for speaker segmentation.
 
-See the [table in the README](../README.md#install).
-
-Models go into `data/models`; sizes exclude Python packages. GPT stays online.
+Download sizes are in the [README table](../README.md#install). Models go into `data/models`; sizes exclude Python packages. GPT stays online.
 Default setup requires no recording or API/Hugging Face credentials and makes
 no paid API calls.
 
@@ -274,7 +272,7 @@ Repeated registration updates that one owned workflow and preserves other servic
 A foreign bundle or symlink at that path is refused rather than overwritten.
 
 Select **one existing MKV** in Finder, then right-click and choose **Quick Actions
-→ Scribe — Local conversion**. This submenu route was verified on macOS 14.5.
+→ Scribe — Local conversion**.
 Enable a hidden action in Finder extensions as described below. The workflow
 receives files broadly: runtime validation rejects folders, non-MKV files and
 multiple selections explicitly; `.MKV` is accepted. MKV-only menu visibility is
@@ -327,8 +325,7 @@ On macOS 14 Sonoma, enable a disabled action under **System Settings → Privacy
 Security → Extensions → Finder**. If it is absent, re-run registration from the
 current project location; log out and back in if service discovery remains stale. Registration and removal
 rebuild the discovery cache without changing your service-enable preferences.
-Finder may also expose the action through **Finder → Services**. The Quick Actions
-submenu was verified with the current registration metadata. If your default
+Finder may also expose the action through **Finder → Services**. If your default
 browser is a picker such as Velja, choose a browser in its popup to view the
 report; Scribe preserves that choice rather than forcing a browser.
 
@@ -418,7 +415,7 @@ recreated from internal JSON. Add `--force` to bypass only summary/header reuse:
 
 Opening a recording in a player can update macOS last-used metadata and its
 `ctime` without changing the recording bytes. An `mtime` or `ctime` change alone
-no longer cancels a running conversion: Scribe rechecks the full SHA-256 against
+does not cancel a running conversion: Scribe rechecks the full SHA-256 against
 the original source identity. File replacement, size changes, changed content,
 or a source that cannot be verified safely still stop publication. If metadata
 changes during hashing, a matching stable second read is required.
@@ -487,9 +484,8 @@ rename. A reused artifact is not a new model inference.
 one does not change the internal transcript. Summary-only uses internal JSON when
 an export is present, absent or edited; existing log bytes and timestamps are
 preserved. Its report transcript may therefore differ from a manually edited log.
-Manual edits are not automatically imported. The existence of a log alone is no
-longer sufficient for `--summary-only`; this deliberately replaces the previous
-edited-log behavior. Preserve manual edits separately. Ordinary processing still
+Manual edits are not automatically imported. A log alone is not sufficient for
+`--summary-only`. Preserve manual edits separately. Ordinary processing still
 protects edited/unknown outputs; deliberately use ordinary `--force` to reprocess
 and back up replaced exports. Symlink outputs are protected even with force.
 
@@ -621,15 +617,13 @@ first successful timing enables later history-based estimates. Corrupt/unwritabl
 history is ignored, and lock contention cannot fail transcription. Deleting only
 the timing file resets forecasts without changing recognition checkpoints.
 Display/timing changes do not invalidate recognition caches or alter existing
-completed-output skipping. Already running processes retain their previous code;
-new indicators appear on subsequent launches.
+completed-output skipping.
 
 ## Transcription modes
 
 The default combination is `--transcription-model whisperx --diarization-model nemotron`.
-`--transcription-model` accepts five values:
-
-See the [table in the README](../README.md#transcription-modes).
+`--transcription-model` accepts the five values in the
+[README table](../README.md#transcription-modes).
 
 Online/Offline describes recognition after model setup. Initial model downloads
 need internet access; summaries and report headers also use the text API unless
@@ -735,9 +729,8 @@ reconciliation or import edited export text.
 
 ## Diarization models
 
-`--diarization-model` selects the voice model independently of the recognizer:
-
-See the [table in the README](../README.md#diarization-models).
+`--diarization-model` selects the voice model independently of the recognizer;
+the [README table](../README.md#diarization-models) lists both models.
 
 Both models run locally and determine the number of voices automatically;
 Nemotron supports up to eight voices. No exact/minimum/maximum count hints are
@@ -763,7 +756,7 @@ can establish names using the normal evidence checks. API-only mode cannot assig
 Existing outputs are not renamed automatically, and `--summary-only` preserves
 the internal final and existing log export without discovering names.
 
-## Summary and fusion model
+## Summary and reconciliation model
 
 Choose the text model and reasoning effort:
 
@@ -827,10 +820,9 @@ shows the date of the bundled rates.
 
 Level 1 captures the essentials, while higher levels retain more discussion,
 reasoning, alternatives and technical nuance. Detail controls coverage independently
-of the model's reasoning effort. The table gives approximate lengths for long,
-information-dense discussions, assuming roughly 400-450 words per page.
-
-See the [table in the README](../README.md#summary-detail).
+of the model's reasoning effort. The [README table](../README.md#summary-detail)
+gives approximate lengths for long, information-dense discussions, assuming
+roughly 400-450 words per page.
 
 These lengths are guides, not minimum quotas: short conversations stay short even
 at level 10, without padding or invented background. A single request sends the
@@ -855,7 +847,7 @@ processing or reconciliation; the internal final and existing log export are pre
 ```
 
 `--offline` takes priority over transcription and summary selections. It retains an explicit
-`mlx` selection and otherwise uses `whisperx`, disables summary generation and fusion, and prohibits model
+`mlx` selection and otherwise uses `whisperx`, disables summary generation and reconciliation, and prohibits model
 downloads. No audio or text is sent to OpenAI. There is no local LLM summary.
 The prepared `data/.venv` and the selected local models must already be present; missing
 or outdated dependencies produce an error instead of a network bootstrap. Run
@@ -868,9 +860,9 @@ local log without cloud text processing.
 
 ## API key and configuration
 
-Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. The existing key remains
-valid after resource relocation. Do not share the real `.env` file. Environment
-variables take priority over `.env`; the file is parsed as data and never executed.
+Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Do not share the real
+`.env` file. Environment variables take priority over `.env`; the file is parsed
+as data and never executed.
 
 ```text
 OPENAI_API_KEY=your-api-key
@@ -890,20 +882,16 @@ token. An existing configuration with only that token still produces an HTML
 report with just the Transcript menu.
 The precedence is explicit CLI option, process environment, `.env`, then built-in
 fallback. Invalid configured tabs produce an error unless a valid CLI value
-overrides them. The old `OPENAI_MODEL` and `OPENAI_REASONING` settings are no longer
-used. No API key is required to skip completed pairs or run offline.
+overrides them. No API key is required to skip completed pairs or run offline.
 API requests consume the account's API credits/billing; do not infer available
 API balance from a ChatGPT subscription. See the account's API Billing page.
 
-## Complete command-line reference
+## Command-line options
 
-Language detection is automatic. Models and caches use the application's
-`data/models` and `data/.cache` folders.
-
-See the [complete option table in the README](../README.md#options).
-
+The [README option table](../README.md#options) lists every option.
 `--transcribe-only` and `--summary-only` are mutually exclusive.
-Long options must be written in full.
+Long options must be written in full. Language detection is automatic. Models
+and caches use the application's `data/models` and `data/.cache` folders.
 
 Exit codes: `0` for success or skipped inputs, `1` when a recording failed, `2` for
 input or configuration errors, and `130` after an interruption.

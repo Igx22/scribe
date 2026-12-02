@@ -48,7 +48,7 @@ from report_usage import render_usage
 APP_DIR = SOURCE_DIR.parent
 RESOURCE_DIR = SOURCE_DIR / "resources"
 APP_DATA = APP_DIR / "data"
-VERSION = "2.22.0"
+VERSION = "0.3"
 CACHE_VERSION = "1.0.0"
 DEFAULT_MODEL = "gpt-6.2-sol"
 DEFAULT_EFFORT = "medium"
