@@ -600,6 +600,14 @@ exceeded without new progress, remaining time becomes unknown instead of negativ
 TTY output refreshes one line; redirected output emits occasional lines (about every
 15 seconds) plus phase changes and completion/failure messages.
 
+OpenAI text requests (reconciliation, summaries, report headers) stream their
+answer. Every 15 seconds Scribe prints elapsed time and, once the answer starts,
+approximate output tokens received and their rate; a growing "no data for" gap
+means the server has sent nothing for that long. Token counts are approximate
+(one per text delta); exact usage is printed when the response completes. Reasoning
+before the first output is not visible. The HTTP timeout bounds silence between
+events, not the whole answer.
+
 History is optional `data/.cache/timings.json`: at most 200 numeric timing/configuration
 samples, with 12 per stage/configuration. Keys distinguish machine, model/runtime,
 language/compute settings, Python and requirements. No recording paths, transcript

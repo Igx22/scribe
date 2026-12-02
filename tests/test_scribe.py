@@ -253,11 +253,18 @@ class AppTests(unittest.TestCase):
     def response(self, value):
         return io.BytesIO(json.dumps(value).encode())
 
+    def stream(self, value, deltas=()):
+        events = [{"type": "response.created"}] + [
+            {"type": "response.output_text.delta", "delta": delta} for delta in deltas]
+        kind = "response.completed" if value.get("status") == "completed" else "response.incomplete"
+        events.append({"type": kind, "response": value})
+        return io.BytesIO("".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events).encode())
+
     def test_api_request_contract_and_output_extraction(self):
         seen = []
         def fake(request, **kwargs):
             seen.append(request)
-            return self.response({"status": "completed", "output": [
+            return self.stream({"status": "completed", "output": [
                 {"type": "reasoning", "summary": []},
                 {"type": "message", "content": [{"type": "output_text", "text": "Conversation outcome."}]}],
                 "usage": {"input_tokens": 100, "output_tokens": 200}})
@@ -267,15 +274,48 @@ class AppTests(unittest.TestCase):
         self.assertEqual(seen[0].full_url, "https://api.openai.com/v1/responses")
         self.assertEqual(payload["reasoning"], {"effort": "high"})
         self.assertFalse(payload["store"])
+        self.assertTrue(payload["stream"])
         self.assertEqual(payload["input"], "Text")
         self.assertNotIn("temperature", payload)
 
     def test_incomplete_or_empty_api_response_not_saved_as_success(self):
         for value in [{"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}},
                       {"status": "completed", "output": []}]:
-            with self.subTest(value=value), patch.object(urllib.request, "urlopen", return_value=self.response(value)):
+            with self.subTest(value=value), patch.object(urllib.request, "urlopen", return_value=self.stream(value)):
                 with self.assertRaises(core.AppError):
                     openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+
+    def test_stream_without_final_event_or_with_error_event_fails(self):
+        cut = io.BytesIO(b'data: {"type": "response.output_text.delta", "delta": "Part"}\n\n')
+        quota = io.BytesIO(b'event: error\ndata: {"type": "error", "code": "insufficient_quota"}\n\n')
+        for body, pattern in ((cut, "invalid response"), (quota, "credits")):
+            with self.subTest(pattern=pattern), patch.object(urllib.request, "urlopen", return_value=body):
+                with self.assertRaisesRegex(core.AppError, pattern):
+                    openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+
+    def test_stream_progress_counts_deltas_and_reports_silence(self):
+        progress = openai_api.StreamProgress(interval=15)
+        progress.started = progress.last_event = 100.0
+        self.assertEqual(progress.line(now=105.0),
+                         "  OpenAI: waiting for the answer to start (input / reasoning) · elapsed 00:05")
+        with patch.object(time, "monotonic", return_value=110.0):
+            for _ in range(200):
+                progress.event("response.output_text.delta")
+            progress.event("response.in_progress")
+        self.assertEqual(progress.line(now=112.0),
+                         "  OpenAI: received ~200 output tokens · 100 tok/s · elapsed 00:12")
+        self.assertEqual(progress.line(now=145.0),
+                         "  OpenAI: received ~200 output tokens · 6 tok/s · elapsed 00:45 · no data for 00:35")
+
+    def test_stream_progress_prints_at_most_once_per_interval(self):
+        lines = []
+        body = self.stream({"status": "completed", "output": [
+            {"type": "message", "content": [{"type": "output_text", "text": "Done."}]}]}, deltas=["Do", "ne."])
+        with patch.object(urllib.request, "urlopen", return_value=body), \
+                patch.object(openai_api, "PROGRESS_INTERVAL", 3600), \
+                patch.object(core, "say", side_effect=lines.append):
+            self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text"), "Done.")
+        self.assertFalse([line for line in lines if "received" in line or "waiting" in line])
 
     def test_credit_error_is_not_retried(self):
         error = urllib.error.HTTPError(openai_api.API_URL, 429, "quota", {},

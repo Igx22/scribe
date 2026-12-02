@@ -183,7 +183,8 @@ Local processing shows phases, elapsed time and approximate remaining time.
 WhisperX reports recognition/alignment progress; Nemotron shows activity without
 invented percentages. Before inference, a local-only time range uses comparable
 successful runs and excludes reused checkpoints. The first run explicitly reports
-missing history; API/report time is not included. [Progress and estimate details](docs/USAGE.md#progress-and-time-estimates).
+missing history; API/report time is not included. OpenAI text requests print
+elapsed time and approximate received output tokens every 15 seconds. [Progress and estimate details](docs/USAGE.md#progress-and-time-estimates).
 
 `--output-dir DIR` sets where recording transcripts, reports and error files are saved.
 Without it, results go to `./data` in the current directory, or to the watched folder

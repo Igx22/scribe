@@ -160,7 +160,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
             content=[dict(type='output_text', text='Reviewed')])])
         for budget in (12000, 128000):
             with self.subTest(budget=budget), \
-                    patch.object(urllib.request, 'urlopen', return_value=io.StringIO(json.dumps(response))) as request, \
+                    patch.object(urllib.request, 'urlopen', return_value=io.StringIO('data: ' + json.dumps({'type': 'response.completed', 'response': response}) + '\n\n')) as request, \
                     patch.object(core, 'ssl_context', return_value=None):
                 answer = openai_api.api_request('fixture-key', reconciliation.DEFAULT_MODEL, 'medium', 'Prompt', 'Text', max_output_tokens=budget)
             self.assertEqual(answer, 'Reviewed')
