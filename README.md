@@ -24,6 +24,12 @@ Download the [example HTML report](docs/examples/youtube-report.html) and open i
   <a href="docs/examples/youtube-smartest-comments.png"><img src="docs/examples/youtube-smartest-comments-preview.webp" width="400" align="top" alt="Smartest comments on the same video, showing the first two entries and their original-comment buttons"></a>
 </p>
 
+**Debate judge (`--judge`, sample)** · [Verdict and scores by axis](docs/examples/judge-report.png)
+
+<p>
+  <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a sample Alice and Bob conversation, showing the verdict and scores by axis"></a>
+</p>
+
 ## Requirements
 
 macOS 14+, Apple Silicon, Python 3.12–3.13.
