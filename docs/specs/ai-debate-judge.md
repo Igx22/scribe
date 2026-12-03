@@ -96,13 +96,13 @@ The renderer uses those views in memory to write both the twelve small JSON file
 
 | Document | Role |
 | --- | --- |
-| [Operational algorithm](../../src/judge/promts/algorithm.md) | The sole Markdown instruction document sent to the model by `research` and `revise`. It defines the judging procedure, the CORR/EVID/LOG rubric and the JSON response for both modes. |
-| [Original judging prompt](../../src/judge/promts/algorithm-original.md) | Reference for the original workflow, in which the judge received a transcript and produced a standalone HTML report. |
-| [Worked example and validation checks](../../src/judge/promts/check.md) | Calibration material for reviewers, including a worked debate, diagnostic transcripts, scoring examples and proposed checks. |
+| [Operational algorithm](../../src/judge/prompts/algorithm.md) | The sole Markdown instruction document sent to the model by `research` and `revise`. It defines the judging procedure, the CORR/EVID/LOG rubric and the JSON response for both modes. |
+| [Original judging prompt](../../src/judge/prompts/algorithm-original.md) | Reference for the original workflow, in which the judge received a transcript and produced a standalone HTML report. |
+| [Worked example and validation checks](../../src/judge/prompts/check.md) | Calibration material for reviewers, including a worked debate, diagnostic transcripts, scoring examples and proposed checks. |
 
 ### What the model receives and returns
 
-The CLI loads `promts/algorithm.md` for both modes and sends the strict JSON Schema separately. The companion `framework.md` explains the rationale for human readers. Report layout, CSS, localized labels and section files stay on the rendering side.
+The CLI loads `prompts/algorithm.md` for both modes and sends the strict JSON Schema separately. The companion `framework.md` explains the rationale for human readers. Report layout, CSS, localized labels and section files stay on the rendering side.
 
 | Mode | Contents of the request | Accepted result |
 | --- | --- | --- |
@@ -316,6 +316,6 @@ Audio recognition, diarization, transcript repair and recording summaries belong
 
 ## Further Notes
 
-For the implementation, start with the [CLI](../../src/judge/cli.py), [request and revision rules](../../src/judge/api.py), [case validation](../../src/judge/model.py) and [case publication](../../src/judge/bundle.py). The [operational algorithm](../../src/judge/promts/algorithm.md) and [response schema](../../src/judge/report.schema.json) define the model contract.
+For the implementation, start with the [CLI](../../src/judge/cli.py), [request and revision rules](../../src/judge/api.py), [case validation](../../src/judge/model.py) and [case publication](../../src/judge/bundle.py). The [operational algorithm](../../src/judge/prompts/algorithm.md) and [response schema](../../src/judge/report.schema.json) define the model contract.
 
 For report design, consult the [section data builder](../../src/judge/render.py), [HTML shell](../../src/judge/report.html) and [section templates and styles](../../src/judge/sections). The [judge tests](../../tests/test_judge.py) and [design decision](../adr/0001-key-design-decisions.md#a-debate-judgment-owns-its-evidence-separately-from-its-layout) cover the behavior future changes must preserve.
