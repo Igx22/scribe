@@ -291,7 +291,7 @@ class JudgeTests(unittest.TestCase):
 
     def test_normal_commands_research_revise_cache_and_offline_render(self):
         parse = cli.parser().parse_args
-        algorithm = (model.ROOT / "algorithm.md").read_text(encoding="utf-8")
+        algorithm = (model.ROOT / "promts" / "algorithm.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             transcript, first, second = tmp / "talk.log.md", tmp / "first", tmp / "second"
@@ -339,7 +339,7 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(json.loads((second / "report.json").read_bytes())["analysis"], edited)
 
     def test_revision_sends_only_current_algorithm_even_for_archived_methods(self):
-        algorithm = model.snapshot("algorithm.md", (model.ROOT / "algorithm.md").read_text(encoding="utf-8"))
+        algorithm = model.snapshot("algorithm.md", (model.ROOT / "promts" / "algorithm.md").read_text(encoding="utf-8"))
         historical = model.snapshot("framework.md", "Historical human reference only.")
         obsolete = model.snapshot("algorithm.md", "Earlier operational instructions only.")
         for version in (1, 2):

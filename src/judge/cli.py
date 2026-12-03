@@ -70,7 +70,7 @@ def acquire(args):
         _, existing = bundle.load(args.out)
     checkpoint = args.out.parent / f".{args.out.name}.response.json"
     pending = None if existing else read_checkpoint(checkpoint)
-    algorithm_path = model.ROOT / "algorithm.md"
+    algorithm_path = model.ROOT / "promts" / "algorithm.md"
     algorithm = model.snapshot(algorithm_path.name, algorithm_path.read_text(encoding="utf-8"))
     old_runs = []
     if args.mode == "research":
