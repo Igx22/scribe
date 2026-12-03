@@ -49,6 +49,66 @@ def archive_summaries(paths, state_path):
             path.unlink()
 
 
+def judge_report_path(source, output_dir=None):
+    return output_paths(source, output_dir)[1].with_name(source.stem + ".judge.html")
+
+
+def load_judge():
+    """Import the judge on demand: only a --judge run needs its two packages."""
+    try:
+        import judge.cli
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"jinja2", "jsonschema"}:
+            raise
+        raise core.AppError("The debate judge needs its own dependencies. Run ./scribe.sh, which installs "
+                            "src/judge/requirements.txt on the first --judge run.") from None
+    return judge
+
+
+def judge_model(args):
+    """The --judge-model selection, else the judge's own default; a bad setting fails before any processing."""
+    if args.judge_model is not None:
+        return args.judge_model
+    judge = load_judge()
+    try:
+        return judge.cli.parse_model_spec(judge.cli.default_model_spec())
+    except argparse.ArgumentTypeError as exc:
+        raise core.AppError(f"{judge.cli.MODEL_ENV}: {exc}") from None
+
+
+def publish_judgment(source, final, transcript, transcript_hash, cache, state, state_path, args):
+    """Research the debate once per transcript and judge model, then write the standalone report."""
+    if final["api_only"]:
+        raise core.AppError("The debate judge needs speaker-labelled turns; this transcript has none.")
+    judge = load_judge()
+    model, effort = judge_model(args)
+    path = judge_report_path(source, args.output_dir)
+    if path.is_symlink():
+        raise core.AppError("The judge report is a symlink; refusing to replace it.")
+    if path.exists() and not judge.bundle.same_case_html(path, transcript_hash):
+        if not args.force and not state.get("judge"):
+            raise core.AppError(f"{path.name} exists and is not this recording's judge report. "
+                                "Use --force to replace it; a backup is kept.")
+        core.atomic_write(state_path.parent / f"previous-{time.time_ns()}.judge.html", path.read_text(encoding="utf-8"))
+        path.unlink()
+    # Everything that selects a research request is in the key, so each variant keeps its own judgment.
+    identity = core.json_identity({"transcript": transcript_hash, "model": model, "effort": effort,
+                                   "algorithm": judge.cli.current_algorithm()["sha256"]})[:16]
+    case = cache / "judge" / identity
+    log_name = output_paths(source, args.output_dir)[0].name
+    core.processing_stage("debate judge", model=model, effort=effort)
+    core.say(f"  Judging the debate with {model}:{effort}. Case: {case}")
+    request = judge.cli.parser().parse_args(["research", "--log", log_name, "--cache", str(case), "--html", str(path),
+                                             "--model", f"{model}:{effort}"])
+    try:
+        judge.cli.execute(request, judge.model.snapshot(log_name, transcript))
+    except (ValueError, KeyError) as exc:
+        raise core.AppError(f"Debate judge: {exc}") from None
+    state["judge"] = {"transcript": transcript_hash, "model": model, "effort": effort, "case": identity}
+    core.save_json(state_path, state)
+    core.say(f"  Saved: {path}")
+
+
 def configure_mode(args):
     """Offline has priority over every API-related option."""
     if args.offline:
@@ -64,7 +124,8 @@ def completed_pair(source, args):
     if args.force or args.summary_only:
         return False
     log, _ = output_paths(source, args.output_dir)
-    return log.is_file() and any(path.is_file() for path in summary_paths(source, args.output_dir))
+    pair = log.is_file() and any(path.is_file() for path in summary_paths(source, args.output_dir))
+    return pair and (not args.judge or judge_report_path(source, args.output_dir).is_file())
 
 
 def gpt_transcript_text(source, chunks):
@@ -398,6 +459,7 @@ def _process_file(source, args, key, *, prepare_models=False):
 def _process_cached(source, args, key, cache, signature, snapshot, prepare_models):
     log_path, summary_path = output_paths(source, args.output_dir)
     all_summaries = summary_paths(source, args.output_dir)
+    judge_path = judge_report_path(source, args.output_dir)
     if any(path.is_symlink() for path in (log_path, *all_summaries)):
         raise core.AppError("Output file is a symlink; refusing to replace it.")
     settings = recognition_settings(source, args, signature)
@@ -429,6 +491,16 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
              and (args.summary_only or state["settings"] == settings))
     manifest = core.read_json(cache / "manifest.json")
     identity = state_path.parent.name
+    if (args.judge and not args.force and not args.summary_only
+            and log_path.is_file() and any(path.is_file() for path in all_summaries)):
+        # A completed pair stays as it is: the judge reads the transcript selected for this output.
+        reference = manifest["selected_finals"].get(identity, manifest.get("selected_final"))
+        final = final_reference(cache, reference, required=True)["payload"]
+        transcript = materialize_final(cache, reference, final, source)
+        publish_judgment(source, final, transcript, hashlib.sha256(transcript.encode()).hexdigest(),
+                         cache, state, state_path, args)
+        core.say("  The existing log and summary are unchanged. Add the Judge link to the summary with --summary-only.")
+        return
     if args.summary_only:
         reference = manifest["selected_finals"].get(identity, manifest.get("selected_final"))
         if reference is None and context:
@@ -462,6 +534,7 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
         raise core.AppError("Source changed during processing; cached results retained, exports are not published as current.")
     transcript_hash = hashlib.sha256(transcript.encode()).hexdigest()
     old_summary = state.get("summary")
+    old_judge = state.get("judge")
     old_export_hash = state.get("transcript_sha256")
     # The only reads of the user log are ownership hashing and explicit backups.
     # Never substitute those bytes for the internal transcript.
@@ -486,6 +559,14 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
             args.force or (old_summary or {}).get("transcript") != transcript_hash):
         archive_summaries(all_summaries, state_path)
         state.pop("summary", None)
+    if old_judge:
+        state["judge"] = old_judge
+        # A report on a replaced transcript would sit beside the new log as if it judged it.
+        if (not args.summary_only and old_judge.get("transcript") != transcript_hash
+                and judge_path.is_file() and not judge_path.is_symlink()):
+            core.atomic_write(state_path.parent / f"previous-{time.time_ns()}.judge.html", judge_path.read_text(encoding="utf-8"))
+            judge_path.unlink()
+            del state["judge"]
     core.save_json(state_path, state)
     select_final(cache, reference, log_path)
     if core.CURRENT_RUN.get() is not None and not final["pipeline_complete"]:
@@ -493,6 +574,8 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
     youtube = getattr(args, "youtube_metadata", None)
     discussion = youtube_comments.youtube_comments_snapshot(cache, youtube["id"], args) if youtube is not None else None
     if args.summarize_model is None:
+        if args.judge:
+            publish_judgment(source, final, transcript, transcript_hash, cache, state, state_path, args)
         return
     top_comments = youtube_comments.youtube_comments_snapshot(cache, youtube["id"], args, top=True) if youtube is not None else None
     model, effort = args.summarize_model
@@ -535,6 +618,17 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
         core.processing_stage("report header", model=report_html.REPORT_HEADER_MODEL, effort=report_html.REPORT_HEADER_EFFORT)
         extracted = report_html.extract_report_metadata(transcript, key, report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT,
                                             cache, args.force)
+    judge_failure = None
+    if args.judge:
+        # After the paid summary stages, so an interrupted judgment costs none of them; its failure
+        # must not cancel the summary either.
+        try:
+            publish_judgment(source, final, transcript, transcript_hash, cache, state, state_path, args)
+        except (core.AppError, OSError) as exc:
+            judge_failure = exc
+            core.say(f"  WARNING: {exc} Publishing the summary without the judge report.")
+        core.processing_stage("report rendering")
+    judged = (state.get("judge") or {}).get("transcript") == transcript_hash and judge_path.is_file()
     run = core.CURRENT_RUN.get()
     content = report_html.summary_html(source, summaries, report_html.report_header(source, transcript, extracted, youtube=youtube),
                            transcript=transcript, tabs=args.report_tabs, source_reports=source_reports,
@@ -542,7 +636,8 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
                            top_comments=top_comments, comment_digests=comment_digests, best_comments=best_comments,
                            comment_filter=comment_filter, comment_filter_models=filter_models,
                            comment_summary_models=comment_models, unranked_comment_levels=unranked_comment_levels,
-                           run_usage=run.run if run is not None else None)
+                           run_usage=run.run if run is not None else None,
+                           judge_report=judge_path.name if judged else None)
     if not core.source_unchanged(source, snapshot, signature):
         raise core.AppError("Source changed during processing; cached results retained, exports are not published as current.")
     if summary_path.exists():
@@ -555,6 +650,9 @@ def _process_cached(source, args, key, cache, signature, snapshot, prepare_model
                         "html_template": core.digest_file(core.RESOURCE_DIR / "summary.html")}
     core.save_json(state_path, state)
     core.say(f"  Saved: {summary_path}")
+    if judge_failure is not None:
+        raise core.AppError(f"{judge_failure} The log and summary are saved. Repeat the command to retry only the judge, "
+                            "or run ./judge.sh on the log for more options.")
 
 
 def model_preparation_key(args):
@@ -693,7 +791,8 @@ def process_files(files, args):
     if not pending:
         core.say(f"Done: 0; skipped: {skipped}; failed: 0.")
         return 0
-    destinations = [p for f in pending for p in (*output_paths(f, args.output_dir), output_paths(f, args.output_dir)[1].with_suffix(".err"))]
+    destinations = [p for f in pending for p in (*output_paths(f, args.output_dir), output_paths(f, args.output_dir)[1].with_suffix(".err"),
+                                                 *([judge_report_path(f, args.output_dir)] if args.judge else []))]
     if len(set(destinations)) != len(destinations):
         raise core.AppError("Input files have colliding output names. Use separate --output-dir locations or rename the inputs.")
     # Libraries must not silently download models during local inference.

@@ -1,6 +1,6 @@
 # AI Debate Judge
 
-Implemented specification for the standalone Scribe debate judge. Tracked in [#12](https://github.com/Igx22/scribe/issues/12).
+Implemented specification for the Scribe debate judge. The standalone judge is tracked in [#12](https://github.com/Igx22/scribe/issues/12), its [stage in the recording pipeline](#scribe-pipeline-stage) in [#14](https://github.com/Igx22/scribe/issues/14).
 
 ## Problem Statement
 
@@ -311,6 +311,55 @@ endlegend
 @enduml
 ```
 
+### Scribe pipeline stage
+
+`./scribe.sh --judge` runs the `research` command as a stage of the recording pipeline. The pipeline passes the internal final transcript as a snapshot named after the log export, so the case matches one that `./judge.sh research --log` would create from that export. The case lives in the recording's content cache under `judge/<id>/`. The identifier is derived from the transcript, model, effort and algorithm digests: a repeated run reuses its case and a different selection starts another. The report is exported to `NAME.judge.html` beside the summary. `revise` and `render` work on that case and export file unchanged.
+
+The report stays a separate page, linked from the summary. The summary page is narrower than the judge's tables need, and a copy embedded in the summary would go stale after a revision. The summary shows the link when the pipeline has recorded a judgment for the transcript being rendered and the report file exists.
+
+The stage runs after the summary's paid requests and before the summary is written. A failed judgment is reported after the log and summary are saved, and the next `--judge` run on that completed pair executes only the judge. The usage guide lists [the options, requirements and output protection](../USAGE.md#debate-judge-in-the-pipeline).
+
+<a id="d005"></a>
+
+**D005. The judge as a stage of the recording pipeline**
+
+```plantuml
+@startuml
+hide footbox
+skinparam shadowing false
+skinparam defaultFontColor #172B36
+actor "Owner" as owner
+participant "scribe.sh" as launcher
+participant "Recording pipeline" as pipeline
+participant "Judge CLI" as judge
+participant "OpenAI Responses API" as api
+owner -> launcher : -f meeting.mkv --judge
+group#DBEAFE #EFF6FF Issue 14 additions
+  opt Judge packages missing
+    launcher -> launcher : Install src/judge/requirements.txt
+  end
+end
+launcher -> pipeline : Process the recording
+pipeline -> pipeline : Final transcript, log export\nand summary texts
+group#DBEAFE #EFF6FF Issue 14 additions
+  pipeline -> judge : research with the transcript snapshot,\ncase directory and meeting.judge.html
+  alt Case or response checkpoint saved
+    judge -> judge : Rebuild or replay locally
+  else Fresh case
+    judge -> api : One research request
+    api --> judge : Analysis JSON and receipt
+  end
+  alt Judgment published
+    judge --> pipeline : meeting.judge.html
+    pipeline -> pipeline : Write the summary with the judge link
+  else Judgment failed
+    judge --> pipeline : Error
+    pipeline -> pipeline : Write the summary without the link\nand report the recording as failed
+  end
+end
+@enduml
+```
+
 ## Testing Decisions
 
 The main acceptance boundary is the public command operating on a transcript or saved case in a temporary directory. Observe its requests, exit outcome and produced files. This follows Scribe's existing tests for paid-stage reuse and protected outputs. Synthetic cases can exercise validation failures and missing evidence without disclosing recordings or spending API credits.
@@ -323,6 +372,7 @@ The main acceptance boundary is the public command operating on a transcript or 
 | Layout and navigation | Compared the generated page with the approved reference in Firefox at 390 and 1,200 CSS pixels. Checked the twelve views, seven table layouts, repeated cards, internal anchors, expandable transcript links and uncertainty display. The excerpt check also exposed the need to distinguish selected turns from full recording duration and to resolve hosted Markdown citations to source IDs. |
 | Recovery and reproducibility | Interrupted local publication after a completed response and replayed it. Rejected a conflicting request for an occupied destination. Two offline renders and a repeated research command against the saved case produced byte-identical case files with outbound connections blocked. |
 | Report language | Checked detection on English and Russian transcripts, the 51% boundary, a transcript in neither script, an unsupported `--language` value, and that the detected and the explicit language reuse one saved case. |
+| Pipeline stage | With a mocked API, ran recordings through the pipeline with `--judge`: stage order, the summary link, a failed judgment followed by a judge-only retry, a judgment without a summary, a protected foreign report, option checks before processing, and rendering the saved case with the standalone command. Ran the launcher against a stand-in environment. |
 | Cache directory and in-place revision | With a mocked API, ran research, two successive revisions and their repeats through the public commands. Checked the request count, the replaced masters kept under `revisions/`, a branch started from a restored master, the checkpoint after a rejected revision, named HTML exports and the refusal of a directory holding other files. Ran the launcher against a stand-in environment and against a synthetic case. |
 
 The live checks establish that the complete workflow and register links worked on the samples. Judgment quality on other debates still depends on the transcript and the evidence available. The recorded runs, model settings and returned usage are on the existing issue. [Initial integration verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7373880794) · [Excerpt, layout and offline verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7374886784).

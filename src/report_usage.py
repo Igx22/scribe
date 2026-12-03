@@ -73,6 +73,7 @@ def stage_name(stage):
     if stage == "youtube comment-notes":
         return "Comment digest notes"
     return {"reconciliation": "Transcript reconciliation", "report header": "Report header",
+            "debate judge": "Debate judge",
             "YouTube comment filter": "Comment filtering",
             "youtube best-comments": "Smartest comments"}.get(stage, "Other API requests")
 

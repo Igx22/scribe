@@ -27,6 +27,12 @@ def parse_model_spec(value):
             f"Use MODEL[:EFFORT], e.g. {api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}.") from None
 
 
+def default_model_spec():
+    """The selection used without --model: SCRIBE_JUDGE_MODEL from the environment or .env, else the built-in."""
+    configured = os.getenv(MODEL_ENV)
+    return configured if configured is not None else f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
+
+
 def parser():
     app = argparse.ArgumentParser(prog="judge.sh", description="Research once and render a standalone debate report.")
     modes = app.add_subparsers(dest="mode", required=True)
@@ -42,11 +48,9 @@ def parser():
     revise_cmd.add_argument("--edit", action="append", required=True, metavar="FIELD",
                             help="Repeat to unlock more fields.")
     revise_cmd.add_argument("--instructions", required=True)
-    configured_model = os.getenv(MODEL_ENV)
     builtin = f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
     for command in (research_cmd, revise_cmd):
-        command.add_argument("--model", type=parse_model_spec, metavar="MODEL[:EFFORT]",
-                             default=configured_model if configured_model is not None else builtin,
+        command.add_argument("--model", type=parse_model_spec, metavar="MODEL[:EFFORT]", default=default_model_spec(),
                              help=f"Model and reasoning effort; a bare model uses {openai_api.BARE_MODEL_EFFORT}. "
                                   f"Overrides {MODEL_ENV} from the environment or .env. Built-in default: {builtin}.")
         command.add_argument("--max-output-tokens", type=int,
@@ -60,10 +64,13 @@ def parser():
     return app
 
 
-def execute(args):
+def execute(args, transcript=None):
+    """Run one command. A caller that holds the transcript passes its snapshot; research otherwise reads --log."""
     cache = args.cache
     if args.mode == "research":
-        model.require(args.log.is_file(), f"Transcript not found: {args.log}")
+        if transcript is None:
+            model.require(args.log.is_file(), f"Transcript not found: {args.log}")
+            transcript = model.snapshot(args.log.name, args.log.read_bytes().decode("utf-8"))
         bundle.claim(cache)
     elif not bundle.has_master(cache):
         raise ValueError(f"No judgment in {cache}. Run research first.")
@@ -71,8 +78,10 @@ def execute(args):
         if args.mode == "render":
             judge = bundle.load(cache)
             bundle.refresh(judge, cache)
+        elif args.mode == "research":
+            judge = research(args, transcript)
         else:
-            judge = (research if args.mode == "research" else revise)(args)
+            judge = revise(args)
         if args.html:
             bundle.export_html(judge, args.html)
     return args.html or cache / "report.html"
@@ -111,6 +120,9 @@ def respond(args, params, request_hash, when, pending):
         print("Reusing completed OpenAI response. API requests: 0.")
         return pending["analysis"], pending["receipt"]
     candidate, receipt = api.call_once(params, os.getenv("OPENAI_API_KEY"))
+    # Within a Scribe recording run the paid request joins that run's usage; a replayed response adds none.
+    openai_api.record_text_usage({"id": receipt.get("response_id"), "usage": receipt.get("usage"), "status": "completed"},
+                                 receipt.get("model"), receipt.get("effort"), receipt.get("service_tier"))
     core.save_json(checkpoint, {"request_sha256": request_hash, "assessed_on": when,
                                 "analysis": candidate, "receipt": receipt})
     return candidate, receipt
@@ -127,9 +139,8 @@ def report_usage(receipt):
           f"returned usage: {json.dumps(receipt['usage'])}")
 
 
-def research(args):
+def research(args, source):
     cache, algorithm = args.cache, current_algorithm()
-    source = model.snapshot(args.log.name, args.log.read_bytes().decode("utf-8"))
     if args.html:
         bundle.check_html_target(args.html, source["sha256"])
     existing = bundle.load(cache) if bundle.has_master(cache) else None

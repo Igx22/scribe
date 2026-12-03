@@ -160,7 +160,7 @@ def call_once(params, key):
     answer = "".join(part["text"] for part in final_message if part["type"] == "output_text")
     receipt = {"model": result.get("model") or params["model"], "response_id": result.get("id"),
                "effort": (result.get("reasoning") or {}).get("effort") or params["reasoning"]["effort"], "usage": result.get("usage"),
-               "web_search_calls": searches, "web_urls": sorted(urls)}
+               "service_tier": result.get("service_tier"), "web_search_calls": searches, "web_urls": sorted(urls)}
     try:
         return json.loads(answer), receipt
     except ValueError:

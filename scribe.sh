@@ -8,6 +8,7 @@ VENV_DIR="$DATA_DIR/.venv"
 VENV_PYTHON="$VENV_DIR/bin/python3"
 REQUIREMENTS="$APP_DIR/requirements.txt"
 FFMPEG_REQUIREMENTS="$APP_DIR/requirements-ffmpeg.txt"
+JUDGE_REQUIREMENTS="$APP_DIR/src/judge/requirements.txt"
 STAMP="$VENV_DIR/.requirements-sha256"
 LEGACY_PYTHON="$DATA_DIR/runtime/python/bin/python3"
 # Start before platform/setup checks, and keep one supervisor across launcher
@@ -27,8 +28,10 @@ fi
 OFFLINE=false
 SETUP=false
 YOUTUBE=false
+JUDGE=false
 for option in "$@"; do
     case "$option" in
+        --judge) JUDGE=true ;;
         --offline) OFFLINE=true ;;
         --setup) SETUP=true ;;
         --youtube|--youtube=*) YOUTUBE=true ;;
@@ -72,10 +75,21 @@ prepare_ffmpeg() {
         --only-binary=:all: --cache-dir "$DATA_DIR/.cache/pip" -r "$FFMPEG_REQUIREMENTS"
 }
 
+# The debate judge's two packages stay out of requirements.txt: only --judge runs need them.
+prepare_judge() {
+    if ! $JUDGE || $OFFLINE || "$VENV_PYTHON" -I -B -c 'import jinja2, jsonschema' 2>/dev/null; then
+        return
+    fi
+    echo "Installing debate judge dependencies (internet required on the first run)..."
+    "$VENV_PYTHON" -I -B -m pip install --disable-pip-version-check --no-input \
+        --cache-dir "$DATA_DIR/.cache/pip" -r "$JUDGE_REQUIREMENTS"
+}
+
 if environment_ready; then
     if $SETUP && ! $OFFLINE; then
         prepare_ffmpeg
     fi
+    prepare_judge
     exec "$VENV_PYTHON" -I -B "$APP_DIR/src/scribe.py" "$@"
 fi
 
@@ -122,4 +136,5 @@ prepare_ffmpeg
 "$VENV_PYTHON" -I -B -c \
     'import hashlib,sys; from pathlib import Path; Path(sys.argv[2]).write_text(hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()+"\n")' \
     "$REQUIREMENTS" "$STAMP"
+prepare_judge
 exec "$VENV_PYTHON" -I -B "$APP_DIR/src/scribe.py" "$@"

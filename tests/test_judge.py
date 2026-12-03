@@ -254,6 +254,19 @@ class JudgeTests(unittest.TestCase):
                 api.call_once({"model": "test"}, "synthetic-key")
             post.assert_called_once()
 
+    def test_research_accepts_a_transcript_held_by_the_caller(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = cli.parser().parse_args(["research", "--log", "talk.log.md", "--cache", str(root / "case"),
+                                            "--html", str(root / "talk.judge.html")])
+            receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+            with patch.object(api, "call_once", return_value=(example(), receipt)):
+                cli.execute(args, model.snapshot("talk.log.md", TRANSCRIPT))
+            self.assertFalse((root / "talk.log.md").exists())
+            saved = json.loads((root / "case/report.json").read_bytes())
+            self.assertEqual(saved["transcript"], model.snapshot("talk.log.md", TRANSCRIPT))
+            self.assertTrue(bundle.same_case_html(root / "talk.judge.html", saved["transcript"]["sha256"]))
+
     def test_publication_failure_reuses_the_paid_response_after_restart(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

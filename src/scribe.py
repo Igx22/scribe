@@ -82,6 +82,16 @@ def parse_model_spec(value):
         raise argparse.ArgumentTypeError("Use none or MODEL:EFFORT, e.g. gpt-6.2-sol:xhigh.") from None
 
 
+def parse_judge_model(value):
+    """Check the form only: the judge owns its default and reads SCRIBE_JUDGE_MODEL itself."""
+    try:
+        if value.strip().lower() == "none":
+            raise ValueError
+        return openai_api.parse_model_spec(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Use MODEL[:EFFORT], e.g. gpt-6.2-astra:xhigh. Omit --judge to skip the judge.") from None
+
+
 class TextModelOverride(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         setattr(namespace, self.dest, values)
@@ -136,6 +146,11 @@ def build_parser():
                    help="HTML summary levels 1–10, e.g. 1,5,10. Every HTML report includes the transcript. "
                         "Overrides SCRIBE_REPORT_TABS from .env; levels keep their order within menus. "
                         "1 brief, 5 expanded, 10 detailed; short sources stay short")
+    p.add_argument("--judge", action="store_true",
+                   help="Also assess the conversation as a debate and write NAME.judge.html beside the summary: "
+                        "one research request with web search. Needs speaker-labelled turns and online mode")
+    p.add_argument("--judge-model", type=parse_judge_model, metavar="MODEL[:EFFORT]",
+                   help="Debate judge model/effort for --judge; defaults to SCRIBE_JUDGE_MODEL, then the judge's built-in model")
     p.add_argument("--force", action="store_true", help="Process completed pairs again; bypass recognition/API caches")
     group = p.add_mutually_exclusive_group()
     group.add_argument("--transcribe-only", action="store_true", help="Alias for --summarize-model none; final GPT reconciliation still uses the API unless --offline")
@@ -164,6 +179,13 @@ def main(argv=None):
             video_id = media_input.youtube_id(args.youtube[0])
         except media_input.MediaError as exc:
             parser.error(str(exc))
+    if args.judge_model is not None and not args.judge:
+        parser.error("--judge-model requires --judge.")
+    if args.judge and args.offline:
+        parser.error("--judge requires online mode: the debate judge is an API request.")
+    if args.judge and args.transcription_model == core.ONLINE_MODE and not args.summary_only:
+        parser.error(f"--judge needs speaker-labelled turns, which {core.ONLINE_MODE} does not produce. "
+                     "Choose another --transcription-model.")
     if args.monitor_dir is not None and (args.summary_only or args.force or args.setup or args.show_prompt):
         raise core.AppError("--monitor-dir cannot be combined with --summary-only, --force, --setup, or --show-prompt.")
     if args.show_prompt:
@@ -174,6 +196,8 @@ def main(argv=None):
             core.say("No summary levels selected. The HTML report embeds the full transcript.")
         return 0
     recording_pipeline.configure_mode(args)
+    if args.judge:
+        args.judge_model = recording_pipeline.judge_model(args)
     args.models_dir = args.models_dir.expanduser().resolve()
     args.cache_dir = args.cache_dir.expanduser().resolve()
     if args.monitor_dir is True:

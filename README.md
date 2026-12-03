@@ -35,7 +35,8 @@ select or download a recording ⇒
 extract the first audio track ⇒
 transcribe and detect speakers ⇒
 reconcile the text with the GPT API ⇒ clean transcript with speakers ⇒
-summarize with the GPT API at several detail levels
+summarize with the GPT API at several detail levels ⇒
+with `--judge`, assess the conversation as a debate in a separate report
 
 ## Quick start
 
@@ -45,6 +46,7 @@ For a first installation, follow [Install](#install) first.
 ./scribe.sh --setup
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
 ./scribe.sh -f ./talk.mp4
+./scribe.sh -f ./talk.mp4 --judge   # also write the debate judge report
 ```
 
 Scribe saves the complete YouTube video with audio at yt-dlp’s default quality
@@ -212,6 +214,20 @@ edits are preserved but never imported into processing or summaries.
 ./scribe.sh -f "meeting.mkv" --force
 ```
 
+Add `--judge` to also assess the conversation as a debate. Scribe then writes
+`meeting.judge.html`, a separate full-width report with a verdict, scores, checked
+claims and sources, and the summary links to it:
+
+```bash
+./scribe.sh -f "meeting.mkv" --judge
+```
+
+The judge is one paid research request with web search, after the summary stages,
+and it needs speaker-labelled turns. If it fails, the log and summary are still
+saved; repeat the command to retry only the judge. On an already completed
+recording, `--judge` adds the judge report and leaves the log and summary unchanged.
+See [the debate judge in the pipeline](docs/USAGE.md#debate-judge-in-the-pipeline).
+
 Summary-only needs a valid selected internal final result, even if a `.log.md`
 exists. A missing log export can be recreated from that JSON. Old JSON checkpoints
 migrate only when they contain enough verifiable data; an old log alone cannot.
@@ -270,7 +286,8 @@ SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
 CLI options override environment variables, then `.env`, then built-in defaults.
-`SCRIBE_JUDGE_MODEL` configures `./judge.sh --model MODEL[:EFFORT]` in the same form.
+`SCRIBE_JUDGE_MODEL` configures `./scribe.sh --judge-model` and `./judge.sh --model`
+in the same `MODEL[:EFFORT]` form. It selects the judge's model; only `--judge` runs the judge.
 
 `--summarize-model MODEL[:EFFORT]` overrides the model for recording summaries
 and final reconciliation. GPT-6 Luna Fast screens the saved YouTube discussion,
@@ -327,6 +344,8 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--diarization-model nemotron\|community-1` | `nemotron` | Independent automatic local diarizer. Community-1 download needs HF access; ignored for API-only recognition. |
 | `--summarize-model MODEL[:EFFORT]\|none` | `gpt-6.2-sol:xhigh` for summaries | Explicit model/effort overrides summaries and final GPT reconciliation. `none` disables reports; ordinary modes still reconcile. |
 | `--report-tabs LEVEL [LEVEL ...]` | `SCRIBE_REPORT_TABS`, or `1,3,5,10` | Summary levels 1–10 in display order, separated by spaces or commas. Every HTML report includes Transcript. |
+| `--judge` | Off | Also assess the conversation as a debate and write `NAME.judge.html` beside the summary. One research request with web search; needs speaker-labelled turns and online mode. |
+| `--judge-model MODEL[:EFFORT]` | `SCRIBE_JUDGE_MODEL`, or `gpt-6.2-astra:xhigh` | Model and reasoning effort for `--judge`. |
 | `--offline` | Off | Force local recognition without summaries, API calls or downloads. For a saved YouTube video, use `-f`. |
 | `--output-dir DIR` | `./data`; with `--monitor-dir`: the watched folder | Write recording transcripts, reports, error files and YouTube downloads to DIR. |
 | `--force` | Off | Bypass completion skipping and recognition/API caches; may repeat paid calls. |
@@ -348,7 +367,7 @@ See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 ## Documentation
 
 - [Usage guide](docs/USAGE.md): installation alternatives, paths, monitoring, retries and configuration.
-- [Standalone debate judge](docs/USAGE.md#standalone-debate-judge): `./judge.sh` turns a transcript into an evidence-linked debate report. Its design is in the [specification](docs/specs/ai-debate-judge.md).
+- [Debate judge](docs/USAGE.md#debate-judge-in-the-pipeline): `./scribe.sh --judge` adds an evidence-linked debate report to a recording; [`./judge.sh`](docs/USAGE.md#standalone-debate-judge) does the same for an existing transcript and revises saved judgments. Its design is in the [specification](docs/specs/ai-debate-judge.md).
 - [Glossary](GLOSSARY.md): the terms Scribe uses.
 - [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.
 

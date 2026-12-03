@@ -103,3 +103,7 @@ OBS MKV files is a heuristic, not an integrity check.
 ## A debate judgment owns its evidence separately from its layout
 
 A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. A revision reuses the evidence cutoff, applies only the selected decisions and their dependent interpretations, and replaces the judgment in its cache directory while keeping the one it replaced.
+
+## The debate judge is an opt-in stage with a separate report
+
+`--judge` runs the judge on the internal final transcript and publishes `NAME.judge.html` beside the summary, which links to it. A tab embedded in the summary was rejected: the judge's tables need a wider page, and an embedded copy would go stale after a revision. The judgment is the costliest request, so it never runs by default, its failure never cancels the log or summary, and a completed pair gains a judge report without being rewritten.

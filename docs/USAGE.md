@@ -398,7 +398,8 @@ a started recording are reported in the console.
 A log plus HTML or legacy Markdown summary counts as complete: processing skips
 it without API calls or changes to those outputs, even after source/settings
 change. Ordinary resume of a lone log requires matching cached source/settings
-and ownership.
+and ownership. With `--judge`, a recording is complete once `meeting.judge.html`
+exists as well; see [the debate judge in the pipeline](#debate-judge-in-the-pipeline).
 
 `--force` replaces the log and report, backs up previous results, and may repeat
 paid requests. `--summary-only` preserves an existing log export and regenerates
@@ -891,8 +892,9 @@ SCRIBE_REPORT_TABS=1,3,5,10
 `SCRIBE_SUMMARIZE_MODEL` supplies an override for `--summarize-model`.
 Comment out an existing local setting and unset the environment variable to use
 the built-in model for each stage.
-`SCRIBE_JUDGE_MODEL` does the same for `--model` of the
-[standalone debate judge](#standalone-debate-judge).
+`SCRIBE_JUDGE_MODEL` does the same for `--judge-model` and for `--model` of the
+[standalone debate judge](#standalone-debate-judge). It selects the judge's model
+only; the judge runs when `--judge` is given.
 `SCRIBE_REPORT_TABS` supplies the default numeric levels for `--report-tabs`.
 It accepts commas or spaces, for example `SCRIBE_REPORT_TABS="1, 5, 10"`.
 `.env.example` and the built-in fallback both use `1,3,5,10`.
@@ -905,6 +907,36 @@ fallback. Invalid configured tabs produce an error unless a valid CLI value
 overrides them. No API key is required to skip completed pairs or run offline.
 API requests consume the account's API credits/billing; do not infer available
 API balance from a ChatGPT subscription. See the account's API Billing page.
+
+## Debate judge in the pipeline
+
+`--judge` adds a debate assessment to a recording. Besides `meeting.log.md` and `meeting.summary.html`, Scribe writes `meeting.judge.html`: the same evidence-linked report the [standalone judge](#standalone-debate-judge) produces. It stays a separate page because its score tables need more width than the summary. The summary gets a **Debate judge** link next to the Summary and Transcript menus.
+
+```bash
+./scribe.sh -f "meeting.mkv" --judge
+./scribe.sh -f "meeting.mkv" --judge --judge-model gpt-6.2-astra:high
+```
+
+**What runs.** The judge reads the internal final transcript, the same text the summary uses, never an edited `.log.md`. It is one Responses API request with the hosted search tool, sent after the summary stages and before the summary is written. On a long recording at the default `xhigh` effort it can take many minutes. The report language is detected from the transcript as described for the standalone judge. The request's tokens and estimated cost appear as **Debate judge** in the summary's cost breakdown; search tool fees are not part of that estimate.
+
+**Requirements.** The judge needs speaker-labelled turns, so `--judge` is rejected with `--transcription-model gpt-transcribe-online`, and with `--offline`, which makes no API calls. Its two Python packages are installed on the first `--judge` run; `./scribe.sh --setup --judge` installs them ahead of time.
+
+**Model.** `--judge-model MODEL[:EFFORT]` selects the model, then `SCRIBE_JUDGE_MODEL`, then the built-in `gpt-6.2-astra:xhigh`. A bare model ID uses `medium`. `--summarize-model` does not affect the judge.
+
+**Failure and retry.** A failed judgment does not cancel the other results. Scribe saves the log and the summary without the link, records the error in `meeting.summary.err` and reports the recording as failed. Repeat the same command to retry: only the judge runs. A complete API response that failed local validation is kept and replayed without another request, as in the standalone judge.
+
+**Completed recordings.** `--judge` on a recording that already has its log and summary adds `meeting.judge.html` from the transcript selected for those outputs and changes neither file. Run `--summary-only` afterwards to add the link to the summary. A recording with all three files is skipped. `--summary-only --judge` regenerates the summary and adds the judgment in one run.
+
+**Protection.** An existing `meeting.judge.html` that is not this recording's judge report stops the judge and is left in place. `--force` replaces it and keeps a backup beside the other backups of that output. When the transcript is replaced, the report on the previous transcript is backed up and removed, so a stale judgment never sits beside a new log. `--force` on an unchanged transcript reuses the saved judgment.
+
+**Working on the judgment afterwards.** Each run prints its case directory, `data/.cache/<source-sha256>/judge/<id>/`. There is one case per transcript, model, effort and judging algorithm, so repeating a run costs nothing and a different model gets its own judgment. Pass the directory to the standalone commands to revise or re-render the published report:
+
+```bash
+./judge.sh revise --cache "data/.cache/<source-sha256>/judge/<id>" --html "data/meeting.judge.html" \
+  --edit verdict.lead --instructions "Summarize the existing ruling in two sentences."
+```
+
+For a report language other than the detected one, an excerpt, or research without web search, run `./judge.sh research` on the log.
 
 ## Standalone debate judge
 

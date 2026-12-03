@@ -6,6 +6,7 @@ import html
 import json
 import re
 import unicodedata
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -392,8 +393,11 @@ def best_comments_html(entries, fallback, originals):
 def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, source_reports=(), generated_at=None,
                  summary_models=(), youtube=None, discussion=None, top_comments=None, comment_digests=None,
                  best_comments=None, comment_filter=None, comment_filter_models=(), comment_summary_models=(),
-                 unranked_comment_levels=(), run_usage=None):
-    """Render model text as escaped data in a self-contained, offline report."""
+                 unranked_comment_levels=(), run_usage=None, judge_report=None):
+    """Render model text as escaped data in a self-contained, offline report.
+
+    judge_report names the debate judge's report in the same folder; the summary links to it.
+    """
     levels = list(summaries) if tabs is None else list(dict.fromkeys(summarization.summary_levels(tabs)))
     labels = {
         1: ("Key points", "Essentials and decisions"),
@@ -549,6 +553,16 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
             'aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="13" rx="3"/>'
             '<path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>')
     buttons.append(picker("transcript", "Transcript", "Final version", transcript_items, icon))
+    if judge_report:
+        # A link, not a tab: the judge report keeps its own wider page.
+        buttons.append(
+            f'<a class="judge-link" href="{html.escape(urllib.parse.quote(judge_report))}">'
+            '<svg class="picker-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+            '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>'
+            '<span class="picker-copy"><span class="picker-choice-title">Debate judge</span>'
+            '<span class="picker-choice-description">Opens the full-width report</span></span>'
+            '<span class="judge-link-arrow" aria-hidden="true">↗</span></a>')
 
     warning = ""
     if "RECONCILIATION INCOMPLETE —" in transcript:
