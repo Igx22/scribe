@@ -99,3 +99,7 @@ parts but needs no tokenizer assets or additional API requests.
 through the ordinary pipeline. There is no durable queue, background service or
 automatic retry; manual processing is the recovery path. The readiness check for
 OBS MKV files is a heuristic, not an integrity check.
+
+## A debate judgment owns its evidence separately from its layout
+
+A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. Revisions reuse the evidence cutoff and apply only the selected decisions and their dependent interpretations.

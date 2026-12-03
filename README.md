@@ -183,8 +183,9 @@ Local processing shows phases, elapsed time and approximate remaining time.
 WhisperX reports recognition/alignment progress; Nemotron shows activity without
 invented percentages. Before inference, a local-only time range uses comparable
 successful runs and excludes reused checkpoints. The first run explicitly reports
-missing history; API/report time is not included. OpenAI text requests print
-elapsed time and approximate received output tokens every 15 seconds. [Progress and estimate details](docs/USAGE.md#progress-and-time-estimates).
+missing history; API/report time is not included. Every 15 seconds, OpenAI text
+requests print elapsed time, input and output tokens, reasoning tokens and web
+tool calls. Estimates are marked with `~`. [Console progress details](docs/USAGE.md#progress-and-time-estimates).
 
 `--output-dir DIR` sets where recording transcripts, reports and error files are saved.
 Without it, results go to `./data` in the current directory, or to the watched folder
@@ -341,6 +342,18 @@ setup and prompt preview. Long options must be written in full.
 Monitoring uses observed growth, 30 seconds of stability and OBS finalization checks;
 stationary or very short recordings may need `-f`.
 See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
+
+## Standalone debate judge
+
+Use an existing speaker-labelled transcript to produce an evidence-linked debate report. The judge saves its research as JSON. Local rendering rebuilds the HTML and section data offline.
+
+```bash
+./data/.venv/bin/python3 -m pip install -r src/judge/requirements.txt
+./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
+./data/.venv/bin/python3 src/judge render data/judgments/first
+```
+
+See the [judge commands and revision options](docs/USAGE.md#standalone-debate-judge) and the [AI Debate Judge specification](docs/specs/ai-debate-judge.md).
 
 ## Documentation
 

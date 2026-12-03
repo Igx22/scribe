@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import tarfile
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -293,19 +294,76 @@ class AppTests(unittest.TestCase):
                 with self.assertRaisesRegex(core.AppError, pattern):
                     openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
 
-    def test_stream_progress_counts_deltas_and_reports_silence(self):
-        progress = openai_api.StreamProgress(interval=15)
+    def test_stream_progress_estimates_visible_bytes_and_reports_silence(self):
+        progress = openai_api.StreamProgress(interval=15, request_bytes=401)
         progress.started = progress.last_event = 100.0
-        self.assertEqual(progress.line(now=105.0),
-                         "  OpenAI: waiting for the answer to start (input / reasoning) · elapsed 00:05")
+        waiting = progress.line(now=105.0)
+        self.assertIn("input tokens pending (~101 submitted)", waiting)
+        self.assertIn("output tokens pending · reasoning tokens pending · web calls 0", waiting)
         with patch.object(time, "monotonic", return_value=110.0):
-            for _ in range(200):
-                progress.event("response.output_text.delta")
-            progress.event("response.in_progress")
-        self.assertEqual(progress.line(now=112.0),
-                         "  OpenAI: received ~200 output tokens · 100 tok/s · elapsed 00:12")
-        self.assertEqual(progress.line(now=145.0),
-                         "  OpenAI: received ~200 output tokens · 6 tok/s · elapsed 00:45 · no data for 00:35")
+            progress.event({"type": "response.output_text.delta", "delta": "é" * 400})
+            progress.event({"type": "response.in_progress", "response": {"usage": None}})
+        self.assertIn("output tokens pending (~200 visible)", progress.line(now=112.0))
+        self.assertIn("~100 visible tok/s", progress.line(now=112.0))
+        self.assertIn("elapsed 00:45", progress.line(now=145.0))
+        self.assertIn("no data for 00:35", progress.line(now=145.0))
+
+    def test_web_call_lifecycle_and_usage_snapshots(self):
+        progress = openai_api.StreamProgress()
+        search = {"id": "ws_1", "type": "web_search_call", "action": {"type": "search", "query": "private text"}}
+        opened = {"id": "ws_2", "type": "web_search_call", "action": {"type": "open_page"}}
+        progress.event({"type": "response.output_item.added", "output_index": 0, "item": {"type": "reasoning"}})
+        self.assertIn("reasoning tokens pending (activity observed)", progress.line())
+        progress.event({"type": "response.output_item.added", "output_index": 1, "item": {"type": "web_search_call"}})
+        for phase in ("in_progress", "searching", "completed"):
+            progress.event({"type": "response.web_search_call." + phase, "output_index": 1, "item_id": "ws_1"})
+        progress.event({"type": "response.output_item.done", "output_index": 1, "item": search})
+        progress.event({"type": "response.output_item.done", "output_index": 2, "item": opened})
+        progress.event({"type": "response.in_progress", "response": {"usage": {"input_tokens": 1234}}})
+        self.assertIn("web calls 2 (open_page 1, search 1)", progress.line())
+        self.assertIn("input tokens 1,234", progress.line())
+        self.assertNotIn("private text", progress.line())
+        final = {"status": "completed", "output": [{"type": "reasoning"}, search, opened],
+                 "usage": {"input_tokens": 1300, "output_tokens": 400, "total_tokens": 1700,
+                           "output_tokens_details": {"reasoning_tokens": 0},
+                           "input_tokens_details": {"cached_tokens": 300, "cache_write_tokens": 0}}}
+        event = json.dumps({"type": "response.completed", "response": final})
+        self.assertEqual(openai_api.read_stream(io.BytesIO(f"data: {event}\n\n".encode()), progress), final)
+        line = progress.line(final=True)
+        for field in ("OpenAI completed", "input tokens 1,300", "output tokens 400", "reasoning tokens 0",
+                      "web calls 2", "total 1,700", "cache read 300", "cache write 0"):
+            self.assertIn(field, line)
+
+    def test_incomplete_stream_labels_intermediate_counts(self):
+        progress = openai_api.StreamProgress()
+        progress.event({"type": "response.in_progress", "response": {
+            "output": [{"type": "reasoning"}], "usage": {"output_tokens": 100, "total_tokens": 150}}})
+        self.assertIn("reasoning tokens pending (activity observed)", progress.line())
+        progress.event({"type": "response.incomplete", "response": {"usage": {"input_tokens": 50}}})
+        line = progress.line(final=True)
+        self.assertIn("input tokens 50 · output tokens 100 (last reported)", line)
+        self.assertIn("reasoning tokens not reported", line)
+        self.assertIn("total 150 (last reported)", line)
+
+    def test_progress_while_waiting_for_http_headers_and_on_incomplete_response(self):
+        tick = threading.Event()
+        lines = []
+        def record(line):
+            lines.append(line)
+            if "OpenAI progress" in line:
+                tick.set()
+        def connect(*args, **kwargs):
+            self.assertTrue(tick.wait(2), "No progress before HTTP headers")
+            return self.stream({"status": "incomplete", "usage": {"output_tokens": 90,
+                               "output_tokens_details": {"reasoning_tokens": 70}}})
+        with patch.object(urllib.request, "urlopen", side_effect=connect), patch.object(core, "say", record), \
+                patch.object(openai_api, "PROGRESS_INTERVAL", .02):
+            with self.assertRaisesRegex(core.AppError, "incomplete"):
+                openai_api.api_request("test-key", "test", "low", "Prompt", "Text")
+        self.assertIn("input tokens pending", lines[0])
+        self.assertIn("OpenAI incomplete", lines[-1])
+        self.assertIn("input tokens not reported", lines[-1])
+        self.assertIn("output tokens 90 · reasoning tokens 70", lines[-1])
 
     def test_stream_progress_prints_at_most_once_per_interval(self):
         lines = []
@@ -315,7 +373,8 @@ class AppTests(unittest.TestCase):
                 patch.object(openai_api, "PROGRESS_INTERVAL", 3600), \
                 patch.object(core, "say", side_effect=lines.append):
             self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text"), "Done.")
-        self.assertFalse([line for line in lines if "received" in line or "waiting" in line])
+        self.assertFalse([line for line in lines if "OpenAI progress" in line])
+        self.assertEqual(len([line for line in lines if "OpenAI completed" in line]), 1)
 
     def test_credit_error_is_not_retried(self):
         error = urllib.error.HTTPError(openai_api.API_URL, 429, "quota", {},

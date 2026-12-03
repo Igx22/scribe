@@ -1,0 +1,22 @@
+.turns .turn {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.turn:last-child {
+  border: 0;
+}
+
+.turn p {
+  margin: 3px 0;
+  max-width: 100ch;
+}
+
+.asr {
+  border-bottom: 1px dotted #aa6727;
+  background: #f8eddf;
+}
+
+.unheard {
+  color: #7d4b1f;
+}

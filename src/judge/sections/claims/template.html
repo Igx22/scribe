@@ -1,0 +1,14 @@
+<section id="claims">
+  <h2>{{ l.claims }}</h2><p>{{ l.claims_intro }}</p>
+  {% set h = l.claims_cols %}
+  {% call t.table(h, "stack", "ledger") %}
+    {% for c in s.claims.rows %}<tr id="{{ c.id }}">
+      <td data-label="{{ h[0] }}">{{ t.record(c.id) }}<br>{{ c.issue_id|rich }}</td>
+      <td data-label="{{ h[1] }}">{{ c.speaker }}<br>{{ c.position_ref|rich }}<br>{{ c.turn_id|rich }}</td>
+      <td data-label="{{ h[2] }}">{{ c.statement|rich }}<span class="q">{{ l.quoted[0] }}{{ c.quote }}{{ l.quoted[1] }}</span></td>
+      <td data-label="{{ h[3] }}"><span class="status">{{ l.statuses[c.verification_status] }}</span> <span class="code-status" lang="en">{{ c.verification_status }}</span></td>
+      <td data-label="{{ h[4] }}">{{ t.refs(c.evidence_refs, " ") }}</td>
+      <td data-label="{{ h[5] }}">{% set role = c.role|sentence %}<span class="tablelabel">{{ role[0]|upper }}{{ role[1:] }}</span> {{ c.limitation|rich }}</td>
+    </tr>{% else %}{{ t.empty_row(h) }}{% endfor %}
+  {% endcall %}
+</section>

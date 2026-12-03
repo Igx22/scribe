@@ -1,0 +1,187 @@
+@media (max-width:850px) {
+  main,header .inner,nav .inner,footer .inner {
+    width: calc(100% - 32px);
+  }
+
+  .stack table,.stack tbody,.stack tr,.stack td {
+    display: block;
+    width: 100%!important;
+  }
+
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .stack tbody tr {
+    padding: 10px 9px;
+  }
+
+  .stack td {
+    border: 0;
+    padding: 3px 0;
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label) " · ";
+    font-weight: 650;
+    color: #334f53;
+    font-size: .84rem;
+  }
+
+  .stack td .status,.stack td .code-status,.stack td .num {
+    display: inline;
+  }
+
+  .stack td .code-status {
+    margin-left: .45em;
+  }
+
+  .stack td p {
+    display: inline;
+  }
+
+  .stack td:first-child {
+    padding-bottom: 4px;
+  }
+
+  .stack .q {
+    margin-top: 2px;
+  }
+
+  .scorecard table {
+    min-width: 400px;
+  }
+
+  .calcs table {
+    min-width: 480px;
+  }
+
+  .turngroup,.details {
+    padding: 7px 10px;
+  }
+}
+
+@media (max-width:470px) {
+  body {
+    font-size: 15px;
+  }
+
+  header {
+    padding: 25px 0 24px;
+  }
+
+  main>section {
+    padding: 23px 0;
+  }
+
+  nav .inner {
+    gap: 0 1rem;
+  }
+
+  .verify {
+    padding: 10px;
+  }
+
+  .speaker {
+    padding-left: 10px;
+  }
+
+  .scorecard th,.scorecard td,.calc th,.calc td {
+    padding: 7px 5px;
+  }
+
+  .scorecard table {
+    min-width: 0;
+    font-size: .82rem;
+    table-layout: fixed;
+  }
+
+  .scorecard th {
+    overflow-wrap: anywhere;
+  }
+
+  .scorecard td .record {
+    white-space: normal;
+  }
+
+  .scorecard th:first-child {
+    width: 28%;
+  }
+}
+
+@media print {
+  body {
+    color: #111;
+    font-size: 10pt;
+  }
+
+  header {
+    background: #fff;
+    color: #111;
+    border-top: 0;
+    padding: 0;
+  }
+
+  header p,.muted {
+    color: #333;
+  }
+
+  nav,.skip,footer {
+    display: none;
+  }
+
+  main,header .inner {
+    width: 100%;
+  }
+
+  main>section {
+    padding: 16px 0;
+  }
+
+  .issue {
+    break-before: page;
+  }
+
+  .tabwrap {
+    overflow: visible;
+  }
+
+  table {
+    font-size: 8.5pt;
+  }
+
+  .details {
+    background: white;
+  }
+
+  a {
+    color: #111;
+    text-decoration: none;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,.result,.verify li {
+    break-inside: avoid;
+  }
+
+  h2,h3,h4 {
+    break-after: avoid;
+  }
+
+  .speaker,.verify {
+    background: white;
+  }
+
+  .argtable,.ledger,.sources {
+    font-size: 7.5pt;
+  }
+}
+

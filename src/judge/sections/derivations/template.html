@@ -1,0 +1,11 @@
+<h3 id="derivations">{{ l.derivations }}</h3>
+{% set h = l.deriv_cols %}
+{% call t.table(h, "stack", "derivtable") %}
+  {% for d in s.derivations.rows %}<tr id="{{ d.id }}">
+    <td data-label="{{ h[0] }}">{{ t.record(d.id) }}</td>
+    <td data-label="{{ h[1] }}">{{ d.title }}</td>
+    <td data-label="{{ h[2] }}">{{ d.steps|rich }}</td>
+    <td data-label="{{ h[3] }}">{{ t.refs(d.claims) }}</td>
+    <td data-label="{{ h[4] }}">{{ d.limitation|rich }}</td>
+  </tr>{% else %}{{ t.empty_row(h) }}{% endfor %}
+{% endcall %}

@@ -1,0 +1,37 @@
+header {
+  color: #fff;
+  background: var(--dark);
+  border-top: 6px solid #6db3a0;
+  padding: 38px 0 30px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2.2rem,5vw,4.2rem);
+  line-height: 1.09;
+  letter-spacing: -.035em;
+}
+
+header p {
+  color: #e1eee9;
+  margin: 0;
+  font-size: .98rem;
+}
+
+nav {
+  background: #f2f6f2;
+  border-bottom: 1px solid var(--line);
+}
+
+nav .inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  padding: 9px 0;
+}
+
+nav a {
+  padding: 4px 0;
+  font-size: .93rem;
+  font-weight: 630;
+}

@@ -600,13 +600,22 @@ exceeded without new progress, remaining time becomes unknown instead of negativ
 TTY output refreshes one line; redirected output emits occasional lines (about every
 15 seconds) plus phase changes and completion/failure messages.
 
-OpenAI text requests (reconciliation, summaries, report headers) stream their
-answer. Every 15 seconds Scribe prints elapsed time and, once the answer starts,
-approximate output tokens received and their rate; a growing "no data for" gap
-means the server has sent nothing for that long. Token counts are approximate
-(one per text delta); exact usage is printed when the response completes. Reasoning
-before the first output is not visible. The HTTP timeout bounds silence between
-events, not the whole answer.
+OpenAI text requests, including judge research and revisions, print a console
+line every 15 seconds, starting while the client waits for HTTP headers. Each line
+shows elapsed time, input and output tokens, reasoning tokens, and the number of
+web tool calls observed. Search, open-page and find actions are counted once per
+call. When visible text arrives, the console also shows its approximate output
+rate. A "no data for" interval measures time since the last stream event.
+
+API usage counters take precedence as soon as the server sends them. While they
+are pending, `~` marks local estimates using four UTF-8 bytes per token for the
+submitted request or the visible output. Search results added by the server can
+increase the final input count. Reasoning activity can appear before its token
+count. The final line prints available API totals, including cached input and
+cache writes when reported. Reasoning tokens are included in output tokens.
+`not reported` means the server omitted the number. `last reported` marks an
+earlier count when the final response omits it. A reported zero prints as `0`.
+The HTTP timeout bounds silence between events.
 
 History is optional `data/.cache/timings.json`: at most 200 numeric timing/configuration
 samples, with 12 per stage/configuration. Keys distinguish machine, model/runtime,
@@ -893,6 +902,37 @@ fallback. Invalid configured tabs produce an error unless a valid CLI value
 overrides them. No API key is required to skip completed pairs or run offline.
 API requests consume the account's API credits/billing; do not infer available
 API balance from a ChatGPT subscription. See the account's API Billing page.
+
+## Standalone debate judge
+
+The commands below use Scribe’s existing Python environment. Install the two judge dependencies once. A separate Python 3.12 or 3.13 environment can also run the judge without the speech models. The judge accepts Scribe's timestamped, speaker-labelled transcript export. It keeps the raw text, overlapping turns, unknown voices and recognition markers in the case. It runs independently of transcription and audio processing.
+
+For a selection of complete turns, keep the original timestamps and put an `Excerpt:` line describing the selection in the transcript header. The report then shows the number of supplied turns, labels the recording's duration separately, and numbers citations within the excerpt.
+
+```bash
+./data/.venv/bin/python3 -m pip install -r src/judge/requirements.txt
+./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
+./data/.venv/bin/python3 src/judge render data/judgments/first
+./data/.venv/bin/python3 src/judge render data/judgments/first --html data/judgments/review.html
+./data/.venv/bin/python3 src/judge revise data/judgments/first --edit verdict.lead \
+  --instructions "Summarize the existing ruling in two sentences." --out data/judgments/reworded
+```
+
+| Command | Inputs and result | API use |
+| --- | --- | --- |
+| `research` | Transcript, requested language and [response schema](../src/judge/report.schema.json). Saves a complete case in a new directory. | One Responses API submission. The hosted search tool can consult multiple sources inside it. `--no-search` confines the investigation to supplied evidence. |
+| `revise` | Prior case, its findings, cited turns and allowed changes. Writes a separate case with the original evidence cutoff and extended run history. | One submission with search disabled. Requires a complete JSON answer and applies the selected fields locally. |
+| `render` | Case directory or `report.json`. Regenerates all section files and HTML. `--html FILE` exports just the self-contained HTML. | Zero requests. Works with the original transcript file removed and the API key unset. |
+
+Both online commands send one Markdown instruction document, [algorithm.md](../src/judge/algorithm.md). The API receives the response schema separately and returns one complete analysis object. `framework.md` and `check.md` are human reference documents. Earlier cases can be rendered locally or revised using their saved findings. Archived methodology text stays local during revision.
+
+Research supports English (`--language en`) and Russian (`--language ru`). Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. Repeating the same request with the same case directory reuses the saved result. Changes to the source or request require a new output directory. A model or context limit that truncates the single response fails the run before publication.
+
+If local validation or rendering fails after a complete API response, the judge keeps it in a private `.<case>.response.json` beside the destination. Repeating the same command replays validation and rendering locally. Successful publication removes the checkpoint. To request a fresh model answer after an attribution or source error, use a new output directory.
+
+**Revision scope.** Repeat `--edit` to select more fields. Select `heading`, `verdict`, `scores`, `questions`, `claims`, `arguments`, `sources`, `derivations`, `limits` or `resolution` to revise their editable prose. Use a specific field such as `verdict.lead`, `CLAIM3.limitation`, `ARG2.reply` or `ISSUE1.would_resolve` for a narrow change. Source findings, claim verification statuses, quotations, identifiers and weights are frozen. Reconsider a position score against the existing evidence explicitly with, for example, `--edit POS1.scores.CORR`. This also opens the issue ruling, that axis's interpretation, verdict and coverage notes so their prose can reflect the score. Python recalculates each common comparison set, denominator and total. A question requiring new evidence belongs in a new research case.
+
+**Files.** `report.json` is the editable master. Its `analysis` object follows the model response schema. The outer envelope stores the transcript, the algorithm used by the latest run, their SHA-256 digests, the assessment date and the run history. When a revision uses a different algorithm, `research_method` preserves the initial method for local reference. API receipts include model, effort, returned usage and search activity. Keep this file private along with the original transcript. The twelve `sections/*.json` files are views derived from the master with shared references resolved. Edit the master to retain a manual correction across renders. The HTML includes the cited turns, clickable record IDs, the methodology and all styles it needs to open locally. The report shell, English and Russian labels, section templates, and styles live under [src/judge](../src/judge). The renderer preserves their fixed order and table columns across runs.
 
 ## Command-line options
 

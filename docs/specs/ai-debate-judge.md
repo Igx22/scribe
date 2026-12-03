@@ -1,0 +1,203 @@
+# AI Debate Judge
+
+Implemented specification for the standalone Scribe debate judge. Tracked in [#12](https://github.com/Igx22/scribe/issues/12).
+
+## Problem Statement
+
+A reader wanted to follow a debate verdict back to the arguments, exact words and evidence behind it. An early report had the desired layout, but asking a model to produce another HTML document let it choose different sections, columns and styles each time. A change to the wording of a verdict could also trigger another investigation into facts already checked.
+
+The report needs to preserve two things independently. The saved judgment records what was found and why. The report design fixes where a reader will find it on every subsequent build.
+
+## Solution
+
+The judge accepts a speaker-labelled Scribe transcript or an excerpt of complete turns. One research request returns the analysis for the whole conversation. Python validates it, saves a case and produces one standalone HTML report in English or Russian. The owner can then choose among three commands.
+
+| Command | What it reads | What it does | Model submissions |
+| --- | --- | --- | --- |
+| `research` | Transcript, language and assessment date | Investigates the dispute, checks material claims and writes a case to `--out`. Hosted web search is enabled by default. | One for a fresh investigation |
+| `revise` | Prior case, `--edit` selections and a plain-language `--instructions` | Reconsiders selected wording or judgments against saved evidence and writes a separate case to `--out`. | One for a new revision, with web search disabled |
+| `render` | Case directory or its `report.json` | Rebuilds the section files and HTML locally. `--html FILE` exports just the HTML. | Zero |
+
+### Command examples
+
+Run these from the repository root using the project's Python environment with Jinja2 and jsonschema installed. A fresh model request reads `OPENAI_API_KEY` from the environment or the project's `.env`. The first command assumes a transcript named `talk.log.md`. The next two use the case it creates.
+
+```sh
+./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
+
+./data/.venv/bin/python3 src/judge revise data/judgments/first \
+  --edit verdict.lead --instructions "Summarize the ruling in two sentences." \
+  --out data/judgments/short-verdict
+
+./data/.venv/bin/python3 src/judge render data/judgments/short-verdict
+```
+
+To reset the investigation, run `research` with a fresh output directory. To rewrite an explanation, use `revise`. To reconsider one score, select a field such as `--edit POS3.scores.LOG` and explain the suspected error in `--instructions`. After changing a template or CSS, use `render`. An identical online command aimed at its existing case reuses the saved result with zero submissions.
+
+The default model is `gpt-6.2-astra`, with `high` effort for research and `low` for revision. Both accept `--model`, `--effort` and `--max-output-tokens`. Research accepts `--no-search` for a transcript-and-derivations assessment. `--assessed-on YYYY-MM-DD` sets the evidence cutoff. The default is the local date on first research. Revision retains that cutoff. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
+
+### How one answer becomes twelve files
+
+```mermaid
+flowchart TD
+    T["Transcript and research settings"] --> R["research"]
+    R --> A["One complete analysis from the model"]
+    A --> C["Validate and save report.json"]
+    P["Prior analysis, cited turns and edit request"] --> V["revise"]
+    V --> M["One complete candidate from the model"]
+    M --> E["Copy allowed fields into the prior analysis"]
+    E --> C
+    C --> S["Python prepares 12 section views"]
+    S --> J["Write sections/*.json"]
+    S --> H["Fill HTML templates and embed CSS in report.html"]
+```
+
+The model's answer becomes the `analysis` field inside `report.json`. Python adds the transcript, methodology, dates and run history around it. A section file is a view prepared for a particular part of the page. For example, an issue card needs a speaker's position, its arguments, the claims in each argument and the speaker's scores. Python joins those records by ID for `questions.json`. It uses the same scores and the issue weights to calculate `scores.json`.
+
+The renderer uses those views in memory to write both the twelve small JSON files and the HTML. It looks up turn anchors and the downloadable methodology in the validated case. Only `report.json` is needed to regenerate the outputs with the installed renderer. Durable content edits belong in that master or in a new revision. The next render overwrites edits made directly to a generated section or the case HTML.
+
+## User Stories
+
+1. As a report owner, I want to assess an existing transcript so that I can use the judge independently of recording and transcription.
+2. As a report owner, I want to submit the entire debate once so that the judge can follow corrections and concessions across distant turns.
+3. As a reader, I want a verdict on each substantive question so that I can see where the participants disagree, agree or lack enough evidence.
+4. As a reader, I want separate grades for correctness, evidence presented and logic so that I can distinguish what a speaker showed from what the judge verified later.
+5. As a reader, I want quotations linked to the original speaker and timestamp so that I can check an interpretation in context.
+6. As a reader, I want uncertainty about a voice, word or missing passage to remain visible so that I can judge how much the transcript supports.
+7. As a reviewer, I want sources, calculations and shared evidence identified so that I can reproduce a finding and recognize repeated support.
+8. As a reader, I want the shared comparison set and its denominator so that I can tell what portion of the debate a total covers.
+9. As a report owner, I want to revise one conclusion against saved facts so that an editorial correction costs one bounded revision request.
+10. As a report owner, I want to reopen a case after interruption so that a completed model response can finish validation and publication locally.
+11. As a maintainer, I want a fixed template for each section and issue card so that reports retain the approved layout as the amount of evidence changes.
+12. As a reader, I want a self-contained report whose links open the cited passages on a phone or desktop so that I can inspect it away from the generating machine.
+
+## Implementation Decisions
+
+### What the model receives and returns
+
+Both online modes send exactly one Markdown instruction document, `algorithm.md`. It contains the judging procedure, scoring rubric and mode-specific output instructions. The companion `framework.md` and `check.md` serve human readers. The Responses API receives the strict JSON Schema separately. Report layout, CSS, localized labels and section files stay on the rendering side.
+
+| Mode | Contents of the request | Accepted result |
+| --- | --- | --- |
+| `research` | Mode, language, cutoff, search availability, transcript filename and header, and all turns with their IDs, speakers, times and original text. | One complete analysis object. Hosted search can perform several actions inside the same submission. The judge records the returned model, effort, usage, response ID, search count and URLs. |
+| `revise` | Mode, language, original cutoff, full prior analysis, cited turns, requested change and the resolved list of editable fields. | One complete candidate analysis. Python validates its shape, checks record IDs and ordering, then copies only permitted values into the prior analysis. An earlier methodology snapshot stays local. |
+
+Revision reuses the evidence gathered during research. Even a one-field edit still sends the prior analysis and generates a full candidate, so its token use and latency depend on report size. Offline rendering removes the model call entirely. Publication requires a complete JSON answer. Reaching the output limit before that point leaves the destination unpublished.
+
+### Case data and evidence
+
+The analysis has thirteen top-level fields. `header`, `verdict`, `score_notes`, `source_note` and `limits` hold the report text and its qualifications. The other eight are record collections. Their stable IDs link text, tables and citations within a case.
+
+| Collection | ID example | What it owns |
+| --- | --- | --- |
+| `speakers` | `SPK1` | An attributable participant and their exact transcript label. |
+| `issues` | `ISSUE1` | A neutral question, weight and reason, scope, passages, judge's checks, ruling and what would resolve it. |
+| `positions` | `POS1`, `POS1-VER2` | One speaker's answer on one issue, its own turn anchors, clarity, history and three issue-level grades. A version preserves an earlier or revised formulation. |
+| `claims` | `CLAIM1` | A checkable statement, position or version, verbatim excerpt, turn, verification status, evidence references, role and limits. |
+| `arguments` | `ARG1` | Grounds and conclusion, linked claims, premise check, local EVID/LOG grades, dependency groups and reply. |
+| `groups` | `GRP1` | The common origin of arguments or evidence that appear more than once. |
+| `sources` | `SRC1` | Transcript or web source, date and scope, finding and limitations. A web record carries the consulted URL. |
+| `derivations` | `DERIV1` | A reproducible calculation, proof or counterexample, with inputs, steps and scope. |
+
+Python assigns `TURN1`, `TURN2` and subsequent IDs in input order, including overlaps and unresolved speech. An excerpt retains the recording timestamps and gets turn numbers local to the excerpt. An explicit `Excerpt:` header makes the report label the selected turn count and full recording duration separately. The saved transcript preserves the original uncertainty markers.
+
+The algorithm treats the transcript and retrieved pages as evidence. It distinguishes asserted positions from questions, quotations of others, hypotheticals and corrections. A position anchor must belong to the recorded speaker. A claim quotation must match a contiguous passage in that speaker's turn after whitespace and recognition-wrapper normalization. The checker validates record IDs, references and score ranges. For research, a registered web URL must also match the returned search trace. The trace establishes provenance. Assessing what the publication actually supports remains part of judging.
+
+The ledger records `supported`, `supported_with_correction`, `refuted`, `conflicting_evidence`, `insufficient_evidence`, `not_verifiable_as_stated` or `not_checked` for each claim. The page displays a localized label alongside the machine-readable status. The report preserves unresolved and unchecked claims alongside established findings.
+
+The version 2 master stores `schema_version`, `assessed_on`, `transcript`, `algorithm`, `analysis` and `runs`. Text snapshots include their names, contents and SHA-256 digests. Each API run carries a request fingerprint and receipt. A revision appends its instruction and allowed fields to the run history. When the operational method changes, `research_method` retains the initial research method. Version 1 cases with the historical `framework` snapshot can still be rendered or used as a revision's parent.
+
+### How scores are decided and calculated
+
+The judging procedure reconstructs what was said, groups the dispute into neutral questions, and fixes each issue's weight from 1 to 3 according to its role in the discussion before external checking. It then traces position versions, arguments and decisive claims, checks supporting and contrary evidence, assigns grades, interprets comparable issues and audits the verdict. The final adopted position supplies the issue-level grade. Earlier versions and individual arguments remain available for diagnosis.
+
+| Axis | Question answered |
+| --- | --- |
+| `CORR` | How well does the position hold up against the available evidence or a valid derivation? A source found by the judge can affect this grade. |
+| `EVID` | How strong were the grounds the speaker actually presented or explicitly adopted? |
+| `LOG` | How well do those grounds support the conclusion and its stated certainty? |
+
+Each position grade has an integer value from 0 to 4 or `null`, qualitative confidence and a rationale. Zero is a substantive grade. A dash represents an unresolved or inapplicable grade. Clarity is described in words. An argument's local grades explain its contribution to the issue. They add no separate weight.
+
+Python calculates a separate comparison set for each axis. It includes an issue when at least two speakers are being compared and every compared speaker has a position with a numeric grade on that axis. Each speaker earns the sum of *issue weight × grade* over that set. The maximum is *4 × sum of included weights*. The report shows the included IDs, issue count and weight coverage. An empty set displays a dash. The three axes have separate totals.
+
+For example, if Alice and Bob both have a LOG grade on one issue of weight 2, Alice's grade of 4 contributes 8 out of 8 possible points. If Bob's LOG is `null`, that issue drops out of the shared LOG comparison for both. Alice's individual 4 remains visible on the issue card.
+
+### Revision boundaries
+
+`--edit` accepts a section, an editable field or a stable record ID with its field. It can be repeated. For example, `POS3.scores.LOG` means the LOG grade object on the record with ID `POS3` in the positions collection. The instruction can ask the judge to reconsider the value, confidence or rationale. A justified reconsideration can keep the numerical value.
+
+| Selection | Fields it opens |
+| --- | --- |
+| `heading`, `verdict`, `scores`, `limits` | Report title, verdict prose, score interpretations and coverage, or limitation notes and selected resolution issues, respectively. A field such as `verdict.lead` narrows the edit further. |
+| `questions` or an issue ID | Ruling, its references and what would resolve the question. |
+| `claims`, `arguments` or a record in either | A claim's role and limitation, or an argument's premise check and reply. |
+| `sources`, `derivations` | Source commentary and limitations, or derivation titles and limitations. `source_note` selects just the introductory commentary. |
+| `resolution` | The selected issue IDs and the tests that would resolve issues. |
+| A position's `scores.CORR`, `scores.EVID` or `scores.LOG` | That position's grade on the selected axis and the dependent interpretations described below. |
+
+A score edit also opens its issue ruling and references, that axis's interpretation, coverage text, limitation notes and the verdict's lead, highlights and comparison. Editing an issue ruling or its references opens those three verdict fields. Python recalculates totals from the accepted grades. The remaining values come from the parent case. Quotations, speaker assignments, claim verification statuses, source findings, derivation steps, record identities and issue weights are protected. Fresh evidence or a new fact-check requires a new `research` case.
+
+### Report sections in reading order
+
+The approved local report `judge-report1-good2.html` supplied the visual reference. There are twelve section views and seven main navigation targets. The shell places the heading and footer around those targets. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles, the link-handling script and the downloadable method.
+
+| View | Data and fixed contents |
+| --- | --- |
+| `heading` | Title, conversation date and duration, assessment date, method version and navigation. An excerpt also shows the selected turn count. |
+| `verdict` | Lead ruling, linked findings, comparison with a link to the score tables, and the date or evidence-cutoff note. |
+| `scores` | Two tables. The issue index has issue ID, full question, weight, reason and one CORR/EVID/LOG column per participant. The comparison has axis, points per participant, common issues, weight and count, and interpretation. Expandable details show the arithmetic and rubric. |
+| `questions` | One issue card per neutral question. Python joins the positions, arguments and claims. The card order is specified below. |
+| `claims` | The six columns show claim/issue, participant/version/time, statement and excerpt, verification status, verification basis, then role and limits. |
+| `arguments` | The seven columns show argument/issue, participant/version, grounds and conclusion, premise check, local EVID/LOG, shared provenance, then objection and reply. A disclosure lists the dependency groups. |
+| `sources` | A source note introduces the table. Its six columns show ID, source, date and scope, checked passage or result, linked claims, then limits and provenance. Python derives the reverse links from each claim's evidence references. |
+| `derivations` | The five columns show ID, question checked, inputs and steps, linked claims, then scope. |
+| `transcript` | Only the cited turns, in source order within ten-minute groups, with a separate group for unresolved time. Following a turn link opens its enclosing disclosure. The original speaker and uncertainty markers are visible. |
+| `limits` | Coverage, gaps, ambiguities and open questions that affect interpretation. |
+| `resolution` | Selected central issues paired with their recorded `would_resolve` tests. |
+| `footer` | Download of the saved methodology and a link back to the score tables. |
+
+Every issue card follows the same sequence by design.
+
+1. Issue ID and full question, scope and linked transcript passages.
+2. One slot per participant with position, turn references, clarity, arguments and their claims. A missing attributable position gets an explicit message and a score row with dashes.
+3. Judge's checks, each with the basis for the check and the finding.
+4. A four-column scorecard with participant/position, CORR, EVID and LOG.
+5. The issue ruling and its references.
+6. Expandable reasons, confidence and limitations for each assessed position, position history where available, and what evidence could change the assessment.
+
+The number of issues, rows and findings follows the evidence. Templates fix the order, column roles, disclosures and anchor behavior. Fresh research may reach a different judgment. Rendering the same case with the same renderer, labels and styles produces identical output bytes.
+
+### Reuse, recovery and output protection
+
+| Situation | Behavior |
+| --- | --- |
+| Same request and source, same completed destination | Compare the request fingerprint, transcript snapshot and research method. For a revision also check the parent run history. Rebuild from the saved master with zero model submissions. |
+| Different request or source, occupied destination | Stop before calling the API. The fingerprint includes the model, effort, output limit, search setting, method, schema and request data. A fresh directory starts a new investigation even when another directory holds a case for that transcript. |
+| Complete JSON answer, local validation or rendering interrupted | Save the answer and receipt in the private sibling file `.<case>.response.json` before validation and publication. An identical retry replays it, including the original date if the retry crosses midnight. A persistently invalid answer needs correction or a fresh investigation in another directory. |
+| Successful publication | A per-destination lock serializes online commands. Stage the complete new case and rename it into place, then remove the response checkpoint. A revision has its own directory and carries its parent's run history. |
+| Rebuild or named HTML export | Rendering works from the master with the recording, original transcript file and API key absent. An existing HTML target must identify the same transcript. Use a distinct export name to keep two versions of the same transcript side by side. |
+
+## Testing Decisions
+
+The main acceptance boundary is the public command operating on a transcript or saved case in a temporary directory. Observe its requests, exit outcome and produced files. This follows Scribe's existing tests for paid-stage reuse and protected outputs. Synthetic cases can exercise validation failures and missing evidence without disclosing recordings or spending API credits.
+
+| Behavior | Verification performed |
+| --- | --- |
+| Model requests and protected revisions | Ran the commands with a mocked API, inspected the payloads, changed both editable and protected fields in a candidate, and checked the published master. A historical case exercised use of the current operational prompt during revision. Synthetic live research and revision with `gpt-6.2-sol` at low effort also completed with search enabled and disabled respectively. |
+| Evidence and scores | Exercised wrong-speaker anchors, mismatched quotations, unknown IDs, a web source absent from the search trace, and out-of-range grades. Checked weighted totals, numeric zero, null grades, missing positions and empty comparison sets. |
+| Real excerpt | Research with `gpt-6.2-astra` at high effort on ten verbatim, nonconsecutive turns from two speakers initially failed the speaker-ownership check. A fresh request with clearer attribution instructions passed. Selected findings were checked against original publications. A subsequent revision with the same model at low effort changed one score rationale, used zero web searches and retained the evidence records and numerical scores. |
+| Layout and navigation | Compared the generated page with the approved reference in Firefox at 390 and 1,200 CSS pixels. Checked the twelve views, seven table layouts, repeated cards, internal anchors, expandable transcript links and uncertainty display. The excerpt check also exposed the need to distinguish selected turns from full recording duration and to resolve hosted Markdown citations to source IDs. |
+| Recovery and reproducibility | Interrupted local publication after a completed response and replayed it. Rejected a conflicting request for an occupied destination. Two offline renders and a repeated research command against the saved case produced byte-identical case files with outbound connections blocked. |
+
+The live checks establish that the complete workflow and register links worked on the samples. Judgment quality on other debates still depends on the transcript and the evidence available. The recorded runs, model settings and returned usage are on the existing issue. [Initial integration verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7373880794) · [Excerpt, layout and offline verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7374886784).
+
+## Out of Scope
+
+Audio recognition, diarization, transcript repair and recording summaries belong to Scribe's recording pipeline. The judge starts at the supplied transcript. Its numerical comparisons cover the three named axes separately. The supported unit for a new external fact-check is a research case. The supported unit for an editorial or scoring revision is an allowed selection within a saved case.
+
+## Further Notes
+
+For the implementation, start with the [CLI](../../src/judge/cli.py), [request and revision rules](../../src/judge/api.py), [case validation](../../src/judge/model.py) and [case publication](../../src/judge/bundle.py). The [operational algorithm](../../src/judge/algorithm.md) and [response schema](../../src/judge/report.schema.json) define the model contract.
+
+For report design, consult the [section data builder](../../src/judge/render.py), [HTML shell](../../src/judge/report.html) and [section templates and styles](../../src/judge/sections). The [judge tests](../../tests/test_judge.py) and [design decision](../adr/0001-key-design-decisions.md#a-debate-judgment-owns-its-evidence-separately-from-its-layout) cover the behavior future changes must preserve.

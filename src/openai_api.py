@@ -9,6 +9,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from collections import Counter
 from contextvars import ContextVar
 
 import core
@@ -19,16 +20,25 @@ CURRENT_RESPONSES = ContextVar("scribe_responses", default=None)
 
 # Seconds between streamed-progress lines; long answers otherwise look hung.
 PROGRESS_INTERVAL = 15
+TERMINAL_EVENTS = ("response.completed", "response.incomplete", "response.failed")
 
 
 class StreamProgress:
-    """Print elapsed time and approximate output tokens while a response streams."""
+    """Print observed tool activity and distinguish API usage from wire-size estimates."""
 
-    def __init__(self, interval=None):
+    def __init__(self, interval=None, *, request_bytes=None):
         self.interval = PROGRESS_INTERVAL if interval is None else interval
+        self.request_bytes = request_bytes
         self.started = self.last_event = time.monotonic()
         self.first_delta = None
-        self.deltas = 0
+        self.text_bytes = 0
+        self.tokens = {}
+        self.final_token_fields = set()
+        self.web_calls = {}
+        self.web_indices = {}
+        self.reasoning_seen = False
+        self.status = None
+        self.lock = threading.Lock()
         self.stopped = threading.Event()
         self.thread = threading.Thread(target=self.run, daemon=True)
 
@@ -39,25 +49,95 @@ class StreamProgress:
     def __exit__(self, *exc):
         self.stopped.set()
         self.thread.join()
+        if self.status or exc[0] is not None:
+            core.say(self.line(final=True))
 
-    def event(self, kind):
-        self.last_event = time.monotonic()
-        if kind == "response.output_text.delta":
-            # The API emits text deltas about one token at a time.
-            self.deltas += 1
-            self.first_delta = self.first_delta or self.last_event
+    def _web_call(self, index, item_id, action):
+        # Lifecycle events and output items refer to the same call by ID and output index.
+        if index is not None and item_id:
+            self.web_indices[index] = item_id
+            indexed_action = self.web_calls.pop(index, None)
+            if indexed_action:
+                self.web_calls[item_id] = indexed_action
+        key = item_id or self.web_indices.get(index, index)
+        if key is not None:
+            self.web_calls.setdefault(key, None)
+            if action in ("search", "open_page", "find_in_page"):
+                self.web_calls[key] = action
 
-    def line(self, now=None):
-        now = time.monotonic() if now is None else now
-        if not self.deltas:
-            text = "  OpenAI: waiting for the answer to start (input / reasoning)"
-        else:
-            rate = self.deltas / max(now - self.first_delta, 1)
-            text = f"  OpenAI: received ~{self.deltas} output tokens · {rate:.0f} tok/s"
-        text += f" · elapsed {core.clock(now - self.started)}"
-        if now - self.last_event >= self.interval:
-            text += f" · no data for {core.clock(now - self.last_event)}"
-        return text
+    def event(self, event):
+        kind = event.get("type") or ""
+        response = event.get("response") or {}
+        with self.lock:
+            self.last_event = time.monotonic()
+            if kind == "response.output_text.delta" and event.get("delta"):
+                if self.first_delta is None:
+                    self.first_delta = self.last_event
+                self.text_bytes += len(event["delta"].encode("utf-8"))
+            if kind in TERMINAL_EVENTS or kind == "error":
+                self.status = kind.rsplit(".", 1)[-1]
+            item = event.get("item") or {}
+            if item.get("type") == "reasoning" or kind.startswith("response.reasoning_"):
+                self.reasoning_seen = True
+            if kind.startswith("response.web_search_call.") or item.get("type") == "web_search_call":
+                self._web_call(event.get("output_index"), event.get("item_id") or item.get("id"),
+                               (item.get("action") or {}).get("type"))
+            for index, item in enumerate(response.get("output") or []):
+                if item.get("type") == "reasoning":
+                    self.reasoning_seen = True
+                elif item.get("type") == "web_search_call":
+                    self._web_call(index, item.get("id"), (item.get("action") or {}).get("type"))
+
+            usage = response.get("usage") or event.get("usage")
+            if usage:
+                input_details = usage.get("input_tokens_details") or {}
+                output_details = usage.get("output_tokens_details") or {}
+                counts = {
+                    "input": usage.get("input_tokens"),
+                    "output": usage.get("output_tokens"),
+                    "reasoning": output_details.get("reasoning_tokens"),
+                    "total": usage.get("total_tokens"),
+                    "cache read": input_details.get("cached_tokens"),
+                    "cache write": input_details.get("cache_write_tokens"),
+                }
+                reported = {key: value for key, value in counts.items() if type(value) is int and value >= 0}
+                self.tokens.update(reported)
+                if kind in TERMINAL_EVENTS or kind == "error":
+                    self.final_token_fields = set(reported)
+
+    def line(self, now=None, *, final=False):
+        with self.lock:
+            now = time.monotonic() if now is None else now
+            state = (self.status or "interrupted") if final else "progress"
+            fields = [f"  OpenAI {state} · elapsed {core.clock(now - self.started)}"]
+            missing = "not reported" if final else "pending"
+            visible = (self.text_bytes + 3) // 4
+            counts = {key: f"{value:,}" for key, value in self.tokens.items()}
+            if final:
+                for key in counts.keys() - self.final_token_fields:
+                    counts[key] += " (last reported)"
+            for key in ("input", "output", "reasoning"):
+                shown = counts.get(key, missing)
+                if key not in counts and not final:
+                    if key == "input" and self.request_bytes is not None:
+                        shown += f" (~{(self.request_bytes + 3) // 4:,} submitted)"
+                    if key == "output" and self.first_delta is not None:
+                        shown += f" (~{visible:,} visible)"
+                    if key == "reasoning" and self.reasoning_seen:
+                        shown += " (activity observed)"
+                fields.append(f"{key} tokens {shown}")
+            actions = Counter(a for a in self.web_calls.values() if a)
+            web = f"web calls {len(self.web_calls)}"
+            if actions:
+                web += " (" + ", ".join(f"{name} {actions[name]}" for name in sorted(actions)) + ")"
+            fields.append(web)
+            fields.extend(f"{key} {counts[key]}" for key in ("total", "cache read", "cache write") if key in counts)
+            if self.first_delta is not None and not final:
+                rate = visible / max(now - self.first_delta, 1)
+                fields.append(f"~{rate:.0f} visible tok/s")
+            if not final and now - self.last_event >= self.interval:
+                fields.append(f"no data for {core.clock(now - self.last_event)}")
+            return " · ".join(fields)
 
     def run(self):
         while not self.stopped.wait(self.interval):
@@ -72,11 +152,13 @@ def read_stream(response, progress):
         nonlocal final
         event = json.loads("\n".join(data))
         data.clear()
-        kind = event.get("type") if isinstance(event, dict) else None
-        progress.event(kind)
+        if not isinstance(event, dict):
+            return
+        kind = event.get("type")
+        progress.event(event)
         if kind == "error":
             raise StreamError(event.get("code") or (event.get("error") or {}).get("code") or "")
-        if kind in ("response.completed", "response.incomplete", "response.failed"):
+        if kind in TERMINAL_EVENTS:
             final = event.get("response")
 
     for raw in response:
@@ -154,8 +236,8 @@ def api_request(key, model, effort, instructions, text, schema=None, max_output_
     timeout = max(600, min(3600, math.ceil(max_output_tokens / 40)))
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(request, timeout=timeout, context=core.ssl_context()) as response, \
-                    StreamProgress() as progress:
+            with StreamProgress(request_bytes=len(data)) as progress, \
+                    urllib.request.urlopen(request, timeout=timeout, context=core.ssl_context()) as response:
                 result = read_stream(response, progress)
             break
         except StreamError as exc:
@@ -213,9 +295,6 @@ def api_request(key, model, effort, instructions, text, schema=None, max_output_
     answer = "\n".join(text_parts).strip()
     if not answer:
         raise core.AppError("OpenAI returned an empty summary; the transcript is saved.")
-    usage = result.get("usage") or {}
-    core.say(f"  OpenAI: {usage.get('input_tokens', '?')} input / "
-        f"{usage.get('output_tokens', '?')} output tokens (including reasoning).")
     return answer
 
 

@@ -1,0 +1,16 @@
+<section id="sources">
+  <h2>{{ l.sources }}</h2><p>{{ s.sources.note|rich }}</p>
+  {% set h = l.source_cols %}
+  {% call t.table(h, "stack", "sources") %}
+    {% for r in s.sources.rows %}<tr id="{{ r.id }}">
+      <td data-label="{{ h[0] }}">{{ t.record(r.id) }}</td>
+      <td data-label="{{ h[1] }}"><a class="external" href="{{ r.url if r.kind == 'web' else '#transcript' }}">{{ r.title }}</a></td>
+      <td data-label="{{ h[2] }}">{{ r.period }}</td>
+      <td data-label="{{ h[3] }}">{{ r.finding|rich(r.id) }}</td>
+      <td data-label="{{ h[4] }}">{{ t.refs(r.claims) }}</td>
+      <td data-label="{{ h[5] }}">{{ r.limitation|rich(r.id) }}</td>
+    </tr>{% else %}{{ t.empty_row(h) }}{% endfor %}
+  {% endcall %}
+  {% include "sections/derivations/template.html" %}
+  {% include "sections/transcript/template.html" %}
+</section>

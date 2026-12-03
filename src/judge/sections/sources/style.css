@@ -1,0 +1,15 @@
+.sources td:nth-child(2) {
+  width: 19%;
+}
+
+.sources td:nth-child(4) {
+  width: 25%;
+}
+
+.sources td:last-child {
+  width: 22%;
+}
+
+.external {
+  overflow-wrap: anywhere;
+}

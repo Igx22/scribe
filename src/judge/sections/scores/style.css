@@ -1,0 +1,16 @@
+.scoreboard .num {
+  font-size: 1.12em;
+  color: var(--dark);
+}
+
+.issue-index td:nth-child(2) {
+  width: 28%;
+}
+
+.issue-index td:nth-child(4) {
+  width: 25%;
+}
+
+.scoreboard td:last-child {
+  width: 29%;
+}

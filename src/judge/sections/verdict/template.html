@@ -1,0 +1,7 @@
+<section id="verdict">
+  <h2>{{ l.verdict }}</h2>
+  <p class="lead">{{ s.verdict.lead|rich }}</p>
+  <ul class="summary-notes">{% for item in s.verdict.highlights %}<li>{{ item|rich }}</li>{% endfor %}</ul>
+  <p>{{ s.verdict.comparison|rich }} <a href="#scores">{{ l.score_link }}</a></p>
+  <p class="note">{{ s.verdict.temporal_note|rich }}</p>
+</section>

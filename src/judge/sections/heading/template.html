@@ -1,0 +1,11 @@
+<a href="#verdict" class="skip">{{ l.skip }}</a>
+<header><div class="inner">
+  <h1>{{ s.heading.title }}</h1>
+  <p>{{ l.conversation }} {{ s.heading.conversation_date|localdate }}
+    {%- set d = s.heading.duration_seconds -%}
+    {% if s.heading.excerpt_turn_count is defined %} · {{ l.excerpt_turns }} {{ s.heading.excerpt_turn_count }}{% endif %}{% if d is not none %} · {% if s.heading.excerpt_turn_count is defined %}{{ l.full_recording }} {% endif %}{% if d >= 3600 %}{{ d // 3600 }} {{ l.hours }} {% endif %}{{ d // 60 % 60 }} {{ l.minutes }} {{ "%02d"|format(d % 60) }} {{ l.seconds }}{% endif %}
+    &nbsp; / &nbsp; {{ l.assessment }} {{ s.heading.assessed_on|localdate }} · {{ s.heading.method }}</p>
+</div></header>
+<nav aria-label="{{ l.nav_label }}"><div class="inner">
+  {% for id, label in l.nav.items() %}<a href="#{{ id }}">{{ label }}</a>{% endfor %}
+</div></nav>

@@ -1,0 +1,42 @@
+<article class="issue" id="{{ issue.id }}">
+  <h3>{{ issue.id }}. {{ issue.question }}</h3>
+  <p class="scope">{{ issue.scope|rich }}</p>
+  <p class="where">{{ l.passages }} &nbsp; {{ issue.passages|passages }}</p>
+  {% for p in issue.positions %}
+    <div class="speaker">
+      <h4>{{ t.pos(p, true) }}</h4>
+      <p class="position">{% if p.id %}{{ p.statement|rich }} <span class="refs">{{ t.refs(p.turn_refs, " ") }}</span>{% else %}{{ l.no_position }}{% endif %}</p>
+      <p class="clarity"><strong>{{ l.clarity }}</strong> {{ p.clarity|rich if p.id else "—" }}</p>
+      <ul class="argument-list">
+        {% for arg in p.arguments %}
+          <li>{{ arg.id|rich }} · {{ arg.statement|rich }}
+            <ul class="claim-list">{% for c in arg.claims %}<li>{{ c.id|rich }} · {{ c.role|sentence }} {{ c.statement|rich }}</li>{% endfor %}</ul>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  <div class="verify"><h4>{{ l.checks }}</h4><ul>
+    {% for check in issue.checks %}<li><div class="proofchain">{{ check.basis|rich }}</div><p>{{ check.finding|rich }}</p></li>{% else %}<li>{{ l.empty }}</li>{% endfor %}
+  </ul></div>
+  {% set h = [l.position, "CORR · " ~ l.axes.CORR, "EVID · " ~ l.axes.EVID, "LOG · " ~ l.axes.LOG] %}
+  {% call t.table(h, "scorecard", "", l.positions_caption) %}
+    {% for p in issue.positions %}<tr>
+      <td data-label="{{ h[0] }}">{{ t.pos(p) }}</td>
+      {% for axis in axes %}<td data-label="{{ h[loop.index] }}"><span class="num">{{ (p.scores[axis].value if p.id else none)|grade }}</span></td>{% endfor %}
+    </tr>{% endfor %}
+  {% endcall %}
+  <p class="result"><b>{{ l.decision }}</b> {{ issue.ruling|rich }} <span class="refs">{{ t.refs(issue.ruling_refs, " ") }}</span></p>
+  <details class="details"><summary>{{ l.reasons }}</summary>
+    {% for p in issue.positions if p.id %}
+      <h5>{{ t.pos(p) }}</h5><ul>
+        {% for axis in axes %}{% set grade = p.scores[axis] %}<li><b>{{ axis }} {{ grade.value|grade }}.</b> {{ grade.confidence|confidence|sentence }} {{ grade.rationale|rich }}</li>{% endfor %}
+      </ul>
+      {% if p.versions or p.history_note %}<div class="versions"><p><strong>{{ l.changes }}</strong></p>
+        {% for v in p.versions %}<p>{{ t.anchor(v.id) }} · {{ v.description|rich }}</p>{% endfor %}
+        {% if p.history_note %}<p class="note">{{ p.history_note|rich }}</p>{% endif %}
+      </div>{% endif %}
+    {% endfor %}
+    <p><strong>{{ l.would_resolve }}</strong> {{ issue.would_resolve|rich }}</p>
+  </details>
+</article>

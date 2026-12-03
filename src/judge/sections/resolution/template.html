@@ -1,0 +1,2 @@
+<h3 id="resolution">{{ l.resolution }}</h3>
+<ul class="resolves">{% for r in s.resolution.rows %}<li>{{ r.issue_id|rich }} · {{ r.test|rich }}</li>{% else %}<li>{{ l.empty }}</li>{% endfor %}</ul>

@@ -1,0 +1,18 @@
+<section id="arguments">
+  <h2>{{ l.arguments }}</h2><p>{{ l.args_intro }}</p>
+  {% set h = l.args_cols %}
+  {% call t.table(h, "stack", "argtable") %}
+    {% for a in s.arguments.rows %}<tr id="{{ a.id }}">
+      <td data-label="{{ h[0] }}">{{ t.record(a.id) }}<br>{{ a.issue_id|rich }}</td>
+      <td data-label="{{ h[1] }}">{{ a.speaker }}<br>{{ a.position_ref|rich }}</td>
+      <td data-label="{{ h[2] }}">{{ a.statement|rich }}<br>{{ t.refs(a.claim_ids) }}</td>
+      <td data-label="{{ h[3] }}">{{ a.premise_check|rich }}</td>
+      <td data-label="{{ h[4] }}"><span class="num">{{ a.evid|grade }} / {{ a.logic|grade }}</span></td>
+      <td data-label="{{ h[5] }}">{{ t.refs(a.group_ids) }}</td>
+      <td data-label="{{ h[6] }}">{{ a.reply|rich }}</td>
+    </tr>{% else %}{{ t.empty_row(h) }}{% endfor %}
+  {% endcall %}
+  <details class="details"><summary>{{ l.groups }}</summary><dl class="groups">
+    {% for g in s.arguments.groups %}<dt id="{{ g.id }}" class="record">{{ g.id }}</dt><dd>{{ g.description|rich }}</dd>{% endfor %}
+  </dl></details>
+</section>

@@ -1,0 +1,40 @@
+<section id="scores">
+  <h2>{{ l.scores }}</h2>
+  {% set board = s.scores %}
+  <p>{% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}. {{ l.score_intro }} <b>CORR / EVID / LOG</b>. {{ l.dash }}</p>
+  {% set columns = namespace(names=l.issues_cols|list) %}
+  {% for p in board.speakers %}{% set columns.names = columns.names + [p.name ~ '\nCORR / EVID / LOG'] %}{% endfor %}
+  {% set headers = columns.names %}
+  {% call t.table(headers, "stack", "issue-index", l.issues_caption) %}
+    {% for row in board.issues %}<tr>
+      <td data-label="{{ headers[0] }}">{{ row.id|rich }}</td>
+      <td data-label="{{ headers[1] }}">{{ row.question }}</td>
+      <td data-label="{{ headers[2] }}"><span class="num">{{ row.weight }}</span></td>
+      <td data-label="{{ headers[3] }}">{{ row.weight_reason|rich }}</td>
+      {% for grades in row.grades %}<td data-label="{{ headers[loop.index0 + 4]|replace('\n',' ') }}"><span class="triple">{{ grades|map('grade')|join(' / ') }}</span></td>{% endfor %}
+    </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
+  {% endcall %}
+
+  {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + l.board_cols %}
+  {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
+    {% for row in board.axes %}<tr>
+      <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><br>{{ l.axes[row.axis] }}</td>
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ r.points }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
+      <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) }}</td>
+      <td data-label="{{ l.board_cols[1] }}"><span class="num">{{ (row.weight ~ "/" ~ board.budget) if board.budget else "—" }}</span><br>{{ row.eligible|length }} {{ l.out_of }} {{ board.issues|length }}</td>
+      <td data-label="{{ l.board_cols[2] }}">{{ row.interpretation|rich }}</td>
+    </tr>{% endfor %}
+  {% endcall %}
+  <p>{{ l.board_intro }}</p>
+  <details class="details"><summary>{{ l.formula }}</summary>
+    {% for row in board.axes %}
+      <h5>{{ row.axis }} · {{ l.axes[row.axis] }}</h5>
+      {% for r in row.results %}<p>{{ r.name }} &nbsp; <span class="mono">{% if row.maximum %}{{ r.formula }} = {{ r.points }} {{ l.out_of }} {{ row.maximum }}{% else %}—{% endif %}</span></p>{% endfor %}
+      <p class="note">{{ l.coverage }} {{ row.eligible|length }}/{{ board.issues|length }} {{ l.issues_count }}, {{ row.weight }}/{{ board.budget }} {{ l.weight_units }}. {{ l.maximum }} 4 × {{ row.weight }} = {{ row.maximum }}.</p>
+    {% endfor %}
+  </details>
+  <details class="details"><summary>{{ l.rubric_title }}</summary>
+    <dl>{% for axis in axes %}<dt><b>{{ axis }} · {{ l.axes[axis] }}</b></dt><dd>{{ l.rubric[axis] }}</dd>{% endfor %}</dl><p>{{ l.rubric_note }}</p>
+  </details>
+  <p class="note">{{ board.coverage_note|rich }}</p>
+</section>

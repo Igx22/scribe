@@ -1,0 +1,391 @@
+"""The standalone judge contract, shared accounting and local publication."""
+import copy
+from datetime import date
+from html.parser import HTMLParser
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+try:
+    from judge import api, bundle, cli, model, render
+except ModuleNotFoundError as exc:
+    if exc.name not in {"jinja2", "jsonschema"}:
+        raise
+    raise unittest.SkipTest("Install src/judge/requirements.txt for the standalone judge suite.") from None
+
+
+TRANSCRIPT = """Duration: 00:15
+
+[00:01–00:09] Alice
+Two pairs make [speaker uncertain; low-confidence speech: four].
+
+[00:01–00:10] Bob
+I counted five.
+
+ADDITIONAL SPEECH — EXACT TIME AND SPEAKER UNRESOLVED
+Audio chunk: 00:10–00:15
+[unintelligible]
+"""
+
+
+def example():
+    issue = {"id": "ISSUE7", "question": "How many?", "weight": 2, "weight_reason": "The central question.",
+             "scope": "Pairs of objects.", "passages": "TURN1–TURN2.end",
+             "checks": [{"basis": "DERIV9 → CLAIM3", "finding": "Two plus two equals four."}],
+             "ruling": "Two pairs have four objects.", "ruling_refs": ["CLAIM3"], "would_resolve": "Count the pairs."}
+    positions = []
+    for n, grades in ((1, [4, 2, None]), (2, [0, 1, None])):
+        positions.append({"id": f"POS{n}", "issue_id": "ISSUE7", "speaker_id": f"SPK{n}",
+                          "statement": ["Four.", "Five."][n - 1], "turn_refs": [f"TURN{n}"],
+                          "clarity": "The number is explicit.", "versions": [], "history_note": None,
+                          "scores": {a: {"value": v, "confidence": "High", "rationale": "Based on the quoted turn."}
+                                     for a, v in zip(model.AXES, grades)}})
+    positions[0]["versions"] = [{"id": "POS1-VER1", "description": "TURN1 supplies a count."}]
+    return {"header": {"language": "en", "title": "Alice and Bob", "conversation_date": None},
+            "speakers": [{"id": "SPK1", "name": "Alice"}, {"id": "SPK2", "name": "Bob"}],
+            "verdict": {"lead": "Four.", "highlights": ["See ISSUE7 DERIV9."], "comparison": "CORR favors Alice.",
+                        "temporal_note": "The recording date is unknown."},
+            "score_notes": {"CORR": "Comparable.", "EVID": "Both give grounds.", "LOG": "Unavailable.",
+                            "coverage": "One issue."}, "issues": [issue], "positions": positions,
+            "claims": [{"id": "CLAIM3", "position_ref": "POS1-VER1", "turn_id": "TURN1", "quote": "make four",
+                        "statement": "Two pairs make four.", "verification_status": "supported",
+                        "evidence_refs": ["DERIV9", "SRC4"], "role": "count", "limitation": "Two pairs."}],
+            "arguments": [{"id": "ARG6", "position_ref": "POS1", "claim_ids": ["CLAIM3"],
+                           "statement": "Count by twos.", "premise_check": "Two objects per pair.", "evid": 2,
+                           "logic": None, "group_ids": ["GRP1"], "reply": "Shares the definition."}],
+            "groups": [{"id": "GRP1", "description": "One count."}],
+            "sources": [{"id": "SRC4", "kind": "transcript", "title": "Recording", "url": None, "period": "This talk",
+                         "finding": "Confirms what was said.", "limitation": "The count needs checking."}],
+            "source_note": "One transcript.", "derivations": [{"id": "DERIV9", "title": "Adding pairs",
+                        "steps": "2 + 2 = 4.", "limitation": "Ordinary addition."}],
+            "limits": {"notes": ["TURN3 has no precise time."], "resolution_issue_ids": ["ISSUE7"]}}
+
+
+def report(data=None):
+    return model.make_report(example() if data is None else data, model.snapshot("talk.log.md", TRANSCRIPT),
+                             model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [{"mode": "import"}])
+
+
+class Markup(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.ids, self.links, self.sections = [], [], []
+        self.feed(source)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if tag == "a" and attrs["href"].startswith("#"):
+            self.links.append(attrs["href"][1:])
+        if tag == "section":
+            self.sections.append(attrs["id"])
+
+
+class JudgeTests(unittest.TestCase):
+    def test_report_structure_and_source_evidence(self):
+        for language in ("en", "ru"):
+            with self.subTest(language=language):
+                data = example()
+                data["header"]["language"] = language
+                data["verdict"]["lead"] = "Literal <em> & {{ 2+2 }}."
+                judge = model.Judgment(report(data))
+                sections = render.section_data(judge)
+                html = render.render(judge, sections)
+                page = Markup(html)
+                self.assertEqual(page.sections, ["verdict", "scores", "questions", "claims", "arguments", "sources", "limits"])
+                self.assertEqual(len(page.ids), len(set(page.ids)))
+                self.assertLessEqual(set(page.links), set(page.ids))
+                self.assertEqual(set(sections), set(render.SECTIONS))
+                self.assertEqual(sections["sources"]["rows"][0]["claims"], ["CLAIM3"])
+                self.assertIn("Literal &lt;em&gt; &amp; {{ 2+2 }}.", html)
+                self.assertIn('class="asr"', html)
+                self.assertIn('class="unheard"', html)
+                self.assertIn('id="POS1-VER1"', html)
+                self.assertEqual([t["id"] for t in judge.cited_rows()], ["TURN1", "TURN2", "TURN3"])
+
+    def test_excerpt_header_and_turn_numbering_in_both_languages(self):
+        for lang, count, duration, numbering in (
+                ("en", "Selected turns — 3", "Full recording — 0 min 15 s", "order in the excerpt"),
+                ("ru", "Реплик в выборке — 3", "Вся запись — 0 мин 15 с", "порядку реплик в выборке")):
+            for is_excerpt in (False, True):
+                with self.subTest(lang=lang, is_excerpt=is_excerpt):
+                    case = report()
+                    case["analysis"]["header"]["language"] = lang
+                    if is_excerpt:
+                        case["transcript"] = model.snapshot("selection.log.md", "Excerpt: Three turns.\n" + TRANSCRIPT)
+                    judge = model.Judgment(case)
+                    sections = render.section_data(judge)
+                    self.assertEqual(sections["heading"].get("excerpt_turn_count"), 3 if is_excerpt else None)
+                    html = render.render(judge, sections)
+                    for expected in (count, duration, numbering):
+                        self.assertEqual(expected in html, is_excerpt, expected)
+
+    def test_hosted_citations_link_to_checked_sources_and_confidence_is_localized(self):
+        data = example()
+        data["header"]["language"] = "ru"
+        data["sources"][0].update(kind="web", url="https://example.org/paper_(study)")
+        data["verdict"]["lead"] = "A finding ([example.org](https://example.org/paper_(study)))."
+        data["verdict"]["highlights"] = ["See SRC4. ([example.org](https://example.org/paper_(study)))"]
+        data["sources"][0]["finding"] = "A source finding. ([example.org](https://example.org/paper_(study)))"
+        data["claims"][0]["role"] = "count."
+        data["issues"][0]["passages"] = "TURN1 (00:01–00:09)"
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn('A finding (<a class="record" href="#SRC4">SRC4</a>).', html)
+        self.assertIn('CORR 4.</b> Высокая.', html)
+        self.assertNotIn("[example.org]", html)
+        self.assertNotIn('SRC4</a>. (<a', html)
+        self.assertIn('A source finding.</td>', html)
+        self.assertNotIn("count..", html)
+        self.assertNotIn("00:01</a> (00:01", html)
+        self.assertEqual(judge.data["verdict"]["lead"], data["verdict"]["lead"])
+
+    def test_weighted_sets_distinguish_zero_null_and_missing_positions(self):
+        judge = model.Judgment(report())
+        board = render.scoreboard(judge)
+        corr, evid, logic = board["axes"]
+        self.assertEqual([r["points"] for r in corr["results"]], [8, 0])
+        self.assertEqual([r["points"] for r in evid["results"]], [4, 2])
+        self.assertEqual((corr["eligible"], corr["maximum"]), (["ISSUE7"], 8))
+        self.assertEqual((logic["eligible"], logic["maximum"], logic["results"][0]["points"]), ([], 0, None))
+        data = example()
+        data["positions"].pop()
+        judge = model.Judgment(report(data))
+        sections = render.section_data(judge)
+        board = sections["scores"]
+        self.assertEqual(board["issues"][0]["grades"][1], [None, None, None])
+        self.assertFalse(any(a["eligible"] for a in board["axes"]))
+        html = render.render(judge, sections)
+        self.assertEqual(html.count('<div class="speaker">'), 2)
+        self.assertIn("this speaker&#39;s position", html)
+        self.assertNotIn('href="#None"', html)
+
+    def test_invalid_links_transcript_and_scores_are_rejected(self):
+        for collection, index, key, invalid in [("claims", 0, "quote", "invented"), ("claims", 0, "turn_id", "TURN2"),
+                ("claims", 0, "evidence_refs", ["SRC9"]), ("claims", 0, "position_ref", "POS1-VER2"),
+                ("positions", 1, "id", "POS1"), ("positions", 0, "turn_refs", ["TURN1", "TURN2"]),
+                ("issues", 0, "weight", 4),
+                ("arguments", 0, "group_ids", ["GRP9"]), ("sources", 0, "url", "wrong")]:
+            with self.subTest(collection=collection, key=key):
+                data = example()
+                data[collection][index][key] = invalid
+                with self.assertRaises(ValueError):
+                    model.Judgment(report(data))
+        obj = report()
+        obj["transcript"]["text"] += "!"
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            model.Judgment(obj)
+        data = example()
+        data["verdict"]["comparison"] = "See ISSUE99."
+        with self.assertRaisesRegex(ValueError, "ISSUE99"):
+            model.Judgment(report(data))
+        data = example()
+        data["sources"][0].update(kind="web", url="javascript:alert(1)")
+        with self.assertRaisesRegex(ValueError, "HTTP"):
+            model.Judgment(report(data))
+
+    def test_checked_external_source_requires_returned_search_evidence(self):
+        data = example()
+        data["sources"][0].update(kind="web", url="https://example.org/paper#p2")
+        judge = model.Judgment(report(data))
+        with self.assertRaisesRegex(ValueError, "search trace"):
+            api.check_sources(judge, {"web_search_calls": 0, "web_urls": []})
+        api.check_sources(judge, {"web_search_calls": 1, "web_urls": ["https://example.org/paper?utm_source=test"]})
+
+    def test_stream_uses_only_final_json_and_preserves_hosted_search_receipt(self):
+        data = example()
+        params = api.payload("method", {"web_search_available": True}, "example", "low", 4000)
+        response = {"status": "completed", "model": "returned-model", "id": "rsp",
+                    "reasoning": {"effort": "low"}, "usage": {"input_tokens": 20, "output_tokens": 30},
+                    "output": [{"type": "message", "phase": "commentary",
+                                "content": [{"type": "output_text", "text": "Looking up a source."}]},
+                               {"type": "web_search_call",
+                                "action": {"type": "search", "sources": [{"url": "https://example.org/paper"}]}},
+                               {"type": "message", "role": "assistant",
+                                "content": [{"type": "output_text", "text": json.dumps(data)}]}]}
+        event = {"type": "response.completed", "response": response}
+        stream = io.BytesIO(("data: " + json.dumps(event) + "\n\n").encode())
+        with patch.object(api.urllib.request, "urlopen", return_value=stream) as post:
+            actual, receipt = api.call_once(params, "synthetic-key")
+        self.assertEqual(actual, data)
+        self.assertEqual(receipt["web_search_calls"], 1)
+        self.assertEqual(receipt["web_urls"], ["https://example.org/paper"])
+        self.assertEqual(receipt["usage"], response["usage"])
+        post.assert_called_once()
+
+    def test_cache_mismatch_and_incomplete_response_do_not_start_another_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "talk.log.md"
+            path.write_text(TRANSCRIPT)
+            args = cli.parser().parse_args(["research", str(path), "--out", str(root / "case"),
+                                            "--language", "en", "--no-search"])
+            receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+            with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
+                cli.execute(args)
+                self.assertNotIn("tools", post.call_args.args[0])
+                path.write_text(TRANSCRIPT + "\nNew context.")
+                with self.assertRaisesRegex(ValueError, "different judgment"):
+                    cli.execute(args)
+                post.assert_called_once()
+        event = {"type": "response.incomplete", "response": {"status": "incomplete",
+                 "incomplete_details": {"reason": "max_output_tokens"}}}
+        stream = io.BytesIO(("data: " + json.dumps(event) + "\n\n").encode())
+        with patch.object(api.urllib.request, "urlopen", return_value=stream) as post:
+            with self.assertRaisesRegex(ValueError, "max_output_tokens"):
+                api.call_once({"model": "test"}, "synthetic-key")
+            post.assert_called_once()
+
+    def test_publication_failure_reuses_the_paid_response_after_restart(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            transcript, dest = root / "talk.log.md", root / "case"
+            transcript.write_text(TRANSCRIPT)
+            args = cli.parser().parse_args(["research", str(transcript), "--out", str(dest), "--language", "en"])
+            receipt = {"model": "test", "effort": "high", "web_search_calls": 0, "web_urls": [], "usage": None}
+            checkpoint = root / ".case.response.json"
+            with patch.object(api, "call_once", return_value=(example(), receipt)) as post, patch.object(cli, "date") as day:
+                day.today.return_value = date(2026, 1, 29)
+                with patch.object(bundle, "outputs", side_effect=OSError("local render interrupted")):
+                    with self.assertRaisesRegex(OSError, "local render interrupted"):
+                        cli.execute(args)
+                self.assertFalse(dest.exists())
+                self.assertEqual(json.loads(checkpoint.read_bytes())["analysis"], example())
+                day.today.return_value = date(2026, 1, 30)
+                args.effort = "low"
+                with self.assertRaisesRegex(ValueError, "different request"):
+                    cli.execute(args)
+                args.effort = "high"
+                cli.execute(args)
+                post.assert_called_once()
+            self.assertFalse(checkpoint.exists())
+            saved = json.loads((dest / "report.json").read_bytes())
+            self.assertEqual(saved["runs"][0]["model"], "test")
+            self.assertEqual(saved["assessed_on"], "2026-01-29")
+
+    def test_revision_applies_named_fields_and_refreshes_dependent_views(self):
+        judge = model.Judgment(report())
+        paths = api.edit_paths(judge, ["POS2.scores.CORR", "derivations", "sources", "ARG6.reply"])
+        self.assertIn("ISSUE7.ruling", paths)
+        self.assertIn("score_notes.CORR", paths)
+        candidate = copy.deepcopy(judge.data)
+        candidate["positions"][1]["scores"]["CORR"]["value"] = 3
+        candidate["issues"][0]["weight"] = 1
+        candidate["claims"][0]["verification_status"] = "refuted"
+        candidate["source_note"] = "Edited wording."
+        merged = api.apply_edits(judge, candidate, paths)
+        self.assertEqual(merged["source_note"], "Edited wording.")
+        self.assertEqual(merged["issues"][0]["weight"], 2)
+        self.assertEqual(merged["claims"], judge.data["claims"])
+        board = render.scoreboard(model.Judgment(report(merged)))
+        self.assertEqual(board["axes"][0]["results"][1]["points"], 6)
+        with self.assertRaisesRegex(ValueError, "locked"):
+            api.edit_paths(judge, ["CLAIM3.quote"])
+        candidate["claims"] = []
+        with self.assertRaisesRegex(ValueError, "identifiers"):
+            api.apply_edits(judge, candidate, paths)
+
+    def test_normal_commands_research_revise_cache_and_offline_render(self):
+        parse = cli.parser().parse_args
+        algorithm = (model.ROOT / "algorithm.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            transcript, first, second = tmp / "talk.log.md", tmp / "first", tmp / "second"
+            transcript.write_text(TRANSCRIPT)
+            cmd = parse(["research", str(transcript), "--out", str(first), "--language", "en"])
+            receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+            with patch.object(api, "call_once", return_value=(example(), receipt)) as call:
+                cli.execute(cmd)
+                params = call.call_args.args[0]
+                self.assertTrue(params["text"]["format"]["strict"])
+                self.assertEqual(params["tools"], [{"type": "web_search"}])
+                self.assertEqual(params["instructions"], algorithm)
+                self.assertEqual(len(json.loads(params["input"])["turns"]), 3)
+                cli.execute(cmd)
+                call.assert_called_once()
+            before = {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()}
+            transcript.unlink()
+            restored = (first / "report.html").read_bytes()
+            (first / "sections" / "scores.json").unlink()
+            (first / "report.html").unlink()
+            with patch.object(api, "call_once", side_effect=AssertionError("network during offline render")):
+                cli.execute(parse(["render", str(first / "report.json")]))
+                self.assertEqual(before, {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()})
+                self.assertEqual(restored, (first / "report.html").read_bytes())
+                html = tmp / "review.html"
+                cli.execute(parse(["render", str(first), "--html", str(html)]))
+                self.assertEqual(html.read_bytes(), restored)
+                html.write_text("unrelated file")
+                with self.assertRaisesRegex(ValueError, "new HTML filename"):
+                    cli.execute(parse(["render", str(first), "--html", str(html)]))
+            rev = parse(["revise", str(first), "--edit", "verdict.lead", "--instructions", "shorten",
+                         "--out", str(second)])
+            edited = example()
+            edited["verdict"]["lead"] = "Two pairs."
+            with patch.object(api, "call_once", return_value=(edited, receipt)) as call:
+                cli.execute(rev)
+                params = call.call_args.args[0]
+                self.assertEqual(params["instructions"], algorithm)
+                self.assertNotIn("tools", params)
+                content = json.loads(params["input"])
+                self.assertEqual(content["prior_analysis"], example())
+                self.assertEqual(content["allowed_paths"], ["verdict.lead"])
+                cli.execute(rev)
+                call.assert_called_once()
+            self.assertEqual(json.loads((second / "report.json").read_bytes())["analysis"], edited)
+
+    def test_revision_sends_only_current_algorithm_even_for_archived_methods(self):
+        algorithm = model.snapshot("algorithm.md", (model.ROOT / "algorithm.md").read_text(encoding="utf-8"))
+        historical = model.snapshot("framework.md", "Historical human reference only.")
+        obsolete = model.snapshot("algorithm.md", "Earlier operational instructions only.")
+        for version in (1, 2):
+            with self.subTest(version=version), tempfile.TemporaryDirectory() as tmp:
+                original = report()
+                if version == 1:
+                    original.pop("algorithm")
+                    original.update(schema_version=1, framework=historical)
+                else:
+                    original.update(algorithm=obsolete, research_method=historical)
+                first, second = Path(tmp) / "first", Path(tmp) / "second"
+                bundle.publish(model.Judgment(original), first)
+                filename = "framework.md" if version == 1 else "algorithm.md"
+                self.assertIn(f'download="{filename}"', (first / "report.html").read_text())
+                args = cli.parser().parse_args(["revise", str(first), "--edit", "verdict.lead",
+                                                "--instructions", "shorten", "--out", str(second)])
+                receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+                with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
+                    cli.execute(args)
+                    cli.execute(args)
+                    post.assert_called_once()
+                    params = post.call_args.args[0]
+                    self.assertEqual(params["instructions"], algorithm["text"])
+                    self.assertNotIn("tools", params)
+                    self.assertNotIn(historical["text"], json.dumps(params))
+                    self.assertNotIn(obsolete["text"], json.dumps(params))
+                    self.assertEqual(json.loads(params["input"])["prior_analysis"], original["analysis"])
+                _, revised = bundle.load(second)
+                self.assertEqual(revised.method, algorithm)
+                self.assertEqual(revised.research_method, historical)
+                self.assertEqual(revised.report["runs"][-1]["algorithm_sha256"], algorithm["sha256"])
+                self.assertIn('download="algorithm.md"', (second / "report.html").read_text())
+
+    def test_failed_validation_preserves_prior_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "first"
+            bundle.publish(model.Judgment(report()), first)
+            old = (first / "report.json").read_bytes()
+            dest = root / "second"
+            args = cli.parser().parse_args(["revise", str(first), "--edit", "verdict", "--instructions",
+                                            "revise", "--out", str(dest)])
+            invalid = example()
+            invalid["verdict"]["lead"] = "See CLAIM999."
+            with patch.object(api, "call_once", return_value=(invalid, {"usage": None})):
+                with self.assertRaisesRegex(ValueError, "CLAIM999"):
+                    cli.execute(args)
+            self.assertFalse(dest.exists())
+            self.assertEqual(old, (first / "report.json").read_bytes())

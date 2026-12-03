@@ -1,0 +1,18 @@
+{% macro table(headers, wrapper="stack", name="", caption="") -%}
+<div class="tabwrap {{ wrapper }}"><table class="{{ name }}">
+  {% if caption %}<caption>{{ caption }}</caption>{% endif %}
+  <thead><tr>{% for h in headers %}<th scope="col">{{ h.split('\n')|join('<br>'|safe) }}</th>{% endfor %}</tr></thead>
+  <tbody>{{ caller() }}</tbody>
+</table></div>
+{%- endmacro %}
+
+{% macro refs(ids, sep=" · ") -%}
+{% for id in ids %}{{ id|rich }}{% if not loop.last %}{{ sep }}{% endif %}{% endfor %}
+{%- endmacro %}
+
+{% macro record(id) -%}<span class="record">{{ id }}</span>{%- endmacro %}
+{% macro anchor(id) -%}<span class="record" id="{{ id }}">{{ id }}</span>{%- endmacro %}
+{% macro pos(p, target=false) -%}
+{{ p.speaker_id|rich }} · {{ p.speaker }}{% if p.id %} → {{ anchor(p.id) if target else p.id|rich }}{% endif %}
+{%- endmacro %}
+{% macro empty_row(headers) -%}<tr><td colspan="{{ headers|length }}">{{ l.empty }}</td></tr>{%- endmacro %}

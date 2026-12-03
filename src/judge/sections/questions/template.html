@@ -1,0 +1,4 @@
+<section id="questions">
+  <h2>{{ l.questions }}</h2>
+  {% for issue in s.questions.issues %}{% include "sections/questions/issue.html" %}{% else %}<p>{{ l.empty }}</p>{% endfor %}
+</section>

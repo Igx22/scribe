@@ -1,0 +1,9 @@
+<h3 id="transcript">{{ l.transcript }}</h3><p class="note">{{ l.excerpt_turn_intro if s.heading.excerpt_turn_count is defined else l.turn_intro }}</p>
+{% for group in s.transcript.groups %}
+  <details class="turngroup turns"><summary>{% if group[0].start %}{{ group[0].start }}–{{ group[-1].end }}{% else %}{{ l.untimed }}{% endif %} · {{ l.turns }}</summary>
+    {% for turn in group %}<div class="turn" id="{{ turn.id }}">
+      <strong>{% if turn.start %}{{ turn.start }}–{{ turn.end }}{% else %}{{ l.untimed }}{% endif %} · {{ turn.speaker }}</strong> &nbsp; {{ t.record(turn.id) }}
+      <p>{{ turn.text|speech }}</p>
+    </div>{% endfor %}
+  </details>
+{% else %}<p>{{ l.empty }}</p>{% endfor %}

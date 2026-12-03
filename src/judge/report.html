@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="{{ s.heading.language }}" data-report-format="{{ format_version }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="judge-transcript" content="{{ s.heading.transcript_sha256 }}">
+  <meta name="color-scheme" content="light">
+  <title>{{ s.heading.title }} · {{ s.heading.conversation_date|localdate }}</title>
+  <style>{{ css }}</style>
+</head>
+<body>
+  {% import "macros.html" as t with context %}
+  {% include "sections/heading/template.html" %}
+  <main>
+    {% include "sections/verdict/template.html" %}
+    {% include "sections/scores/template.html" %}
+    {% include "sections/questions/template.html" %}
+    {% include "sections/claims/template.html" %}
+    {% include "sections/arguments/template.html" %}
+    {% include "sections/sources/template.html" %}
+    {% include "sections/limits/template.html" %}
+  </main>
+  {% include "sections/footer/template.html" %}
+  <script>{% include "anchors.js" %}</script>
+</body>
+</html>

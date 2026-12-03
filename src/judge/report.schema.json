@@ -1,0 +1,596 @@
+{
+  "type": "object",
+  "properties": {
+    "header": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "ru"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "conversation_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "language",
+        "title",
+        "conversation_date"
+      ],
+      "additionalProperties": false
+    },
+    "speakers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/speaker"
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "type": "string"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comparison": {
+          "type": "string"
+        },
+        "temporal_note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "lead",
+        "highlights",
+        "comparison",
+        "temporal_note"
+      ],
+      "additionalProperties": false
+    },
+    "score_notes": {
+      "type": "object",
+      "properties": {
+        "CORR": {
+          "type": "string"
+        },
+        "EVID": {
+          "type": "string"
+        },
+        "LOG": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "CORR",
+        "EVID",
+        "LOG",
+        "coverage"
+      ],
+      "additionalProperties": false
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/position"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "arguments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/argument"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "source_note": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "derivations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/derivation"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolution_issue_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "notes",
+        "resolution_issue_ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "header",
+    "speakers",
+    "verdict",
+    "score_notes",
+    "issues",
+    "positions",
+    "claims",
+    "arguments",
+    "groups",
+    "source_note",
+    "sources",
+    "derivations",
+    "limits"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "speaker": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "type": "string"
+        },
+        "finding": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "basis",
+        "finding"
+      ],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "integer",
+          "enum": [
+            1,
+            2,
+            3
+          ]
+        },
+        "weight_reason": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "passages": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "ruling": {
+          "type": "string"
+        },
+        "ruling_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "would_resolve": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "question",
+        "weight",
+        "weight_reason",
+        "scope",
+        "passages",
+        "checks",
+        "ruling",
+        "ruling_refs",
+        "would_resolve"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            null
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "description": "Qualitative confidence written in the requested report language."
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "confidence",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "version": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "issue_id": {
+          "type": "string"
+        },
+        "speaker_id": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "turn_refs": {
+          "type": "array",
+          "description": "One or more supplied TURN IDs spoken by this position's own speaker. Cite the opponent's context in the issue passages or argument reply.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clarity": {
+          "type": "string"
+        },
+        "scores": {
+          "type": "object",
+          "properties": {
+            "CORR": {
+              "$ref": "#/$defs/score"
+            },
+            "EVID": {
+              "$ref": "#/$defs/score"
+            },
+            "LOG": {
+              "$ref": "#/$defs/score"
+            }
+          },
+          "required": [
+            "CORR",
+            "EVID",
+            "LOG"
+          ],
+          "additionalProperties": false
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/version"
+          }
+        },
+        "history_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "issue_id",
+        "speaker_id",
+        "statement",
+        "turn_refs",
+        "clarity",
+        "scores",
+        "versions",
+        "history_note"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "position_ref": {
+          "type": "string"
+        },
+        "turn_id": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string",
+          "description": "An exact contiguous substring from turn_id spoken by the owner of position_ref; keep the transcript's words and punctuation."
+        },
+        "statement": {
+          "type": "string"
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "supported_with_correction",
+            "refuted",
+            "conflicting_evidence",
+            "insufficient_evidence",
+            "not_verifiable_as_stated",
+            "not_checked"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "type": "string"
+        },
+        "limitation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "position_ref",
+        "turn_id",
+        "quote",
+        "statement",
+        "verification_status",
+        "evidence_refs",
+        "role",
+        "limitation"
+      ],
+      "additionalProperties": false
+    },
+    "argument": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "position_ref": {
+          "type": "string"
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "statement": {
+          "type": "string"
+        },
+        "premise_check": {
+          "type": "string"
+        },
+        "evid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            null
+          ]
+        },
+        "logic": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            null
+          ]
+        },
+        "group_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reply": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "position_ref",
+        "claim_ids",
+        "statement",
+        "premise_check",
+        "evid",
+        "logic",
+        "group_ids",
+        "reply"
+      ],
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "transcript",
+            "web"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period": {
+          "type": "string"
+        },
+        "finding": {
+          "type": "string"
+        },
+        "limitation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "url",
+        "period",
+        "finding",
+        "limitation"
+      ],
+      "additionalProperties": false
+    },
+    "derivation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "string"
+        },
+        "limitation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "steps",
+        "limitation"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

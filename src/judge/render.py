@@ -1,0 +1,181 @@
+"""Build section data and render the fixed report layout without network access."""
+from __future__ import annotations
+
+import base64
+from collections import defaultdict
+from datetime import date
+import json
+import re
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup, escape
+
+from . import model
+
+SECTIONS = ("heading", "verdict", "scores", "questions", "claims", "arguments", "sources",
+            "derivations", "transcript", "limits", "resolution", "footer")
+FORMAT_VERSION = 1
+TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
+
+
+def scoreboard(judge):
+    data = judge.data
+    issues, speakers = data["issues"], data["speakers"]
+    budget = sum(i["weight"] for i in issues)
+    rows = []
+    for issue in issues:
+        positions = judge.by_issue[issue["id"]]
+        grades = []
+        for speaker in speakers:
+            pos = positions.get(speaker["id"])
+            grades.append([pos["scores"][axis]["value"] if pos else None for axis in model.AXES])
+        rows.append({**{k: issue[k] for k in ("id", "question", "weight", "weight_reason")}, "grades": grades})
+    axes = []
+    for index, axis in enumerate(model.AXES):
+        eligible = [r for r in rows if len(speakers) >= 2 and all(g[index] is not None for g in r["grades"])]
+        weight = sum(r["weight"] for r in eligible)
+        results = []
+        for n, speaker in enumerate(speakers):
+            terms = [(r["weight"], r["grades"][n][index]) for r in eligible]
+            results.append({"name": speaker["name"], "points": sum(w * g for w, g in terms) if terms else None,
+                            "formula": " + ".join(f"{w}×{g}" for w, g in terms)})
+        axes.append({"axis": axis, "eligible": [r["id"] for r in eligible], "weight": weight,
+                     "maximum": weight * 4, "results": results, "interpretation": data["score_notes"][axis]})
+    return {"speakers": speakers, "issues": rows, "axes": axes, "budget": budget,
+            "coverage_note": data["score_notes"]["coverage"]}
+
+
+def section_data(judge):
+    data = judge.data
+    report = judge.report
+    header = data["header"]
+    duration = re.search(rf"^Duration: ({model.STAMP})\s*$", judge.preamble, re.M)
+    version = re.search(r"^\*\*Version:\*\* ([\w.-]+)", judge.method["text"], re.M)
+    method = "AI Debate Judge" + (" " + version[1] if version else "")
+    heading = {**header, "assessed_on": report["assessed_on"], "method": method,
+               "duration_seconds": model.seconds(duration[1]) if duration else None,
+               "transcript_sha256": report["transcript"]["sha256"]}
+    if re.search(r"^Excerpt:[ \t]*\S", judge.preamble, re.M):
+        heading["excerpt_turn_count"] = len(judge.turns)
+    claims, arguments = [], []
+    citing_claims = defaultdict(list)
+    for claim in data["claims"]:
+        pos = judge.owners[claim["position_ref"]]
+        claims.append({**claim, "issue_id": pos["issue_id"], "speaker": judge.by_id[pos["speaker_id"]]["name"]})
+        for key in claim["evidence_refs"]:
+            citing_claims[key].append(claim["id"])
+    pos_args = defaultdict(list)
+    for argument in data["arguments"]:
+        pos = judge.owners[argument["position_ref"]]
+        arguments.append({**argument, "issue_id": pos["issue_id"], "speaker": judge.by_id[pos["speaker_id"]]["name"]})
+        pos_args[pos["id"]].append({"id": argument["id"], "statement": argument["statement"],
+                                    "claims": [{k: judge.by_id[c][k] for k in ("id", "role", "statement")}
+                                               for c in argument["claim_ids"]]})
+    issues = []
+    for issue in data["issues"]:
+        positions = []
+        for speaker in data["speakers"]:
+            pos = judge.by_issue[issue["id"]].get(speaker["id"])
+            if pos:
+                positions.append({**pos, "speaker": speaker["name"], "arguments": pos_args[pos["id"]]})
+            else:
+                positions.append({"id": None, "speaker_id": speaker["id"], "speaker": speaker["name"],
+                                  "arguments": []})
+        issues.append({**issue, "positions": positions})
+    spans = defaultdict(list)
+    for turn in judge.cited_rows():
+        bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
+        spans[bucket].append(turn)
+    return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge),
+            "questions": {"issues": issues}, "claims": {"rows": claims},
+            "arguments": {"rows": arguments, "groups": data["groups"]},
+            "sources": {"note": data["source_note"],
+                        "rows": [{**s, "claims": citing_claims[s["id"]]} for s in data["sources"]]},
+            "derivations": {"rows": [{**d, "claims": citing_claims[d["id"]]} for d in data["derivations"]]},
+            "transcript": {"groups": list(spans.values())}, "limits": {"notes": data["limits"]["notes"]},
+            "resolution": {"rows": [{"issue_id": key, "test": judge.by_id[key]["would_resolve"]}
+                                    for key in data["limits"]["resolution_issue_ids"]]},
+            "footer": {"method": method, judge.method_key + "_sha256": judge.method["sha256"]}}
+
+
+def format_date(value, lang, labels):
+    if not value:
+        return labels["undated"]
+    day = date.fromisoformat(value)
+    month = labels["months"][day.month - 1]
+    return f"{day.day} {month} {day.year}" if lang == "ru" else f"{month} {day.day}, {day.year}"
+
+
+def render(judge, sections):
+    lang = sections["heading"]["language"]
+    labels = json.loads((model.ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
+    env = Environment(loader=FileSystemLoader(model.ROOT), autoescape=True, undefined=StrictUndefined,
+                      trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
+    # Hosted search can append Markdown citations even to plain-text JSON fields.
+    # Link only to sources actually registered by this judgment.
+    source_ids = {s["url"]: s["id"] for s in judge.data["sources"] if s["kind"] == "web"}
+    citation = None
+    if source_ids:
+        urls = "|".join(re.escape(url) for url in source_ids)
+        citation = re.compile(r"\[[^\]\n]+\]\((" + urls + r")\)")
+
+    def rich(text, source_id=None):
+        if citation:
+            before, separator, tail = text.rpartition(" (")
+            last = citation.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
+            if last:
+                cited = source_ids[last[1]]
+                last_sentence = before.rstrip(". ").rsplit(". ", 1)[-1]
+                if cited == source_id or any(m["id"] == cited for m in model.REFERENCE.finditer(last_sentence)):
+                    text = before
+            text = citation.sub(lambda match: source_ids[match[1]], text)
+
+        def link(match):
+            key = match["id"]
+            if key in judge.turns:
+                turn = judge.turns[key]
+                timing = turn["end" if match["end"] else "start"] or labels["untimed"]
+                title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
+                return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(key, title, timing)
+            return Markup('<a class="record" href="#{}">{}</a>').format(key, key)
+        return marked_text(text, model.REFERENCE, link)
+
+    def passages(text):
+        def linked_range(match):
+            turn = judge.turns[match[1]]
+            if (turn["start"], turn["end"]) == (match[2], match[3]):
+                return f"{turn['id']}–{turn['id']}.end"
+            return match[0]
+        return rich(TURN_WITH_TIMES.sub(linked_range, text))
+
+    def speech(text):
+        def marker(match):
+            if match[1] is None:
+                return Markup('<span class="unheard">{}</span>').format(labels["unheard"])
+            titles = [labels["uncertain_voice" if kind == "speaker uncertain" else "uncertain_text"]
+                      for kind in match[1].split("; ")]
+            return Markup('<span class="asr" title="{}">{}</span>').format(" · ".join(titles), match[2])
+        return marked_text(text, model.UNCERTAIN, marker)
+
+    confidence = {**labels["confidence"], **{v.casefold(): v for v in labels["confidence"].values()}}
+    env.filters.update(rich=rich, speech=speech, passages=passages, grade=lambda v: "—" if v is None else str(v),
+                       sentence=lambda v: v.rstrip() if v.rstrip().endswith((".", "?", "!", "…")) else v.rstrip() + ".",
+                       confidence=lambda v: confidence.get(v.strip().rstrip(".").casefold(), v),
+                       localdate=lambda v: format_date(v, lang, labels))
+    css = [model.ROOT / "base.css", *(model.ROOT / "sections" / s / "style.css" for s in SECTIONS),
+           model.ROOT / "responsive.css"]
+    styles = "\n".join(p.read_text(encoding="utf-8").strip() for p in css if p.is_file())
+    method_text = base64.b64encode(judge.method["text"].encode("utf-8")).decode("ascii")
+    return env.get_template("report.html").render(s=sections, l=labels, axes=model.AXES, css=Markup(styles),
+                                                  format_version=FORMAT_VERSION, method_text=method_text,
+                                                  method_filename=judge.method["name"])
+
+
+def marked_text(text, pattern, replacement):
+    parts = []
+    last = 0
+    for match in pattern.finditer(text):
+        parts.extend((escape(text[last:match.start()]), replacement(match)))
+        last = match.end()
+    parts.append(escape(text[last:]))
+    return Markup("").join(parts)
