@@ -55,30 +55,17 @@ For a first installation, follow [Install](#install) first.
 ./scribe.sh -f ./talk.mp4 --judge   # also write the debate judge report
 ```
 
-Scribe saves the complete YouTube video with audio at yt-dlp’s default quality
-alongside its transcript and HTML report in `./data` or `--output-dir DIR`.
-Repeating the command reuses a verified local download by video ID before
-contacting YouTube. The new report opens in the default browser.
+With `--youtube`:
 
-YouTube report headers use the saved video title and publication date, with
-participants from the transcript. The **Comments**
-menu offers discussion digests and detailed retellings in **Smartest comments**.
-The selected comment digest levels share one final request. Large discussions
-can use bounded note batches first.
-Digest themes and Smartest comments appear in descending order of estimated
-value to the discussion. Scribe retries missing digest scores once and shows
-any still unranked digest in the order returned by the model.
-Use the expand icon beside a retelling to read its original. **Top 100 YouTube
-comments** contains up to 100 original top-level comments in YouTube's order.
-**Full comments** contains the full retrieved discussion and replies for offline
-reading. The **Summary** and **Comments** menus identify the models used for
-the video summary, comment filtering, and comment summaries.
-See the [YouTube usage guide](docs/USAGE.md#youtube-comments).
+- Scribe saves the video, transcript and HTML report to `./data` or `--output-dir DIR`. A repeat run reuses the downloaded video.
+- The report header shows the video title, publication date and participants.
+- The **Comments** menu has:
+  - discussion digests and **Smartest comments**, sorted by value to the discussion;
+  - **Top 100 YouTube comments** in YouTube's order;
+  - **Full comments** with replies, for offline reading.
+- If YouTube asks you to sign in, sign in in your browser and add `--cookies-from-browser brave`, or pass a cookie file with `--cookies FILE`.
 
-Downloads start anonymously. If YouTube requires sign-in, sign in on the
-selected browser and rerun with `--cookies-from-browser`, for example
-`./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID" --cookies-from-browser brave`.
-Alternatively, use `--cookies FILE` with a Netscape cookie file.
+Details: [YouTube usage guide](docs/USAGE.md#youtube-comments).
 
 Process all MKV recordings in `./data` and save logs and `.summary.html` reports
 to the same folder:
