@@ -905,34 +905,42 @@ API balance from a ChatGPT subscription. See the account's API Billing page.
 
 ## Standalone debate judge
 
-The commands below use Scribe’s existing Python environment. Install the two judge dependencies once. A separate Python 3.12 or 3.13 environment can also run the judge without the speech models. The judge accepts Scribe's timestamped, speaker-labelled transcript export. It keeps the raw text, overlapping turns, unknown voices and recognition markers in the case. It runs independently of transcription and audio processing.
+`./judge.sh` turns an existing speaker-labelled transcript into an evidence-linked debate report. It runs independently of transcription and audio processing. The judge saves its research as JSON in a cache directory. Local rendering rebuilds the HTML and section data offline.
+
+The launcher uses the Python environment prepared by `./scribe.sh --setup` and installs the two judge dependencies on its first run. Relative paths are resolved from the caller's directory. A separate Python 3.12 or 3.13 environment with [src/judge/requirements.txt](../src/judge/requirements.txt) installed can run `python3 src/judge` with the same arguments, without the speech models.
+
+The judge accepts Scribe's timestamped, speaker-labelled transcript export. It keeps the raw text, overlapping turns, unknown voices and recognition markers in the case.
 
 For a selection of complete turns, keep the original timestamps and put an `Excerpt:` line describing the selection in the transcript header. The report then shows the number of supplied turns, labels the recording's duration separately, and numbers citations within the excerpt.
 
 ```bash
-./data/.venv/bin/python3 -m pip install -r src/judge/requirements.txt
-./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
-./data/.venv/bin/python3 src/judge render data/judgments/first
-./data/.venv/bin/python3 src/judge render data/judgments/first --html data/judgments/review.html
-./data/.venv/bin/python3 src/judge revise data/judgments/first --edit verdict.lead \
-  --instructions "Summarize the existing ruling in two sentences." --out data/judgments/reworded
+./judge.sh research --log talk.log.md --language en --cache data/judgments/talk --html data/judgments/review.html
+./judge.sh render --cache data/judgments/talk --html data/judgments/review.html
+./judge.sh revise --cache data/judgments/talk --edit verdict.lead \
+  --instructions "Summarize the existing ruling in two sentences."
 ```
 
 | Command | Inputs and result | API use |
 | --- | --- | --- |
-| `research` | Transcript, requested language and [response schema](../src/judge/report.schema.json). Saves a complete case in a new directory. | One Responses API submission. The hosted search tool can consult multiple sources inside it. `--no-search` confines the investigation to supplied evidence. |
-| `revise` | Prior case, its findings, cited turns and allowed changes. Writes a separate case with the original evidence cutoff and extended run history. | One submission with search disabled. Requires a complete JSON answer and applies the selected fields locally. |
-| `render` | Case directory or `report.json`. Regenerates all section files and HTML. `--html FILE` exports just the self-contained HTML. | Zero requests. Works with the original transcript file removed and the API key unset. |
+| `research` | `--log` transcript, `--language` and [response schema](../src/judge/report.schema.json). Saves a complete case in `--cache`. | One Responses API submission. The hosted search tool can consult multiple sources inside it. `--no-search` confines the investigation to supplied evidence. |
+| `revise` | The case in `--cache`, its findings, cited turns and allowed changes. Replaces the judgment in that cache, with the original evidence cutoff and an extended run history, and keeps the judgment it replaced. | One submission with search disabled. Requires a complete JSON answer and applies the selected fields locally. |
+| `render` | The case in `--cache`. Regenerates all section files and `report.html`. | Zero requests. Works with the original transcript file removed and the API key unset. |
+
+Every command takes `--cache DIR` and rebuilds `report.html` inside it. `--html FILE` also writes the same self-contained report to a file of your choice. An existing file is replaced only when it is an earlier report on the same transcript. `research` starts a new directory or continues its own case. It refuses an existing directory that holds other files.
 
 Both online commands send one Markdown instruction document, [algorithm.md](../src/judge/prompts/algorithm.md). The API receives the response schema separately and returns one complete analysis object. `framework.md` and `check.md` are human reference documents. Earlier cases can be rendered locally or revised using their saved findings. Archived methodology text stays local during revision.
 
-Research supports English (`--language en`) and Russian (`--language ru`). Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. Repeating the same request with the same case directory reuses the saved result. Changes to the source or request require a new output directory. A model or context limit that truncates the single response fails the run before publication.
+Research supports English (`--language en`) and Russian (`--language ru`). `render` and `revise` use the language saved in the case. Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. A model or context limit that truncates the single response fails the run before publication.
 
-If local validation or rendering fails after a complete API response, the judge keeps it in a private `.<case>.response.json` beside the destination. Repeating the same command replays validation and rendering locally. Successful publication removes the checkpoint. To request a fresh model answer after an attribution or source error, use a new output directory.
+Repeating the research command on its cache reuses the saved result. This also holds after revisions, and the revised judgment stays in place. Repeating the latest `revise` command reuses its result too. A different transcript or research request requires a new cache directory.
+
+If local validation or rendering fails after a complete API response, the judge keeps it in `.response.json` inside the cache. Repeating the same command replays validation and rendering locally. Successful publication removes the checkpoint. While it exists, a different online command on that cache stops before calling the API. To request a fresh model answer after an attribution or source error, delete `.response.json` and repeat the command, or use a new cache directory.
 
 **Revision scope.** Repeat `--edit` to select more fields. Select `heading`, `verdict`, `scores`, `questions`, `claims`, `arguments`, `sources`, `derivations`, `limits` or `resolution` to revise their editable prose. Use a specific field such as `verdict.lead`, `CLAIM3.limitation`, `ARG2.reply` or `ISSUE1.would_resolve` for a narrow change. Source findings, claim verification statuses, quotations, identifiers and weights are frozen. Reconsider a position score against the existing evidence explicitly with, for example, `--edit POS1.scores.CORR`. This also opens the issue ruling, that axis's interpretation, verdict and coverage notes so their prose can reflect the score. Python recalculates each common comparison set, denominator and total. A question requiring new evidence belongs in a new research case.
 
-**Files.** `report.json` is the editable master. Its `analysis` object follows the model response schema. The outer envelope stores the transcript, the algorithm used by the latest run, their SHA-256 digests, the assessment date and the run history. When a revision uses a different algorithm, `research_method` preserves the initial method for local reference. API receipts include model, effort, returned usage and search activity. Keep this file private along with the original transcript. The twelve `sections/*.json` files are views derived from the master with shared references resolved. Edit the master to retain a manual correction across renders. The HTML includes the cited turns, clickable record IDs, the methodology and all styles it needs to open locally. The report shell, English and Russian labels, section templates, and styles live under [src/judge](../src/judge). The renderer preserves their fixed order and table columns across runs.
+**Revision history.** A revision replaces `report.json`. The judgment it replaced stays in `revisions/` as `NNNN-<digest>.json`. `NNNN` counts the runs that judgment contains, so `0001-…` is the original research. To return to an earlier judgment, copy its file over `report.json` and run `render`. Recognizing a repeated `revise` command depends on the kept file. Without it the same command requests a new revision.
+
+**Files.** `report.json` is the editable master. Its `analysis` object follows the model response schema. The outer envelope stores the transcript, the algorithm used by the latest run, their SHA-256 digests, the assessment date and the run history. When a revision uses a different algorithm, `research_method` preserves the initial method for local reference. API receipts include model, effort, returned usage and search activity. Keep the cache private along with the original transcript. The twelve `sections/*.json` files are views derived from the master with shared references resolved. Edit the master to retain a manual correction across renders. The HTML includes the cited turns, clickable record IDs, the methodology and all styles it needs to open locally. `.judge.lock` serializes commands that use the same cache. The report shell, English and Russian labels, section templates, and styles live under [src/judge](../src/judge). The renderer preserves their fixed order and table columns across runs.
 
 ## Command-line options
 

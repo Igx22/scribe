@@ -4,10 +4,17 @@ from datetime import date
 from html.parser import HTMLParser
 import io
 import json
+import os
 from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+
+import core
 
 try:
     from judge import api, bundle, cli, model, render
@@ -222,7 +229,7 @@ class JudgeTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "talk.log.md"
             path.write_text(TRANSCRIPT)
-            args = cli.parser().parse_args(["research", str(path), "--out", str(root / "case"),
+            args = cli.parser().parse_args(["research", "--log", str(path), "--cache", str(root / "case"),
                                             "--language", "en", "--no-search"])
             receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
             with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
@@ -245,15 +252,16 @@ class JudgeTests(unittest.TestCase):
             root = Path(tmp)
             transcript, dest = root / "talk.log.md", root / "case"
             transcript.write_text(TRANSCRIPT)
-            args = cli.parser().parse_args(["research", str(transcript), "--out", str(dest), "--language", "en"])
+            args = cli.parser().parse_args(["research", "--log", str(transcript), "--cache", str(dest),
+                                            "--language", "en"])
             receipt = {"model": "test", "effort": "high", "web_search_calls": 0, "web_urls": [], "usage": None}
-            checkpoint = root / ".case.response.json"
+            checkpoint = dest / ".response.json"
             with patch.object(api, "call_once", return_value=(example(), receipt)) as post, patch.object(cli, "date") as day:
                 day.today.return_value = date(2026, 1, 29)
                 with patch.object(bundle, "outputs", side_effect=OSError("local render interrupted")):
                     with self.assertRaisesRegex(OSError, "local render interrupted"):
                         cli.execute(args)
-                self.assertFalse(dest.exists())
+                self.assertFalse((dest / "report.json").exists())
                 self.assertEqual(json.loads(checkpoint.read_bytes())["analysis"], example())
                 day.today.return_value = date(2026, 1, 30)
                 args.effort = "low"
@@ -289,54 +297,120 @@ class JudgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identifiers"):
             api.apply_edits(judge, candidate, paths)
 
-    def test_normal_commands_research_revise_cache_and_offline_render(self):
+    def test_normal_commands_research_revise_in_place_and_offline_render(self):
         parse = cli.parser().parse_args
         algorithm = (model.ROOT / "prompts" / "algorithm.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            transcript, first, second = tmp / "talk.log.md", tmp / "first", tmp / "second"
+            transcript, cache, html = tmp / "talk.log.md", tmp / "case", tmp / "out" / "review.html"
             transcript.write_text(TRANSCRIPT)
-            cmd = parse(["research", str(transcript), "--out", str(first), "--language", "en"])
+            research = ["research", "--log", str(transcript), "--cache", str(cache), "--language", "en"]
             receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+
+            def files():
+                return {p.relative_to(cache): p.read_bytes() for p in cache.rglob("*") if p.is_file()}
+
             with patch.object(api, "call_once", return_value=(example(), receipt)) as call:
-                cli.execute(cmd)
+                self.assertEqual(cli.execute(parse(research + ["--html", str(html)])), html)
                 params = call.call_args.args[0]
                 self.assertTrue(params["text"]["format"]["strict"])
                 self.assertEqual(params["tools"], [{"type": "web_search"}])
                 self.assertEqual(params["instructions"], algorithm)
                 self.assertEqual(len(json.loads(params["input"])["turns"]), 3)
-                cli.execute(cmd)
+                cli.execute(parse(research))
                 call.assert_called_once()
-            before = {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()}
+            before = files()
+            original = before[Path("report.json")]
+            restored = before[Path("report.html")]
+            self.assertEqual(html.read_bytes(), restored)
+            self.assertFalse((cache / ".response.json").exists())
             transcript.unlink()
-            restored = (first / "report.html").read_bytes()
-            (first / "sections" / "scores.json").unlink()
-            (first / "report.html").unlink()
+            (cache / "sections" / "scores.json").unlink()
+            (cache / "report.html").unlink()
+            html.unlink()
             with patch.object(api, "call_once", side_effect=AssertionError("network during offline render")):
-                cli.execute(parse(["render", str(first / "report.json")]))
-                self.assertEqual(before, {p.relative_to(first): p.read_bytes() for p in first.rglob("*") if p.is_file()})
-                self.assertEqual(restored, (first / "report.html").read_bytes())
-                html = tmp / "review.html"
-                cli.execute(parse(["render", str(first), "--html", str(html)]))
+                self.assertEqual(cli.execute(parse(["render", "--cache", str(cache)])), cache / "report.html")
+                self.assertEqual(before, files())
+                self.assertFalse(html.exists())
+                (cache / "report.html").unlink()
+                cli.execute(parse(["render", "--cache", str(cache), "--html", str(html)]))
+                self.assertEqual(before, files())
                 self.assertEqual(html.read_bytes(), restored)
                 html.write_text("unrelated file")
                 with self.assertRaisesRegex(ValueError, "new HTML filename"):
-                    cli.execute(parse(["render", str(first), "--html", str(html)]))
-            rev = parse(["revise", str(first), "--edit", "verdict.lead", "--instructions", "shorten",
-                         "--out", str(second)])
+                    cli.execute(parse(["render", "--cache", str(cache), "--html", str(html)]))
+                with self.assertRaisesRegex(ValueError, "new HTML filename"):
+                    cli.execute(parse(["revise", "--cache", str(cache), "--edit", "verdict.lead",
+                                       "--instructions", "shorten", "--html", str(html)]))
+
+            html = tmp / "revised.html"
+            first = ["revise", "--cache", str(cache), "--edit", "verdict.lead", "--instructions", "shorten"]
             edited = example()
             edited["verdict"]["lead"] = "Two pairs."
             with patch.object(api, "call_once", return_value=(edited, receipt)) as call:
-                cli.execute(rev)
+                cli.execute(parse(first + ["--html", str(html)]))
                 params = call.call_args.args[0]
                 self.assertEqual(params["instructions"], algorithm)
                 self.assertNotIn("tools", params)
                 content = json.loads(params["input"])
                 self.assertEqual(content["prior_analysis"], example())
                 self.assertEqual(content["allowed_paths"], ["verdict.lead"])
-                cli.execute(rev)
+                cli.execute(parse(first))
+                # Repeating the research keeps the revision that followed it.
+                transcript.write_text(TRANSCRIPT)
+                cli.execute(parse(research))
                 call.assert_called_once()
-            self.assertEqual(json.loads((second / "report.json").read_bytes())["analysis"], edited)
+            revised = (cache / "report.json").read_bytes()
+            saved = json.loads(revised)
+            self.assertEqual(saved["analysis"], edited)
+            self.assertEqual([run["mode"] for run in saved["runs"]], ["research", "revise"])
+            self.assertEqual((cache / "report.html").read_bytes(), html.read_bytes())
+            self.assertIn("Two pairs.", html.read_text())
+            kept = list((cache / "revisions").iterdir())
+            self.assertEqual([(p.name[:5], p.read_bytes()) for p in kept], [("0001-", original)])
+
+            second = ["revise", "--cache", str(cache), "--edit", "verdict.lead", "--instructions", "one word"]
+            shorter = copy.deepcopy(edited)
+            shorter["verdict"]["lead"] = "Four."
+            with patch.object(api, "call_once", return_value=(shorter, receipt)) as call:
+                cli.execute(parse(second))
+                self.assertEqual(json.loads(call.call_args.args[0]["input"])["prior_analysis"], edited)
+                cli.execute(parse(second))
+                call.assert_called_once()
+            history = {p.name[:5]: p.read_bytes() for p in (cache / "revisions").iterdir()}
+            self.assertEqual(history, {"0001-": original, "0002-": revised})
+            self.assertEqual(json.loads((cache / "report.json").read_bytes())["analysis"], shorter)
+
+            # A restored master starts another branch without disturbing the kept ones.
+            (cache / "report.json").write_bytes(original)
+            with patch.object(api, "call_once", return_value=(shorter, receipt)) as call:
+                cli.execute(parse(second))
+                call.assert_called_once()
+            self.assertEqual(len(list((cache / "revisions").iterdir())), 2)
+            self.assertEqual(json.loads((cache / "report.json").read_bytes())["analysis"], shorter)
+
+    def test_commands_refuse_directories_without_their_own_case(self):
+        parse = cli.parser().parse_args
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            transcript, foreign, absent = root / "talk.log.md", root / "notes", root / "absent"
+            transcript.write_text(TRANSCRIPT)
+            foreign.mkdir()
+            (foreign / "keep.txt").write_text("mine")
+            with patch.object(api, "call_once", side_effect=AssertionError("request for a refused directory")):
+                with self.assertRaisesRegex(ValueError, "new cache directory"):
+                    cli.execute(parse(["research", "--log", str(transcript), "--cache", str(foreign),
+                                       "--language", "en"]))
+                for command in (["render"], ["revise", "--edit", "verdict", "--instructions", "shorten"]):
+                    for cache in (foreign, absent):
+                        with self.subTest(command=command[0], cache=cache.name):
+                            with self.assertRaisesRegex(ValueError, "Run research first"):
+                                cli.execute(parse(command + ["--cache", str(cache)]))
+                with self.assertRaisesRegex(ValueError, "Transcript not found"):
+                    cli.execute(parse(["research", "--log", str(root / "missing.log.md"), "--cache", str(absent),
+                                       "--language", "en"]))
+            self.assertEqual([p.name for p in foreign.iterdir()], ["keep.txt"])
+            self.assertFalse(absent.exists())
 
     def test_revision_sends_only_current_algorithm_even_for_archived_methods(self):
         algorithm = model.snapshot("algorithm.md", (model.ROOT / "prompts" / "algorithm.md").read_text(encoding="utf-8"))
@@ -350,12 +424,12 @@ class JudgeTests(unittest.TestCase):
                     original.update(schema_version=1, framework=historical)
                 else:
                     original.update(algorithm=obsolete, research_method=historical)
-                first, second = Path(tmp) / "first", Path(tmp) / "second"
-                bundle.publish(model.Judgment(original), first)
+                cache = Path(tmp) / "case"
+                bundle.commit(model.Judgment(original), cache)
                 filename = "framework.md" if version == 1 else "algorithm.md"
-                self.assertIn(f'download="{filename}"', (first / "report.html").read_text())
-                args = cli.parser().parse_args(["revise", str(first), "--edit", "verdict.lead",
-                                                "--instructions", "shorten", "--out", str(second)])
+                self.assertIn(f'download="{filename}"', (cache / "report.html").read_text())
+                args = cli.parser().parse_args(["revise", "--cache", str(cache), "--edit", "verdict.lead",
+                                                "--instructions", "shorten"])
                 receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
                 with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
                     cli.execute(args)
@@ -367,25 +441,67 @@ class JudgeTests(unittest.TestCase):
                     self.assertNotIn(historical["text"], json.dumps(params))
                     self.assertNotIn(obsolete["text"], json.dumps(params))
                     self.assertEqual(json.loads(params["input"])["prior_analysis"], original["analysis"])
-                _, revised = bundle.load(second)
+                revised = bundle.load(cache)
                 self.assertEqual(revised.method, algorithm)
                 self.assertEqual(revised.research_method, historical)
                 self.assertEqual(revised.report["runs"][-1]["algorithm_sha256"], algorithm["sha256"])
-                self.assertIn('download="algorithm.md"', (second / "report.html").read_text())
+                self.assertIn('download="algorithm.md"', (cache / "report.html").read_text())
+                kept, = (cache / "revisions").iterdir()
+                self.assertEqual(json.loads(kept.read_bytes()), original)
 
-    def test_failed_validation_preserves_prior_case(self):
+    def test_failed_validation_preserves_the_master_and_keeps_the_paid_response(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            first = root / "first"
-            bundle.publish(model.Judgment(report()), first)
-            old = (first / "report.json").read_bytes()
-            dest = root / "second"
-            args = cli.parser().parse_args(["revise", str(first), "--edit", "verdict", "--instructions",
-                                            "revise", "--out", str(dest)])
+            cache = Path(directory) / "case"
+            bundle.commit(model.Judgment(report()), cache)
+            old = (cache / "report.json").read_bytes()
+            args = cli.parser().parse_args(["revise", "--cache", str(cache), "--edit", "verdict",
+                                            "--instructions", "revise"])
             invalid = example()
             invalid["verdict"]["lead"] = "See CLAIM999."
-            with patch.object(api, "call_once", return_value=(invalid, {"usage": None})):
-                with self.assertRaisesRegex(ValueError, "CLAIM999"):
+            with patch.object(api, "call_once", return_value=(invalid, {"usage": None})) as post:
+                for _ in range(2):
+                    with self.assertRaisesRegex(ValueError, "CLAIM999"):
+                        cli.execute(args)
+                post.assert_called_once()
+                args.instructions = "something else"
+                with self.assertRaisesRegex(ValueError, "different request"):
                     cli.execute(args)
-            self.assertFalse(dest.exists())
-            self.assertEqual(old, (first / "report.json").read_bytes())
+                post.assert_called_once()
+            self.assertEqual(old, (cache / "report.json").read_bytes())
+            self.assertFalse((cache / "revisions").exists())
+            self.assertEqual(json.loads((cache / ".response.json").read_bytes())["analysis"], invalid)
+
+
+class LauncherTests(unittest.TestCase):
+    def test_launcher_checks_the_environment_and_keeps_the_callers_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            checkout, cwd = root / "app", root / "caller"
+            (checkout / "src/judge").mkdir(parents=True)
+            cwd.mkdir()
+            shutil.copy2(core.APP_DIR / "judge.sh", checkout / "judge.sh")
+            (checkout / "src/judge/__main__.py").write_text("import os, sys; print(os.getcwd(), *sys.argv[1:])")
+
+            def run(**env):
+                return subprocess.run(["/bin/bash", str(checkout / "judge.sh"), "render", "--cache", "case"], cwd=cwd,
+                                      env={**os.environ, **env}, capture_output=True, text=True, timeout=20)
+
+            result = run()
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("scribe.sh --setup", result.stderr)
+            # The stand-in answers the dependency probe and pip itself; anything else reaches the real interpreter.
+            python = checkout / "data/.venv/bin/python3"
+            python.parent.mkdir(parents=True)
+            python.write_text(f"""#!/bin/bash
+case " $* " in
+    *" -c "*) exit "${{JUDGE_TEST_PROBE:-0}}" ;;
+    *" -m pip "*) echo "PIP $*"; exit 0 ;;
+esac
+exec {shlex.quote(sys.executable)} "$@"
+""")
+            python.chmod(0o755)
+            result = run()
+            self.assertEqual((result.returncode, result.stdout), (0, f"{cwd} render --cache case\n"), result.stderr)
+            result = run(JUDGE_TEST_PROBE="1")
+            self.assertIn(f"-r {checkout}/src/judge/requirements.txt\n", result.stdout)
+            self.assertTrue(result.stdout.endswith(f"{cwd} render --cache case\n"), result.stdout)

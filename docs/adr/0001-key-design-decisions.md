@@ -102,4 +102,4 @@ OBS MKV files is a heuristic, not an integrity check.
 
 ## A debate judgment owns its evidence separately from its layout
 
-A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. Revisions reuse the evidence cutoff and apply only the selected decisions and their dependent interpretations.
+A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. A revision reuses the evidence cutoff, applies only the selected decisions and their dependent interpretations, and replaces the judgment in its cache directory while keeping the one it replaced.

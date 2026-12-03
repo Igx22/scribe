@@ -343,21 +343,10 @@ Monitoring uses observed growth, 30 seconds of stability and OBS finalization ch
 stationary or very short recordings may need `-f`.
 See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 
-## Standalone debate judge
-
-Use an existing speaker-labelled transcript to produce an evidence-linked debate report. The judge saves its research as JSON. Local rendering rebuilds the HTML and section data offline.
-
-```bash
-./data/.venv/bin/python3 -m pip install -r src/judge/requirements.txt
-./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
-./data/.venv/bin/python3 src/judge render data/judgments/first
-```
-
-See the [judge commands and revision options](docs/USAGE.md#standalone-debate-judge) and the [AI Debate Judge specification](docs/specs/ai-debate-judge.md).
-
 ## Documentation
 
 - [Usage guide](docs/USAGE.md): installation alternatives, paths, monitoring, retries and configuration.
+- [Standalone debate judge](docs/USAGE.md#standalone-debate-judge): `./judge.sh` turns a transcript into an evidence-linked debate report. Its design is in the [specification](docs/specs/ai-debate-judge.md).
 - [Glossary](GLOSSARY.md): the terms Scribe uses.
 - [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.
 

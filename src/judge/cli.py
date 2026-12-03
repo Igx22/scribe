@@ -1,4 +1,4 @@
-"""Command-line workflows for acquiring, revising and rendering a judgment."""
+"""Command-line workflows for acquiring, revising and rendering the judgment kept in a cache directory."""
 from __future__ import annotations
 
 import argparse
@@ -15,41 +15,50 @@ from . import api, bundle, model
 
 
 def parser():
-    app = argparse.ArgumentParser(prog="judge", description="Research once and render a standalone debate report.")
+    app = argparse.ArgumentParser(prog="judge.sh", description="Research once and render a standalone debate report.")
     modes = app.add_subparsers(dest="mode", required=True)
-    research = modes.add_parser("research", help="Assess a timestamped transcript in one API request.")
-    research.add_argument("transcript", type=Path)
-    research.add_argument("--language", choices=("en", "ru"), required=True)
-    research.add_argument("--assessed-on", type=date.fromisoformat, metavar="YYYY-MM-DD")
-    research.add_argument("--no-search", action="store_true", help="Use only the supplied transcript and derivations.")
-    revise = modes.add_parser("revise", help="Revise selected judgments in one API request with search disabled.")
-    revise.add_argument("report", type=Path, help="Case directory or report.json")
-    revise.add_argument("--edit", action="append", required=True, metavar="FIELD", help="Repeat to unlock more fields.")
-    revise.add_argument("--instructions", required=True)
-    for command in (research, revise):
-        command.add_argument("--out", type=Path, required=True, help="New case directory; identical requests reuse it.")
+    research_cmd = modes.add_parser("research", help="Assess a timestamped transcript in one API request.")
+    research_cmd.add_argument("--log", type=Path, required=True, metavar="FILE",
+                              help="Speaker-labelled Scribe transcript.")
+    research_cmd.add_argument("--language", choices=("en", "ru"), required=True)
+    research_cmd.add_argument("--assessed-on", type=date.fromisoformat, metavar="YYYY-MM-DD")
+    research_cmd.add_argument("--no-search", action="store_true",
+                              help="Use only the supplied transcript and derivations.")
+    revise_cmd = modes.add_parser("revise", help="Revise selected judgments in one API request with search disabled.")
+    revise_cmd.add_argument("--edit", action="append", required=True, metavar="FIELD",
+                            help="Repeat to unlock more fields.")
+    revise_cmd.add_argument("--instructions", required=True)
+    for command in (research_cmd, revise_cmd):
         command.add_argument("--model", default=api.DEFAULT_MODEL)
         command.add_argument("--effort", choices=("low", "medium", "high", "xhigh"),
-                             default="high" if command is research else "low")
+                             default="high" if command is research_cmd else "low")
         command.add_argument("--max-output-tokens", type=int,
                              help="Output budget including reasoning; defaults to the model's known limit.")
     render_cmd = modes.add_parser("render", help="Rebuild HTML and section JSON locally.")
-    render_cmd.add_argument("report", type=Path, help="Case directory or report.json")
-    render_cmd.add_argument("--html", type=Path, help="Export only HTML to a separate filename.")
+    for command in (research_cmd, revise_cmd, render_cmd):
+        command.add_argument("--cache", type=Path, required=True, metavar="DIR",
+                             help="Case directory: the saved judgment, its views and the judgments it superseded.")
+        command.add_argument("--html", type=Path, metavar="FILE",
+                             help="Also write the standalone report to this file.")
     return app
 
 
 def execute(args):
-    if args.mode == "render":
-        canonical, judge = bundle.load(args.report)
+    cache = args.cache
+    if args.mode == "research":
+        model.require(args.log.is_file(), f"Transcript not found: {args.log}")
+        bundle.claim(cache)
+    elif not bundle.has_master(cache):
+        raise ValueError(f"No judgment in {cache}. Run research first.")
+    with bundle.cache_lock(cache):
+        if args.mode == "render":
+            judge = bundle.load(cache)
+            bundle.refresh(judge, cache)
+        else:
+            judge = (research if args.mode == "research" else revise)(args)
         if args.html:
             bundle.export_html(judge, args.html)
-        else:
-            bundle.refresh(judge, canonical.parent)
-        return args.html or canonical.parent / "report.html"
-
-    with bundle.case_lock(args.out):
-        return acquire(args)
+    return args.html or cache / "report.html"
 
 
 def read_checkpoint(path):
@@ -62,70 +71,104 @@ def read_checkpoint(path):
     return saved
 
 
-def acquire(args):
-    existing = None
-    if os.path.lexists(args.out):
-        if not args.out.is_dir() or args.out.is_symlink() or not (args.out / "report.json").is_file():
-            raise ValueError(f"Choose a new case directory: {args.out}")
-        _, existing = bundle.load(args.out)
-    checkpoint = args.out.parent / f".{args.out.name}.response.json"
-    pending = None if existing else read_checkpoint(checkpoint)
-    algorithm_path = model.ROOT / "prompts" / "algorithm.md"
-    algorithm = model.snapshot(algorithm_path.name, algorithm_path.read_text(encoding="utf-8"))
-    old_runs = []
-    if args.mode == "research":
-        source = model.snapshot(args.transcript.name, args.transcript.read_bytes().decode("utf-8"))
-        previous = existing.report if existing else (pending or {})
-        when = args.assessed_on.isoformat() if args.assessed_on else previous.get("assessed_on") or date.today().isoformat()
-        content = api.research_input(source, args.language, when, not args.no_search)
-        research_method = algorithm
-    else:
-        _, prior = bundle.load(args.report)
-        when = prior.report["assessed_on"]
-        source, research_method = prior.report["transcript"], prior.research_method
-        old_runs = prior.report["runs"]
-        paths = api.edit_paths(prior, args.edit)
-        model.require(args.instructions.strip(), "A revision needs an instruction.")
-        content = api.revise_input(prior, paths, args.instructions)
+def current_algorithm():
+    path = model.ROOT / "prompts" / "algorithm.md"
+    return model.snapshot(path.name, path.read_text(encoding="utf-8"))
 
+
+def request(args, algorithm, content):
     limit = args.max_output_tokens if args.max_output_tokens is not None else openai_api.model_limits(args.model)[1]
     model.require(limit > 0, "The output token limit must be positive.")
     params = api.payload(algorithm["text"], content, args.model, args.effort, limit)
-    request_hash = model.digest(openai_api.compact_json(params))
-    if existing:
-        last = existing.report["runs"][-1]
-        if (last.get("request_sha256") != request_hash or existing.report["transcript"] != source
-                or existing.research_method != research_method
-                or (args.mode == "revise" and existing.report["runs"][:-1] != old_runs)):
-            raise ValueError(f"{args.out} holds a different judgment. Use render or choose a new directory.")
-        bundle.refresh(existing, args.out)
-        print("Reused saved judgment. API requests: 0.")
-        return args.out / "report.html"
+    return params, model.digest(openai_api.compact_json(params))
 
+
+def respond(args, params, request_hash, when, pending):
+    """One submission per request: a response that completed earlier is replayed instead of bought again."""
+    checkpoint = args.cache / bundle.CHECKPOINT
     if pending:
         model.require(pending["request_sha256"] == request_hash,
-                      f"{checkpoint} belongs to a different request. Choose a new case directory.")
-        candidate, receipt = pending["analysis"], pending["receipt"]
+                      f"{checkpoint} holds the response to a different request. Repeat that command, "
+                      "or delete the file to discard the response.")
         print("Reusing completed OpenAI response. API requests: 0.")
-    else:
-        core.load_env()
-        candidate, receipt = api.call_once(params, os.getenv("OPENAI_API_KEY"))
-        core.save_json(checkpoint, {"request_sha256": request_hash, "assessed_on": when,
-                                    "analysis": candidate, "receipt": receipt})
-    analysis = api.apply_edits(prior, candidate, paths) if args.mode == "revise" else candidate
-    run = {"mode": args.mode, "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt}
-    if args.mode == "revise":
-        run.update(allowed_paths=paths, instructions=args.instructions)
-    report = model.make_report(analysis, source, algorithm, when, [*old_runs, run], research_method=research_method)
-    judge = model.Judgment(report)
-    if args.mode == "research":
-        model.require(judge.data["header"]["language"] == args.language, "Report language differs from the request.")
-        api.check_sources(judge, receipt)
-    bundle.publish(judge, args.out)
-    checkpoint.unlink()
+        return pending["analysis"], pending["receipt"]
+    core.load_env()
+    candidate, receipt = api.call_once(params, os.getenv("OPENAI_API_KEY"))
+    core.save_json(checkpoint, {"request_sha256": request_hash, "assessed_on": when,
+                                "analysis": candidate, "receipt": receipt})
+    return candidate, receipt
+
+
+def reuse(args, judge):
+    bundle.refresh(judge, args.cache)
+    print("Reused saved judgment. API requests: 0.")
+    return judge
+
+
+def report_usage(receipt):
     print(f"{receipt['model']} / {receipt['effort']}, web calls: {receipt['web_search_calls']}, "
           f"returned usage: {json.dumps(receipt['usage'])}")
-    return args.out / "report.html"
+
+
+def research(args):
+    cache, algorithm = args.cache, current_algorithm()
+    source = model.snapshot(args.log.name, args.log.read_bytes().decode("utf-8"))
+    if args.html:
+        bundle.check_html_target(args.html, source["sha256"])
+    existing = bundle.load(cache) if bundle.has_master(cache) else None
+    pending = None if existing else read_checkpoint(cache / bundle.CHECKPOINT)
+    previous = existing.report if existing else (pending or {})
+    when = args.assessed_on.isoformat() if args.assessed_on else previous.get("assessed_on") or date.today().isoformat()
+    params, request_hash = request(args, algorithm, api.research_input(source, args.language, when, not args.no_search))
+    if existing:
+        # Revisions append runs, so the investigation that opened the case is always the first one.
+        if (existing.report["runs"][0].get("request_sha256") != request_hash
+                or existing.report["transcript"] != source or existing.research_method != algorithm):
+            raise ValueError(f"{cache} holds a different judgment. Use render or choose a new cache directory.")
+        return reuse(args, existing)
+
+    analysis, receipt = respond(args, params, request_hash, when, pending)
+    run = {"mode": "research", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt}
+    judge = model.Judgment(model.make_report(analysis, source, algorithm, when, [run]))
+    model.require(judge.data["header"]["language"] == args.language, "Report language differs from the request.")
+    api.check_sources(judge, receipt)
+    bundle.commit(judge, cache)
+    report_usage(receipt)
+    return judge
+
+
+def revision_request(args, algorithm, prior):
+    paths = api.edit_paths(prior, args.edit)
+    params, request_hash = request(args, algorithm, api.revise_input(prior, paths, args.instructions))
+    return paths, params, request_hash
+
+
+def revise(args):
+    cache, algorithm = args.cache, current_algorithm()
+    current = bundle.load(cache)
+    model.require(args.instructions.strip(), "A revision needs an instruction.")
+    if args.html:
+        bundle.check_html_target(args.html, current.report["transcript"]["sha256"])
+    runs = current.report["runs"]
+    last = runs[-1]
+    if last.get("mode") == "revise" and last.get("parent_sha256"):
+        # The request embeds the judgment it revises, so only the superseded master can show
+        # that this command already produced the current one.
+        parent = bundle.superseded(cache, len(runs) - 1, last["parent_sha256"])
+        if parent and revision_request(args, algorithm, parent)[2] == last.get("request_sha256"):
+            return reuse(args, current)
+
+    paths, params, request_hash = revision_request(args, algorithm, current)
+    when = current.report["assessed_on"]
+    candidate, receipt = respond(args, params, request_hash, when, read_checkpoint(cache / bundle.CHECKPOINT))
+    analysis = api.apply_edits(current, candidate, paths)
+    run = {"mode": "revise", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt,
+           "allowed_paths": paths, "instructions": args.instructions, "parent_sha256": bundle.fingerprint(current)}
+    judge = model.Judgment(model.make_report(analysis, current.report["transcript"], algorithm, when, [*runs, run],
+                                             research_method=current.research_method))
+    bundle.commit(judge, cache, parent=current)
+    report_usage(receipt)
+    return judge
 
 
 def main():

@@ -10,31 +10,32 @@ The report needs to preserve two things independently. The saved judgment record
 
 ## Solution
 
-The judge accepts a speaker-labelled Scribe transcript or an excerpt of complete turns. One research request returns the analysis for the whole conversation. Python validates it, saves a case and produces one standalone HTML report in English or Russian. The owner can then choose among three commands.
+The judge accepts a speaker-labelled Scribe transcript or an excerpt of complete turns. One research request returns the analysis for the whole conversation. Python validates it, saves a case in a cache directory and produces one standalone HTML report in English or Russian. The owner can then choose among three commands. Each takes the case's `--cache` directory.
 
 | Command | What it reads | What it does | Model submissions |
 | --- | --- | --- | --- |
-| `research` | Transcript, language and assessment date | Investigates the dispute, checks material claims and writes a case to `--out`. Hosted web search is enabled by default. | One for a fresh investigation |
-| `revise` | Prior case, `--edit` selections and a plain-language `--instructions` | Reconsiders selected wording or judgments against saved evidence and writes a separate case to `--out`. | One for a new revision, with web search disabled |
-| `render` | Case directory or its `report.json` | Rebuilds the section files and HTML locally. `--html FILE` exports just the HTML. | Zero |
+| `research` | `--log` transcript, `--language` and assessment date | Investigates the dispute, checks material claims and writes a case to `--cache`. Hosted web search is enabled by default. | One for a fresh investigation |
+| `revise` | The case in `--cache`, `--edit` selections and a plain-language `--instructions` | Reconsiders selected wording or judgments against saved evidence. Replaces the judgment in that cache and keeps the one it replaced. | One for a new revision, with web search disabled |
+| `render` | The case in `--cache` | Rebuilds the section files and HTML locally. | Zero |
+
+Each command rebuilds `report.html` inside the cache. `--html FILE` also writes the same report to a chosen file.
 
 ### Command examples
 
-Run these from the repository root using the project's Python environment with Jinja2 and jsonschema installed. A fresh model request reads `OPENAI_API_KEY` from the environment or the project's `.env`. The first command assumes a transcript named `talk.log.md`. The next two use the case it creates.
+`./judge.sh` runs the judge in the project's Python environment and installs Jinja2 and jsonschema on its first run. Paths are relative to the caller's directory. A fresh model request reads `OPENAI_API_KEY` from the environment or the project's `.env`. The first command assumes a transcript named `talk.log.md`. The next two use the case it creates.
 
 ```sh
-./data/.venv/bin/python3 src/judge research talk.log.md --language en --out data/judgments/first
+./judge.sh research --log talk.log.md --language en --cache data/judgments/talk --html data/judgments/review.html
 
-./data/.venv/bin/python3 src/judge revise data/judgments/first \
-  --edit verdict.lead --instructions "Summarize the ruling in two sentences." \
-  --out data/judgments/short-verdict
+./judge.sh revise --cache data/judgments/talk \
+  --edit verdict.lead --instructions "Summarize the existing ruling in two sentences."
 
-./data/.venv/bin/python3 src/judge render data/judgments/short-verdict
+./judge.sh render --cache data/judgments/talk --html data/judgments/review.html
 ```
 
-To reset the investigation, run `research` with a fresh output directory. To rewrite an explanation, use `revise`. To reconsider one score, select a field such as `--edit POS3.scores.LOG` and explain the suspected error in `--instructions`. After changing a template or CSS, use `render`. An identical online command aimed at its existing case reuses the saved result with zero submissions.
+To reset the investigation, run `research` with a fresh cache directory. To rewrite an explanation, use `revise`. To reconsider one score, select a field such as `--edit POS3.scores.LOG` and explain the suspected error in `--instructions`. After changing a template or CSS, use `render`. Repeating the research command or the latest revision on its cache reuses the saved result with zero submissions.
 
-The default model is `gpt-6.2-astra`, with `high` effort for research and `low` for revision. Both accept `--model`, `--effort` and `--max-output-tokens`. Research accepts `--no-search` for a transcript-and-derivations assessment. `--assessed-on YYYY-MM-DD` sets the evidence cutoff. The default is the local date on first research. Revision retains that cutoff. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
+The default model is `gpt-6.2-astra`, with `high` effort for research and `low` for revision. Both accept `--model`, `--effort` and `--max-output-tokens`. Research accepts `--no-search` for a transcript-and-derivations assessment. `--assessed-on YYYY-MM-DD` sets the evidence cutoff. The default is the local date on first research. Revision retains that cutoff and the case's language. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
 
 ### How one answer becomes twelve files
 
@@ -89,6 +90,7 @@ The renderer uses those views in memory to write both the twelve small JSON file
 10. As a report owner, I want to reopen a case after interruption so that a completed model response can finish validation and publication locally.
 11. As a maintainer, I want a fixed template for each section and issue card so that reports retain the approved layout as the amount of evidence changes.
 12. As a reader, I want a self-contained report whose links open the cited passages on a phone or desktop so that I can inspect it away from the generating machine.
+13. As a report owner, I want a revision to keep the judgment it replaces so that the case has one address and an earlier ruling stays recoverable.
 
 ## Implementation Decisions
 
@@ -139,7 +141,11 @@ group#DBEAFE #EFF6FF Local acceptance
   opt revise
     cli -> cli : Copy allowed values into the prior analysis
   end
-  cli -> cli : Validate and publish the case
+  cli -> cli : Validate and render the case
+  opt revise
+    cli -> cli : Keep the replaced master in revisions/
+  end
+  cli -> cli : Write report.json, then its views
 end
 @enduml
 ```
@@ -165,7 +171,7 @@ The algorithm treats the transcript and retrieved pages as evidence. It distingu
 
 The ledger records `supported`, `supported_with_correction`, `refuted`, `conflicting_evidence`, `insufficient_evidence`, `not_verifiable_as_stated` or `not_checked` for each claim. The page displays a localized label alongside the machine-readable status. The report preserves unresolved and unchecked claims alongside established findings.
 
-The version 2 master stores `schema_version`, `assessed_on`, `transcript`, `algorithm`, `analysis` and `runs`. Text snapshots include their names, contents and SHA-256 digests. Each API run carries a request fingerprint and receipt. A revision appends its instruction and allowed fields to the run history. When the operational method changes, `research_method` retains the initial research method. Version 1 cases with the historical `framework` snapshot can still be rendered or used as a revision's parent.
+The version 2 master stores `schema_version`, `assessed_on`, `transcript`, `algorithm`, `analysis` and `runs`. Text snapshots include their names, contents and SHA-256 digests. Each API run carries a request fingerprint and receipt. A revision appends its instruction, allowed fields and the digest of the master it replaced to the run history. When the operational method changes, `research_method` retains the initial research method. Version 1 cases with the historical `framework` snapshot can still be rendered or used as a revision's parent.
 
 ### How scores are decided and calculated
 
@@ -228,6 +234,8 @@ endlegend
 
 A score edit also opens its issue ruling and references, that axis's interpretation, coverage text, limitation notes and the verdict's lead, highlights and comparison. Editing an issue ruling or its references opens those three verdict fields. Python recalculates totals from the accepted grades. The remaining values come from the parent case. Quotations, speaker assignments, claim verification statuses, source findings, derivation steps, record identities and issue weights are protected. Fresh evidence or a new fact-check requires a new `research` case.
 
+A revision replaces `report.json` in the cache. The master it replaced is first saved under `revisions/` as `NNNN-<digest>.json`, where `NNNN` is the number of runs in that master and the digest identifies its content. The request for a revision embeds the judgment being revised. The kept master therefore lets a repeated command be recognized as the one that produced the current judgment. Copying a kept master over `report.json` returns the case to that judgment. A revision made from there starts another branch and leaves the kept files in place.
+
 ### Report sections in reading order
 
 The approved local report `judge-report1-good2.html` supplied the visual reference. There are twelve section views and seven main navigation targets. The shell places the heading and footer around those targets. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles, the link-handling script and the downloadable method.
@@ -262,11 +270,14 @@ The number of issues, rows and findings follows the evidence. Templates fix the 
 
 | Situation | Behavior |
 | --- | --- |
-| Same request and source, same completed destination | Compare the request fingerprint, transcript snapshot and research method. For a revision also check the parent run history. Rebuild from the saved master with zero model submissions. |
-| Different request or source, occupied destination | Stop before calling the API. The fingerprint includes the model, effort, output limit, search setting, method, schema and request data. A fresh directory starts a new investigation even when another directory holds a case for that transcript. |
-| Complete JSON answer, local validation or rendering interrupted | Save the answer and receipt in the private sibling file `.<case>.response.json` before validation and publication. An identical retry replays it, including the original date if the retry crosses midnight. A persistently invalid answer needs correction or a fresh investigation in another directory. |
-| Successful publication | A per-destination lock serializes online commands. Stage the complete new case and rename it into place, then remove the response checkpoint. A revision has its own directory and carries its parent's run history. |
-| Rebuild or named HTML export | Rendering works from the master with the recording, original transcript file and API key absent. An existing HTML target must identify the same transcript. Use a distinct export name to keep two versions of the same transcript side by side. |
+| Same research request and source, cache with a case | Compare the request fingerprint of the first run, the transcript snapshot and the research method. Rebuild from the saved master with zero model submissions. Later revisions stay in place. |
+| Same revision command as the latest run | Rebuild the request from the kept master that the latest run replaced and compare fingerprints. A match rebuilds from the saved master with zero model submissions. Without the kept master the command is a new revision. |
+| Different research request or source, cache with a case | Stop before calling the API. The fingerprint includes the model, effort, output limit, search setting, method, schema and request data. A fresh directory starts a new investigation even when another directory holds a case for that transcript. |
+| Directory without a case | `research` accepts a new directory or one that holds only its own checkpoint and lock. It refuses any other existing directory. `revise` and `render` stop and leave the directory as it is. |
+| Complete JSON answer, local validation or rendering interrupted | Save the answer and receipt in `.response.json` inside the cache before validation and publication. An identical retry replays it, including the original date if the retry crosses midnight. Until then a different online command on that cache stops before calling the API. A persistently invalid answer is discarded by deleting the checkpoint or by a fresh investigation in another directory. |
+| Successful publication | A lock inside the cache serializes its commands. Render every output in memory first. A revision then saves the master it replaces. Writing the new `report.json` is the commit point. The section files and HTML follow and the checkpoint is removed. |
+| Interruption after the commit point | The master is current and some views are stale. Repeating the command or `render` rebuilds them offline. |
+| Rebuild or named HTML export | Rendering works from the master with the recording, original transcript file and API key absent. An existing HTML target must identify the same transcript, and an online command checks this before calling the API. Use a distinct export name to keep two versions of the same transcript side by side. |
 
 <a id="d004"></a>
 
@@ -283,15 +294,16 @@ state "Response checkpoint" as pending #DBEAFE
 state "Published case" as published #DBEAFE
 [*] -down-> fresh
 fresh -down-> pending : submit once and save\nthe complete JSON and receipt
-pending -down-> published : validate, stage files and rename\nthe case directory into place
+pending -down-> published : validate, render, then replace\nreport.json and its views
+published -up-> pending : new revision: submit once\nthe master stays until it is replaced
 pending -right-> pending : local validation or publication fails\nmatching retry reuses the response
-published -right-> published : render or repeat the matching request\nrebuild from report.json offline
+published -right-> published : render, or repeat the research\nor the latest revision\nrebuild from report.json offline
 note right of fresh
   An incomplete API answer leaves
   no checkpoint to replay.
 end note
 legend bottom
-  Blue = local state for one output destination.
+  Blue = local state for one cache directory.
   A conflicting request stops before calling the API.
 endlegend
 @enduml
@@ -308,6 +320,7 @@ The main acceptance boundary is the public command operating on a transcript or 
 | Real excerpt | Research with `gpt-6.2-astra` at high effort on ten verbatim, nonconsecutive turns from two speakers initially failed the speaker-ownership check. A fresh request with clearer attribution instructions passed. Selected findings were checked against original publications. A subsequent revision with the same model at low effort changed one score rationale, used zero web searches and retained the evidence records and numerical scores. |
 | Layout and navigation | Compared the generated page with the approved reference in Firefox at 390 and 1,200 CSS pixels. Checked the twelve views, seven table layouts, repeated cards, internal anchors, expandable transcript links and uncertainty display. The excerpt check also exposed the need to distinguish selected turns from full recording duration and to resolve hosted Markdown citations to source IDs. |
 | Recovery and reproducibility | Interrupted local publication after a completed response and replayed it. Rejected a conflicting request for an occupied destination. Two offline renders and a repeated research command against the saved case produced byte-identical case files with outbound connections blocked. |
+| Cache directory and in-place revision | With a mocked API, ran research, two successive revisions and their repeats through the public commands. Checked the request count, the replaced masters kept under `revisions/`, a branch started from a restored master, the checkpoint after a rejected revision, named HTML exports and the refusal of a directory holding other files. Ran the launcher against a stand-in environment and against a synthetic case. |
 
 The live checks establish that the complete workflow and register links worked on the samples. Judgment quality on other debates still depends on the transcript and the evidence available. The recorded runs, model settings and returned usage are on the existing issue. [Initial integration verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7373880794) · [Excerpt, layout and offline verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7374886784).
 

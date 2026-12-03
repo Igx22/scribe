@@ -1,4 +1,4 @@
-"""Publish a complete case directory or rebuild its derived views from report.json."""
+"""Keep one case in its cache directory: the master, its derived views and the masters it superseded."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -12,13 +12,23 @@ import core
 
 from . import model, render
 
+MASTER, CHECKPOINT, LOCK = "report.json", ".response.json", ".judge.lock"
+
+
+def claim(cache):
+    """Research may start a new directory or resume its own; anything else in the way belongs to the user."""
+    if not os.path.lexists(cache):
+        return
+    own = {CHECKPOINT, LOCK, ".DS_Store"}
+    if cache.is_symlink() or not cache.is_dir() or not (
+            (cache / MASTER).is_file() or {entry.name for entry in cache.iterdir()} <= own):
+        raise ValueError(f"Choose a new cache directory: {cache}")
+
 
 @contextmanager
-def case_lock(directory):
-    # Keeping the lock inode lets another process wait on the same destination across publication.
-    directory.parent.mkdir(parents=True, exist_ok=True)
-    path = directory.parent / f".{directory.name}.judge.lock"
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+def cache_lock(cache):
+    cache.mkdir(parents=True, exist_ok=True)
+    fd = os.open(cache / LOCK, os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
         yield
@@ -26,10 +36,36 @@ def case_lock(directory):
         os.close(fd)
 
 
-def load(path):
-    path = Path(path)
-    canonical = path / "report.json" if path.is_dir() else path
-    return canonical, model.Judgment(json.loads(canonical.read_bytes()))
+def has_master(cache):
+    return not cache.is_symlink() and (cache / MASTER).is_file()
+
+
+def load(cache):
+    if not has_master(cache):
+        raise ValueError(f"No judgment in {cache}. Run research first.")
+    return model.Judgment(json.loads((cache / MASTER).read_bytes()))
+
+
+def serialized(judge):
+    return json.dumps(judge.report, ensure_ascii=False, indent=2) + "\n"
+
+
+def fingerprint(judge):
+    return model.digest(serialized(judge))
+
+
+def superseded_path(cache, judge_runs, sha256):
+    # The digest keeps a branch started from a restored master apart from the one it abandons.
+    return cache / "revisions" / f"{judge_runs:04d}-{sha256[:12]}.json"
+
+
+def superseded(cache, judge_runs, sha256):
+    """The master a revision replaced, or None when it is absent or no longer the recorded one."""
+    path = superseded_path(cache, judge_runs, sha256)
+    if path.is_symlink() or not path.is_file():
+        return None
+    judge = model.Judgment(json.loads(path.read_bytes()))
+    return judge if fingerprint(judge) == sha256 else None
 
 
 def outputs(judge):
@@ -40,52 +76,62 @@ def outputs(judge):
     return files
 
 
-def publish(judge, directory):
-    """All output is ready before a single rename makes a new case visible."""
-    directory = Path(directory)
-    directory.parent.mkdir(parents=True, exist_ok=True)
-    if os.path.lexists(directory):
-        raise ValueError(f"Output already exists: {directory}")
-    with tempfile.TemporaryDirectory(prefix=".judge-", dir=directory.parent) as scratch:
-        stage = Path(scratch) / "case"
-        stage.mkdir(mode=0o700)
-        core.save_json(stage / "report.json", judge.report)
-        for relative, text in outputs(judge).items():
-            core.atomic_write(stage / relative, text)
-        if os.path.lexists(directory):
-            raise ValueError(f"Output already exists: {directory}")
-        stage.rename(directory)
-
-
-def same_case_html(target, judge):
+def same_case_html(target, transcript_sha256):
     if target.is_symlink() or not target.is_file():
         return False
-    marker = '<meta name="judge-transcript" content="' + judge.report["transcript"]["sha256"] + '">'
+    marker = '<meta name="judge-transcript" content="' + transcript_sha256 + '">'
     with target.open(encoding="utf-8") as stream:
         return marker in stream.read(1024)
 
 
-def refresh(judge, directory):
-    html = directory / "report.html"
-    if os.path.lexists(html) and not same_case_html(html, judge):
+def checked_outputs(judge, cache):
+    html = cache / "report.html"
+    if os.path.lexists(html) and not same_case_html(html, judge.report["transcript"]["sha256"]):
         raise ValueError(f"Existing HTML belongs to another report: {html}")
     files = outputs(judge)
     for relative in files:
-        target = directory / relative
+        target = cache / relative
         if target.is_symlink() or target.parent.is_symlink():
             raise ValueError(f"Refusing to replace a symlink: {target}")
+    return files
+
+
+def refresh(judge, cache):
+    for relative, text in checked_outputs(judge, cache).items():
+        core.atomic_write(cache / relative, text)
+
+
+def commit(judge, cache, parent=None):
+    """Everything is rendered before the master changes; the master is the commit point.
+
+    An interruption after it leaves stale views that a repeat of the command or render rebuilds.
+    """
+    files = checked_outputs(judge, cache)
+    if parent is not None:
+        kept = superseded_path(cache, len(parent.report["runs"]), fingerprint(parent))
+        if kept.parent.is_symlink() or kept.is_symlink():
+            raise ValueError(f"Refusing to replace a symlink: {kept}")
+        if not kept.exists():
+            core.atomic_write(kept, serialized(parent))
+    core.save_json(cache / MASTER, judge.report)
     for relative, text in files.items():
-        core.atomic_write(directory / relative, text)
+        core.atomic_write(cache / relative, text)
+    (cache / CHECKPOINT).unlink(missing_ok=True)
+
+
+def check_html_target(path, transcript_sha256):
+    """An export may replace only an earlier report on the same transcript."""
+    if path.suffix.lower() != ".html":
+        raise ValueError("The HTML output path must end in .html.")
+    if os.path.lexists(path) and not same_case_html(path, transcript_sha256):
+        raise ValueError(f"Choose a new HTML filename: {path}")
 
 
 def export_html(judge, path):
     target = Path(path)
-    if target.suffix.lower() != ".html":
-        raise ValueError("The HTML output path must end in .html.")
+    check_html_target(target, judge.report["transcript"]["sha256"])
     text = render.render(judge, render.section_data(judge))
     if os.path.lexists(target):
-        if not same_case_html(target, judge):
-            raise ValueError(f"Choose a new HTML filename: {target}")
         core.atomic_write(target, text)
         return
     target.parent.mkdir(parents=True, exist_ok=True)
