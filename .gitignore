@@ -26,7 +26,5 @@ __pycache__/
 *.download
 # Local Claude Code settings
 /.claude/settings.json
-# Private debate report bundles and standalone exports in local judge workspaces.
-/.local/judge*/judge-report[0-9]*/
-/.local/judge*/judge-report[0-9]*.html
-/.local/judge*/.*.judge.lock
+# Local workspaces and generated reports
+/.local/
