@@ -38,18 +38,37 @@ The default model is `gpt-6.2-astra`, with `high` effort for research and `low` 
 
 ### How one answer becomes twelve files
 
-```mermaid
-flowchart TD
-    T["Transcript and research settings"] --> R["research"]
-    R --> A["One complete analysis from the model"]
-    A --> C["Validate and save report.json"]
-    P["Prior analysis, cited turns and edit request"] --> V["revise"]
-    V --> M["One complete candidate from the model"]
-    M --> E["Copy allowed fields into the prior analysis"]
-    E --> C
-    C --> S["Python prepares 12 section views"]
-    S --> J["Write sections/*.json"]
-    S --> H["Fill HTML templates and embed CSS in report.html"]
+<a id="d001"></a>
+
+**D001. From one judgment to twelve section files and one HTML report**
+
+```plantuml
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontColor #172B36
+rectangle "OpenAI Responses API\nOne complete analysis" as api #FFFFFF
+package "Local AI Debate Judge" {
+  component "Accept and validate\nthe judgment" as accept #DBEAFE
+  artifact "report.json" as master #DBEAFE
+  component "Build 12 section views\nin memory" as views #DBEAFE
+  artifact "sections/*.json" as files #DBEAFE
+  component "Render HTML" as render #DBEAFE
+  artifact "Section templates\nand CSS" as templates #DBEAFE
+  artifact "report.html" as page #DBEAFE
+}
+api -right-> accept
+accept -down-> master
+master -down-> views
+views -down-> files
+views -right-> render
+templates .down.> render
+render -down-> page
+legend bottom
+  Blue = judge component or file. White = existing service.
+  Solid arrow = data flow. Dotted arrow = fixed layout input.
+endlegend
+@enduml
 ```
 
 The model's answer becomes the `analysis` field inside `report.json`. Python adds the transcript, methodology, dates and run history around it. A section file is a view prepared for a particular part of the page. For example, an issue card needs a speaker's position, its arguments, the claims in each argument and the speaker's scores. Python joins those records by ID for `questions.json`. It uses the same scores and the issue weights to calculate `scores.json`.
@@ -83,7 +102,7 @@ The renderer uses those views in memory to write both the twelve small JSON file
 
 ### What the model receives and returns
 
-The Responses API receives the strict JSON Schema separately from the operational algorithm. The companion `framework.md` explains the rationale for human readers. Report layout, CSS, localized labels and section files stay on the rendering side.
+The CLI loads `promts/algorithm.md` for both modes and sends the strict JSON Schema separately. The companion `framework.md` explains the rationale for human readers. Report layout, CSS, localized labels and section files stay on the rendering side.
 
 | Mode | Contents of the request | Accepted result |
 | --- | --- | --- |
@@ -91,6 +110,38 @@ The Responses API receives the strict JSON Schema separately from the operationa
 | `revise` | Mode, language, original cutoff, full prior analysis, cited turns, requested change and the resolved list of editable fields. | One complete candidate analysis. Python validates its shape, checks record IDs and ordering, then copies only permitted values into the prior analysis. An earlier methodology snapshot stays local. |
 
 Revision reuses the evidence gathered during research. Even a one-field edit still sends the prior analysis and generates a full candidate, so its token use and latency depend on report size. Offline rendering removes the model call entirely. Publication requires a complete JSON answer. Reaching the output limit before that point leaves the destination unpublished.
+
+<a id="d002"></a>
+
+**D002. A fresh research or revision request**
+
+```plantuml
+@startuml
+hide footbox
+skinparam shadowing false
+skinparam defaultFontColor #172B36
+participant "Judge CLI" as cli
+participant "OpenAI Responses API" as api
+participant "Hosted web search" as web
+alt research
+  cli -> api : Algorithm, schema and all transcript turns
+  opt Search enabled and used
+    api -> web : Check external evidence
+    web --> api : Search results
+  end
+else revise
+  cli -> api : Algorithm, schema, prior analysis, cited turns,\nedit instruction and allowed fields
+end
+api --> cli : One complete analysis JSON and receipt
+group#DBEAFE #EFF6FF Local acceptance
+  cli -> cli : Save the response checkpoint
+  opt revise
+    cli -> cli : Copy allowed values into the prior analysis
+  end
+  cli -> cli : Validate and publish the case
+end
+@enduml
+```
 
 ### Case data and evidence
 
@@ -130,6 +181,36 @@ Each position grade has an integer value from 0 to 4 or `null`, qualitative conf
 Python calculates a separate comparison set for each axis. It includes an issue when at least two speakers are being compared and every compared speaker has a position with a numeric grade on that axis. Each speaker earns the sum of *issue weight × grade* over that set. The maximum is *4 × sum of included weights*. The report shows the included IDs, issue count and weight coverage. An empty set displays a dash. The three axes have separate totals.
 
 For example, if Alice and Bob both have a LOG grade on one issue of weight 2, Alice's grade of 4 contributes 8 out of 8 possible points. If Bob's LOG is `null`, that issue drops out of the shared LOG comparison for both. Alice's individual 4 remains visible on the issue card.
+
+<a id="d003"></a>
+
+**D003. How the judge compares speakers on one axis**
+
+```plantuml
+@startuml
+skinparam shadowing false
+skinparam defaultFontColor #172B36
+skinparam activityBackgroundColor #DBEAFE
+start
+:Choose one axis (CORR, EVID or LOG);
+:Select issues with at least two speakers\nand a numeric grade for every speaker;
+note right
+  Zero counts. A missing position
+  or null grade excludes the issue.
+end note
+if (Any eligible issues?) then (yes)
+  :For each speaker, sum\nissue weight × grade;
+  :Show points out of\n4 × sum of eligible weights;
+else (no)
+  :Show a dash for each speaker;
+endif
+:Show which issues counted, their number\nand their share of the total weight;
+stop
+legend bottom
+  Blue = calculation performed by the local judge.
+endlegend
+@enduml
+```
 
 ### Revision boundaries
 
@@ -185,6 +266,35 @@ The number of issues, rows and findings follows the evidence. Templates fix the 
 | Complete JSON answer, local validation or rendering interrupted | Save the answer and receipt in the private sibling file `.<case>.response.json` before validation and publication. An identical retry replays it, including the original date if the retry crosses midnight. A persistently invalid answer needs correction or a fresh investigation in another directory. |
 | Successful publication | A per-destination lock serializes online commands. Stage the complete new case and rename it into place, then remove the response checkpoint. A revision has its own directory and carries its parent's run history. |
 | Rebuild or named HTML export | Rendering works from the master with the recording, original transcript file and API key absent. An existing HTML target must identify the same transcript. Use a distinct export name to keep two versions of the same transcript side by side. |
+
+<a id="d004"></a>
+
+**D004. Saved case states and the cost of a retry**
+
+```plantuml
+@startuml
+!pragma layout smetana
+hide empty description
+skinparam shadowing false
+skinparam defaultFontColor #172B36
+state "No completed response" as fresh #DBEAFE
+state "Response checkpoint" as pending #DBEAFE
+state "Published case" as published #DBEAFE
+[*] -down-> fresh
+fresh -down-> pending : submit once and save\nthe complete JSON and receipt
+pending -down-> published : validate, stage files and rename\nthe case directory into place
+pending -right-> pending : local validation or publication fails\nmatching retry reuses the response
+published -right-> published : render or repeat the matching request\nrebuild from report.json offline
+note right of fresh
+  An incomplete API answer leaves
+  no checkpoint to replay.
+end note
+legend bottom
+  Blue = local state for one output destination.
+  A conflicting request stops before calling the API.
+endlegend
+@enduml
+```
 
 ## Testing Decisions
 

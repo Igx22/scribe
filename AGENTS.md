@@ -14,11 +14,16 @@
 ## Development agreements
 
 - In chat replies and explanations to the user, be extremely concise. Sacrifice grammar for the sake of concision.
+- Act as an owner of this codebase, not a contractor for the current request:
+  take responsibility for the result end to end, leave code and docs better
+  than you found them, and raise problems you notice even outside the task.
+  Ownership is not license to widen scope: fix what the request covers and
+  propose the rest.
 - Keep code, comments, CLI messages, and repository documentation in English.
 - For browser verification, open local HTML explicitly in Mozilla Firefox and
   pass the file path, for example `open -a Firefox "/absolute/path/report.summary.html"`.
   This avoids the system browser chooser.
-- When listing supported languages, put English before Russian. Use Alice, Bob,
+- When listing supported languages, put English before any other language. Use Alice, Bob,
   or other conventional English names in examples; actual recordings keep the
   participants' names in their original language and script.
 - Keep this portable application simple: the entry point is `src/scribe.py`, the
@@ -39,18 +44,7 @@
 - Keep personal paths out of committed examples; use `~/Movies` or generic paths.
   Never commit credentials, recordings, generated results, caches, model weights,
   or virtual environments. Preserve existing private data and user edits.
-
-## Superpowers
-
-- Use Superpowers skills and workflows only when the user explicitly asks to
-  enable Superpowers. Otherwise, follow this project's normal development workflow
-  without automatically invoking Superpowers.
-- A request to disable Superpowers stops its use for subsequent work in the
-  current chat until the user explicitly enables it again. Recognize equivalent
-  enable/disable requests in the user's language.
-- Apply activation only within the scope the user specifies (for example, the
-  current feature or task); do not carry activation into unrelated tasks or new
-  chats without another explicit request.
+- Use PlantUML sequence diagrams for relevant interactions, ER diagrams when the database schema changes, and component views when helpful. Use English labels; distinguish added behavior in blue as specified in docs/DIAGRAM.md.
 
 ## Verification
 
@@ -70,10 +64,11 @@
 ## Keep future chats informed
 
 - Track each requested feature, fix, investigation task as a
-  GitHub issue (see `docs/agents/issue-tracker.md`). Add clarifications as comments
-  on the existing issue. Close it with a note on the verification once the work is
-  done; leave unfinished work open. The repository is public: never put secrets or
-  private recording contents in issues.
+  GitHub issue (see `docs/agents/issue-tracker.md`). Post GitHub issue comments
+  only after committing the work for that issue. Include clarifications in the
+  existing issue's comments. Close the issue with a verification note once the
+  work is done, and leave unfinished work open. The repository is public: never
+  put secrets or private recording contents in issues.
 - Update README when installation, public options, or observable behavior changes;
   keep detailed instructions and recovery steps in `docs/USAGE.md`.
 - Record each kind of knowledge in its one place:
