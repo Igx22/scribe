@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -22,13 +21,13 @@ if str(SOURCE_DIR) not in sys.path:
 import core
 import media_input
 import model_setup
+import openai_api
 import reconciliation
 import recording_monitor
 import recording_pipeline
 import summarization
 
 VERSION = "0.3"
-BARE_MODEL_EFFORT = "medium"
 
 
 def collect_files(file_args, cwd, input_dir=None):
@@ -75,15 +74,12 @@ def collect_files(file_args, cwd, input_dir=None):
 
 def parse_model_spec(value):
     """Pack a text model and reasoning effort into one CLI value."""
-    value = value.strip()
-    if value.lower() == "none":
+    if value.strip().lower() == "none":
         return None
-    model, separator, effort = value.partition(":")
-    effort = effort if separator else BARE_MODEL_EFFORT
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model) or effort not in (
-            "low", "medium", "high", "xhigh", "max"):
-        raise argparse.ArgumentTypeError("Use none or MODEL:EFFORT, e.g. gpt-6.2-sol:xhigh.")
-    return model, effort
+    try:
+        return openai_api.parse_model_spec(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Use none or MODEL:EFFORT, e.g. gpt-6.2-sol:xhigh.") from None
 
 
 class TextModelOverride(argparse.Action):

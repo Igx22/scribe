@@ -265,10 +265,12 @@ Set defaults in `.env`:
 ```dotenv
 OPENAI_API_KEY=your-api-key
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
+# SCRIBE_JUDGE_MODEL=gpt-6.2-astra:xhigh
 SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
 CLI options override environment variables, then `.env`, then built-in defaults.
+`SCRIBE_JUDGE_MODEL` configures `./judge.sh --model MODEL[:EFFORT]` in the same form.
 
 `--summarize-model MODEL[:EFFORT]` overrides the model for recording summaries
 and final reconciliation. GPT-6 Luna Fast screens the saved YouTube discussion,

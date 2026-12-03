@@ -22,6 +22,18 @@ CURRENT_RESPONSES = ContextVar("scribe_responses", default=None)
 PROGRESS_INTERVAL = 15
 TERMINAL_EVENTS = ("response.completed", "response.incomplete", "response.failed")
 
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+BARE_MODEL_EFFORT = "medium"
+
+
+def parse_model_spec(value):
+    """Split one MODEL[:EFFORT] selection; a bare model uses BARE_MODEL_EFFORT."""
+    model, separator, effort = value.strip().partition(":")
+    effort = effort if separator else BARE_MODEL_EFFORT
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model) or effort not in EFFORTS:
+        raise ValueError(f"Invalid model selection: {value!r}.")
+    return model, effort
+
 
 class StreamProgress:
     """Print observed tool activity and distinguish API usage from wire-size estimates."""

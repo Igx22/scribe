@@ -13,6 +13,19 @@ import openai_api
 
 from . import api, bundle, model
 
+MODEL_ENV = "SCRIBE_JUDGE_MODEL"
+
+
+def parse_model_spec(value):
+    """One MODEL[:EFFORT] value, in the form scribe.sh takes for --summarize-model."""
+    try:
+        # Scribe's "none" switches reports off; a judgment always needs a model.
+        model.require(value.strip().lower() != "none", "A judgment needs a model.")
+        return openai_api.parse_model_spec(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"Use MODEL[:EFFORT], e.g. {api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}.") from None
+
 
 def parser():
     app = argparse.ArgumentParser(prog="judge.sh", description="Research once and render a standalone debate report.")
@@ -29,10 +42,13 @@ def parser():
     revise_cmd.add_argument("--edit", action="append", required=True, metavar="FIELD",
                             help="Repeat to unlock more fields.")
     revise_cmd.add_argument("--instructions", required=True)
+    configured_model = os.getenv(MODEL_ENV)
+    builtin = f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
     for command in (research_cmd, revise_cmd):
-        command.add_argument("--model", default=api.DEFAULT_MODEL)
-        command.add_argument("--effort", choices=("low", "medium", "high", "xhigh"),
-                             default="high" if command is research_cmd else "low")
+        command.add_argument("--model", type=parse_model_spec, metavar="MODEL[:EFFORT]",
+                             default=configured_model if configured_model is not None else builtin,
+                             help=f"Model and reasoning effort; a bare model uses {openai_api.BARE_MODEL_EFFORT}. "
+                                  f"Overrides {MODEL_ENV} from the environment or .env. Built-in default: {builtin}.")
         command.add_argument("--max-output-tokens", type=int,
                              help="Output budget including reasoning; defaults to the model's known limit.")
     render_cmd = modes.add_parser("render", help="Rebuild HTML and section JSON locally.")
@@ -78,9 +94,10 @@ def current_algorithm():
 
 
 def request(args, algorithm, content):
-    limit = args.max_output_tokens if args.max_output_tokens is not None else openai_api.model_limits(args.model)[1]
+    engine, effort = args.model
+    limit = args.max_output_tokens if args.max_output_tokens is not None else openai_api.model_limits(engine)[1]
     model.require(limit > 0, "The output token limit must be positive.")
-    params = api.payload(algorithm["text"], content, args.model, args.effort, limit)
+    params = api.payload(algorithm["text"], content, engine, effort, limit)
     return params, model.digest(openai_api.compact_json(params))
 
 
@@ -93,7 +110,6 @@ def respond(args, params, request_hash, when, pending):
                       "or delete the file to discard the response.")
         print("Reusing completed OpenAI response. API requests: 0.")
         return pending["analysis"], pending["receipt"]
-    core.load_env()
     candidate, receipt = api.call_once(params, os.getenv("OPENAI_API_KEY"))
     core.save_json(checkpoint, {"request_sha256": request_hash, "assessed_on": when,
                                 "analysis": candidate, "receipt": receipt})
@@ -177,6 +193,7 @@ def revise(args):
 
 
 def main():
+    core.load_env()  # Before the parser: .env supplies the model default as well as the API key.
     args = parser().parse_args()
     try:
         path = execute(args)

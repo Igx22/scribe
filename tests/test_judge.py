@@ -93,6 +93,13 @@ class Markup(HTMLParser):
 
 
 class JudgeTests(unittest.TestCase):
+    def setUp(self):
+        # A model configured on the developer's machine must not reach the defaults under test.
+        environment = patch.dict(os.environ)
+        environment.start()
+        self.addCleanup(environment.stop)
+        os.environ.pop(cli.MODEL_ENV, None)
+
     def test_report_structure_and_source_evidence(self):
         for language in ("en", "ru"):
             with self.subTest(language=language):
@@ -264,10 +271,11 @@ class JudgeTests(unittest.TestCase):
                 self.assertFalse((dest / "report.json").exists())
                 self.assertEqual(json.loads(checkpoint.read_bytes())["analysis"], example())
                 day.today.return_value = date(2026, 1, 30)
-                args.effort = "low"
+                selected = args.model
+                args.model = (selected[0], "low")
                 with self.assertRaisesRegex(ValueError, "different request"):
                     cli.execute(args)
-                args.effort = "high"
+                args.model = selected
                 cli.execute(args)
                 post.assert_called_once()
             self.assertFalse(checkpoint.exists())
@@ -316,6 +324,7 @@ class JudgeTests(unittest.TestCase):
                 self.assertTrue(params["text"]["format"]["strict"])
                 self.assertEqual(params["tools"], [{"type": "web_search"}])
                 self.assertEqual(params["instructions"], algorithm)
+                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.2-astra", {"effort": "xhigh"}))
                 self.assertEqual(len(json.loads(params["input"])["turns"]), 3)
                 cli.execute(parse(research))
                 call.assert_called_once()
@@ -352,6 +361,7 @@ class JudgeTests(unittest.TestCase):
                 params = call.call_args.args[0]
                 self.assertEqual(params["instructions"], algorithm)
                 self.assertNotIn("tools", params)
+                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.2-astra", {"effort": "xhigh"}))
                 content = json.loads(params["input"])
                 self.assertEqual(content["prior_analysis"], example())
                 self.assertEqual(content["allowed_paths"], ["verdict.lead"])
@@ -388,6 +398,59 @@ class JudgeTests(unittest.TestCase):
                 call.assert_called_once()
             self.assertEqual(len(list((cache / "revisions").iterdir())), 2)
             self.assertEqual(json.loads((cache / "report.json").read_bytes())["analysis"], shorter)
+
+    def test_model_selection_takes_scribes_form_and_precedence(self):
+        research = ["research", "--log", "talk.log.md", "--cache", "case"]
+        revise = ["revise", "--cache", "case", "--edit", "verdict", "--instructions", "shorten"]
+        parse = cli.parser().parse_args
+        self.assertEqual(parse(research).model, ("gpt-6.2-astra", "xhigh"))
+        self.assertEqual(parse(revise).model, ("gpt-6.2-astra", "xhigh"))
+        self.assertEqual(parse(research + ["--model", " gpt-6.2-sol:max "]).model, ("gpt-6.2-sol", "max"))
+        self.assertEqual(parse(revise + ["--model", "gpt-6-luna"]).model, ("gpt-6-luna", "medium"))
+        for options in (["--model", "gpt-6.2-astra:invalid"], ["--model", ":xhigh"], ["--model", "none"],
+                        ["--model", "gpt-6.2-astra", "--effort", "high"]):
+            for command in (research, revise):
+                with self.subTest(options=options, command=command[0]), self.assertRaises(SystemExit), \
+                        patch.object(sys, "stderr", io.StringIO()) as errors:
+                    parse(command + options)
+                self.assertIn("Use MODEL[:EFFORT]" if len(options) == 2 else "arguments: --effort", errors.getvalue())
+        # One configured selection replaces the built-in default of both commands; the option overrides it.
+        with patch.dict(os.environ, {cli.MODEL_ENV: "gpt-6-luna:high"}):
+            configured = cli.parser().parse_args
+            for command in (research, revise):
+                self.assertEqual(configured(command).model, ("gpt-6-luna", "high"))
+                self.assertEqual(configured(command + ["--model", "gpt-6.2-sol:low"]).model, ("gpt-6.2-sol", "low"))
+        with patch.dict(os.environ, {cli.MODEL_ENV: "gpt-6-luna:invalid"}):
+            broken = cli.parser().parse_args
+            self.assertEqual(broken(research + ["--model", "gpt-6.2-sol"]).model, ("gpt-6.2-sol", "medium"))
+            self.assertEqual(broken(["render", "--cache", "case"]).mode, "render")
+            with self.assertRaises(SystemExit), patch.object(sys, "stderr", io.StringIO()) as errors:
+                broken(research)
+            self.assertIn("Use MODEL[:EFFORT]", errors.getvalue())
+
+    def test_env_file_selects_the_model_below_the_process_environment_and_the_option(self):
+        receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log, env_file = root / "talk.log.md", root / ".env"
+            log.write_text(TRANSCRIPT)
+            env_file.write_text(f"{cli.MODEL_ENV}=gpt-6-luna:high\n")
+            load_env = core.load_env
+
+            def requested(name, *options, **environment):
+                command = ["judge.sh", "research", "--log", str(log), "--cache", str(root / name), "--language", "en"]
+                with patch.dict(os.environ, environment), patch.object(sys, "argv", command + list(options)), \
+                        patch.object(core, "load_env", lambda: load_env(env_file)), \
+                        patch.object(api, "call_once", return_value=(example(), receipt)) as call, \
+                        patch.object(sys, "stdout", io.StringIO()):
+                    self.assertEqual(cli.main(), 0)
+                params = call.call_args.args[0]
+                return params["model"], params["reasoning"]["effort"]
+
+            self.assertEqual(requested("file"), ("gpt-6-luna", "high"))
+            self.assertEqual(requested("process", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}), ("gpt-6.2-sol", "low"))
+            self.assertEqual(requested("option", "--model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
+                             ("gpt-6.2-astra", "max"))
 
     def test_report_language_follows_the_transcript_unless_requested(self):
         russian = TRANSCRIPT.replace("Two pairs make [speaker uncertain; low-confidence speech: four].",

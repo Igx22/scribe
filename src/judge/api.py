@@ -14,6 +14,7 @@ import openai_api
 from . import model
 
 DEFAULT_MODEL = "gpt-6.2-astra"
+DEFAULT_EFFORT = "xhigh"
 
 
 def research_input(transcript, language, assessed_on, search):

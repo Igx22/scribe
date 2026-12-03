@@ -884,12 +884,15 @@ as data and never executed.
 ```text
 OPENAI_API_KEY=your-api-key
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
+# SCRIBE_JUDGE_MODEL=gpt-6.2-astra:xhigh
 SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
 `SCRIBE_SUMMARIZE_MODEL` supplies an override for `--summarize-model`.
 Comment out an existing local setting and unset the environment variable to use
 the built-in model for each stage.
+`SCRIBE_JUDGE_MODEL` does the same for `--model` of the
+[standalone debate judge](#standalone-debate-judge).
 `SCRIBE_REPORT_TABS` supplies the default numeric levels for `--report-tabs`.
 It accepts commas or spaces, for example `SCRIBE_REPORT_TABS="1, 5, 10"`.
 `.env.example` and the built-in fallback both use `1,3,5,10`.
@@ -930,7 +933,18 @@ Every command takes `--cache DIR` and rebuilds `report.html` inside it. `--html 
 
 Both online commands send one Markdown instruction document, [algorithm.md](../src/judge/prompts/algorithm.md). The API receives the response schema separately and returns one complete analysis object. `framework.md` and `check.md` are human reference documents. Earlier cases can be rendered locally or revised using their saved findings. Archived methodology text stays local during revision.
 
-Reports are written in English or Russian. `research` takes the language from the transcript: the one whose script, Latin for English or Cyrillic for Russian, holds at least 51% of the letters spoken in the turns. Speaker labels, timestamps and recognition markers are not counted. The command prints its choice. When neither script reaches 51%, it stops before calling the API and asks for `--language en` or `--language ru`. An explicit `--language` overrides detection, for example for a Russian report on an English debate. Any other value is an error. Detection reads the script only, so a transcript in another Latin-script language is treated as English and one in another Cyrillic-script language as Russian. `render` and `revise` use the language saved in the case. Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. A model or context limit that truncates the single response fails the run before publication.
+Reports are written in English or Russian. `research` takes the language from the transcript: the one whose script, Latin for English or Cyrillic for Russian, holds at least 51% of the letters spoken in the turns. Speaker labels, timestamps and recognition markers are not counted. The command prints its choice. When neither script reaches 51%, it stops before calling the API and asks for `--language en` or `--language ru`. An explicit `--language` overrides detection, for example for a Russian report on an English debate. Any other value is an error. Detection reads the script only, so a transcript in another Latin-script language is treated as English and one in another Cyrillic-script language as Russian. `render` and `revise` use the language saved in the case. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run.
+
+**Model.** Both online commands take `--model MODEL[:EFFORT]`, the form `./scribe.sh` uses for `--summarize-model`:
+
+```bash
+./judge.sh research --log talk.log.md --cache data/judgments/talk --model gpt-6.2-astra:xhigh
+./judge.sh revise --cache data/judgments/talk --edit verdict.lead --instructions "Shorten." --model gpt-6.2-astra:low
+```
+
+A bare model ID uses `medium`. Supported effort values are `low`, `medium`, `high`, `xhigh`, and `max`; the chosen API model must support the requested effort. The judge always needs a model, so `none` is an error. The built-in default for both commands is `gpt-6.2-astra:xhigh`. `SCRIBE_JUDGE_MODEL` in the process environment or `.env` supplies one selection for both commands. Pass a lower effort to `revise`, for example `--model gpt-6.2-astra:low`, for a cheaper editorial pass. The precedence is `--model`, process environment, `.env`, then the built-in default. An invalid configured value is an error unless a valid `--model` overrides it. `--max-output-tokens` defaults to the model profile's output limit. A model or context limit that truncates the single response fails the run before publication.
+
+The model and effort are part of each request. A case researched with another selection reports a different judgment when `research` is repeated on its cache. This includes cases made with the earlier research default of `high`: repeat them with `--model gpt-6.2-astra:high`. A repeated `revise` command with another selection requests a new revision. To reuse a revision made with the earlier default, pass `--model gpt-6.2-astra:low`. `render` and `revise` work on any case.
 
 Repeating the research command on its cache reuses the saved result. This also holds after revisions, and the revised judgment stays in place. Repeating the latest `revise` command reuses its result too. A different transcript or research request requires a new cache directory.
 
