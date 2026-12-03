@@ -96,13 +96,14 @@ The renderer uses those views in memory to write both the twelve small JSON file
 
 | Document | Role |
 | --- | --- |
-| [Operational algorithm](../../src/judge/prompts/algorithm.md) | The sole Markdown instruction document sent to the model by `research` and `revise`. It defines the judging procedure, the CORR/EVID/LOG rubric and the JSON response for both modes. |
-| [Original judging prompt](../../src/judge/prompts/algorithm-original.md) | Reference for the original workflow, in which the judge received a transcript and produced a standalone HTML report. |
-| [Worked example and validation checks](../../src/judge/prompts/check.md) | Calibration material for reviewers, including a worked debate, diagnostic transcripts, scoring examples and proposed checks. |
+| [Framework overview](../../src/judge/prompts/framework.md) | Introduces the framework for human readers and explains why the judge uses these methods to check evidence, assess arguments and assign scores. |
+| [Worked example and validation checks](../../src/judge/prompts/check.md) | A worked debate, test cases and expected scores that readers can use to check their understanding of the framework. |
+| [Operational algorithm](../../src/judge/prompts/algorithm.md) | The current judging instructions. This is the only Markdown document that `research` and `revise` send to the model. It defines the procedure, the CORR/EVID/LOG rubric and the required JSON response. |
+| [Original judging prompt](../../src/judge/prompts/algorithm-original.md) | Earlier version of the instructions, from when the model generated the HTML report directly. Kept for historical reference. |
 
 ### What the model receives and returns
 
-The CLI loads `prompts/algorithm.md` for both modes and sends the strict JSON Schema separately. The companion `framework.md` explains the rationale for human readers. Report layout, CSS, localized labels and section files stay on the rendering side.
+The CLI loads `prompts/algorithm.md` for both modes and sends the strict JSON Schema separately. Report layout, CSS, localized labels and section files stay on the rendering side.
 
 | Mode | Contents of the request | Accepted result |
 | --- | --- | --- |

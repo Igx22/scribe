@@ -8,7 +8,7 @@
 
 This document makes the proposed debate-analysis method testable. It contains a complete worked example, short diagnostic transcripts, arithmetic fixtures, and checks for sensitivity to irrelevant changes in presentation.
 
-[algorithm.md](algorithm.md) is the operational authority for reconstruction, research, scoring, aggregation, and reporting. [framework.md](../../../.local/judge5/framework.md) explains the rationale. If a rule or anchor in this document conflicts with the algorithm, revise this document to match the algorithm; do not invent an exception during grading.
+[algorithm.md](algorithm.md) is the operational authority for reconstruction, research, scoring, aggregation, and reporting. [framework.md](framework.md) explains the rationale. If a rule or anchor in this document conflicts with the algorithm, revise this document to match the algorithm; do not invent an exception during grading.
 
 The three score axes are:
 
