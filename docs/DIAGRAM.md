@@ -44,7 +44,7 @@
   one reading direction for the main flow and use directional arrows such as
   `-down->` or `-right->` to keep related components aligned. Use straight,
   non-crossing connections where possible and place secondary flows to the side.
-  [Component diagram example](TEST.md#d001).
+  [Component diagram example](specs/ai-debate-judge.md#d001).
 - Use PlantUML's native sequence layout. Declare participants in the order that
   makes the main interaction easy to follow.
 - Avoid `!pragma layout elk` in workspace Markdown. The PlantUML 1.2023.10 JAR used
