@@ -389,6 +389,45 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(len(list((cache / "revisions").iterdir())), 2)
             self.assertEqual(json.loads((cache / "report.json").read_bytes())["analysis"], shorter)
 
+    def test_report_language_follows_the_transcript_unless_requested(self):
+        russian = TRANSCRIPT.replace("Two pairs make [speaker uncertain; low-confidence speech: four].",
+                                     "Две пары, как известно, это make [speaker uncertain; low-confidence speech: four].")
+        russian = russian.replace("I counted five.", "Я насчитал пять.")
+        self.assertEqual(model.detect_language(TRANSCRIPT), "en")
+        self.assertEqual(model.detect_language(russian), "ru")
+        turn = "[00:01–00:09] Alice\n"
+        # Recognition wrappers and speaker labels are not speech; 51 letters in 100 decide.
+        self.assertEqual(model.detect_language(turn + "д" * 51 + " " + "a" * 49 + " [unintelligible]"), "ru")
+        for text in ("д" * 50 + " " + "a" * 50, "αβγ " * 9 + "да no", "12:30 — 45%"):
+            with self.subTest(text=text[:8]), self.assertRaisesRegex(ValueError, "Pass --language en or --language ru"):
+                model.detect_language(turn + text)
+        parse = cli.parser().parse_args
+        with self.assertRaises(SystemExit), patch.object(sys, "stderr", io.StringIO()):
+            parse(["research", "--log", "talk.log.md", "--cache", "case", "--language", "de"])
+        receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+        answer = example()
+        answer["header"]["language"] = "ru"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            log = root / "talk.log.md"
+            log.write_text(russian)
+            command = ["research", "--log", str(log), "--cache", str(root / "case")]
+            with patch.object(api, "call_once", return_value=(answer, receipt)) as call:
+                cli.execute(parse(command))
+                self.assertEqual(json.loads(call.call_args.args[0]["input"])["language"], "ru")
+                # The detected language makes the same request as the explicit one.
+                cli.execute(parse(command + ["--language", "ru"]))
+                call.assert_called_once()
+                # An explicit language overrides the transcript's, and the answer has to honor it.
+                with self.assertRaisesRegex(ValueError, "differs from the request"):
+                    cli.execute(parse(command[:4] + [str(root / "english"), "--language", "en"]))
+                self.assertEqual(json.loads(call.call_args.args[0]["input"])["language"], "en")
+            self.assertEqual(bundle.load(root / "case").data["header"]["language"], "ru")
+            log.write_text("[00:01–00:09] Alice\n" + "д" * 50 + " " + "a" * 50)
+            with patch.object(api, "call_once", side_effect=AssertionError("request without a language")):
+                with self.assertRaisesRegex(ValueError, "Cannot tell the report language"):
+                    cli.execute(parse(["research", "--log", str(log), "--cache", str(root / "mixed")]))
+
     def test_commands_refuse_directories_without_their_own_case(self):
         parse = cli.parser().parse_args
         with tempfile.TemporaryDirectory() as tmp:

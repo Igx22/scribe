@@ -914,7 +914,7 @@ The judge accepts Scribe's timestamped, speaker-labelled transcript export. It k
 For a selection of complete turns, keep the original timestamps and put an `Excerpt:` line describing the selection in the transcript header. The report then shows the number of supplied turns, labels the recording's duration separately, and numbers citations within the excerpt.
 
 ```bash
-./judge.sh research --log talk.log.md --language en --cache data/judgments/talk --html data/judgments/review.html
+./judge.sh research --log talk.log.md --cache data/judgments/talk --html data/judgments/review.html
 ./judge.sh render --cache data/judgments/talk --html data/judgments/review.html
 ./judge.sh revise --cache data/judgments/talk --edit verdict.lead \
   --instructions "Summarize the existing ruling in two sentences."
@@ -922,7 +922,7 @@ For a selection of complete turns, keep the original timestamps and put an `Exce
 
 | Command | Inputs and result | API use |
 | --- | --- | --- |
-| `research` | `--log` transcript, `--language` and [response schema](../src/judge/report.schema.json). Saves a complete case in `--cache`. | One Responses API submission. The hosted search tool can consult multiple sources inside it. `--no-search` confines the investigation to supplied evidence. |
+| `research` | `--log` transcript, report language and [response schema](../src/judge/report.schema.json). Saves a complete case in `--cache`. | One Responses API submission. The hosted search tool can consult multiple sources inside it. `--no-search` confines the investigation to supplied evidence. |
 | `revise` | The case in `--cache`, its findings, cited turns and allowed changes. Replaces the judgment in that cache, with the original evidence cutoff and an extended run history, and keeps the judgment it replaced. | One submission with search disabled. Requires a complete JSON answer and applies the selected fields locally. |
 | `render` | The case in `--cache`. Regenerates all section files and `report.html`. | Zero requests. Works with the original transcript file removed and the API key unset. |
 
@@ -930,7 +930,7 @@ Every command takes `--cache DIR` and rebuilds `report.html` inside it. `--html 
 
 Both online commands send one Markdown instruction document, [algorithm.md](../src/judge/prompts/algorithm.md). The API receives the response schema separately and returns one complete analysis object. `framework.md` and `check.md` are human reference documents. Earlier cases can be rendered locally or revised using their saved findings. Archived methodology text stays local during revision.
 
-Research supports English (`--language en`) and Russian (`--language ru`). `render` and `revise` use the language saved in the case. Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. A model or context limit that truncates the single response fails the run before publication.
+Reports are written in English or Russian. `research` takes the language from the transcript: the one whose script, Latin for English or Cyrillic for Russian, holds at least 51% of the letters spoken in the turns. Speaker labels, timestamps and recognition markers are not counted. The command prints its choice. When neither script reaches 51%, it stops before calling the API and asks for `--language en` or `--language ru`. An explicit `--language` overrides detection, for example for a Russian report on an English debate. Any other value is an error. Detection reads the script only, so a transcript in another Latin-script language is treated as English and one in another Cyrillic-script language as Russian. `render` and `revise` use the language saved in the case. Both online commands accept `--model`, `--effort` and `--max-output-tokens`. The defaults are `gpt-6.2-astra`, high effort for research, low for revision, and the model profile's output limit. `--assessed-on YYYY-MM-DD` supplies the research cutoff. By default it uses the local date on the first run. A model or context limit that truncates the single response fails the run before publication.
 
 Repeating the research command on its cache reuses the saved result. This also holds after revisions, and the revised judgment stays in place. Repeating the latest `revise` command reuses its result too. A different transcript or research request requires a new cache directory.
 

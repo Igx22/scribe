@@ -20,7 +20,8 @@ def parser():
     research_cmd = modes.add_parser("research", help="Assess a timestamped transcript in one API request.")
     research_cmd.add_argument("--log", type=Path, required=True, metavar="FILE",
                               help="Speaker-labelled Scribe transcript.")
-    research_cmd.add_argument("--language", choices=("en", "ru"), required=True)
+    research_cmd.add_argument("--language", choices=tuple(model.LANGUAGE_SCRIPTS),
+                              help="Report language; by default the language of the transcript.")
     research_cmd.add_argument("--assessed-on", type=date.fromisoformat, metavar="YYYY-MM-DD")
     research_cmd.add_argument("--no-search", action="store_true",
                               help="Use only the supplied transcript and derivations.")
@@ -119,7 +120,11 @@ def research(args):
     pending = None if existing else read_checkpoint(cache / bundle.CHECKPOINT)
     previous = existing.report if existing else (pending or {})
     when = args.assessed_on.isoformat() if args.assessed_on else previous.get("assessed_on") or date.today().isoformat()
-    params, request_hash = request(args, algorithm, api.research_input(source, args.language, when, not args.no_search))
+    language = args.language
+    if not language:
+        language = model.detect_language(source["text"])
+        print(f"Report language: {language} (detected from the transcript).")
+    params, request_hash = request(args, algorithm, api.research_input(source, language, when, not args.no_search))
     if existing:
         # Revisions append runs, so the investigation that opened the case is always the first one.
         if (existing.report["runs"][0].get("request_sha256") != request_hash
@@ -130,7 +135,7 @@ def research(args):
     analysis, receipt = respond(args, params, request_hash, when, pending)
     run = {"mode": "research", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt}
     judge = model.Judgment(model.make_report(analysis, source, algorithm, when, [run]))
-    model.require(judge.data["header"]["language"] == args.language, "Report language differs from the request.")
+    model.require(judge.data["header"]["language"] == language, "Report language differs from the request.")
     api.check_sources(judge, receipt)
     bundle.commit(judge, cache)
     report_usage(receipt)

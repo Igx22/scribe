@@ -14,7 +14,7 @@ The judge accepts a speaker-labelled Scribe transcript or an excerpt of complete
 
 | Command | What it reads | What it does | Model submissions |
 | --- | --- | --- | --- |
-| `research` | `--log` transcript, `--language` and assessment date | Investigates the dispute, checks material claims and writes a case to `--cache`. Hosted web search is enabled by default. | One for a fresh investigation |
+| `research` | `--log` transcript, report language and assessment date | Investigates the dispute, checks material claims and writes a case to `--cache`. Hosted web search is enabled by default. | One for a fresh investigation |
 | `revise` | The case in `--cache`, `--edit` selections and a plain-language `--instructions` | Reconsiders selected wording or judgments against saved evidence. Replaces the judgment in that cache and keeps the one it replaced. | One for a new revision, with web search disabled |
 | `render` | The case in `--cache` | Rebuilds the section files and HTML locally. | Zero |
 
@@ -25,7 +25,7 @@ Each command rebuilds `report.html` inside the cache. `--html FILE` also writes 
 `./judge.sh` runs the judge in the project's Python environment and installs Jinja2 and jsonschema on its first run. Paths are relative to the caller's directory. A fresh model request reads `OPENAI_API_KEY` from the environment or the project's `.env`. The first command assumes a transcript named `talk.log.md`. The next two use the case it creates.
 
 ```sh
-./judge.sh research --log talk.log.md --language en --cache data/judgments/talk --html data/judgments/review.html
+./judge.sh research --log talk.log.md --cache data/judgments/talk --html data/judgments/review.html
 
 ./judge.sh revise --cache data/judgments/talk \
   --edit verdict.lead --instructions "Summarize the existing ruling in two sentences."
@@ -35,7 +35,9 @@ Each command rebuilds `report.html` inside the cache. `--html FILE` also writes 
 
 To reset the investigation, run `research` with a fresh cache directory. To rewrite an explanation, use `revise`. To reconsider one score, select a field such as `--edit POS3.scores.LOG` and explain the suspected error in `--instructions`. After changing a template or CSS, use `render`. Repeating the research command or the latest revision on its cache reuses the saved result with zero submissions.
 
-The default model is `gpt-6.2-astra`, with `high` effort for research and `low` for revision. Both accept `--model`, `--effort` and `--max-output-tokens`. Research accepts `--no-search` for a transcript-and-derivations assessment. `--assessed-on YYYY-MM-DD` sets the evidence cutoff. The default is the local date on first research. Revision retains that cutoff and the case's language. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
+The default model is `gpt-6.2-astra`, with `high` effort for research and `low` for revision. Both accept `--model`, `--effort` and `--max-output-tokens`. Research accepts `--no-search` for a transcript-and-derivations assessment. `--assessed-on YYYY-MM-DD` sets the evidence cutoff. The default is the local date on first research. Revision retains that cutoff and the case's language.
+
+The report language is English or Russian. Research detects it from the transcript as the language whose script, Latin or Cyrillic, holds at least 51% of the letters spoken in the turns. `--language en` or `--language ru` overrides detection. When neither script reaches 51% and no language is given, research stops before calling the API. The detected and the explicit language produce the same request. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
 
 ### How one answer becomes twelve files
 
@@ -320,6 +322,7 @@ The main acceptance boundary is the public command operating on a transcript or 
 | Real excerpt | Research with `gpt-6.2-astra` at high effort on ten verbatim, nonconsecutive turns from two speakers initially failed the speaker-ownership check. A fresh request with clearer attribution instructions passed. Selected findings were checked against original publications. A subsequent revision with the same model at low effort changed one score rationale, used zero web searches and retained the evidence records and numerical scores. |
 | Layout and navigation | Compared the generated page with the approved reference in Firefox at 390 and 1,200 CSS pixels. Checked the twelve views, seven table layouts, repeated cards, internal anchors, expandable transcript links and uncertainty display. The excerpt check also exposed the need to distinguish selected turns from full recording duration and to resolve hosted Markdown citations to source IDs. |
 | Recovery and reproducibility | Interrupted local publication after a completed response and replayed it. Rejected a conflicting request for an occupied destination. Two offline renders and a repeated research command against the saved case produced byte-identical case files with outbound connections blocked. |
+| Report language | Checked detection on English and Russian transcripts, the 51% boundary, a transcript in neither script, an unsupported `--language` value, and that the detected and the explicit language reuse one saved case. |
 | Cache directory and in-place revision | With a mocked API, ran research, two successive revisions and their repeats through the public commands. Checked the request count, the replaced masters kept under `revisions/`, a branch started from a restored master, the checkpoint after a rejected revision, named HTML exports and the refusal of a directory holding other files. Ran the launcher against a stand-in environment and against a synthetic case. |
 
 The live checks establish that the complete workflow and register links worked on the samples. Judgment quality on other debates still depends on the transcript and the evidence available. The recorded runs, model settings and returned usage are on the existing issue. [Initial integration verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7373880794) · [Excerpt, layout and offline verification](https://github.com/Igx22/scribe/issues/12#issuecomment-7374886784).

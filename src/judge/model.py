@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -20,6 +21,8 @@ REFERENCE = re.compile(r"\b(?P<id>(?:TURN|SPK|ISSUE|POS|ARG|CLAIM|SRC|DERIV|GRP)
 STAMP = r"(?:\d{2,}:)?\d{2,}:\d{2}"
 TURN = re.compile(rf"^\[({STAMP})[–-]({STAMP})\][ \t]*([^\r\n]+)\r?$"
                   r"|^ADDITIONAL SPEECH — EXACT TIME AND SPEAKER UNRESOLVED\r?\nAudio chunk: [^\r\n]+", re.M)
+# A report language is recognized by the script of its letters.
+LANGUAGE_SCRIPTS = {"en": "LATIN", "ru": "CYRILLIC"}
 UNCERTAIN = re.compile(r"\[(speaker uncertain(?:; low-confidence speech)?|low-confidence speech):\s*([^\]]+)\]|\[unintelligible\]")
 
 
@@ -53,6 +56,20 @@ def read_turns(raw):
         turns[key] = {"id": key, "start": start, "end": stop, "speaker": (speaker or "UNKNOWN SPEAKER").strip(),
                       "text": raw[mark.end():end].strip()}
     return raw[:marks[0].start()].strip(), turns
+
+
+def detect_language(raw):
+    """The supported language whose script holds at least 51% of the letters spoken in the turns."""
+    spoken = " ".join(UNCERTAIN.sub(lambda m: m[2] or "", turn["text"]) for turn in read_turns(raw)[1].values())
+    scripts = [unicodedata.name(char, "").split(" ", 1)[0] for char in spoken if char.isalpha()]
+    shares = {language: scripts.count(script) * 100 // max(len(scripts), 1)
+              for language, script in LANGUAGE_SCRIPTS.items()}
+    for language, share in shares.items():
+        if share >= 51:
+            return language
+    found = ", ".join(f"{LANGUAGE_SCRIPTS[language].capitalize()} {share}%" for language, share in shares.items())
+    raise ValueError("Cannot tell the report language from the transcript: no supported script reaches 51% "
+                     f"of its letters ({found}). Pass --language {' or --language '.join(LANGUAGE_SCRIPTS)}.")
 
 
 def normalized_quote(text):
