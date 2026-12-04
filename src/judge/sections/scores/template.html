@@ -1,6 +1,10 @@
 <section id="scores">
   <h2>{{ l.scores }}</h2>
   {% set board = s.scores %}
+  {# Correctness is the axis readers look for first, so its numbers stand out; a dash is not a grade. #}
+  {% macro score(value, axis) -%}
+    {% if axis == "CORR" and value is not none %}<span class="corr">{{ value }}</span>{% else %}{{ value|grade }}{% endif %}
+  {%- endmacro %}
   <p>{% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}. {{ l.score_intro }} <b>CORR / EVID / LOG</b>. {{ l.dash }}</p>
   {% set columns = namespace(names=l.issues_cols|list) %}
   {% for p in board.speakers %}{% set columns.names = columns.names + [p.name ~ '\nCORR / EVID / LOG'] %}{% endfor %}
@@ -11,7 +15,7 @@
       <td data-label="{{ headers[1] }}">{{ row.question }}</td>
       <td data-label="{{ headers[2] }}"><span class="num">{{ row.weight }}</span></td>
       <td data-label="{{ headers[3] }}">{{ row.weight_reason|rich }}</td>
-      {% for grades in row.grades %}<td data-label="{{ headers[loop.index0 + 4]|replace('\n',' ') }}"><span class="triple">{{ grades|map('grade')|join(' / ') }}</span></td>{% endfor %}
+      {% for grades in row.grades %}<td data-label="{{ headers[loop.index0 + 4]|replace('\n',' ') }}"><span class="triple">{% for grade in grades %}{{ score(grade, axes[loop.index0]) }}{% if not loop.last %} / {% endif %}{% endfor %}</span></td>{% endfor %}
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
 
@@ -19,7 +23,7 @@
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
     {% for row in board.axes %}<tr>
       <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><br>{{ l.axes[row.axis] }}</td>
-      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ r.points }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ score(r.points, row.axis) }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
       <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
     </tr>{% endfor %}

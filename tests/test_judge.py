@@ -226,6 +226,20 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 1)
                 self.assertIn(coverage, html)
 
+    def test_correctness_numbers_stand_out_in_both_score_tables_and_a_dash_does_not(self):
+        judge = model.Judgment(report())
+        html = render.render(judge, render.section_data(judge))
+        # A zero is a grade. EVID, LOG and the maximum keep the ordinary color.
+        self.assertIn('<span class="triple"><span class="corr">0</span> / 1 / —</span>', html)
+        self.assertIn('<span class="num"><span class="corr">8</span>/8</span>', html)
+        self.assertEqual(html.count('class="corr"'), 4)
+        data = example()
+        data["positions"][0]["scores"]["CORR"]["value"] = None
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn('<span class="triple">— / 2 / —</span>', html)
+        self.assertEqual(html.count('class="corr"'), 1)
+
     def test_invalid_links_transcript_and_scores_are_rejected(self):
         for collection, index, key, invalid in [("claims", 0, "quote", "invented"), ("claims", 0, "turn_id", "TURN2"),
                 ("claims", 0, "evidence_refs", ["SRC9"]), ("claims", 0, "position_ref", "POS1-VER2"),
