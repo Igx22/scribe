@@ -188,6 +188,26 @@ class JudgeStageTests(unittest.TestCase):
                 app.main(run + ["--judge", "--judge-model", "gpt-6.2-sol"])
                 self.assertEqual(process.call_args.args[1].judge_model, ("gpt-6.2-sol", "medium"))
 
+    def test_env_file_selects_the_judge_model_below_the_process_environment_and_the_option(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, _ = self.case(Path(tmp))
+            env_file = Path(tmp) / ".env"
+            env_file.write_text(f"{cli.MODEL_ENV}=gpt-6-luna:high\n")
+            run = ["-f", str(source), "--output-dir", str(Path(tmp) / "data"), "--judge"]
+            load_env = core.load_env
+
+            def selected(*options, **environment):
+                # load_env fills os.environ, so every run starts from the variables given here.
+                with patch.dict(os.environ, environment), patch.object(core, "load_env", lambda: load_env(env_file)), \
+                        patch.object(recording_pipeline, "process_files") as process:
+                    app.main(run + list(options))
+                return process.call_args.args[1].judge_model
+
+            self.assertEqual(selected(), ("gpt-6-luna", "high"))
+            self.assertEqual(selected(**{cli.MODEL_ENV: "gpt-6.2-sol:low"}), ("gpt-6.2-sol", "low"))
+            self.assertEqual(selected("--judge-model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
+                             ("gpt-6.2-astra", "max"))
+
     def test_summary_link_is_relative_and_encoded(self):
         page = report_html.summary_html(Path("a talk.mkv"), {1: "Text."}, transcript="[00:00–00:02] A\nHi.",
                                         judge_report='a "talk".judge.html')
