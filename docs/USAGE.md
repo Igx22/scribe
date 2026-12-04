@@ -517,7 +517,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 | Command | What it does | API use |
 | --- | --- | --- |
-| `research` | Judges the `--log` transcript and saves a complete case in `--cache`. | One Responses API request; the hosted search tool can consult several sources inside it. `--no-search` confines the investigation to the supplied evidence. |
+| `research` | Judges the `--log` transcript and saves a complete case in `--cache`. | One Responses API request; the hosted search tool can consult several sources inside it. `--no-search` confines the investigation to the supplied evidence and to settled common knowledge, which the report labels as facts no source was consulted for. |
 | `revise` | Rewrites the selected fields of the case in `--cache`. Keeps the original evidence cutoff and the judgment it replaced. | One request with search disabled. |
 | `render` | Regenerates the section files and `report.html` from the case in `--cache`. | None. Works with the transcript file removed and the API key unset. |
 
@@ -527,7 +527,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. `framework.md` and `check.md` are reference documents for people.
 
-**Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning; the report is published unchanged, so check such a link yourself. In the report text, a citation of a registered source becomes its `SRC` ID when the two URLs are equal up to the `#fragment`. A citation of any other page stays a plain link to that page.
+**Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning and marked in red in the report's source table; the report is published all the same, so check such a link yourself. In the report text, a citation of a registered source becomes its `SRC` ID when the two URLs are equal up to the `#fragment`. A citation of any other page stays a plain link to that page.
 
 **Language.** Reports are written in English or Russian.
 
@@ -585,7 +585,7 @@ The [README option table](../README.md#options) lists every option.
 
 Exit codes: `0` for success or skipped inputs, `1` when a recording failed, `2` for input or configuration errors, and `130` after an interruption.
 
-For the reasons behind the design, see the [key design decisions](adr/0001-key-design-decisions.md).
+For the reasons behind the design, see the [key design decisions](adr/0001-key-design-decisions.md) and the [debate judge design decisions](adr/0002-debate-judge-decisions.md).
 
 ## License
 

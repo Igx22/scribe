@@ -275,6 +275,27 @@ class JudgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HTTP"):
             model.Judgment(report(data))
 
+    def test_general_knowledge_source_is_labelled_and_takes_no_url_or_trace(self):
+        data = example()
+        data["sources"].append({"id": "SRC5", "kind": "general_knowledge", "title": "A pair is two objects",
+                                "url": None, "period": "Timeless", "finding": "A pair holds two objects.",
+                                "limitation": "General knowledge; no source was consulted."})
+        data["claims"][0]["evidence_refs"].append("SRC5")
+        judge = model.Judgment(report(data))
+        for language, label in (("en", "General knowledge; no source was consulted"),
+                                ("ru", "Общеизвестный факт; источник не открывался")):
+            with self.subTest(language=language):
+                judge.data["header"]["language"] = language
+                html = render.render(judge, render.section_data(judge))
+                row = html[html.index('<tr id="SRC5">'):]
+                row = row[:row.index("</tr>")]
+                self.assertIn(label, row)
+                self.assertNotIn("<a class=\"external\"", row)
+        self.assertEqual(api.untraced_sources(judge, {"web_urls": []}), [])
+        data["sources"][-1]["url"] = "https://example.org/pairs"
+        with self.assertRaisesRegex(ValueError, "only a web source has a URL"):
+            model.Judgment(report(data))
+
     def test_web_source_is_matched_to_the_search_trace_by_host_and_path(self):
         data = example()
         data["sources"][0].update(kind="web", url="https://example.org/paper#p2")
@@ -303,6 +324,23 @@ class JudgeTests(unittest.TestCase):
             self.assertRegex(console.getvalue(), r"WARNING: 1 web source\(s\) absent.*\n  SRC4 https://example\.org/paper\n")
             self.assertEqual(json.loads((dest / "report.json").read_bytes())["analysis"]["sources"], data["sources"])
             self.assertFalse((dest / ".response.json").exists())
+            # The reader of the HTML sees the same warning, in the source's own table cell.
+            self.assertIn('<span class="untraced">An additional check did not find this page among those AI Judge opened',
+                          (dest / "report.html").read_text(encoding="utf-8"))
+
+    def test_report_marks_only_web_sources_missing_from_a_saved_search_trace(self):
+        data = example()
+        data["sources"][0].update(kind="web", url="https://example.org/paper")
+
+        def marked(runs):
+            judge = model.Judgment(model.make_report(data, model.snapshot("talk.log.md", TRANSCRIPT),
+                                                     model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", runs))
+            return 'class="untraced"' in render.render(judge, render.section_data(judge))
+        self.assertTrue(marked([{"mode": "research", "web_urls": ["https://example.org/other"]}]))
+        self.assertTrue(marked([{"mode": "research", "web_urls": []}]))
+        self.assertFalse(marked([{"mode": "research", "web_urls": ["https://example.org/paper?utm=x"]}]))
+        # An imported case carries no trace, so there is nothing to compare a citation with.
+        self.assertFalse(marked([{"mode": "import"}]))
 
     def test_stream_uses_only_final_json_and_preserves_hosted_search_receipt(self):
         data = example()

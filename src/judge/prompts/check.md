@@ -1,7 +1,7 @@
 # Debate Judge: Worked Example and Validation Checks
 
-**Version:** 2.0  
-**Date:** 2026-12-03  
+**Version:** 2.1  
+**Date:** 2026-12-05  
 **Status:** Calibration examples and a proposed validation suite; no model test runs are reported here.
 
 ## 1. Purpose and authority

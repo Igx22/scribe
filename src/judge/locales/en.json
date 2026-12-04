@@ -121,6 +121,8 @@
     "Claims",
     "Limits and provenance"
   ],
+  "general_knowledge": "General knowledge; no source was consulted",
+  "untraced_source": "An additional check did not find this page among those AI Judge opened",
   "derivations": "Reproducible derivations",
   "deriv_cols": [
     "ID",

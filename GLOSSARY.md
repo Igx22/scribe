@@ -70,3 +70,45 @@ _Avoid_: comment summary
 replies in a **Comment snapshot**, each presented as a detailed retelling linked
 to its original.
 _Avoid_: best comments
+
+## Debate judge records
+
+The debate judge turns a conversation into linked records. The report shows each with a numbered ID.
+Speakers produce turns; the judge gathers what they argued into issues; on each issue a speaker holds
+a position; a position rests on arguments; an argument, taken apart, yields claims; the judge checks
+each claim against a source or a derivation. Grades are given to positions and weights to issues.
+
+For example, Alice and Bob argue about which colour helps a candidate win an election. That is the
+issue. Alice's position is "red". Her argument is that red is a leader's colour and the last winner wore
+a red jacket. One claim inside it is "the last winner wore a red jacket", which the judge checks
+against a source.
+
+**Turn** (`TURN1`) is one stretch of speech by one speaker in the **Transcript**.
+
+**Speaker** (`SPK1`) is a participant whose statements the judge assesses.
+
+**Issue** (`ISSUE1`) is a subject of conflict that the judge draws out of the conversation, stated as
+one neutral question. It can be broad or quite specific. The speakers' statements that bear on it
+become their positions and arguments, and it carries one weight in the comparison. A two-hour
+conversation yields a handful of issues, not one per statement. A tracker ticket is written `#N` and
+is never called an issue in judge documents.
+_Avoid_: topic, question (as names for the record)
+
+**Position** (`POS1`) is one speaker's answer on one issue. The three grades, for correctness,
+evidence and logic, are given to a position.
+
+**Argument** (`ARG1`) is a reason a speaker gives for a position. It is a container: taken apart, it
+yields the claims it relies on.
+
+**Claim** (`CLAIM1`) is one checkable statement taken from what a speaker said, with the outcome of
+the judge's check: supported, refuted, not established and so on.
+
+**Judge source** (`SRC1`) is what the judge checked a claim against: the transcript, a web page, or
+settled common knowledge for which no page was opened.
+_Avoid_: source on its own, which names a recognizer's or diarizer's output (see **Source view**)
+
+**Derivation** (`DERIV1`) is a calculation, proof or counterexample the judge worked out itself to
+check a claim.
+
+**Evidence group** (`GRP1`) is a set of arguments or sources that share one origin, so that a repeated
+point is counted once.

@@ -168,14 +168,4 @@ def call_once(params, key):
 
 
 def untraced_sources(judge, receipt):
-    """Web sources whose host and path are absent from the request's search trace.
-
-    Advisory only: the trace records pages under tracking query strings that the model drops from its
-    citations, so a miss is reported and never withholds the report.
-    """
-    def page(url):
-        parts = urlsplit(url)
-        return parts.hostname, parts.path.rstrip("/")
-    consulted = {page(url) for url in receipt["web_urls"]}
-    return [source for source in judge.data["sources"]
-            if source["kind"] == "web" and page(source["url"]) not in consulted]
+    return model.untraced_sources(judge, receipt["web_urls"])

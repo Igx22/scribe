@@ -30,3 +30,9 @@
 .sources td {
   overflow-wrap: anywhere;
 }
+
+/* A cited page the search trace does not confirm: the one warning in this table a reader must not miss. */
+.sources .untraced {
+  color: #b3261e;
+  font-weight: 600;
+}

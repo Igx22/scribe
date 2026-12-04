@@ -5,7 +5,9 @@
 - Read [README.md](README.md) for quick start and reference tables.
 - Read [docs/USAGE.md](docs/USAGE.md) for detailed setup, CLI behavior and recovery.
 - Read [docs/adr/0001-key-design-decisions.md](docs/adr/0001-key-design-decisions.md)
-  for the reasons behind the pipeline's design before changing the pipeline.
+  for the reasons behind the pipeline's design before changing the pipeline, and
+  [docs/adr/0002-debate-judge-decisions.md](docs/adr/0002-debate-judge-decisions.md)
+  before changing the debate judge.
 - Read `docs/agents/` for the issue tracker, triage labels and domain docs. An
   open issue is not authorization to start unrelated work.
 - Inspect the current code and working tree. A previous chat is historical
@@ -54,6 +56,12 @@
   Keep `-t .`: under `-I` the `tests` package loads only through the explicit
   top-level directory. Choose checks appropriate to the change. Documentation-only
   work does not require model downloads or a transcription run.
+- After changing the judging method in `src/judge/prompts/` (`algorithm.md` is the
+  only document sent to the model), run the live rubric cases:
+  `./data/.venv/bin/python3 -I -B tests/judge_rubric_cases.py --run data/comparison/judge-rubric/<label>`.
+  This sends one paid request per case, without web search. `--check DIR` re-checks
+  judgments already saved there at no cost. When a grade differs from the expectation,
+  decide whether the method or the expectation is wrong before changing either.
 - For summary/model experiments, reuse an existing log or cached sources whenever
   possible. Preserve baseline outputs and save experiments under ignored
   `data/comparison/`, separately from ordinary result files.
@@ -75,7 +83,8 @@
   - a resolved domain term in `GLOSSARY.md`, as a definition free of implementation detail;
   - a decision that is hard to reverse, surprising without context and the result
     of a real trade-off as a one-to-three-sentence entry in
-    `docs/adr/0001-key-design-decisions.md`, replacing the entry it supersedes;
+    `docs/adr/0001-key-design-decisions.md`, or in `docs/adr/0002-debate-judge-decisions.md`
+    for the debate judge, replacing the entry it supersedes;
   - findings, experiment results, verification notes and unresolved limitations
     on the GitHub issue, with measured results distinguished from assumptions.
 - Keep chat transcripts, routine command logs, test counts and full prompts out

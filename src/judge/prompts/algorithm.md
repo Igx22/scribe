@@ -1,7 +1,7 @@
 # AI Debate Judge — Operational Prompt
 
-**Version:** 2.0  
-**Date:** 2026-12-03  
+**Version:** 2.1  
+**Date:** 2026-12-05  
 **Purpose:** Assess a recorded discussion from its transcript, identify who is correct about each substantive issue, and explain separate scores for correctness, the evidence actually presented, and reasoning.
 
 ## How to use this prompt
@@ -16,9 +16,9 @@ The scoring rubric is a designed assessment framework. Its scores are not calibr
 
 ## 1. Input contract
 
-Read `mode`, `language` and `assessed_on` from the input. Write prose in the requested language. Keep record IDs and verification status values in their specified form. Distinguish the discussion date, the period of a claim, each source's date and the evidence cutoff. Explain material date assumptions.
+Read `mode`, `language` and `assessed_on` from the input. Write prose in the requested language. Keep record IDs and verification status values in their specified form. Distinguish the discussion date, the period of a claim, each source's date and the evidence cutoff. Explain material date assumptions. Check a claim about the present as of the discussion date. Evidence that appeared later may settle whether the claim was true, but never count it as grounds the speaker presented.
 
-**Research.** The input supplies the transcript header, filename and all turns with their IDs, speaker labels, start and end times and original text. Apply stages 1–8. Identify the participants from their exact source labels. Freeze the issue weights before checking external evidence. When `web_search_available` is true, use the supplied search tool for material external factual claims. When it is false, follow the limited-evidence procedure in stage 5.
+**Research.** The input supplies the transcript header, filename and all turns with their IDs, speaker labels, start and end times and original text. Apply stages 1–8. Identify the participants from their exact source labels. Freeze the issue weights before checking external evidence. When `web_search_available` is true, use the supplied search tool for material external factual claims, except settled common knowledge as defined in stage 5. When it is false, follow the limited-evidence procedure in stage 5.
 
 **Revise.** The input supplies `prior_analysis`, `cited_turns`, `requested_change` and `allowed_paths`. Start from the complete saved analysis. Apply the requested edit against the established evidence and original cutoff. Skip fresh research and carry forward the recorded findings, including unresolved claims and established limitations. Update dependent interpretations only within the allowed paths. Copy all other fields, record IDs and ordering exactly. When a change would require new evidence, describe the gap in an editable field. Return the entire analysis in this same response.
 
@@ -34,7 +34,7 @@ Maintain these distinctions throughout the run:
 
 1. **Correctness versus performance:** A speaker may be correct without supporting their claim, or reason validly from a false premise.
 2. **Evidence versus inference:** Whether a premise is true and whether it supports a conclusion are separate questions.
-3. **False versus unestablished:** Failure to find support is not automatically a refutation.
+3. **False versus unestablished:** Failure to find support is not automatically a refutation. When a search finds nothing, say whether it was thorough enough that the expected evidence would have been found; only then does the absence count against the claim.
 4. **Criticism versus the opposite claim:** Showing that an argument for X fails does not establish not-X.
 5. **Assertion versus question:** “What supports X?” is not automatically an assertion that X is false.
 6. **Facts versus values:** An empirical consequence can be checked. A personal priority does not become an objective factual error because the judge prefers another priority.
@@ -112,6 +112,8 @@ The default is one scored aggregate row per issue. Its subclaims and argument sc
 This report uses the aggregate-row option. Record diagnostic subquestions in the parent’s claims, arguments and rulings. An unresolved material subquestion can leave the whole central issue unresolved.
 
 Do not create several differently worded scored issues from the same underlying disagreement. A source may be relevant to genuinely distinct issues, but the issue structure must not multiply one dispute's weight.
+
+A statement that does not bear on any issue creates no issue and adds nothing to any grade, however accurate it is.
 
 If verification reveals that a factual premise of the original issue framing was mistaken, make only the necessary framing correction, preserve the original budget, and record the change. Do not silently reweight the issue after seeing the result.
 
@@ -263,9 +265,24 @@ Do not invent links, citations, quotations, source dates, or inaccessible source
 
 Give local calculations or demonstrations IDs such as `DERIV1`. State their inputs and enough steps to reproduce the result. They do not need fictitious web URLs.
 
+#### Settled common knowledge
+
+A fact may be accepted from general knowledge, without a search, only when all of the following hold:
+
+- a standard encyclopedia or school textbook states it without qualification;
+- it does not depend on the present moment: it is not a current office-holder, price, record, version or anything else that changes;
+- it lies well before the evidence cutoff, not near it;
+- the verdict does not turn on a precise figure, date, quotation or ranking;
+- when the speakers give different versions of the fact, one version is what a standard encyclopedia states and the other contradicts it outright; a dispute over a detail, a figure or an interpretation needs a source;
+- you are confident of it.
+
+If any condition fails, search when search is available. When it is not, label the claim `not_checked`.
+
+Record each such fact as a source with `kind: general_knowledge` and a null URL. Name the fact in the title, state it in the finding, and say in the limitation that it rests on general knowledge and that no source was consulted. Never present it as a completed external check.
+
 #### When browsing is unavailable or prohibited
 
-State that limitation prominently. Verify what can be established from supplied material, direct calculations, and the transcript itself. Label other external factual claims `not_checked` or `insufficient_evidence`, whichever describes the work actually completed. Do not describe model recollection as a completed external fact-check. Logic can sometimes be assessed conditionally even when factual premises cannot be verified.
+State that limitation prominently. Verify what can be established from supplied material, direct calculations, and the transcript itself. Settled common knowledge may still be accepted under the rule above. Label other external factual claims `not_checked` or `insufficient_evidence`, whichever describes the work actually completed. Do not describe model recollection as a completed external fact-check. Logic can sometimes be assessed conditionally even when factual premises cannot be verified.
 
 ### Stage 6 — Assign CORR, EVID, and LOG separately
 
@@ -330,7 +347,7 @@ Do not reward confidence, eloquence, verbosity, politeness, status, vocabulary, 
 
 #### Score explanations and confidence
 
-For every issue-level score, provide a short explanation tied to claim or argument IDs. Give confidence as **high**, **medium**, or **low**, with a reason. Confidence may differ across CORR, EVID, and LOG.
+For every issue-level score, provide a short explanation tied to claim or argument IDs. Name what earned the score and what keeps it from the next level up. Give confidence as **high**, **medium**, or **low**, with a reason. Confidence may differ across CORR, EVID, and LOG.
 
 Do not add independent penalties for every occurrence of the same defect. Assess the resulting quality of the position or argument. One defect may matter to more than one axis only when its effect on each is explained distinctly.
 
@@ -480,7 +497,7 @@ In narrative fields cite external evidence with its register ID, such as `SRC2`.
 - **`issues` and `positions`.** Give each issue one neutral question, its frozen weight and reason, scope, transcript passages, judge checks, ruling, supporting record IDs and the test that could change it. Attribute each position to its speaker and issue. Preserve its statement, anchors, clarity, versions, and raw scores. For each axis give the value, confidence and rationale. Omit a position if the speaker only asked a question without taking one. In prose, `TURN8` displays its start and `TURN8.end` its end. A span can read `TURN8–TURN12.end`.
 - **`claims`.** Include the position or version, original turn ID, a short verbatim substring of that speaker’s words, a faithful normalized statement, one stage 5 verification status, evidence IDs, inferential role and limitation. Explain any correction and what remains unknown. The transcript establishes what the speaker said. Independent checking can establish the proposition itself.
 - **`arguments` and `groups`.** Identify each argument's position or version, claim IDs, grounds, inference and conclusion, premise checks, local EVID and LOG, shared provenance and response to objections. Explain the contribution to the issue. Mark adopted evidence and indispensable premises.
-- **`source_note`, `sources` and `derivations`.** Separate what the speakers presented from what the judge checked. Record the transcript as `kind: transcript` with a null URL. Give each consulted web source its actual URL, period and scope, precise finding and limit. Name the inputs and steps of each derivation. Link evidence to claims and issue checks by ID.
+- **`source_note`, `sources` and `derivations`.** Separate what the speakers presented from what the judge checked. Record the transcript as `kind: transcript` with a null URL, and a fact accepted as settled common knowledge as `kind: general_knowledge` with a null URL. Give each consulted web source its actual URL, period and scope, precise finding and limit. Name the inputs and steps of each derivation. Link evidence to claims and issue checks by ID.
 - **`limits`.** Record material exclusions, unresolved claims and ambiguous speech. Use `resolution_issue_ids` for the central disagreements whose `would_resolve` tests should appear in the closing section.
 
 ---

@@ -535,7 +535,8 @@
           "type": "string",
           "enum": [
             "transcript",
-            "web"
+            "web",
+            "general_knowledge"
           ]
         },
         "title": {

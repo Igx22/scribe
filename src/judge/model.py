@@ -203,7 +203,7 @@ class Judgment:
                 require(url.scheme in {"https", "http"} and url.hostname and not url.username and not url.password,
                         f"{source['id']}: expected an HTTP(S) source URL.")
             else:
-                require(source["url"] is None, f"{source['id']}: the transcript uses the stored snapshot.")
+                require(source["url"] is None, f"{source['id']}: only a web source has a URL.")
         for issue in d["issues"]:
             for key in issue["ruling_refs"]:
                 require_ref(key, self.by_id, issue["id"])
@@ -224,6 +224,20 @@ class Judgment:
 
     def cited_rows(self):
         return [turn for key, turn in self.turns.items() if key in self.cited_turns]
+
+
+def untraced_sources(judge, web_urls):
+    """Web sources whose host and path are absent from the request's search trace.
+
+    Advisory only: the trace records pages under tracking query strings that the model drops from its
+    citations, so a miss is reported and marked in the report and never withholds it.
+    """
+    def page(url):
+        parts = urlsplit(url)
+        return parts.hostname, parts.path.rstrip("/")
+    consulted = {page(url) for url in web_urls}
+    return [source for source in judge.data["sources"]
+            if source["kind"] == "web" and page(source["url"]) not in consulted]
 
 
 def make_report(analysis, transcript, algorithm, assessed_on, runs, *, research_method=None):

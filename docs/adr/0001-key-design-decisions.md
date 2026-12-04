@@ -1,6 +1,7 @@
 # Key design decisions
 
-Scribe keeps its key decisions in this one file. Each entry says what was decided
+Scribe keeps the key decisions of the recording pipeline in this file; those of the debate judge
+are in [debate judge design decisions](0002-debate-judge-decisions.md). Each entry says what was decided
 and why; the code and [usage guide](../USAGE.md) say what the application does.
 Replace an entry when its decision changes. Terms follow the [glossary](../../GLOSSARY.md).
 
@@ -99,19 +100,3 @@ parts but needs no tokenizer assets or additional API requests.
 through the ordinary pipeline. There is no durable queue, background service or
 automatic retry; manual processing is the recovery path. The readiness check for
 OBS MKV files is a heuristic, not an integrity check.
-
-## A debate judgment owns its evidence separately from its layout
-
-A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. A revision reuses the evidence cutoff, applies only the selected decisions and their dependent interpretations, and replaces the judgment in its cache directory while keeping the one it replaced.
-
-## The debate judge is an opt-in stage with a separate report
-
-`--judge` runs the judge on the internal final transcript and publishes `NAME.judge.html` beside the summary, which links to it. A tab embedded in the summary was rejected: the judge's tables need a wider page, and an embedded copy would go stale after a revision. The judgment is the costliest request, so it never runs by default, its failure never cancels the log or summary, and a completed pair gains a judge report without being rewritten.
-
-## A judge citation missing from the search trace warns and never blocks
-
-The judge compares each cited web URL with the request's search trace by host and path and prints a warning for a miss; the report is published as returned. A blocking check was rejected: the trace records pages under tracking query strings that the model drops from its citations, and one such mismatch withheld a completed research response, the costliest request of a run, on every replay.
-
-## A judge citation names a registered source only up to the URL fragment
-
-The report turns a Markdown citation left by hosted search into a source ID when its URL equals a registered source URL once the fragment is dropped; any other cited page stays a plain link to itself. Matching by host and path, as the search-trace warning does, was rejected: registered sources use the query string as the page identity, and attributing a citation to the wrong source is worse than leaving it unattributed.

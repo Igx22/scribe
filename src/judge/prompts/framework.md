@@ -1,7 +1,7 @@
 # AI Debate Judge: Framework
 
-**Version:** 2.0\
-**Date:** 2026-12-03\
+**Version:** 2.1\
+**Date:** 2026-12-05\
 **Status:** Research and design specification; the scoring rubric has not been empirically validated.
 
 ## 1. Purpose and document set
@@ -77,9 +77,9 @@ For example, the broad topic “AI tools and programming” might contain these 
 - Does it change the quality of the delivered software?
 - Does a productivity change imply lower demand for developers?
 
-These questions are related, but evidence answering one does not automatically answer the others. The judge must also avoid subdividing them merely to create more scoring opportunities.
+These questions are related, but evidence answering one does not automatically answer the others. The judge must also avoid subdividing them merely to create more scoring opportunities. A statement that does not bear on any issue creates no issue and adds nothing to any grade, however accurate it is.
 
-An issue should record the object being discussed, the relevant period, conditions, comparison baseline, and criterion of success. If those are unclear, the uncertainty must remain visible rather than being filled in to make one participant easier to refute.
+An issue should record the object being discussed, the relevant period, conditions and comparison baseline. It need not have a sharp criterion of success: conversations rarely supply one, and an issue stays as broad as the participants argued it. If those are unclear, the uncertainty must remain visible rather than being filled in to make one participant easier to refute.
 
 ### Positions need not be logical opposites
 
@@ -182,7 +182,13 @@ Track common provenance. Ten articles repeating one press release are one origin
 
 An absence of search results is not automatically evidence of absence. A sufficiently sensitive, relevant investigation that fails to detect an expected effect can be evidence against that effect. The judge must explain which situation applies.
 
-When browsing is unavailable, the report must explicitly limit its claims of external verification. It may analyze the supplied evidence and stable elementary reasoning, but it must not simulate a completed internet investigation.
+When browsing is unavailable, the report must explicitly limit its claims of external verification. It may analyze the supplied evidence, stable elementary reasoning and settled common knowledge as defined below, but it must not simulate a completed internet investigation.
+
+### Settled common knowledge
+
+Searching the web for every small fact makes an assessment slower and costlier without making it more accurate. The judge may therefore accept a fact from general knowledge when all of these hold: a standard encyclopedia or school textbook states it without qualification; it does not change with time; it lies well before the evidence cutoff; the verdict does not turn on a precise figure, date, quotation or ranking; where the participants give different versions of the fact, one is what a standard encyclopedia states and the other contradicts it outright; and the judge is confident of it. When any condition fails, the judge searches, or marks the claim as not checked when searching is unavailable.
+
+A fact accepted this way is recorded as general knowledge, with a statement that no source was consulted. The risk this rule guards against is a confidently recalled error presented as a verified finding, so the label is what makes the shortcut honest: a reader can see which conclusions rest on general knowledge and check them.
 
 ### Temporal fairness
 

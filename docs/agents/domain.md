@@ -5,9 +5,10 @@ How the engineering skills should consume this repo's domain documentation when 
 ## Before exploring, read these
 
 - **`GLOSSARY.md`** at the repo root.
-- **`docs/adr/0001-key-design-decisions.md`**: every key decision lives in this one
-  file. Read the entries that touch the area you're about to work in. A changed
-  decision replaces its entry in place of a new ADR file.
+- **`docs/adr/0001-key-design-decisions.md`** for the recording pipeline and
+  **`docs/adr/0002-debate-judge-decisions.md`** for the debate judge: every key decision
+  lives in one of these two files. Read the entries that touch the area you're about to
+  work in. A changed decision replaces its entry in place of a new ADR file.
 
 ## Use the glossary's vocabulary
 

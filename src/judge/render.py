@@ -85,6 +85,9 @@ def section_data(judge):
                 positions.append({"id": None, "speaker_id": speaker["id"], "speaker": speaker["name"],
                                   "arguments": []})
         issues.append({**issue, "positions": positions})
+    # The research run opens the case and holds its search trace; an imported case has none to compare with.
+    trace = report["runs"][0].get("web_urls")
+    untraced = {s["id"] for s in model.untraced_sources(judge, trace)} if trace is not None else set()
     spans = defaultdict(list)
     for turn in judge.cited_rows():
         bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
@@ -93,7 +96,8 @@ def section_data(judge):
             "questions": {"issues": issues}, "claims": {"rows": claims},
             "arguments": {"rows": arguments, "groups": data["groups"]},
             "sources": {"note": data["source_note"],
-                        "rows": [{**s, "claims": citing_claims[s["id"]]} for s in data["sources"]]},
+                        "rows": [{**s, "claims": citing_claims[s["id"]], "untraced": s["id"] in untraced}
+                                 for s in data["sources"]]},
             "derivations": {"rows": [{**d, "claims": citing_claims[d["id"]]} for d in data["derivations"]]},
             "transcript": {"groups": list(spans.values())}, "limits": {"notes": data["limits"]["notes"]},
             "resolution": {"rows": [{"issue_id": key, "test": judge.by_id[key]["would_resolve"]}
