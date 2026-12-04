@@ -160,6 +160,32 @@ class JudgeTests(unittest.TestCase):
         self.assertNotIn("00:01</a> (00:01", html)
         self.assertEqual(judge.data["verdict"]["lead"], data["verdict"]["lead"])
 
+    def test_citation_names_a_source_only_when_the_urls_match_up_to_the_fragment(self):
+        data = example()
+        data["sources"][0].update(kind="web", url="https://example.org/paper?id=7#page=2")
+        data["sources"][0]["finding"] = "A source finding. ([example.org](https://example.org/paper?id=7#page=9))"
+        data["verdict"]["lead"] = "Same document ([example.org](https://example.org/paper?id=7))."
+        # The query can identify the page, so a different one is not this source.
+        data["verdict"]["comparison"] = "Another page ([example.org](https://example.org/paper?id=8#page=2))."
+        data["verdict"]["temporal_note"] = "Elsewhere ([example.com](https://example.com/a_(b)?x=1&y=2))."
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn('Same document (<a class="record" href="#SRC4">SRC4</a>).', html)
+        self.assertIn('A source finding.</td>', html)
+        self.assertIn('Another page (<a class="external" href="https://example.org/paper?id=8#page=2">example.org</a>).',
+                      html)
+        self.assertIn('Elsewhere (<a class="external" href="https://example.com/a_(b)?x=1&amp;y=2">example.com</a>).',
+                      html)
+        self.assertNotIn("](http", html)
+        # Two sources inside one document: only an exact URL says which one is meant.
+        data["sources"].append({**data["sources"][0], "id": "SRC5", "url": "https://example.org/paper?id=7#page=5"})
+        data["verdict"]["highlights"] = ["Exact ([example.org](https://example.org/paper?id=7#page=5)).",
+                                         "Unclear ([example.org](https://example.org/paper?id=7#page=9))."]
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn('Exact (<a class="record" href="#SRC5">SRC5</a>).', html)
+        self.assertIn('Unclear (<a class="external" href="https://example.org/paper?id=7#page=9">example.org</a>).', html)
+
     def test_weighted_sets_distinguish_zero_null_and_missing_positions(self):
         judge = model.Judgment(report())
         board = render.scoreboard(judge)

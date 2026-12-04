@@ -6,6 +6,7 @@ from collections import defaultdict
 from datetime import date
 import json
 import re
+from urllib.parse import urldefrag
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
@@ -16,6 +17,9 @@ SECTIONS = ("heading", "verdict", "scores", "questions", "claims", "arguments", 
             "derivations", "transcript", "limits", "resolution", "footer")
 FORMAT_VERSION = 1
 TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
+# A Markdown link as hosted search writes it. The URL may hold one level of balanced parentheses.
+CITATION = re.compile(r"\[(?P<label>[^\]\n]+)\]\((?P<url>https?://(?:[^\s()]|\([^\s()]*\))+)\)")
+LINKABLE = re.compile(f"{CITATION.pattern}|{model.REFERENCE.pattern}")
 
 
 def scoreboard(judge):
@@ -111,34 +115,41 @@ def render(judge, sections):
     labels = json.loads((model.ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
     env = Environment(loader=FileSystemLoader(model.ROOT), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
-    # Hosted search can append Markdown citations even to plain-text JSON fields.
-    # Link only to sources actually registered by this judgment.
-    source_ids = {s["url"]: s["id"] for s in judge.data["sources"] if s["kind"] == "web"}
-    citation = None
-    if source_ids:
-        urls = "|".join(re.escape(url) for url in source_ids)
-        citation = re.compile(r"\[[^\]\n]+\]\((" + urls + r")\)")
+    # Hosted search can append Markdown citations even to plain-text JSON fields. A citation names a
+    # registered source only when their URLs are equal up to the fragment, which picks a place inside
+    # one document. A query string can identify the page, so any other citation links to its own URL.
+    web = [s for s in judge.data["sources"] if s["kind"] == "web"]
+    source_ids = {s["url"]: s["id"] for s in web}
+    documents = defaultdict(set)
+    for source in web:
+        documents[urldefrag(source["url"]).url].add(source["id"])
+
+    def cited_source(url):
+        owners = documents.get(urldefrag(url).url, ())
+        return source_ids.get(url) or (next(iter(owners)) if len(owners) == 1 else None)
 
     def rich(text, source_id=None):
-        if citation:
-            before, separator, tail = text.rpartition(" (")
-            last = citation.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
-            if last:
-                cited = source_ids[last[1]]
-                last_sentence = before.rstrip(". ").rsplit(". ", 1)[-1]
-                if cited == source_id or any(m["id"] == cited for m in model.REFERENCE.finditer(last_sentence)):
-                    text = before
-            text = citation.sub(lambda match: source_ids[match[1]], text)
+        before, separator, tail = text.rpartition(" (")
+        last = CITATION.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
+        cited = cited_source(last["url"]) if last else None
+        if cited:
+            last_sentence = before.rstrip(". ").rsplit(". ", 1)[-1]
+            if cited == source_id or any(m["id"] == cited for m in model.REFERENCE.finditer(last_sentence)):
+                text = before
 
         def link(match):
             key = match["id"]
+            if match["url"]:
+                key = cited_source(match["url"])
+                if not key:
+                    return Markup('<a class="external" href="{}">{}</a>').format(match["url"], match["label"])
             if key in judge.turns:
                 turn = judge.turns[key]
                 timing = turn["end" if match["end"] else "start"] or labels["untimed"]
                 title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
                 return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(key, title, timing)
             return Markup('<a class="record" href="#{}">{}</a>').format(key, key)
-        return marked_text(text, model.REFERENCE, link)
+        return marked_text(text, LINKABLE, link)
 
     def passages(text):
         def linked_range(match):

@@ -510,7 +510,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. `framework.md` and `check.md` are reference documents for people.
 
-**Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning; the report is published unchanged, so check such a link yourself.
+**Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning; the report is published unchanged, so check such a link yourself. In the report text, a citation of a registered source becomes its `SRC` ID when the two URLs are equal up to the `#fragment`. A citation of any other page stays a plain link to that page.
 
 **Language.** Reports are written in English or Russian.
 

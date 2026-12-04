@@ -111,3 +111,7 @@ A standalone judgment snapshots the selected transcript, methodology and structu
 ## A judge citation missing from the search trace warns and never blocks
 
 The judge compares each cited web URL with the request's search trace by host and path and prints a warning for a miss; the report is published as returned. A blocking check was rejected: the trace records pages under tracking query strings that the model drops from its citations, and one such mismatch withheld a completed research response, the costliest request of a run, on every replay.
+
+## A judge citation names a registered source only up to the URL fragment
+
+The report turns a Markdown citation left by hosted search into a source ID when its URL equals a registered source URL once the fragment is dropped; any other cited page stays a plain link to itself. Matching by host and path, as the search-trace warning does, was rejected: registered sources use the query string as the page identity, and attributing a citation to the wrong source is worse than leaving it unattributed.
