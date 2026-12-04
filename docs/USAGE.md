@@ -594,3 +594,5 @@ Third-party libraries and downloaded models retain their respective licenses.
 Nemotron 3 weights use [OpenMDW-1.1](https://huggingface.co/nvidia/Nemotron-3-Diarization);
 the [NeMo-Speech.cpp runtime](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.3.0)
 includes Apache-2.0 code and bundled third-party notices retained during setup.
+The judge report embeds three [Tabler Icons](https://tabler.io/icons) under the
+[MIT License](../src/judge/sections/scores/icons/LICENSE).

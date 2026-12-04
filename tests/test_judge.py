@@ -240,6 +240,17 @@ class JudgeTests(unittest.TestCase):
         self.assertIn('<span class="triple">— / 2 / —</span>', html)
         self.assertEqual(html.count('class="corr"'), 1)
 
+    def test_each_scoreboard_axis_is_followed_by_its_own_embedded_icon(self):
+        judge = model.Judgment(report())
+        html = render.render(judge, render.section_data(judge))
+        board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
+        for axis, icon in zip(model.AXES, ("check", "speakerphone", "logic-and")):
+            # The icon is decorative and inline: the report stays one file that works offline.
+            self.assertRegex(board, rf'<b>{axis}</b><span class="axis-icon icon-{axis.lower()}" aria-hidden="true">'
+                                    rf'\s*<svg[^>]+icon-tabler-{icon}"')
+        self.assertEqual(html.count("<svg"), 3)
+        self.assertNotIn("<img", html)
+
     def test_invalid_links_transcript_and_scores_are_rejected(self):
         for collection, index, key, invalid in [("claims", 0, "quote", "invented"), ("claims", 0, "turn_id", "TURN2"),
                 ("claims", 0, "evidence_refs", ["SRC9"]), ("claims", 0, "position_ref", "POS1-VER2"),

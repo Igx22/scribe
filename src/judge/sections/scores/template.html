@@ -5,6 +5,8 @@
   {% macro score(value, axis) -%}
     {% if axis == "CORR" and value is not none %}<span class="corr">{{ value }}</span>{% else %}{{ value|grade }}{% endif %}
   {%- endmacro %}
+  {# Tabler Icons 3.55.0, outline set, unmodified; their MIT license is in icons/LICENSE. #}
+  {% set axis_icons = {"CORR": "check", "EVID": "speakerphone", "LOG": "logic-and"} %}
   <p>{% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}. {{ l.score_intro }} <b>CORR / EVID / LOG</b>. {{ l.dash }}</p>
   {% set columns = namespace(names=l.issues_cols|list) %}
   {% for p in board.speakers %}{% set columns.names = columns.names + [p.name ~ '\nCORR / EVID / LOG'] %}{% endfor %}
@@ -22,7 +24,7 @@
   {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + l.board_cols %}
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
     {% for row in board.axes %}<tr>
-      <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><br>{{ l.axes[row.axis] }}</td>
+      <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><span class="axis-icon icon-{{ row.axis|lower }}" aria-hidden="true">{% include "sections/scores/icons/" ~ axis_icons[row.axis] ~ ".svg" %}</span><br>{{ l.axes[row.axis] }}</td>
       {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ score(r.points, row.axis) }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
       <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
