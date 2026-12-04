@@ -1,4 +1,5 @@
 """The standalone judge contract, shared accounting and local publication."""
+import contextlib
 import copy
 from datetime import date
 from html.parser import HTMLParser
@@ -202,13 +203,34 @@ class JudgeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "HTTP"):
             model.Judgment(report(data))
 
-    def test_checked_external_source_requires_returned_search_evidence(self):
+    def test_web_source_is_matched_to_the_search_trace_by_host_and_path(self):
         data = example()
         data["sources"][0].update(kind="web", url="https://example.org/paper#p2")
         judge = model.Judgment(report(data))
-        with self.assertRaisesRegex(ValueError, "search trace"):
-            api.check_sources(judge, {"web_search_calls": 0, "web_urls": []})
-        api.check_sources(judge, {"web_search_calls": 1, "web_urls": ["https://example.org/paper?utm_source=test"]})
+
+        def untraced(*urls):
+            return [source["id"] for source in api.untraced_sources(judge, {"web_urls": list(urls)})]
+        self.assertEqual(untraced(), ["SRC4"])
+        self.assertEqual(untraced("https://example.org/other", "https://example.com/paper"), ["SRC4"])
+        # The trace often records a consulted page under a tracking query the model drops from its citation.
+        self.assertEqual(untraced("https://example.org/paper/?ref=newsletter"), [])
+
+    def test_untraced_web_source_warns_and_the_report_is_still_published(self):
+        data = example()
+        data["sources"][0].update(kind="web", url="https://example.org/paper")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path, dest = root / "talk.log.md", root / "case"
+            path.write_text(TRANSCRIPT)
+            args = cli.parser().parse_args(["research", "--log", str(path), "--cache", str(dest), "--language", "en"])
+            receipt = {"model": "test", "effort": "low", "web_search_calls": 1,
+                       "web_urls": ["https://example.org/other"], "usage": None}
+            console = io.StringIO()
+            with patch.object(api, "call_once", return_value=(data, receipt)), contextlib.redirect_stdout(console):
+                cli.execute(args)
+            self.assertRegex(console.getvalue(), r"WARNING: 1 web source\(s\) absent.*\n  SRC4 https://example\.org/paper\n")
+            self.assertEqual(json.loads((dest / "report.json").read_bytes())["analysis"]["sources"], data["sources"])
+            self.assertFalse((dest / ".response.json").exists())
 
     def test_stream_uses_only_final_json_and_preserves_hosted_search_receipt(self):
         data = example()

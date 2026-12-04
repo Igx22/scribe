@@ -6,7 +6,7 @@ import http.client
 import json
 import urllib.error
 import urllib.request
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import urlsplit
 
 import core
 import openai_api
@@ -167,13 +167,15 @@ def call_once(params, key):
         raise ValueError("The complete API response did not contain one JSON object.") from None
 
 
-def check_sources(judge, receipt):
-    def normalized(url):
+def untraced_sources(judge, receipt):
+    """Web sources whose host and path are absent from the request's search trace.
+
+    Advisory only: the trace records pages under tracking query strings that the model drops from its
+    citations, so a miss is reported and never withholds the report.
+    """
+    def page(url):
         parts = urlsplit(url)
-        query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not k.startswith("utm_")]
-        return (parts.hostname, parts.port, parts.path.rstrip("/"), tuple(sorted(query)))
-    consulted = {normalized(url) for url in receipt["web_urls"]}
-    for source in judge.data["sources"]:
-        if source["kind"] == "web":
-            model.require(receipt["web_search_calls"] and normalized(source["url"]) in consulted,
-                          f"{source['id']}: the web source is absent from this request's search trace.")
+        return parts.hostname, parts.path.rstrip("/")
+    consulted = {page(url) for url in receipt["web_urls"]}
+    return [source for source in judge.data["sources"]
+            if source["kind"] == "web" and page(source["url"]) not in consulted]

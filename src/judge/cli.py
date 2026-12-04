@@ -139,6 +139,15 @@ def report_usage(receipt):
           f"returned usage: {json.dumps(receipt['usage'])}")
 
 
+def report_untraced(sources):
+    """Name the citations the search trace does not confirm; the report is published either way."""
+    if sources:
+        print(f"WARNING: {len(sources)} web source(s) absent from this request's search trace, compared by host "
+              "and path. The report is published as returned:")
+        for source in sources:
+            print(f"  {source['id']} {source['url']}")
+
+
 def research(args, source):
     cache, algorithm = args.cache, current_algorithm()
     if args.html:
@@ -163,9 +172,9 @@ def research(args, source):
     run = {"mode": "research", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt}
     judge = model.Judgment(model.make_report(analysis, source, algorithm, when, [run]))
     model.require(judge.data["header"]["language"] == language, "Report language differs from the request.")
-    api.check_sources(judge, receipt)
     bundle.commit(judge, cache)
     report_usage(receipt)
+    report_untraced(api.untraced_sources(judge, receipt))
     return judge
 
 

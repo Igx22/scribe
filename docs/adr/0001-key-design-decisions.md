@@ -107,3 +107,7 @@ A standalone judgment snapshots the selected transcript, methodology and structu
 ## The debate judge is an opt-in stage with a separate report
 
 `--judge` runs the judge on the internal final transcript and publishes `NAME.judge.html` beside the summary, which links to it. A tab embedded in the summary was rejected: the judge's tables need a wider page, and an embedded copy would go stale after a revision. The judgment is the costliest request, so it never runs by default, its failure never cancels the log or summary, and a completed pair gains a judge report without being rewritten.
+
+## A judge citation missing from the search trace warns and never blocks
+
+The judge compares each cited web URL with the request's search trace by host and path and prints a warning for a miss; the report is published as returned. A blocking check was rejected: the trace records pages under tracking query strings that the model drops from its citations, and one such mismatch withheld a completed research response, the costliest request of a run, on every replay.
