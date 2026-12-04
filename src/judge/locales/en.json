@@ -64,7 +64,6 @@
   "axis": "Axis",
   "board_cols": [
     "Common issues",
-    "Weight and issue count",
     "Interpretation"
   ],
   "board_intro": "Each axis uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.",

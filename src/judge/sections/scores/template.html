@@ -20,9 +20,8 @@
     {% for row in board.axes %}<tr>
       <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><br>{{ l.axes[row.axis] }}</td>
       {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ r.points }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
-      <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) }}</td>
-      <td data-label="{{ l.board_cols[1] }}"><span class="num">{{ (row.weight ~ "/" ~ board.budget) if board.budget else "—" }}</span><br>{{ row.eligible|length }} {{ l.out_of }} {{ board.issues|length }}</td>
-      <td data-label="{{ l.board_cols[2] }}">{{ row.interpretation|rich }}</td>
+      <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
+      <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
     </tr>{% endfor %}
   {% endcall %}
   <p>{{ l.board_intro }}</p>

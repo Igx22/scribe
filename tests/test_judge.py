@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -178,6 +179,22 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(html.count('<div class="speaker">'), 2)
         self.assertIn("this speaker&#39;s position", html)
         self.assertNotIn('href="#None"', html)
+
+    def test_scoreboard_leaves_coverage_to_the_calculation_and_marks_an_empty_shared_set(self):
+        for language, coverage in (("en", "Coverage 1/1 issues, 2/2 weight units."),
+                                   ("ru", "Охват 1/1 вопросов, 2/2 единиц веса.")):
+            with self.subTest(language=language):
+                data = example()
+                data["header"]["language"] = language
+                judge = model.Judgment(report(data))
+                html = render.render(judge, render.section_data(judge))
+                board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
+                # The axis, one column per speaker, the shared issues and the interpretation.
+                self.assertEqual(board.count('<th scope="col">'), 5)
+                self.assertNotIn("2/2", board)
+                # Only LOG has no shared issue; the speakers' own dashes sit inside a span.
+                self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 1)
+                self.assertIn(coverage, html)
 
     def test_invalid_links_transcript_and_scores_are_rejected(self):
         for collection, index, key, invalid in [("claims", 0, "quote", "invented"), ("claims", 0, "turn_id", "TURN2"),
