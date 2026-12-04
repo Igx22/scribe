@@ -99,7 +99,7 @@ def publish_judgment(source, final, transcript, transcript_hash, cache, state, s
     core.processing_stage("debate judge", model=model, effort=effort)
     core.say(f"  Judging the debate with {model}:{effort}. Case: {case}")
     request = judge.cli.parser().parse_args(["research", "--log", log_name, "--cache", str(case), "--html", str(path),
-                                             "--model", f"{model}:{effort}"])
+                                             "--judge-model", f"{model}:{effort}"])
     try:
         judge.cli.execute(request, judge.model.snapshot(log_name, transcript))
     except (ValueError, KeyError) as exc:

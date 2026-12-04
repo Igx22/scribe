@@ -246,8 +246,8 @@ A CLI option overrides an environment variable, which overrides `.env`, which ov
 - A model is written as `MODEL[:EFFORT]`. Effort is `low`, `medium`, `high`, `xhigh` or `max`,
   if the model supports it. A bare model uses `medium`.
 - With `--summarize-model none`, Scribe still reconciles the transcript and skips the HTML report.
-- `SCRIBE_JUDGE_MODEL` also applies to `./judge.sh --model`. It only selects the model:
-  the judge runs when you pass `--judge`.
+- `./judge.sh` takes the same `--judge-model` and `SCRIBE_JUDGE_MODEL`. The variable only selects
+  the model: the judge runs when you pass `--judge`.
 
 Summaries follow the conversation's predominant language.
 See [configuration details](docs/USAGE.md#api-key-and-configuration) and

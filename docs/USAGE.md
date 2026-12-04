@@ -257,14 +257,30 @@ data/.cache/<source-sha256>/
   materialization.final-transcript.<stage-key>.json
   summary.combined.<stage-key>.json
   summary.header.<stage-key>.json
+  outputs/<output-id>/
+    state.json
+    previous-<time>.log.md
+    previous-<time>.summary.html
+    previous-<time>.judge.html
+  judge/<id>/
+    report.json
+    report.html
+    sections/*.json
+    revisions/NNNN-<digest>.json
+    .response.json
+    .judge.lock
 ```
 
 - Each file is one stage result. The `<stage-key>` identifies the settings and the inputs, so results for different settings coexist.
 - GPT-Transcribe chunks and reconciliation parts resume one by one, and a failure in a later stage keeps the earlier results.
 - `manifest.json` records which final transcript each output folder uses. A new folder gets the latest one. If the reference is missing, invalid or ambiguous, Scribe reports an error and does not guess.
 - Summary levels stay cached, so changing the tabs, their order or the HTML template makes no new model call.
+- `outputs/<output-id>/` belongs to one output folder. `state.json` records what the files there were made from: the settings, the transcript, the summary model and the judge case. The `previous-*` files are backups of a log, summary or judge report that a run replaced.
+- `judge/<id>/` is a debate judgment and appears only after a `--judge` run, one per transcript, judge model, effort and judging algorithm. It is an ordinary judge cache: the [standalone judge](#standalone-debate-judge) section describes its files and can revise or re-render it. `revisions/` appears after `./judge.sh revise`, and `.response.json` exists only while a response waits for publication.
 
 **Exported `.log.md` files are never pipeline inputs.** Editing, moving or deleting a log does not change the internal transcript, so a report can differ from a log you edited. `--summary-only` leaves an existing log alone, and a log alone is not enough for it. Ordinary processing does not overwrite outputs that you edited or that it does not recognize; `--force` backs up what it replaces. Symlink outputs are never replaced, even with `--force`.
+
+`meeting.judge.html` is an export too, rendered from its case. If you delete it, the next `--judge` run writes it again with no API request. Change the judgment in the case, not in the HTML: a later export of the same case replaces the file without a backup.
 
 **What each run recomputes.**
 
@@ -275,6 +291,7 @@ data/.cache/<source-sha256>/
 | `--summary-only --force` | All summary and header requests; the selected final transcript is kept |
 | `--force` | Recognition, reconciliation and summaries |
 | `--offline` | Local recognition only: no reconciliation and no HTML |
+| `--judge` | The judgment, unless its case already exists; `--force` does not repeat a saved judgment of an unchanged transcript |
 
 **Locks and damaged files.**
 
@@ -447,7 +464,7 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 | Variable | Supplies | Notes |
 | --- | --- | --- |
 | `SCRIBE_SUMMARIZE_MODEL` | `--summarize-model` | Leave it unset to get the built-in model of each stage. |
-| `SCRIBE_JUDGE_MODEL` | `--judge-model`, and `--model` of the [standalone debate judge](#standalone-debate-judge) | Selects the model only. The judge runs when `--judge` is given. |
+| `SCRIBE_JUDGE_MODEL` | `--judge-model` of `./scribe.sh` and of the [standalone debate judge](#standalone-debate-judge) | Selects the model only. The judge runs when `--judge` is given. |
 | `SCRIBE_REPORT_TABS` | `--report-tabs` | Levels separated by commas or spaces, for example `"1, 5, 10"`. A single value gives one Summary level beside Transcript. |
 
 - Invalid configured tabs are an error unless a valid CLI value overrides them.
@@ -522,22 +539,22 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 `--assessed-on YYYY-MM-DD` sets the research cutoff. The default is the local date of the first run.
 
-**Model.** Both online commands take `--model MODEL[:EFFORT]`, the form `./scribe.sh` uses for `--summarize-model`:
+**Model.** Both online commands take `--judge-model MODEL[:EFFORT]`, the same option as in `./scribe.sh`:
 
 ```bash
-./judge.sh research --log talk.log.md --cache data/judgments/talk --model gpt-6.2-astra:xhigh
-./judge.sh revise --cache data/judgments/talk --edit verdict.lead --instructions "Shorten." --model gpt-6.2-astra:low
+./judge.sh research --log talk.log.md --cache data/judgments/talk --judge-model gpt-6.2-astra:xhigh
+./judge.sh revise --cache data/judgments/talk --edit verdict.lead --instructions "Shorten." --judge-model gpt-6.2-astra:low
 ```
 
-- The default for both commands is `gpt-6.2-astra:xhigh`. The precedence is `--model`, `SCRIBE_JUDGE_MODEL` in the process environment, the same variable in `.env`, then the default. `none` is an error: the judge always needs a model.
-- For a cheaper editorial pass, give `revise` a lower effort, for example `--model gpt-6.2-astra:low`.
+- The default for both commands is `gpt-6.2-astra:xhigh`. The precedence is `--judge-model`, `SCRIBE_JUDGE_MODEL` in the process environment, the same variable in `.env`, then the default. `none` is an error: the judge always needs a model.
+- For a cheaper editorial pass, give `revise` a lower effort, for example `--judge-model gpt-6.2-astra:low`.
 - `--max-output-tokens` defaults to the model's output limit. If a limit truncates the response, the run fails before publication.
 
 **Repeating a command.**
 
 - Repeating `research` on its cache reuses the saved result, also after revisions: the revised judgment stays in place. Repeating the latest `revise` command reuses its result too.
 - The model and effort are part of each request. `research` with another selection on an existing cache stops and reports a different judgment; `revise` with another selection requests a new revision.
-- Cases researched with the earlier default effort `high` need `--model gpt-6.2-astra:high` to repeat. To reuse a revision made with the earlier default, pass `--model gpt-6.2-astra:low`.
+- Cases researched with the earlier default effort `high` need `--judge-model gpt-6.2-astra:high` to repeat. To reuse a revision made with the earlier default, pass `--judge-model gpt-6.2-astra:low`.
 - A different transcript or research request needs a new cache directory. `render` and `revise` work on any case.
 
 **Recovery.** If local validation or rendering fails after a complete API response, the judge keeps the response in `.response.json` inside the cache. Repeating the same command replays validation and rendering with no new request, and successful publication removes the file. While it exists, a different online command on that cache stops before calling the API. To request a fresh answer after an attribution or source error, delete `.response.json` and repeat the command, or use a new cache directory.

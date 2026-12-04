@@ -28,7 +28,7 @@ def parse_model_spec(value):
 
 
 def default_model_spec():
-    """The selection used without --model: SCRIBE_JUDGE_MODEL from the environment or .env, else the built-in."""
+    """The selection used without --judge-model: SCRIBE_JUDGE_MODEL from the environment or .env, else the built-in."""
     configured = os.getenv(MODEL_ENV)
     return configured if configured is not None else f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
 
@@ -50,7 +50,7 @@ def parser():
     revise_cmd.add_argument("--instructions", required=True)
     builtin = f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
     for command in (research_cmd, revise_cmd):
-        command.add_argument("--model", type=parse_model_spec, metavar="MODEL[:EFFORT]", default=default_model_spec(),
+        command.add_argument("--judge-model", type=parse_model_spec, metavar="MODEL[:EFFORT]", default=default_model_spec(),
                              help=f"Model and reasoning effort; a bare model uses {openai_api.BARE_MODEL_EFFORT}. "
                                   f"Overrides {MODEL_ENV} from the environment or .env. Built-in default: {builtin}.")
         command.add_argument("--max-output-tokens", type=int,
@@ -103,7 +103,7 @@ def current_algorithm():
 
 
 def request(args, algorithm, content):
-    engine, effort = args.model
+    engine, effort = args.judge_model
     limit = args.max_output_tokens if args.max_output_tokens is not None else openai_api.model_limits(engine)[1]
     model.require(limit > 0, "The output token limit must be positive.")
     params = api.payload(algorithm["text"], content, engine, effort, limit)

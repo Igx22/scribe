@@ -367,11 +367,11 @@ class JudgeTests(unittest.TestCase):
                 self.assertFalse((dest / "report.json").exists())
                 self.assertEqual(json.loads(checkpoint.read_bytes())["analysis"], example())
                 day.today.return_value = date(2026, 1, 30)
-                selected = args.model
-                args.model = (selected[0], "low")
+                selected = args.judge_model
+                args.judge_model = (selected[0], "low")
                 with self.assertRaisesRegex(ValueError, "different request"):
                     cli.execute(args)
-                args.model = selected
+                args.judge_model = selected
                 cli.execute(args)
                 post.assert_called_once()
             self.assertFalse(checkpoint.exists())
@@ -499,12 +499,12 @@ class JudgeTests(unittest.TestCase):
         research = ["research", "--log", "talk.log.md", "--cache", "case"]
         revise = ["revise", "--cache", "case", "--edit", "verdict", "--instructions", "shorten"]
         parse = cli.parser().parse_args
-        self.assertEqual(parse(research).model, ("gpt-6.2-astra", "xhigh"))
-        self.assertEqual(parse(revise).model, ("gpt-6.2-astra", "xhigh"))
-        self.assertEqual(parse(research + ["--model", " gpt-6.2-sol:max "]).model, ("gpt-6.2-sol", "max"))
-        self.assertEqual(parse(revise + ["--model", "gpt-6-luna"]).model, ("gpt-6-luna", "medium"))
-        for options in (["--model", "gpt-6.2-astra:invalid"], ["--model", ":xhigh"], ["--model", "none"],
-                        ["--model", "gpt-6.2-astra", "--effort", "high"]):
+        self.assertEqual(parse(research).judge_model, ("gpt-6.2-astra", "xhigh"))
+        self.assertEqual(parse(revise).judge_model, ("gpt-6.2-astra", "xhigh"))
+        self.assertEqual(parse(research + ["--judge-model", " gpt-6.2-sol:max "]).judge_model, ("gpt-6.2-sol", "max"))
+        self.assertEqual(parse(revise + ["--judge-model", "gpt-6-luna"]).judge_model, ("gpt-6-luna", "medium"))
+        for options in (["--judge-model", "gpt-6.2-astra:invalid"], ["--judge-model", ":xhigh"], ["--judge-model", "none"],
+                        ["--judge-model", "gpt-6.2-astra", "--effort", "high"]):
             for command in (research, revise):
                 with self.subTest(options=options, command=command[0]), self.assertRaises(SystemExit), \
                         patch.object(sys, "stderr", io.StringIO()) as errors:
@@ -514,11 +514,11 @@ class JudgeTests(unittest.TestCase):
         with patch.dict(os.environ, {cli.MODEL_ENV: "gpt-6-luna:high"}):
             configured = cli.parser().parse_args
             for command in (research, revise):
-                self.assertEqual(configured(command).model, ("gpt-6-luna", "high"))
-                self.assertEqual(configured(command + ["--model", "gpt-6.2-sol:low"]).model, ("gpt-6.2-sol", "low"))
+                self.assertEqual(configured(command).judge_model, ("gpt-6-luna", "high"))
+                self.assertEqual(configured(command + ["--judge-model", "gpt-6.2-sol:low"]).judge_model, ("gpt-6.2-sol", "low"))
         with patch.dict(os.environ, {cli.MODEL_ENV: "gpt-6-luna:invalid"}):
             broken = cli.parser().parse_args
-            self.assertEqual(broken(research + ["--model", "gpt-6.2-sol"]).model, ("gpt-6.2-sol", "medium"))
+            self.assertEqual(broken(research + ["--judge-model", "gpt-6.2-sol"]).judge_model, ("gpt-6.2-sol", "medium"))
             self.assertEqual(broken(["render", "--cache", "case"]).mode, "render")
             with self.assertRaises(SystemExit), patch.object(sys, "stderr", io.StringIO()) as errors:
                 broken(research)
@@ -545,7 +545,7 @@ class JudgeTests(unittest.TestCase):
 
             self.assertEqual(requested("file"), ("gpt-6-luna", "high"))
             self.assertEqual(requested("process", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}), ("gpt-6.2-sol", "low"))
-            self.assertEqual(requested("option", "--model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
+            self.assertEqual(requested("option", "--judge-model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
                              ("gpt-6.2-astra", "max"))
 
     def test_report_language_follows_the_transcript_unless_requested(self):
