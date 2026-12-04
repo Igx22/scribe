@@ -1,15 +1,32 @@
-.sources td:nth-child(2) {
-  width: 19%;
+/* Fixed layout: a long unbreakable token in one cell must not squeeze the other columns. */
+.sources {
+  table-layout: fixed;
 }
 
-.sources td:nth-child(4) {
-  width: 25%;
+.sources th:nth-child(1) {
+  width: 6%;
 }
 
-.sources td:last-child {
+.sources th:nth-child(2) {
+  width: 18%;
+}
+
+.sources th:nth-child(3) {
+  width: 14%;
+}
+
+.sources th:nth-child(4) {
+  width: 28%;
+}
+
+.sources th:nth-child(5) {
+  width: 12%;
+}
+
+.sources th:nth-child(6) {
   width: 22%;
 }
 
-.external {
+.sources td {
   overflow-wrap: anywhere;
 }
