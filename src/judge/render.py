@@ -1,7 +1,6 @@
 """Build section data and render the fixed report layout without network access."""
 from __future__ import annotations
 
-import base64
 from collections import defaultdict
 from datetime import date
 import json
@@ -176,10 +175,8 @@ def render(judge, sections):
     css = [model.ROOT / "base.css", *(model.ROOT / "sections" / s / "style.css" for s in SECTIONS),
            model.ROOT / "responsive.css"]
     styles = "\n".join(p.read_text(encoding="utf-8").strip() for p in css if p.is_file())
-    method_text = base64.b64encode(judge.method["text"].encode("utf-8")).decode("ascii")
     return env.get_template("report.html").render(s=sections, l=labels, axes=model.AXES, css=Markup(styles),
-                                                  format_version=FORMAT_VERSION, method_text=method_text,
-                                                  method_filename=judge.method["name"])
+                                                  format_version=FORMAT_VERSION)
 
 
 def marked_text(text, pattern, replacement):

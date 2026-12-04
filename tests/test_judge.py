@@ -121,6 +121,10 @@ class JudgeTests(unittest.TestCase):
                 self.assertIn('class="asr"', html)
                 self.assertIn('class="unheard"', html)
                 self.assertIn('id="POS1-VER1"', html)
+                # The footer names the method; its text stays in report.json and is not embedded.
+                self.assertIn("· AI Debate Judge 2.0 &nbsp;", html)
+                self.assertNotIn("download=", html)
+                self.assertNotIn("data:text/plain", html)
                 self.assertEqual([t["id"] for t in judge.cited_rows()], ["TURN1", "TURN2", "TURN3"])
 
     def test_excerpt_header_and_turn_numbering_in_both_languages(self):
@@ -606,8 +610,6 @@ class JudgeTests(unittest.TestCase):
                     original.update(algorithm=obsolete, research_method=historical)
                 cache = Path(tmp) / "case"
                 bundle.commit(model.Judgment(original), cache)
-                filename = "framework.md" if version == 1 else "algorithm.md"
-                self.assertIn(f'download="{filename}"', (cache / "report.html").read_text())
                 args = cli.parser().parse_args(["revise", "--cache", str(cache), "--edit", "verdict.lead",
                                                 "--instructions", "shorten"])
                 receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
@@ -625,7 +627,6 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(revised.method, algorithm)
                 self.assertEqual(revised.research_method, historical)
                 self.assertEqual(revised.report["runs"][-1]["algorithm_sha256"], algorithm["sha256"])
-                self.assertIn('download="algorithm.md"', (cache / "report.html").read_text())
                 kept, = (cache / "revisions").iterdir()
                 self.assertEqual(json.loads(kept.read_bytes()), original)
 

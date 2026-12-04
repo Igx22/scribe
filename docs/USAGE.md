@@ -556,7 +556,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 - `report.json` is the editable master: the analysis, the transcript, the algorithm, their SHA-256 digests, the assessment date and the run history with API receipts. To make a manual correction survive renders, edit this file.
 - The twelve `sections/*.json` files are views derived from the master.
-- The HTML includes the cited turns, clickable record IDs, the methodology and all the styles it needs to open locally.
+- The HTML includes the cited turns, clickable record IDs and all the styles it needs to open locally. It names the methodology version; the methodology text stays in `report.json`.
 - `.judge.lock` serializes commands that use the same cache.
 - The report shell, labels, section templates and styles live under [src/judge](../src/judge).
 - Keep the cache private, like the original transcript.

@@ -76,7 +76,7 @@ endlegend
 
 The model's answer becomes the `analysis` field inside `report.json`. Python adds the transcript, methodology, dates and run history around it. A section file is a view prepared for a particular part of the page. For example, an issue card needs a speaker's position, its arguments, the claims in each argument and the speaker's scores. Python joins those records by ID for `questions.json`. It uses the same scores and the issue weights to calculate `scores.json`.
 
-The renderer uses those views in memory to write both the twelve small JSON files and the HTML. It looks up turn anchors and the downloadable methodology in the validated case. Only `report.json` is needed to regenerate the outputs with the installed renderer. Durable content edits belong in that master or in a new revision. The next render overwrites edits made directly to a generated section or the case HTML.
+The renderer uses those views in memory to write both the twelve small JSON files and the HTML. It looks up turn anchors and the methodology version in the validated case. Only `report.json` is needed to regenerate the outputs with the installed renderer. Durable content edits belong in that master or in a new revision. The next render overwrites edits made directly to a generated section or the case HTML.
 
 ## User Stories
 
@@ -240,7 +240,7 @@ A revision replaces `report.json` in the cache. The master it replaced is first 
 
 ### Report sections in reading order
 
-The approved local report `judge-report1-good2.html` supplied the visual reference. There are twelve section views and seven main navigation targets. The shell places the heading and footer around those targets. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles, the link-handling script and the downloadable method.
+The approved local report `judge-report1-good2.html` supplied the visual reference. There are twelve section views and seven main navigation targets. The shell places the heading and footer around those targets. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles and the link-handling script.
 
 | View | Data and fixed contents |
 | --- | --- |
@@ -255,7 +255,7 @@ The approved local report `judge-report1-good2.html` supplied the visual referen
 | `transcript` | Only the cited turns, in source order within ten-minute groups, with a separate group for unresolved time. Following a turn link opens its enclosing disclosure. The original speaker and uncertainty markers are visible. |
 | `limits` | Coverage, gaps, ambiguities and open questions that affect interpretation. |
 | `resolution` | Selected central issues paired with their recorded `would_resolve` tests. |
-| `footer` | Download of the saved methodology and a link back to the score tables. |
+| `footer` | Name and version of the methodology and a link back to the score tables. |
 
 Every issue card follows the same sequence by design.
 
