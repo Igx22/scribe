@@ -48,9 +48,9 @@ group#DBEAFE #EFF6FF Windows additions
   log -> launcher : Run as a child,\nstdout and stderr through pipes
   launcher -> launcher : Check the platform\nand the environment stamp
   alt Environment missing or stale
-    alt --offline
+    alt Offline run
       launcher --> user : Error: run --setup online first
-    else online
+    else Online run
       launcher -> pip : Create the environment,\ninstall the pinned wheels
       pip --> launcher : Installed
       launcher -> launcher : Prepare FFmpeg, write the stamp
