@@ -272,6 +272,32 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 2)
                 self.assertIn(coverage, html)
 
+    def test_scores_section_puts_the_totals_first_under_plain_names(self):
+        names = {"en": ("Scores", "Total points", "Criterion", "Issues counted", "Grades by issue",
+                        r"\bax[ie]s\b"),
+                 "ru": ("Баллы", "Итоговые баллы", "Критерий", "Учтённые вопросы", "Оценки по вопросам",
+                        r"(?<![а-яё])ос(ь|и|ей|ям|ях)(?![а-яё])")}
+        for language, (title, totals, criterion, counted, grades, axis_word) in names.items():
+            with self.subTest(language=language):
+                data = example()
+                data["header"]["language"] = language
+                judge = model.Judgment(report(data))
+                html = render.render(judge, render.section_data(judge))
+                section = html.split('<section id="scores">')[1].split("</section>")[0]
+                explanation = json.loads((model.ROOT / "locales" / f"{language}.json").read_text(
+                    encoding="utf-8"))["board_intro"]
+                self.assertIn(f"<h2>{title}</h2>", section)
+                # The totals and the paragraph that explains them come before the grades they are built from.
+                order = [section.index(mark) for mark in ('<table class="scoreboard">', f"<p>{explanation}</p>",
+                                                          '<table class="issue-index">')]
+                self.assertEqual(order, sorted(order))
+                for caption in (totals, grades):
+                    self.assertIn(f"<caption>{caption}</caption>", section)
+                for header in (criterion, counted):
+                    self.assertIn(f'<th scope="col">{header}</th>', section)
+                # The section's own texts speak of criteria; the code keeps the word axis.
+                self.assertNotRegex(re.sub(r"<[^>]+>", " ", section), re.compile(axis_word, re.I))
+
     def test_both_score_tables_show_corr_plain_and_evid_and_log_smaller_after_their_icons(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))

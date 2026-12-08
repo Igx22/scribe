@@ -97,6 +97,11 @@ _Avoid_: topic, question (as names for the record)
 **Position** (`POS1`) is one speaker's answer on one issue: an assertion, a denial or an alternative.
 The three grades, for correctness, evidence and logic, are given to a position.
 
+**Criterion** (`CORR`, `EVID`, `LOG`) is one of the three measures a position is graded on:
+correctness, evidence and logic. Each criterion has its own weighted total, and the three are never
+averaged. The method documents call a criterion an axis.
+_Avoid_: axis in report texts
+
 **Argument** (`ARG1`) is a reason a speaker gives for a position. It is a container: taken apart, it
 yields the claims it relies on.
 

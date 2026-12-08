@@ -8,6 +8,21 @@
     <span class="axis-icon icon-{{ axis|lower }}" {% if labeled %}role="img" aria-label="{{ axis }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[axis] ~ ".svg" %}</span>
   {%- endmacro %}
   <p>{% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}. {{ l.score_intro }} {% for axis in axes if axis != "CORR" %}<b>{{ axis }}</b>{{ icon(axis) }}{% if not loop.last %} · {% endif %}{% endfor %}. {{ l.dash }}</p>
+  {# The totals come first with the paragraph that explains them; the grades they are built from follow. #}
+  {# The maximum is the same for every speaker, so it has one plain column instead of repeating after each score. #}
+  {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + [l.board_cols[0], l.maximum, l.board_cols[1]] %}
+  {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
+    {% for row in board.axes %}<tr>
+      <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b>{{ icon(row.axis) }}<br>{{ l.axes[row.axis] }}</td>
+      {# The same reading as the raw scores: CORR plain and full size, EVID and LOG smaller after their icons. #}
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="grade-line{% if row.axis != 'CORR' %} minor{% endif %}">{% if row.axis != "CORR" %}{{ icon(row.axis, true) }}{% endif %}<span class="num">{% if row.maximum %}{{ r.points|grade }}{% else %}—{% endif %}</span></span></td>{% endfor %}
+      <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
+      <td data-label="{{ l.maximum }}">{{ row.maximum or "—" }}</td>
+      <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
+    </tr>{% endfor %}
+  {% endcall %}
+  <p>{{ l.board_intro }}</p>
+
   {% set columns = namespace(names=l.issues_cols|list) %}
   {% for p in board.speakers %}{% set columns.names = columns.names + [p.name] %}{% endfor %}
   {% set headers = columns.names %}
@@ -23,20 +38,6 @@
       {% for grades in row.grades %}<td data-label="{{ headers[loop.index0 + 4] }}">{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}</td>{% endfor %}
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
-
-  {# The maximum is the same for every speaker, so it has one plain column instead of repeating after each score. #}
-  {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + [l.board_cols[0], l.maximum, l.board_cols[1]] %}
-  {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
-    {% for row in board.axes %}<tr>
-      <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b>{{ icon(row.axis) }}<br>{{ l.axes[row.axis] }}</td>
-      {# The same reading as the raw scores: CORR plain and full size, EVID and LOG smaller after their icons. #}
-      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="grade-line{% if row.axis != 'CORR' %} minor{% endif %}">{% if row.axis != "CORR" %}{{ icon(row.axis, true) }}{% endif %}<span class="num">{% if row.maximum %}{{ r.points|grade }}{% else %}—{% endif %}</span></span></td>{% endfor %}
-      <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
-      <td data-label="{{ l.maximum }}">{{ row.maximum or "—" }}</td>
-      <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
-    </tr>{% endfor %}
-  {% endcall %}
-  <p>{{ l.board_intro }}</p>
   <details class="details"><summary>{{ l.formula }}</summary>
     {% for row in board.axes %}
       <h5>{{ row.axis }} · {{ l.axes[row.axis] }}</h5>
