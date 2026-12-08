@@ -20,8 +20,9 @@ import core
 
 try:
     from judge import api, bundle, cli, model, render
+    import markupsafe  # Installed with jinja2; escapes text the way the report does.
 except ModuleNotFoundError as exc:
-    if exc.name not in {"jinja2", "jsonschema"}:
+    if exc.name not in {"jinja2", "jsonschema", "markupsafe"}:
         raise
     raise unittest.SkipTest("Install src/judge/requirements.txt for the standalone judge suite.") from None
 
@@ -284,11 +285,13 @@ class JudgeTests(unittest.TestCase):
                 judge = model.Judgment(report(data))
                 html = render.render(judge, render.section_data(judge))
                 section = html.split('<section id="scores">')[1].split("</section>")[0]
-                explanation = json.loads((model.ROOT / "locales" / f"{language}.json").read_text(
-                    encoding="utf-8"))["board_intro"]
+                texts = json.loads((model.ROOT / "locales" / f"{language}.json").read_text(encoding="utf-8"))
                 self.assertIn(f"<h2>{title}</h2>", section)
-                # The totals and the paragraph that explains them come before the grades they are built from.
-                order = [section.index(mark) for mark in ('<table class="scoreboard">', f"<p>{explanation}</p>",
+                # The totals open the section; the note on reading the cells and the paragraph on counting the
+                # totals follow them, before the grades the totals are built from.
+                order = [section.index(mark) for mark in ('<table class="scoreboard">',
+                                                          str(markupsafe.escape(texts["score_intro"])),
+                                                          f"<p>{texts['board_intro']}</p>",
                                                           '<table class="issue-index">')]
                 self.assertEqual(order, sorted(order))
                 for caption in (totals, grades):
@@ -359,13 +362,21 @@ class JudgeTests(unittest.TestCase):
             # The icon is decorative and inline: the report stays one file that works offline.
             self.assertRegex(board, rf'<b>{axis}</b><span class="axis-icon icon-{axis.lower()}" aria-hidden="true">'
                                     rf'\s*<svg[^>]+icon-tabler-{icon}"')
-        # The intro names EVID and LOG beside their icons; every other icon heads one smaller line of raw scores.
-        intro = html.split('<section id="scores">')[1].split("</p>")[0]
-        self.assertEqual(intro.count("<svg"), 2)
-        self.assertNotIn("icon-corr", intro)
-        # Every smaller line, in either table, starts with its own icon.
-        self.assertEqual(html.count("<svg"), 3 + 2 + html.count('class="grade-line minor"'))
+        # The paragraphs carry no icons; every other icon heads one smaller line, in either table.
+        self.assertEqual(html.count("<svg"), 3 + html.count('class="grade-line minor"'))
         self.assertNotIn("<img", html)
+
+    def test_every_speaker_link_has_its_target_in_the_participants_line(self):
+        judge = model.Judgment(report())
+        html = render.render(judge, render.section_data(judge))
+        section = html.split('<section id="scores">')[1].split("</section>")[0]
+        speakers = render.scoreboard(judge)["speakers"]
+        # The participants line holds the only SPK anchors; links from the issue analysis land there.
+        self.assertTrue(re.search(r'href="#SPK\d+"', html))
+        for target in set(re.findall(r'href="#(SPK\d+)"', html)):
+            self.assertEqual(html.count(f'id="{target}"'), 1)
+            self.assertIn(f'id="{target}"', section)
+        self.assertEqual(len(re.findall(r'id="SPK\d+"', section)), len(speakers))
 
     def test_invalid_links_transcript_and_scores_are_rejected(self):
         for collection, index, key, invalid in [("claims", 0, "quote", "invented"), ("claims", 0, "turn_id", "TURN2"),

@@ -7,8 +7,8 @@
     {% set files = {"CORR": "check", "EVID": "speakerphone", "LOG": "logic-and"} -%}
     <span class="axis-icon icon-{{ axis|lower }}" {% if labeled %}role="img" aria-label="{{ axis }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[axis] ~ ".svg" %}</span>
   {%- endmacro %}
-  <p>{% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}. {{ l.score_intro }} {% for axis in axes if axis != "CORR" %}<b>{{ axis }}</b>{{ icon(axis) }}{% if not loop.last %} · {% endif %}{% endfor %}. {{ l.dash }}</p>
-  {# The totals come first with the paragraph that explains them; the grades they are built from follow. #}
+  {# The totals open the section. Below them come the paragraph on reading the cells and the one on how the
+     totals are counted; the grades they are built from follow. #}
   {# The maximum is the same for every speaker, so it has one plain column instead of repeating after each score. #}
   {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + [l.board_cols[0], l.maximum, l.board_cols[1]] %}
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
@@ -21,6 +21,9 @@
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
     </tr>{% endfor %}
   {% endcall %}
+  {# The only targets of the report's SPK links: keep this line wherever the paragraphs move. #}
+  <p>{{ l.participants }}: {% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}.</p>
+  <p>{{ l.score_intro }} {{ l.dash }}</p>
   <p>{{ l.board_intro }}</p>
 
   {% set columns = namespace(names=l.issues_cols|list) %}

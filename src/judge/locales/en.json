@@ -51,8 +51,9 @@
   "verdict": "Verdict",
   "score_link": "Score tables",
   "scores": "Scores",
-  "score_intro": "Each issue has one weight. Raw scores range from 0 to 4; each participant's cell lists them one per line: CORR on top, then, in smaller type, the criteria marked by their icons:",
-  "dash": "A dash marks an unavailable score.",
+  "participants": "Participants",
+  "score_intro": "On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades.",
+  "dash": "A dash means no grade can be given.",
   "issues_caption": "Grades by issue",
   "issues_cols": [
     "Issue",
