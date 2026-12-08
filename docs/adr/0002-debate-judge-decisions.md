@@ -21,6 +21,10 @@ A standalone judgment snapshots the selected transcript, methodology and structu
 
 An issue groups the statements around one question as the participants actually argued it, even when the question is loosely bounded and no single test would settle it. Requiring every issue to name the exact point of difference and a criterion of success was rejected: real conversations rarely supply one, and cutting finer turns a two-hour recording into dozens or hundreds of issues with too few turns each to judge. The cost is accepted: positions on a broad issue are often each partly right, and this rule has no live rubric case.
 
+### An objection to the other speaker's support is not a position
+
+A participant who only objects to the support for a claim receives no grades on that issue: the objection is assessed on the argument it attacks, the issue's question stays on the thesis, and a denial remains a position graded at the scope of the thesis it denies. Before this rule the judge gave an objection full grades and a committed denial on the same kind of ground low ones, so the less a participant claimed the more he scored. Grading the objector on logic alone and showing his grades outside the totals were rejected: the first still lets a wrong answer be followed by a perfect logic total, and the second needs a new report field. The cost is accepted: a claim met only by an objection leaves the pairwise totals.
+
 ### Thesis clarity is a written note, not a grade
 
 Beside each position the judge describes in words what the participant made clear about the thesis and what stays open. A numerical clarity axis was considered and rejected: a number says a thesis is unclear without saying what is unclear, and it would be tempting to add it to totals that are about correctness and support. CORR, EVID and LOG stay the only numerical axes.

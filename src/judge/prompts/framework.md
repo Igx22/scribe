@@ -1,7 +1,7 @@
 # AI Debate Judge: Framework
 
-**Version:** 2.1\
-**Date:** 2026-12-05\
+**Version:** 2.2\
+**Date:** 2026-12-08\
 **Status:** Research and design specification; the scoring rubric has not been empirically validated.
 
 ## 1. Purpose and document set
@@ -17,7 +17,8 @@ These documents describe the framework, its application and its history.
 | [framework.md](framework.md) | Explains the conceptual model, research foundations, scoring rules, and design tradeoffs. |
 | [algorithm.md](algorithm.md) | Provides the current operational prompt, step-by-step workflow, scoring procedure, and required JSON response format. |
 | [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) | Holds short disputes with known answers and checks the grades the judge gives them. |
-| [algorithm-original.md](algorithm-original.md) | Preserves the earlier prompt that asked the model to generate an HTML report directly. |
+| [algorithm-deprecated.md](algorithm-deprecated.md) | Preserves the earlier prompt that asked the model to generate an HTML report directly. |
+| [research-objections.md](research-objections.md) | Research note behind the rules on objections and denials: what the earlier method did, what debate and argumentation frameworks say, and the rules that were considered. |
 
 Audio or video capture, MKV conversion, speech recognition, and speaker diarization are outside this framework. However, the judge must account for visible uncertainty in the supplied transcript. A suspected transcription error must not silently become a participant's factual mistake.
 
@@ -54,6 +55,10 @@ The design combines several existing ideas. The operational rules and numerical 
 | **VeriScore** [REF9] | Preserve context during claim extraction and distinguish verifiable claims from other content. | Its evaluation of generated text is not a debate-winning metric. |
 | Evidence dependencies and Bayesian networks [REF10] | Track relationships between evidence items and hypotheses. | This framework does not invent priors or likelihood ratios to generate numerical probabilities of being right. |
 | LLM judging and citation studies [REF11–REF13] | Audit sensitivity to presentation and verify that citations support their associated statements. | Findings from particular models and tasks do not establish a fixed error rate for every current model. |
+| Pragma-dialectics [REF14] | Separate a party who only doubts a standpoint from one who takes the opposite standpoint; only the second carries a burden of proof. | A theory of reasonable discussion, not a scoring method. |
+| Pollock's defeaters [REF15] | An undercutting objection removes the support for a conclusion without giving a reason for the opposite conclusion. | An account of single inferences, not of whole conversations. |
+| Graham, **How to Disagree** [REF16] | A refutation counts by whether it reaches the central point. | An essay, not an empirical result. |
+| WUDC judging manual [REF17] | A response weakens an argument by degree; ask whether it met the stronger or the weaker parts of the other case. | It ranks teams by persuasiveness in a competitive format, not by correctness. |
 
 ### Accurate reconstruction and strongest-case research
 
@@ -81,9 +86,13 @@ These questions are related, but evidence answering one does not automatically a
 
 An issue should record the object being discussed, the relevant period, conditions and comparison baseline. It need not have a sharp criterion of success: conversations rarely supply one, and an issue stays as broad as the participants argued it. If those are unclear, the uncertainty must remain visible rather than being filled in to make one participant easier to refute.
 
+The question of an issue is about the subject matter, and it stays at the level of the thesis a participant argues for. It is not rephrased as whether somebody's example or reasons establish the answer, and it does not move to a premise or an example because the other participant attacked there. An attacked premise is a subquestion inside the issue. Without this rule the grade for the same words depends on which part the other participant chose to attack: a true thesis argued from a false premise is graded as correct when the thesis is denied, and as wrong when the premise is refuted and becomes the question.
+
 ### Positions need not be logical opposites
 
 “X is established” and “the argument presented does not establish X” are not the same pair as “X is true” and “X is false.” A request for evidence is not an assertion of the opposite conclusion.
+
+A position is an answer to the issue's question: an assertion, a denial or an alternative. An objection to the support for X is not a position on X, because it can be right whether X is true or false. The test is compatibility. A statement that can be true together with the other participant's answer is not an opposing answer; a statement that cannot is a denial, however it is phrased.
 
 Participants can also agree about the direction of an effect while disagreeing about its size, certainty, cause, or practical importance. The issue map must preserve those distinctions.
 
@@ -150,7 +159,7 @@ Retain a short original quotation or precise transcript anchor for every substan
 - The difference between a claim, question, hypothetical, joke, and quotation of someone else's view.
 - Whether a statement is asserted, tentatively suggested, rejected, corrected, or explicitly adopted.
 
-Do not turn “could happen” into “will happen,” or “the supplied evidence is insufficient” into “no evidence exists anywhere.”
+Do not turn “could happen” into “will happen,” or “the supplied evidence is insufficient” into “no evidence exists anywhere.” A position statement keeps the strongest wording the participant insisted on: “never” does not become “may” because the weaker claim would be defensible.
 
 An implicit premise may be reconstructed if needed to understand an argument. Mark it as inferred. If multiple plausible readings lead to materially different scores, retain those readings, explain the dependency, and avoid a confident penalty based solely on the least favorable interpretation.
 
@@ -238,6 +247,8 @@ For an atomic binary claim, the normal outcomes are 0, 4, or null. Scores 1–3 
 
 EVID is not a citation-formatting score. A correctly stated measurement without a formal URL can count once assessed. A true but irrelevant fact does not support the position. A proof or counterexample can be strong evidence without an empirical study.
 
+Grounds are graded by how far they carry the participant's answer to the issue's question, by the same standard in both directions. One case against a broad claim, or the refutation of one of several supports, carries a denial as short a way as one favorable case carries the claim.
+
 For a clear bare substantive assertion with no grounds, EVID is 0: the record establishes that no support was supplied. If the record is incomplete and it is unknown whether grounds were supplied, use null instead.
 
 ### LOG — Logic
@@ -252,6 +263,8 @@ For a clear bare substantive assertion with no grounds, EVID is 0: the record es
 | **null** | There is insufficient reasoning material to assess, or the axis is inapplicable. |
 
 A short sufficient argument can earn 4. Length is not a requirement. A bare assertion usually has LOG = null, not 0. Inductive and probabilistic arguments must be assessed by the strength they reasonably support, not rejected merely because they are not deductive proofs.
+
+LOG grades the route from a participant's own grounds to that participant's own answer. A successful objection lowers the LOG of the participant whose inference it defeats and is not counted in the objector's LOG; otherwise a participant could turn an objection into a logic grade by adding a bare denial to it.
 
 Assess deductive validity conditional on the stated premises. A false premise affects factual correctness and evidential support; it does not by itself lower LOG. This distinction does not excuse an unsupported causal, statistical, or probabilistic transition.
 
@@ -311,9 +324,11 @@ An unresolved central issue blocks a global correctness winner. Scores on periph
 
 ## 12. Objections, corrections, and position changes
 
-A substantive objection can be successful even when its author has no complete alternative theory. The exact target matters. Demonstrating that an argument does not establish X can earn credit for that limited conclusion; it does not establish not-X.
+A substantive objection can be successful even when its author has no complete alternative theory. The exact target matters, and so does the reach: the judge says what is left of the attacked position if the objection is entirely right. That can be nothing, a narrower claim, the same claim with one support fewer, or the claim untouched. Demonstrating that an argument does not establish X does not establish not-X.
 
-A bare request such as “prove it” has no correctness score by itself. A documented inference gap, contradiction, or valid counterexample is a substantive contribution and should be assessed as such.
+An objection is assessed on the argument it attacks. When it succeeds, it lowers that argument's EVID or LOG. It earns its author no grades on the issue, because a participant who only objects has not answered the issue's question; the same holds for a bare request such as “prove it”. A participant who denies the thesis does have a position. The denial is stated at the scope of the thesis it denies, the narrow case offered for it is its ground, and that ground is graded by how far it carries the denial.
+
+The rule answers an inversion that the earlier method produced. A participant who only said that one example does not show a claim received full grades, because the judge rewrote the issue's question into whether the example establishes the claim. A participant who committed to a denial on the same kind of ground received low ones. The less a participant claimed, the more he scored, and a wrong answer on one issue could be followed by a perfect logic total earned from objections alone. The cost of the rule is accepted: a claim that is met only by an objection leaves the pairwise totals, and a correct objection shows on the scoreboard only as the other participant's lower grade. The [research note on objections](research-objections.md) holds the observations and the sources.
 
 Maintain a timeline of position versions. The main scorecard uses the final position explicitly adopted by the participant. Earlier versions remain visible, with diagnostic assessments where possible; they are not double-counted in totals. Silence, interruption, topic change, or absence of further objections is not a concession.
 
@@ -349,6 +364,8 @@ The judge must also verify citation relevance [REF13]. An impressive source list
 
 The rubric cases in [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) are short disputes with known answers that are run against the live judge; the exact accounting of totals is covered by the unit tests. Renaming participants or repeating an existing argument should not alter the substantive verdict. Changing a quantifier may legitimately change it. Rechecking with the same model is a diagnostic exercise, not independent expert confirmation.
 
+Two rules have no rubric case: keeping a participant's strongest wording (section 7), and stating what an objection leaves of the attacked position (section 12). The softening they answer was seen in one long judgment and did not reproduce in short disputes.
+
 This document specifies intended behavior. A passing rubric case shows that the judge handled one short, clean example of a situation; it does not show that the numerical rubric is calibrated against expert adjudication or that a long conversation will be judged the same way. Future evaluation should examine extraction errors, evidence accuracy, argument assessment, scoring consistency, and robustness separately.
 
 ## 15. Source register
@@ -368,3 +385,7 @@ The REF identifiers below belong to the framework bibliography. SRC identifiers 
 - **REF11 — Lianmin Zheng et al., Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (NeurIPS 2023).** [Paper page](https://papers.nips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html). Capabilities and biases of model judges in the studied evaluation settings.
 - **REF12 — Can You Trick the Grader? Adversarial Persuasion of LLM Judges (EMNLP Findings 2025).** [Paper](https://aclanthology.org/2025.findings-emnlp.790/). Persuasive framing and evaluation of mathematical solutions.
 - **REF13 — Nelson Liu, Tianyi Zhang, and Percy Liang, Evaluating Verifiability in Generative Search Engines (EMNLP Findings 2023).** [Paper](https://aclanthology.org/2023.findings-emnlp.467/). Citation completeness and whether cited sources support their associated statements.
+- **REF14 — Frans H. van Eemeren, Bart Garssen, and Bert Meuffels, “I Don't Have Anything to Prove Here”: The (Un)Reasonableness of Evading the Burden of Proof (ISSA Proceedings 2002).** [Paper](https://rozenbergquarterly.com/issa-proceedings-2002-i-dont-have-anything-to-prove-here-the-unreasonableness-of-evading-the-burden-of-proof/). Doubt versus the opposite standpoint, and who carries a burden of proof.
+- **REF15 — Stanford Encyclopedia of Philosophy, Defeasible Reasoning.** [Entry](https://plato.stanford.edu/entries/reasoning-defeasible/). Pollock's rebutting and undercutting defeaters.
+- **REF16 — Paul Graham, How to Disagree (2008).** [Essay](https://paulgraham.com/disagree.html). Refuting a passage versus refuting the central point.
+- **REF17 — World Universities Debating Championships, Debating and Judging Manual (revised November 2024).** [Manual](https://debate.ethz.ch/wp-content/uploads/2024/11/WUDC-Debating-Judging-Manual-Revised-November-2024-.pdf). Sections 2.5 and 2.6: weighing a response by what it reaches, and the burden of the side that opposes.

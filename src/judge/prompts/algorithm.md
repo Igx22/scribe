@@ -1,7 +1,7 @@
 # AI Debate Judge — Operational Prompt
 
-**Version:** 2.1  
-**Date:** 2026-12-05  
+**Version:** 2.2  
+**Date:** 2026-12-08  
 **Purpose:** Assess a recorded discussion from its transcript, identify who is correct about each substantive issue, and explain separate scores for correctness, the evidence actually presented, and reasoning.
 
 ## How to use this prompt
@@ -43,6 +43,7 @@ Maintain these distinctions throughout the run:
 9. **Source count versus evidential independence:** Repetition and multiple reports of one observation do not create independent support.
 10. **Score versus confidence:** A score describes assessed quality. Confidence describes how securely that assessment is supported.
 11. **Observation versus explanation:** Rejecting a proposed cause or mechanism does not establish that the reported observation never occurred. Evaluate the observation, causal attribution, and mechanism separately when they are distinct claims.
+12. **Objection versus answer:** An objection to the support for X can be right whether X is true or false. It is not an answer to the question of X and not a reason to believe not-X.
 
 ---
 
@@ -83,6 +84,8 @@ Group opposed or apparently opposed positions into a shared question. An issue i
 
 For example, replace the broad label “automation” with a question such as: “Did the reported deployment cause the observed reduction in processing time under the conditions being discussed?”
 
+State the question about the subject matter, at the level of the thesis a speaker argues for. Do not extend it to whether somebody's example or reasons establish the answer. Do not move it to a premise or an example because the other speaker attacked there: an attacked premise is a diagnostic subquestion of the issue, and the thesis is still what is graded.
+
 For each issue record:
 
 | Field | Required content |
@@ -91,7 +94,7 @@ For each issue record:
 | Neutral question | Record the full question in the report language as the issue title. Wherever the report names this issue, copy this title verbatim, including punctuation. |
 | Scope | Relevant definitions, conditions, dates, population, and comparator |
 | Type | Empirical, mathematical/logical, causal, predictive, definitional, normative, or mixed |
-| Speaker positions | Each substantive answer, or “no substantive position” |
+| Speaker positions | Each substantive answer to the question: an assertion, a denial or an alternative. Otherwise “no substantive position” |
 | Disagreement | Exactly which answers conflict, if any |
 | Weight | 1, 2, or 3, with a short reason |
 | Parent | Parent issue ID if this is a diagnostic subissue |
@@ -121,9 +124,13 @@ If verification reveals that a factual premise of the original issue framing was
 
 Check whether the speakers are talking about different dates, definitions, populations, thresholds, or objectives. If their actual propositions are compatible, report that clearly. Do not force a binary contest between compatible positions.
 
+A statement that can be true together with the other speaker's answer is not an opposing answer. An objection to the support for X is compatible with X: record it as an objection, not as a position on X. A statement that cannot be true together with the other speaker's answer is a denial, even when it is phrased as an objection.
+
 ### Stage 3 — Reconstruct position versions and arguments
 
 Create a short, faithful position statement for each speaker on each issue. Attach the quotation or turn reference that supports this reconstruction.
+
+State a denial at the scope of the thesis it denies; the narrow case offered for it is its ground. Keep the strongest wording the speaker insisted on: do not turn “never” or “nobody” into “can” or “may” because the weaker claim would be defensible.
 
 Describe in plain language what the speaker made clear about the thesis. If a term, scope, comparison, or condition admits materially different readings, name them and explain how the choice affects the question being judged. Give the speaker credit for clarifications they actually made. Attribute gaps caused by missing or uncertain speech to the transcript. When the speaker only asks a question, describe what the question leaves open. Clarity is a qualitative observation with no grade, weight, or contribution to totals. CORR, EVID and LOG are the only numerical axes.
 
@@ -156,6 +163,8 @@ Identify whether an objection attacks:
 - the scope or certainty of the conclusion;
 - the conclusion directly;
 - or the relevance of the argument to the issue.
+
+For each objection say what is left of the attacked position if the objection is entirely right: nothing, a narrower claim, the same claim with one support fewer, or the claim untouched. An objection is assessed on the argument it attacks.
 
 Distinguish **linked grounds**, which must work together, from **independent lines of support**. A false indispensable premise can break a linked argument. The failure of one independent argument need not defeat another independent argument for the same conclusion.
 
@@ -288,6 +297,8 @@ State that limitation prominently. Verify what can be established from supplied 
 
 Give each eligible speaker-position on each scored issue three values, each an integer from 0 to 4 or `null`. Render `null` as **—**, with a reason. Do not convert missing, unknown, or inapplicable into zero.
 
+A position is eligible when it answers the issue's question: an assertion, a denial or an alternative. A speaker who only asked, or only objected to the other speaker's support, gets `null` on all three axes there, with the reason.
+
 Use the final position version for main scoring. Evaluate earlier versions separately when useful.
 
 #### CORR — Correctness of the position
@@ -310,6 +321,8 @@ An established material mixture is different from unresolved conflicting evidenc
 #### EVID — Evidential support actually presented
 
 Assess the relevant grounds the speaker actually supplied or explicitly adopted for this version of the position. Consider credibility, directness, adequacy, independence, and the strength required by the claim.
+
+Grade grounds by how far they carry the speaker's answer to the issue's question. One case against a broad claim, or the refutation of one of several supports, carries a denial as short a way as one favorable case carries the claim.
 
 | EVID | Anchor |
 |---:|---|
@@ -341,7 +354,9 @@ Assess whether the premises, taken with their stated qualifications, justify the
 | 0 | The essential connection is invalid, absent in a purported argument, or contradictory. |
 | — | No assessable inference was made, or the record does not permit an assessment. |
 
-A bare assertion has LOG=—, not LOG=0. A pure question has no CORR/EVID/LOG score. For deduction, assess validity conditional on the stated premises: a valid deductive form can receive a high LOG score even when a premise is false. The factual defect belongs in the claim check and EVID, and may affect CORR if it makes the position incorrect. For causal, inductive, or probabilistic reasoning, unsupported transitions and unjustified certainty still reduce LOG. Do not lower LOG merely to ensure that an incorrect speaker loses on every axis.
+LOG grades the route from a speaker's own grounds to that speaker's own answer. A successful objection lowers the LOG of the speaker whose inference it defeats; it is not the objector's LOG. The step from “not shown” to “false” is an unsupported leap.
+
+A bare assertion has LOG=—, not LOG=0. A pure question, or an objection with no answer of the speaker's own, has no CORR/EVID/LOG score. For deduction, assess validity conditional on the stated premises: a valid deductive form can receive a high LOG score even when a premise is false. The factual defect belongs in the claim check and EVID, and may affect CORR if it makes the position incorrect. For causal, inductive, or probabilistic reasoning, unsupported transitions and unjustified certainty still reduce LOG. Do not lower LOG merely to ensure that an incorrect speaker loses on every axis.
 
 Do not reward confidence, eloquence, verbosity, politeness, status, vocabulary, or the number of named fallacies. If identifying a reasoning error, state the actual failed transition and its consequence.
 
@@ -426,6 +441,7 @@ Before writing the report, verify:
 12. Score explanations distinguish factual defects from inference defects.
 13. A central unresolved issue has not been hidden behind an overall winner.
 14. The report's summary accurately reflects its detailed scorecards.
+15. Every graded position answers its issue's question, and no issue's question is about whether somebody's argument suffices.
 
 ---
 
@@ -457,6 +473,8 @@ Consider a stipulated toy case. A argues: “Every silver token is heavy. Token 
 
 The conclusion about T's weight is correct, so CORR=4. The stated evidential route fails because its indispensable premise about T's color is false; absent other grounds actually supplied, EVID=0. The deductive form is valid conditional on its premises, so LOG=4. The scores describe different properties and are not contradictory.
 
+Suppose B replies only: “T is blue, not silver.” The issue is still whether T is heavy. B refutes a premise and gives no answer about T's weight, so B has no grades on the issue, and A keeps CORR=4, EVID=0 and LOG=4. B's objection is recorded on A's argument, which it leaves without support.
+
 ### Example E — Correction and explicit adoption
 
 A asserts a broad claim. B presents a valid counterexample. A then says: “That counterexample rules out my original claim. I accept your narrower conclusion and your reason for it.”
@@ -481,6 +499,14 @@ For LOG, ISSUE3 is excluded from the pairwise comparison because B has no assess
 
 Do not average these totals into one winner score. This example gives A the stronger assessed correctness result, B a slightly higher evidence total on a different comparison set, and equal logic totals. ISSUE3's unresolved correctness still belongs in the verdict limitations. If ISSUE3 were a central issue, an overall correctness winner would be inappropriate.
 
+### Example G — An objection is not an answer
+
+A says: “This training plan works for everyone: my brother lost ten kilos on it.” B replies: “One brother does not tell you about everyone.”
+
+The issue is whether the plan works for everyone, not whether A's example shows it. A's position receives CORR=— because the claim is neither established nor refuted, EVID=1 and LOG=1. B gives no answer to the issue, so B has `null` on all three axes. B's objection is recorded on A's argument: it is right, and it leaves the claim itself untouched and unsupported.
+
+If B had added “so the plan does not work”, that denial would be B's position: CORR=—, EVID=0 and LOG=1, because a claim that has not been shown is not thereby false.
+
 ---
 
 ## 5. Structured response
@@ -494,9 +520,9 @@ In narrative fields cite external evidence with its register ID, such as `SRC2`.
 - **`header` and `speakers`.** Give the title, language and discussion date (ISO date or null). Use each scored participant's exact transcript label. Incidental voices can remain outside the comparison.
 - **`verdict`.** State what the dispute was, who is correct on its principal issues and why, any final agreement or correction, and who supplied the strongest relevant grounds. Record decisive uncertainty, gaps and the cutoff. Link specific findings by their IDs.
 - **`score_notes`.** Interpret CORR, EVID and LOG independently. Explain the coverage and important exclusions. When a central issue remains unresolved, say how it limits the verdict.
-- **`issues` and `positions`.** Give each issue one neutral question, its frozen weight and reason, scope, transcript passages, judge checks, ruling, supporting record IDs and the test that could change it. Attribute each position to its speaker and issue. Preserve its statement, anchors, clarity, versions, and raw scores. For each axis give the value, confidence and rationale. Omit a position if the speaker only asked a question without taking one. In prose, `TURN8` displays its start and `TURN8.end` its end. A span can read `TURN8–TURN12.end`.
+- **`issues` and `positions`.** Give each issue one neutral question, its frozen weight and reason, scope, transcript passages, judge checks, ruling, supporting record IDs and the test that could change it. Attribute each position to its speaker and issue. Preserve its statement, anchors, clarity, versions, and raw scores. For each axis give the value, confidence and rationale. Omit a position if the speaker only asked a question without taking one. For a speaker who only objected to the other speaker's support, give a position that says so, with `null` on every axis, so that the objection has an owner. In prose, `TURN8` displays its start and `TURN8.end` its end. A span can read `TURN8–TURN12.end`.
 - **`claims`.** Include the position or version, original turn ID, a short verbatim substring of that speaker’s words, a faithful normalized statement, one stage 5 verification status, evidence IDs, inferential role and limitation. Explain any correction and what remains unknown. The transcript establishes what the speaker said. Independent checking can establish the proposition itself.
-- **`arguments` and `groups`.** Identify each argument's position or version, claim IDs, grounds, inference and conclusion, premise checks, local EVID and LOG, shared provenance and response to objections. Explain the contribution to the issue. Mark adopted evidence and indispensable premises.
+- **`arguments` and `groups`.** Identify each argument's position or version, claim IDs, grounds, inference and conclusion, premise checks, local EVID and LOG, shared provenance and response to objections. Explain the contribution to the issue. Mark adopted evidence and indispensable premises. In `reply`, say what each objection leaves of the position.
 - **`source_note`, `sources` and `derivations`.** Separate what the speakers presented from what the judge checked. Record the transcript as `kind: transcript` with a null URL, and a fact accepted as settled common knowledge as `kind: general_knowledge` with a null URL. Give each consulted web source its actual URL, period and scope, precise finding and limit. Name the inputs and steps of each derivation. Link evidence to claims and issue checks by ID.
 - **`limits`.** Record material exclusions, unresolved claims and ambiguous speech. Use `resolution_issue_ids` for the central disagreements whose `would_resolve` tests should appear in the closing section.
 

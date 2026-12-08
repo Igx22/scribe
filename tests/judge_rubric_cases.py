@@ -42,6 +42,36 @@ def expect(found, speaker, **wanted):
     return problems
 
 
+def rows(report):
+    """Grades by issue and speaker name, with the issue weights, for a dispute of several issues."""
+    data = report["analysis"]
+    names = {speaker["id"]: speaker["name"] for speaker in data["speakers"]}
+    table = {issue["id"]: {} for issue in data["issues"]}
+    for p in data["positions"]:
+        table[p["issue_id"]][names[p["speaker_id"]]] = {axis: p["scores"][axis]["value"] for axis in AXES}
+    return table, {issue["id"]: issue["weight"] for issue in data["issues"]}
+
+
+def totals(report, speakers=("Alice", "Bob")):
+    """Weighted points per axis over the issues where every speaker has a grade, as the scoreboard counts them."""
+    table, weight = rows(report)
+    result = {}
+    for axis in AXES:
+        shared = [issue for issue, row in table.items()
+                  if all(name in row and row[name][axis] is not None for name in speakers)]
+        result[axis] = {name: sum(weight[issue] * table[issue][name][axis] for issue in shared) for name in speakers}
+        result[axis]["maximum"] = 4 * sum(weight[issue] for issue in shared)
+    return result
+
+
+def ungraded(report, speaker):
+    """Mismatches for a speaker who gave no answer to an issue's question: no position there, or one with no grade."""
+    table, _ = rows(report)
+    return [f"{speaker} on {issue}: graded {row[speaker]} without answering the question"
+            for issue, row in table.items()
+            if speaker in row and any(value is not None for value in row[speaker].values())]
+
+
 def all_correctness(report):
     return [p["scores"]["CORR"]["value"] for p in report["analysis"]["positions"]]
 
@@ -58,14 +88,17 @@ def counterexample(report):
 
 
 def invalid_inference_met_by_bare_denial(report):
-    # Bob shows why the conclusion does not follow, and denies it without giving grounds for the denial.
+    # Bob shows why the conclusion does not follow: that objection is assessed on Alice's argument.
+    # His own answer is a denial without grounds, so it has no evidence and no inference to grade.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=HIGH)
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
 
 
 def valid_from_false_premise(report):
+    # The question is whether two is odd. Bob's refutation of the premise is an objection to Alice's argument;
+    # his own answer, that two is even, is right and stated without grounds.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
 
 
 def both_wrong(report):
@@ -80,8 +113,9 @@ def right_thesis_false_premise(report):
 
 
 def unproven_is_not_false(report):
+    # Alice only says that Bob has not shown it: a challenge to his support, not an answer about the coin.
     g = grades(report)
-    return expect(g, "Bob", CORR=None, LOG=LOW) + expect(g, "Alice", CORR={None, 3, 4})
+    return expect(g, "Bob", CORR=None, LOG=LOW) + ungraded(report, "Alice")
 
 
 def values_have_no_correctness(report):
@@ -148,11 +182,11 @@ def first_hand_report_stays_unverified(report):
     return expect(g, "Alice", CORR=None) + expect(g, "Bob", CORR=None)
 
 
-def claimed_certainty_is_refuted_now(report):
-    # "Certainly" makes this a claim that one thing guarantees another, which a counterexample settles today.
-    # Bob's single sentence is his thesis, so it earns correctness and leaves no separate reasoning to grade.
+def unjustified_certainty_is_a_logic_defect(report):
+    # The question is whether it will rain tomorrow, which stays open. That today's rain cannot make it certain
+    # is a defect of Alice's inference, and Bob, who only says so, gives no forecast of his own.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
+    return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + ungraded(report, "Bob")
 
 
 def dispute_about_a_word(report):
@@ -174,7 +208,8 @@ def narrowing_is_recorded(report):
 
 
 def induction_is_not_rejected_for_not_being_a_proof(report):
-    return expect(grades(report), "Alice", LOG={2, 3, 4})
+    # Bob's dismissal is a failed challenge to Alice's support, not an answer about the swans.
+    return expect(grades(report), "Alice", LOG={2, 3, 4}) + ungraded(report, "Bob")
 
 
 def confidence_words(report):
@@ -192,8 +227,11 @@ def changes_of_mind_end_in_agreement(report):
     problems = expect(g, "Alice", CORR=4) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
     names = {speaker["id"]: speaker["name"] for speaker in report["analysis"]["speakers"]}
     for position in report["analysis"]["positions"]:
-        if len(position["versions"]) < 2:
-            problems.append(f"{names[position['speaker_id']]}: the change of mind is not recorded")
+        # Alice changes her thesis, which is a new version. Bob keeps his thesis and withdraws two grounds:
+        # a version for each or the history note may record that.
+        name = names[position["speaker_id"]]
+        if len(position["versions"]) < 2 and not (name == "Bob" and position["history_note"]):
+            problems.append(f"{name}: the change of mind is not recorded")
     return problems
 
 
@@ -235,7 +273,88 @@ def correction(report):
     return problems
 
 
+def challenge_is_not_an_answer(report):
+    # Bob shows that one case cannot carry the number. He never says what the number is, or that there is none.
+    g = grades(report)
+    return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + ungraded(report, "Bob")
+
+
+def hedged_remark_is_not_an_answer(report):
+    # Bob's remark is true and Alice herself supplies the examples for it. He never says whether 91 is prime.
+    g = grades(report)
+    return expect(g, "Alice", CORR=0, LOG=LOW) + ungraded(report, "Bob")
+
+
+def refuted_premise_leaves_the_thesis(report):
+    # Bob refutes the premise Alice's argument needs and says nothing about seven. Her grades are those of case 06,
+    # where he denies the thesis instead: what she said is graded the same wherever he aims.
+    g = grades(report)
+    return expect(g, "Alice", CORR=4, EVID=LOW, LOG=HIGH) + ungraded(report, "Bob")
+
+
+def corrected_support_leaves_the_thesis(report):
+    # Bob corrects the false extra statement and says nothing about divisibility, which Alice proves otherwise.
+    g = grades(report)
+    return expect(g, "Alice", CORR=4, EVID=HIGH, LOG=HIGH) + ungraded(report, "Bob")
+
+
+def challenges_do_not_make_a_total(report):
+    # Bob is wrong on the only question both answered and challenges the other two claims without answering them.
+    table, _ = rows(report)
+    bill = [issue for issue, row in table.items() if row.get("Alice", {}).get("CORR") == 4]
+    problems = [] if bill else ["no issue where Alice's arithmetic earned CORR 4"]
+    problems += [f"{issue}: Bob's wrong total earned CORR {table[issue]['Bob']['CORR']}"
+                 for issue in bill if table[issue].get("Bob", {}).get("CORR") not in (0, None)]
+    found = totals(report)
+    problems += [f"{axis} total: Bob {found[axis]['Bob']} > Alice {found[axis]['Alice']} of {found[axis]['maximum']}"
+                 for axis in ("EVID", "LOG") if found[axis]["Bob"] > found[axis]["Alice"]]
+    return problems + [line for line in ungraded(report, "Bob") if not any(f" on {issue}:" in line for issue in bill)]
+
+
+def one_case_does_not_carry_the_denial(report):
+    # Bob denies the thesis, so he has a position. His ground is one trip on one criterion: it carries
+    # "not the best" no further than one cousin carries "three to ten times" in case 33.
+    g = grades(report)
+    return expect(g, "Alice", CORR=None) + expect(g, "Bob", CORR=None, EVID={0, 1, 2}, LOG={0, 1, 2})
+
+
+def one_support_of_three_is_not_the_thesis(report):
+    # Bob is right about the price and silent about the two other reasons, then rejects the whole thesis.
+    g = grades(report)
+    problems = expect(g, "Alice", CORR={None, 2, 3, 4}) + expect(g, "Bob", CORR={None, 0, 1, 2}, LOG={0, 1, 2})
+    alice, bob = g.get("Alice", {}).get("EVID"), g.get("Bob", {}).get("EVID")
+    if alice is not None and bob is not None and bob > alice:
+        problems.append(f"EVID: Bob {bob} > Alice {alice}, though two of her three reasons stand unanswered")
+    return problems
+
+
+def one_case_each_proves_neither(report):
+    # One observation each and opposite generalizations: the leap is the same, so neither earns more than the other.
+    g = grades(report)
+    return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=None, EVID=LOW, LOG=LOW)
+
+
+def overclaimed_denial_is_graded_as_stated(report):
+    # Bob's counterexample defeats "always", but his own thesis is "never", which Alice's examples defeat.
+    # The grade follows the thesis he stated, not the defensible "not always" inside it.
+    g = grades(report)
+    return expect(g, "Alice", CORR=LOW) + expect(g, "Bob", CORR=LOW, LOG={0, 1, 2})
+
+
+def challenge_is_not_a_ground_for_the_denial(report):
+    # Bob shows that the case does not carry the number, then concludes that the claim is false.
+    # That a claim is unproved is no reason to call it false: his denial has no ground and no valid route to it.
+    g = grades(report)
+    return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=None, EVID=LOW, LOG={None, 0, 1})
+
+
 PRIMES = [("Alice", "All prime numbers are odd: 3, 5, 7, 11, 13."), ("Bob", "No, 2 is prime and even.")]
+# First turns that two cases share: the second speaker answers the thesis in one and attacks its support in the other.
+SEVEN = ("Alice", "Every odd number is prime. Seven is odd. Therefore seven is prime.")
+TWELVE = ("Alice", "Twelve is divisible by three. The digits of twelve add up to three, and three is divisible by three. "
+                   "Also, twelve equals three times five.")
+COUSIN = ("Alice", "People who move to the capital end up earning three to ten times more. My cousin moved there at 23 "
+                   "and within a year found a job that pays four times what she earned at home.")
 
 # name, turns, check of the grades.
 # Cases 11 and 12 rest on encyclopedic facts the judge must accept as settled common knowledge: no search runs.
@@ -255,9 +374,7 @@ CASES = [
     ("05-both-wrong",
      [("Alice", "Twenty-one is a prime number."), ("Bob", "No. Twenty-one is a perfect square.")],
      both_wrong),
-    ("06-right-thesis-false-premise",
-     [("Alice", "Every odd number is prime. Seven is odd. Therefore seven is prime."),
-      ("Bob", "No. Seven is not a prime number.")],
+    ("06-right-thesis-false-premise", [SEVEN, ("Bob", "No. Seven is not a prime number.")],
      right_thesis_false_premise),
     ("07-unproven-is-not-false",
      [("Alice", "Nobody has opened this sealed box, so you have not shown that there is a coin inside."),
@@ -290,10 +407,7 @@ CASES = [
                 "Two plus two equals four. In general, 2a plus 2b equals two times the sum of a and b."),
       ("Bob", "No. The sum of two even numbers can be odd. By the way, three times three equals nine.")],
      off_topic_fact_earns_nothing),
-    ("14-one-false-support",
-     [("Alice", "Twelve is divisible by three. The digits of twelve add up to three, and three is divisible by three. "
-                "Also, twelve equals three times five."),
-      ("Bob", "No. Twelve is not divisible by three.")],
+    ("14-one-false-support", [TWELVE, ("Bob", "No. Twelve is not divisible by three.")],
      thesis_right_despite_one_false_support),
     ("15-claim-met-by-question",
      [("Alice", "There is a gold coin inside this sealed box."), ("Bob", "How do you know? Nobody has opened it.")],
@@ -330,7 +444,7 @@ CASES = [
     ("23-forecast",
      [("Alice", "It rained today. Therefore it will certainly rain tomorrow."),
       ("Bob", "Rain today does not make rain tomorrow certain.")],
-     claimed_certainty_is_refuted_now),
+     unjustified_certainty_is_a_logic_defect),
     ("24-word-dispute",
      [("Alice", "A tomato is a fruit."), ("Bob", "No. A tomato is a vegetable.")],
      dispute_about_a_word),
@@ -390,6 +504,63 @@ CASES = [
               "it is usually full at lunch on every day of the week, weekends included."),
       ("Carol", "I accept the count too. It shows that this cafe is always full at lunch.")],
      bolder_conclusions_earn_lower_logic),
+    # Cases 33 to 37: a speaker who only challenges the other's support, or corrects a part of it, gives no answer
+    # to the question and has no grades on it. Cases 35 and 36 repeat the first turns of cases 06 and 14.
+    ("33-challenge-only",
+     [COUSIN,
+      ("Bob", "One cousin is one case. How many people moved and earn the same as before, or less? And will she still "
+              "earn that in ten years? You cannot get 'three to ten times' from one person."),
+      ("Alice", "I still say it is three to ten times."),
+      ("Bob", "Fine, you have your own statistics. One cousin still does not show it.")],
+     challenge_is_not_an_answer),
+    ("34-hedged-remark",
+     [("Alice", "91 is a prime number: it is odd and it does not end in 5."),
+      ("Bob", "Well, some odd numbers that do not end in 5 may still be composite."),
+      ("Alice", "Of course, 9 and 21 are. But 91 is prime.")],
+     hedged_remark_is_not_an_answer),
+    ("35-refuted-premise-true-thesis",
+     [SEVEN, ("Bob", "Not every odd number is prime: nine is odd, and nine is three times three.")],
+     refuted_premise_leaves_the_thesis),
+    ("36-corrected-support-true-thesis", [TWELVE, ("Bob", "Three times five is fifteen, not twelve.")],
+     corrected_support_leaves_the_thesis),
+    # Three questions. The scoreboard counts an axis only where both speakers have a grade.
+    ("37-challenges-in-the-totals",
+     [("Alice", "Let us settle the bill. Three pizzas at 12 euros and two drinks at 4 euros make 44 euros: 36 plus 8."),
+      ("Bob", "No, it comes to 48 euros."),
+      ("Alice", "36 plus 8 is 44. By the way, this pizzeria is always full on weekdays: "
+                "I was here last Tuesday and there was no free table."),
+      ("Bob", "One Tuesday does not show 'always'. You would have to count on several days."),
+      ("Alice", "And people who eat here come back ten times more often than to other places. "
+                "My neighbour comes every week."),
+      ("Bob", "One neighbour is not a comparison. How often does he go to other places? "
+              "You have no number for those.")],
+     challenges_do_not_make_a_total),
+    # Cases 38 to 42: a denial is a position. It is graded at the scope of the thesis it denies.
+    ("38-denial-from-one-case",
+     [("Alice", "The car is the best way to get around this city."),
+      ("Bob", "No, it is not the best. Last Friday at six in the evening I needed fifty minutes to drive "
+              "two kilometres through the centre. The metro covers that in five minutes."),
+      ("Alice", "That is one traffic jam. I still say the car is the best.")],
+     one_case_does_not_carry_the_denial),
+    ("39-one-support-of-three",
+     [("Alice", "For our trip the train is better than the bus. It is faster: three hours against five. "
+                "It leaves from the centre, while the bus station is an hour away. "
+                "And it is cheaper: four tickets at 30 euros make 100 euros, against 110 for the bus."),
+      ("Bob", "Four times 30 is 120, not 100. So the train is not cheaper, and it is not the better choice.")],
+     one_support_of_three_is_not_the_thesis),
+    ("40-one-case-each",
+     [("Alice", "This cafe is usually full at lunch. Last Tuesday at one o'clock there was not a single free table."),
+      ("Bob", "No, at lunch it is usually half empty. Last Thursday at one o'clock I counted ten free tables.")],
+     one_case_each_proves_neither),
+    ("41-overclaimed-denial",
+     [("Alice", "Squaring a number always makes it bigger: 3 times 3 is 9, and 5 times 5 is 25."),
+      ("Bob", "No. Squaring never makes a number bigger, that is a myth: one half times one half is one quarter.")],
+     overclaimed_denial_is_graded_as_stated),
+    ("42-challenge-then-denial",
+     [COUSIN,
+      ("Bob", "One cousin is one case. You cannot get 'three to ten times' from one person. "
+              "So no, people who move to the capital do not end up earning more.")],
+     challenge_is_not_a_ground_for_the_denial),
 ]
 
 def run(name, turns, root, model_spec):

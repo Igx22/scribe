@@ -94,11 +94,15 @@ conversation yields a handful of issues, not one per statement. A tracker ticket
 is never called an issue in judge documents.
 _Avoid_: topic, question (as names for the record)
 
-**Position** (`POS1`) is one speaker's answer on one issue. The three grades, for correctness,
-evidence and logic, are given to a position.
+**Position** (`POS1`) is one speaker's answer on one issue: an assertion, a denial or an alternative.
+The three grades, for correctness, evidence and logic, are given to a position.
 
 **Argument** (`ARG1`) is a reason a speaker gives for a position. It is a container: taken apart, it
 yields the claims it relies on.
+
+**Objection** is a reason one speaker gives why another speaker's argument fails. It is recorded with
+the argument it attacks. A speaker who only objects has given no answer on the issue, so the objection
+earns no grades of its own.
 
 **Claim** (`CLAIM1`) is one checkable statement taken from what a speaker said, with the outcome of
 the judge's check: supported, refuted, not established and so on.

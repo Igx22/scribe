@@ -36,7 +36,9 @@ local data lives. For one module's scope, read the first line of its docstring:
 
 - `src/judge/prompts/algorithm.md` is the only document sent to the model, and its
   hash is part of the judge case key. `framework.md` is the reference for people.
-  `algorithm-original.md` is a historical record: leave it as it is.
+  `algorithm-deprecated.md` is a historical record: leave it as it is.
+  `research-objections.md` holds the reading and observations behind the rules on
+  objections and denials; the rules themselves are in `algorithm.md` and `framework.md`.
 - The shape of a judgment: `src/judge/report.schema.json`, validated against the
   transcript in `src/judge/model.py`.
 - Decisions: `docs/adr/0002-debate-judge-decisions.md`. Specification:

@@ -103,7 +103,8 @@ The renderer uses those views in memory to write both the twelve small JSON file
 | [Framework overview](../../src/judge/prompts/framework.md) | Introduces the framework for human readers and explains why the judge uses these methods to check evidence, assess arguments and assign scores. |
 | [Rubric cases](../../tests/judge_rubric_cases.py) | Short disputes with known answers and the grades expected for them. A maintainer runs them against the live judge after changing the method. |
 | [Operational algorithm](../../src/judge/prompts/algorithm.md) | The current judging instructions. This is the only Markdown document that `research` and `revise` send to the model. It defines the procedure, the CORR/EVID/LOG rubric and the required JSON response. |
-| [Original judging prompt](../../src/judge/prompts/algorithm-original.md) | Earlier version of the instructions, from when the model generated the HTML report directly. Kept for historical reference. |
+| [Deprecated judging prompt](../../src/judge/prompts/algorithm-deprecated.md) | Earlier version of the instructions, from when the model generated the HTML report directly. Kept for historical reference. |
+| [Research note on objections](../../src/judge/prompts/research-objections.md) | Reading and observations behind the rules on objections and denials. It is not sent to the model. |
 
 ### What the model receives and returns
 
