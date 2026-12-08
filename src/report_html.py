@@ -13,7 +13,7 @@ from pathlib import Path
 import core
 import media_input
 import openai_api
-from report_usage import render_usage
+import report_usage
 import summarization
 import youtube_comments
 
@@ -596,6 +596,6 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
               "DATE_NOTE": " · " + html.escape(metadata["date_note"]) if metadata.get("date_note") else "",
               "CONTENTS": contents, "TABS": "\n".join(buttons), "PANELS": warning + "\n".join(panels),
               "GENERATED_ISO": generated_at.isoformat(),
-              "GENERATED_FULL": generated_at.strftime("%Y-%m-%d %H:%M:%S UTC"), "API_USAGE": render_usage(run_usage)}
+              "GENERATED_FULL": generated_at.strftime("%Y-%m-%d %H:%M:%S UTC"), "API_USAGE": report_usage.render_usage(run_usage)}
     return re.sub(r"@@(TITLE|SOURCE|HEADING|TOPIC|PARTICIPANTS|DURATION|DATE|DATE_NOTE|CONTENTS|TABS|PANELS|GENERATED_ISO|GENERATED_FULL|API_USAGE)@@",
                   lambda match: values[match[1]], template)

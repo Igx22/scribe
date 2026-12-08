@@ -1,0 +1,107 @@
+# Code map
+
+What a directory listing does not show: the files that change together, and where
+local data lives. For one module's scope, read the first line of its docstring:
+`grep -m1 '"""' src/*.py src/judge/*.py`.
+
+## Files that change together
+
+### Model and effort options
+
+- `src/scribe.py` `build_parser` declares every `scribe.sh` option and reads
+  `SCRIBE_SUMMARIZE_MODEL` and `SCRIBE_REPORT_TABS`; `core.load_env` loads `.env`,
+  and the environment wins.
+- `openai_api.parse_model_spec` splits `MODEL[:EFFORT]`. The built-in defaults are the
+  `DEFAULT_*` constants at the top of `reconciliation.py`, `summarization.py` and
+  `judge/api.py`.
+- `recording_pipeline.configure_mode` applies `--offline` and `--transcribe-only`;
+  `recording_pipeline.judge_model` resolves `--judge-model`, then `SCRIBE_JUDGE_MODEL`,
+  then the judge's default.
+- `src/judge/cli.py` `parser` declares the `judge.sh` commands `research`, `revise`
+  and `render`.
+- Documented in README "Options" and "Configuration", and in USAGE "Command-line
+  options" and "API key and configuration". Where local permissions deny reading
+  `.env.example`, take the variable list from README "Configuration".
+- Tests: `tests/test_cli.py`, `tests/test_modes.py`.
+
+### Debate judge report: layout and wording
+
+- Wording: `src/judge/locales/{en,ru}.json`.
+- One report section: `src/judge/sections/<name>/template.html` and `style.css`.
+- Shared layout: `src/judge/report.html`, `macros.html`, `base.css`, `responsive.css`.
+- The data each section receives: `src/judge/render.py`.
+- Tests: `tests/test_judge.py`.
+
+### Debate judge method
+
+- `src/judge/prompts/algorithm.md` is the only document sent to the model, and its
+  hash is part of the judge case key. `framework.md` is the reference for people.
+  `algorithm-original.md` is a historical record: leave it as it is.
+- The shape of a judgment: `src/judge/report.schema.json`, validated against the
+  transcript in `src/judge/model.py`.
+- Decisions: `docs/adr/0002-debate-judge-decisions.md`. Specification:
+  `docs/specs/ai-debate-judge.md`.
+- After a change to the method, run the live rubric cases, tiny Alice and Bob
+  disputes with known answers:
+  `./data/.venv/bin/python3 -I -B tests/judge_rubric_cases.py --run data/comparison/judge-rubric/<label>`.
+  This sends one paid request per case, without web search. `--check DIR` re-checks
+  judgments already saved there at no cost. When a grade differs from the
+  expectation, decide whether the method or the expectation is wrong before changing
+  either.
+
+### Debate judge inside the pipeline
+
+- `recording_pipeline.load_judge`, `judge_model` and `publish_judgment`.
+- Tests: `tests/test_judge_stage.py`.
+- Documented in USAGE "Debate judge in the pipeline" and "Standalone debate judge".
+
+### Summary report
+
+- Template: `src/resources/summary.html`. Rendering and header metadata:
+  `src/report_html.py`. API usage footer: `src/report_usage.py` with
+  `src/resources/api-pricing.json`.
+- Tests: `tests/test_summary_html.py`, which runs `tests/report_theme_check.cjs` when
+  Node.js is installed, and `tests/test_report_*.py`.
+
+### Pipeline prompts
+
+- Each prompt is a `*_PROMPT` constant in its feature module (`reconciliation.py`,
+  `summarization.py`, `report_html.py`, `youtube_comments.py`).
+- The reconciliation and summary prompts are hashed into their stage's cache key:
+  editing one makes the next run pay for that stage again.
+
+## Local data
+
+Everything under `data/` and `.local/` is ignored by git and belongs to the user:
+read it, add experiments under `data/comparison/`, and leave the rest in place.
+
+- `data/.venv/`, `data/models/`: the Python environment and model weights.
+- `data/.cache/<recording sha256>/`: checkpoints for one recording.
+  `outputs/<id>/state.json` records the published pair; `judge/<id>/` is one judge
+  case with `report.json`, `report.html` and `sections/`.
+- `data/log/`: console logs, one per run.
+- `data/comparison/<experiment>/`: experiment outputs, kept apart from ordinary results.
+- `data/*.log.md`, `*.summary.html`, `*.judge.html`: results of runs started from the
+  repository root.
+- `.local/testrecords/`: recordings and transcripts for live runs, when present.
+  `alice-bob-2x2.log.md` and `conflict-1.log.md` are tiny synthetic transcripts for
+  a cheap judge run.
+- `.local/judge*/`: superseded drafts of the judging method. The current method is
+  in `src/judge/prompts/`.
+
+## Report preview
+
+Check a rendered report yourself before showing it:
+
+1. Judge report: rebuild it without an API request with
+   `./judge.sh render --cache data/.cache/<recording sha256>/judge/<id> --html <report>`.
+   The case of an existing report is the one whose `report.json` holds the sha256 in
+   that report's `<meta name="judge-transcript">`.
+2. Take a headless screenshot into a scratch directory outside `data/`, then read
+   the PNG:
+   `/Applications/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile <scratch>/profile --window-size=1300,1250 --screenshot <scratch>/shot.png "file://<absolute path>.html"`.
+   The screenshot covers one window height. To see one section, screenshot a scratch
+   copy with injected CSS that hides the others, for example
+   `main>section:not(#scores){display:none}`.
+3. Show the user with `open -a Firefox "<absolute path>.html"`; a `#section`
+   fragment on a `file://` URL lands on that section.
