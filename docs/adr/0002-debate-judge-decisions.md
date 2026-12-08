@@ -39,6 +39,10 @@ The judge may say which assumption a disagreement turns on and propose a test th
 
 The live rubric cases use `gpt-6.2-sol` at medium effort. On one run of thirteen cases it matched every expected grade, while `gpt-6.1-terra` gave evidence credit for a bare denial and partial correctness for a false alternative, and `gpt-6-luna` returned one answer in thirteen that failed the judge's own validation. Both cheaper models were rejected: with them a failing case raises a question about the model instead of the method, and a full run on Sol costs well under a dollar. Sol is not immune to the validation failure either: it returned one such answer in twenty-seven cases. These are observations from single runs, not a benchmark.
 
+### The judged rubric examples are one complete run, published on request
+
+The repository keeps the HTML report of every rubric case from one full run of the current `algorithm.md`, with an index of expected and received grades, and a case whose grades differ is published with the difference rather than left out. Publishing on every run was rejected because each paid run rewrites all the reports, and keeping only matching cases would present the judge as more reliable than the run showed. The reports are served by GitHub Pages, because github.com shows an HTML file as source; `report.json` is not committed, as each copy repeats the whole algorithm.
+
 ## Evidence and citations
 
 ### The fact-checking instructions lean toward disconfirming evidence on purpose

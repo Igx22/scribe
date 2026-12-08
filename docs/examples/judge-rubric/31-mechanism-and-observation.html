@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en" data-report-format="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="judge-transcript" content="771553324209b17762874e875d555965ca77f00ff7c0f23512576bf2fa35539a">
+  <meta name="color-scheme" content="light">
+  <title>Did closing the window warm the room? · date unknown</title>
+  <style>* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #172c33;
+  --muted: #455f68;
+  --teal: #075d5a;
+  --dark: #103c40;
+  --pale: #edf5f1;
+  --line: #c8d6d2;
+  --paper: #fff;
+  --wash: #f6f8f5;
+  --gold: #985419;
+  --green: #0c9a47;
+  --orange: #c2570a;
+  --blue: #2463b0;
+}
+
+html {
+  scroll-padding-top: 1rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+main,header .inner,nav .inner,footer .inner {
+  width: min(1152px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+h1,h2,h3 {
+  font-family: Georgia,"Times New Roman",serif;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: #963f15;
+}
+
+a:focus-visible,summary:focus-visible {
+  outline: 3px solid #d37e41;
+  outline-offset: 3px;
+}
+
+main {
+  padding-bottom: 30px;
+}
+
+main>section {
+  padding: 32px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+h2 {
+  font-size: clamp(1.7rem,3vw,2.45rem);
+  margin: 0 0 15px;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+h3 {
+  font-size: clamp(1.45rem,2.6vw,2.05rem);
+  line-height: 1.22;
+  margin: 0 0 8px;
+}
+
+h4 {
+  font-size: 1.07rem;
+  margin: 14px 0 7px;
+}
+
+p {
+  margin: 7px 0 12px;
+  max-width: 89ch;
+}
+
+.scope,.where,.note,.legend,.credit {
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+.where a,.turnref {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.record {
+  font-family: ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space: nowrap;
+  font-size: .81em;
+  font-weight: 650;
+}
+
+.mark {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.tabwrap {
+  max-width: 100%;
+  margin: 12px 0 20px;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .92rem;
+  line-height: 1.43;
+}
+
+caption {
+  text-align: left;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+th,td {
+  padding: 11px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+
+thead th {
+  background: #e9f0ed;
+  border-top: 1px solid var(--line);
+  color: #233f44;
+  font-size: .84rem;
+}
+
+tbody tr {
+  border-bottom: 1px solid #dbe4df;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8faf8;
+}
+
+td p {
+  margin: 0 0 6px;
+}
+
+.num,.triple {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.ledger,.argtable,.sources {
+  font-size: .89rem;
+}
+
+.mono {
+  font-family: ui-monospace,Consolas,monospace;
+  font-size: .92em;
+}
+
+.details, .turngroup {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  margin: 12px 0;
+  padding: 9px 14px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 620;
+  color: var(--teal);
+}
+
+details[open]>summary {
+  margin-bottom: 9px;
+}
+
+.details ol,.details ul {
+  margin: 5px 0;
+  padding-left: 1.35rem;
+}
+
+.details li+li {
+  margin-top: 6px;
+}
+
+.details h5 {
+  font-size: .97rem;
+  margin: 13px 0 2px;
+}
+
+cite {
+  font-style: normal;
+}
+
+tr:target,div.turn:target,.versions p:target,dt:target {
+  background: #fff1ca;
+}
+
+abbr[title] {
+  text-decoration: none;
+}
+
+.skip {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+}
+
+.skip:focus {
+  left: 1rem;
+  background: white;
+  padding: 8px;
+  z-index: 1;
+}
+
+strong {
+  font-weight: 680;
+}
+header {
+  color: #fff;
+  background: var(--dark);
+  border-top: 6px solid #6db3a0;
+  padding: 38px 0 30px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2.2rem,5vw,4.2rem);
+  line-height: 1.09;
+  letter-spacing: -.035em;
+}
+
+header p {
+  color: #e1eee9;
+  margin: 0;
+  font-size: .98rem;
+}
+
+nav {
+  background: #f2f6f2;
+  border-bottom: 1px solid var(--line);
+}
+
+nav .inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  padding: 9px 0;
+}
+
+nav a {
+  padding: 4px 0;
+  font-size: .93rem;
+  font-weight: 630;
+}
+.lead {
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: clamp(1.28rem,2.3vw,1.65rem);
+  line-height: 1.38;
+  max-width: 74ch;
+}
+
+.summary-notes {
+  margin: 14px 0 12px;
+  padding-left: 1.3rem;
+  max-width: 98ch;
+}
+
+.summary-notes li+li {
+  margin-top: 7px;
+}
+.scoreboard .num {
+  font-size: 1.12em;
+  color: var(--dark);
+}
+
+.corr {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.axis-icon svg {
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: .32em;
+  vertical-align: -.36em;
+}
+
+.icon-corr {
+  color: var(--green);
+}
+
+.icon-evid {
+  color: var(--orange);
+}
+
+.icon-log {
+  color: var(--blue);
+}
+
+.issue-index td:nth-child(2) {
+  width: 28%;
+}
+
+.issue-index td:nth-child(4) {
+  width: 25%;
+}
+
+.scoreboard td:last-child {
+  width: 40%;
+}
+.where {
+  margin: 2px 0 20px;
+}
+
+.issue {
+  padding: 27px 0 31px;
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 18px;
+}
+
+.issue:first-of-type {
+  border-top: 0;
+  padding-top: 5px;
+}
+
+.issue:last-of-type {
+  padding-bottom: 0;
+}
+
+.scope {
+  margin: 4px 0 6px;
+}
+
+.speaker {
+  border-left: 3px solid #87a7a0;
+  padding: 2px 0 0 16px;
+  margin: 18px 0 20px;
+}
+
+.speaker h4 {
+  margin: 0;
+  font-size: .98rem;
+}
+
+.position {
+  font-size: 1.12rem;
+  margin-top: 4px;
+  font-weight: 620;
+  color: #203b40;
+}
+
+.clarity {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.argument-list {
+  padding-left: 1.23rem;
+  margin: 8px 0 0;
+  max-width: 104ch;
+}
+
+.argument-list>li {
+  margin: 7px 0;
+}
+
+.claim-list {
+  margin: 4px 0 10px;
+  padding-left: 1.1rem;
+  font-size: .89rem;
+  color: #445d62;
+}
+
+.claim-list li {
+  margin: 2px 0;
+}
+
+.verify {
+  padding: 12px 18px;
+  background: var(--pale);
+  border-left: 3px solid #428579;
+  margin: 20px 0 16px;
+}
+
+.verify h4 {
+  margin-top: 0;
+}
+
+.verify ul {
+  padding-left: 1.15rem;
+  margin: 0;
+}
+
+.verify li+li {
+  margin-top: 8px;
+}
+
+.verify li p {
+  margin: 2px 0 4px;
+  max-width: 99ch;
+}
+
+.proofchain {
+  font-size: .91rem;
+}
+
+.issue .tabwrap {
+  margin-bottom: 7px;
+}
+
+.result {
+  border-left: 4px solid var(--gold);
+  padding: 6px 0 6px 14px;
+  margin: 12px 0 15px;
+  font-size: 1rem;
+  max-width: 104ch;
+}
+
+.result b {
+  color: #783f12;
+}
+
+.versions p {
+  margin: 4px 0 6px;
+}
+
+.refs {
+  font-size: .91rem;
+}
+
+.issue:target h3 {
+  color: var(--teal);
+}
+.ledger td:nth-child(3) {
+  width: 30%;
+}
+
+.ledger td:last-child {
+  width: 24%;
+}
+
+.status {
+  color: #294c40;
+  font-size: .86em;
+  display: block;
+}
+
+.code-status {
+  display: block;
+  color: var(--muted);
+  font-family: ui-monospace,Consolas,monospace;
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+
+.q {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: Georgia,"Times New Roman",serif;
+}
+
+.tablelabel {
+  font-weight: 650;
+}
+.argtable td:nth-child(3) {
+  width: 24%;
+}
+
+.argtable td:last-child {
+  width: 23%;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 13px;
+  padding: 0;
+}
+
+.groups dt,.groups dd {
+  margin: 0;
+}
+/* Fixed layout: a long unbreakable token in one cell must not squeeze the other columns. */
+.sources {
+  table-layout: fixed;
+}
+
+.sources th:nth-child(1) {
+  width: 6%;
+}
+
+.sources th:nth-child(2) {
+  width: 18%;
+}
+
+.sources th:nth-child(3) {
+  width: 14%;
+}
+
+.sources th:nth-child(4) {
+  width: 28%;
+}
+
+.sources th:nth-child(5) {
+  width: 12%;
+}
+
+.sources th:nth-child(6) {
+  width: 22%;
+}
+
+.sources td {
+  overflow-wrap: anywhere;
+}
+
+/* A cited page the search trace does not confirm: the one warning in this table a reader must not miss. */
+.sources .untraced {
+  color: #b3261e;
+  font-weight: 600;
+}
+.derivtable td:first-child {
+  white-space: nowrap;
+}
+.turns .turn {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.turn:last-child {
+  border: 0;
+}
+
+.turn p {
+  margin: 3px 0;
+  max-width: 100ch;
+}
+
+.asr {
+  border-bottom: 1px dotted #aa6727;
+  background: #f8eddf;
+}
+
+.unheard {
+  color: #7d4b1f;
+}
+.resolves {
+  padding-left: 1.25rem;
+  max-width: 101ch;
+}
+
+.resolves li {
+  margin: 8px 0;
+}
+#resolution {
+  scroll-margin-block-start: 1rem;
+}
+footer {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+@media (max-width:850px) {
+  main,header .inner,nav .inner,footer .inner {
+    width: calc(100% - 32px);
+  }
+
+  .stack table,.stack tbody,.stack tr,.stack td {
+    display: block;
+    width: 100%!important;
+  }
+
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .stack tbody tr {
+    padding: 10px 9px;
+  }
+
+  .stack td {
+    border: 0;
+    padding: 3px 0;
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label) " · ";
+    font-weight: 650;
+    color: #334f53;
+    font-size: .84rem;
+  }
+
+  .stack td .status,.stack td .code-status,.stack td .num {
+    display: inline;
+  }
+
+  .stack td .code-status {
+    margin-left: .45em;
+  }
+
+  .stack td p {
+    display: inline;
+  }
+
+  .stack td:first-child {
+    padding-bottom: 4px;
+  }
+
+  .stack .q {
+    margin-top: 2px;
+  }
+
+  .scorecard table {
+    min-width: 400px;
+  }
+
+  .calcs table {
+    min-width: 480px;
+  }
+
+  .turngroup,.details {
+    padding: 7px 10px;
+  }
+}
+
+@media (max-width:470px) {
+  body {
+    font-size: 15px;
+  }
+
+  header {
+    padding: 25px 0 24px;
+  }
+
+  main>section {
+    padding: 23px 0;
+  }
+
+  nav .inner {
+    gap: 0 1rem;
+  }
+
+  .verify {
+    padding: 10px;
+  }
+
+  .speaker {
+    padding-left: 10px;
+  }
+
+  .scorecard th,.scorecard td,.calc th,.calc td {
+    padding: 7px 5px;
+  }
+
+  .scorecard table {
+    min-width: 0;
+    font-size: .82rem;
+    table-layout: fixed;
+  }
+
+  .scorecard th {
+    overflow-wrap: anywhere;
+  }
+
+  .scorecard td .record {
+    white-space: normal;
+  }
+
+  .scorecard th:first-child {
+    width: 28%;
+  }
+}
+
+@media print {
+  body {
+    color: #111;
+    font-size: 10pt;
+  }
+
+  header {
+    background: #fff;
+    color: #111;
+    border-top: 0;
+    padding: 0;
+  }
+
+  header p,.muted {
+    color: #333;
+  }
+
+  nav,.skip,footer {
+    display: none;
+  }
+
+  main,header .inner {
+    width: 100%;
+  }
+
+  main>section {
+    padding: 16px 0;
+  }
+
+  .issue {
+    break-before: page;
+  }
+
+  .tabwrap {
+    overflow: visible;
+  }
+
+  table {
+    font-size: 8.5pt;
+  }
+
+  .details {
+    background: white;
+  }
+
+  a {
+    color: #111;
+    text-decoration: none;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,.result,.verify li {
+    break-inside: avoid;
+  }
+
+  h2,h3,h4 {
+    break-after: avoid;
+  }
+
+  .speaker,.verify {
+    background: white;
+  }
+
+  .argtable,.ledger,.sources {
+    font-size: 7.5pt;
+  }
+}</style>
+</head>
+<body>
+<a href="#verdict" class="skip">Skip to verdict</a>
+<section class="rubric-dispute" aria-label="The dispute of this rubric case">
+<style>
+.rubric-dispute { background: var(--wash); border-bottom: 1px solid var(--line); padding: 24px 0 26px; }
+.rubric-dispute .inner { width: min(1152px, calc(100% - 64px)); margin-inline: auto; }
+.rubric-dispute p { margin: 0 0 12px; color: var(--muted); font: 600 14px/1.4 system-ui, sans-serif; }
+.rubric-dispute a { color: var(--teal); }
+.rubric-dispute pre { margin: 0; white-space: pre-wrap; color: var(--ink); font: 15px/1.55 ui-monospace, Consolas, monospace; }
+@media (max-width: 850px) { .rubric-dispute .inner { width: calc(100% - 32px); } }
+</style>
+<div class="inner">
+<p>Rubric case 31-mechanism-and-observation · the transcript the judge received · <a href="https://github.com/Igx22/scribe/tree/main/docs/examples/judge-rubric#31-mechanism-and-observation">all rubric cases</a></p>
+<pre>Duration: 02:00
+
+[00:01–00:09] Alice
+After I closed the window, the thermometer in this room went from 18 to 21 degrees. Closing the window warmed the room because window glass produces heat.
+
+[01:01–01:09] Bob
+Window glass does not produce heat. So the room did not get warmer.</pre>
+</div>
+</section>
+<header><div class="inner">
+  <h1>Did closing the window warm the room?</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+</div></header>
+<nav aria-label="Report sections"><div class="inner">
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+  <main>
+<section id="verdict">
+  <h2>Verdict</h2>
+  <p class="lead">Bob correctly rejects Alice’s claim that ordinary window glass generates heat, but that does not show the room stayed the same temperature. Alice’s reported thermometer rise counts as some evidence of warming, but it does not establish that closing the window caused it. The central issue is unresolved.</p>
+  <ul class="summary-notes"><li>Alice reports that the thermometer went from 18 to 21 degrees after she closed the window. The transcript establishes that she reported the change, not that it was independently confirmed or representative of the room (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#SRC1">SRC1</a>).</li><li>Bob is right about ordinary window glass: it can transfer heat but is not itself a heat source in this situation. That defeats Alice’s proposed mechanism, not her observation or every possible explanation for it (<a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#SRC2">SRC2</a>).</li><li>Closing a window can reduce heat loss while an existing heat source continues to supply energy. That is a counterexample to Bob’s inference, not a finding about what happened in this room (<a class="record" href="#DERIV1">DERIV1</a>). Neither speaker revised their position.</li></ul>
+  <p>Alice offered more relevant support for her answer: a reported before-and-after reading. Neither speaker justified the decisive inference in their argument, and neither is established as correct on <a class="record" href="#ISSUE1">ISSUE1</a>. <a href="#scores">Score tables</a></p>
+  <p class="note">The transcript gives a duration of 02:00 but no conversation date. The assessment cutoff is 2026-12-08. Web search was unavailable; the physical distinction used here is settled and does not depend on the conversation date.</p>
+</section>
+<section id="scores">
+  <h2>Summary and comparison by axis</h2>
+  <p><span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob. Each issue has one weight. Raw scores range from 0 to 4 and appear in this order <b>CORR / EVID / LOG</b>. A dash marks an unavailable score.</p>
+<div class="tabwrap stack"><table class="issue-index">
+<caption>Issues and raw scores</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Full question</th><th scope="col">Weight</th><th scope="col">Reason for weight</th><th scope="col">Alice<br>CORR / EVID / LOG</th><th scope="col">Bob<br>CORR / EVID / LOG</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Full question">Did closing the window warm the room?</td>
+      <td data-label="Weight"><span class="num">3</span></td>
+      <td data-label="Reason for weight">Frozen before verification: this is Alice’s principal causal assertion, and Bob disputes it by denying that any warming occurred.</td>
+<td data-label="Alice CORR / EVID / LOG"><span class="triple">— / 1 / 1</span></td><td data-label="Bob CORR / EVID / LOG"><span class="triple">— / 0 / 1</span></td>    </tr></tbody>
+</table></div>
+<div class="tabwrap stack"><table class="scoreboard">
+<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Interpretation</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Axis"><b>CORR</b><span class="axis-icon icon-corr" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-check"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M5 12l5 5l10 -10" />
+</svg></span><br>Correctness</td>
+<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+      <td data-label="Interpretation">Neither position on <a class="record" href="#ISSUE1">ISSUE1</a> can be verified. The shared set is empty and both totals are —. Bob’s correct objection to the mechanism is diagnostic, not a separate correctness win on the central issue.</td>
+    </tr><tr>
+      <td data-label="Axis"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><br>Grounds presented</td>
+<td data-label="Alice"><span class="num">3/12</span></td><td data-label="Bob"><span class="num">0/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue: Alice earns 3/12 and Bob 0/12. The reported sequence provides weak support for Alice’s causal answer; Bob’s point about glass provides no usable support for his denial of warming.</td>
+    </tr><tr>
+      <td data-label="Axis"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><br>Logic</td>
+<td data-label="Alice"><span class="num">3/12</span></td><td data-label="Bob"><span class="num">3/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue: both earn 3/12. Alice moves from a reported sequence to a definite cause; Bob moves from rejecting one mechanism to denying the outcome. The tie reflects a major inferential gap in each argument, not the same factual error.</td>
+    </tr></tbody>
+</table></div>  <p>Each axis uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
+  <details class="details"><summary>Weighted calculation for each axis</summary>
+      <h5>CORR · Correctness</h5>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
+      <h5>EVID · Grounds presented</h5>
+<p>Alice &nbsp; <span class="mono">3×1 = 3 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+      <h5>LOG · Logic</h5>
+<p>Alice &nbsp; <span class="mono">3×1 = 3 of 12</span></p><p>Bob &nbsp; <span class="mono">3×1 = 3 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+  </details>
+  <details class="details"><summary>Reading the 0–4 scale</summary>
+    <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable axis. A bare assertion can lack an assessable inference. Clarity is described in words. The three axes have separate totals.</p>
+  </details>
+  <p class="note">There is one aggregate issue with a frozen weight of 3. Matched coverage is zero of one issue (0 of 3 weight units) for CORR and one of one (3 of 3 weight units) for EVID and LOG. The mechanism and observation checks carry no separate weight.</p>
+</section>
+<section id="questions">
+  <h2>Issue analysis</h2>
+<article class="issue" id="ISSUE1">
+  <h3>ISSUE1. Did closing the window warm the room?</h3>
+  <p class="scope">Central causal and empirical issue; the sole scored aggregate row. It concerns this room after this specific closure, compared with what would have happened had the window remained open. The reported reading, actual room warming, and proposed glass mechanism are distinct diagnostic questions.</p>
+  <p class="where">Transcript passages &nbsp; Alice reports the readings and asserts a cause and mechanism in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>. Bob rejects the mechanism and explicitly denies that the room warmed in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>.</p>
+    <div class="speaker">
+      <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
+      <p class="position">Closing the window warmed the room, and it did so because the window glass produces heat. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The causal assertion and proposed mechanism are explicit. The unit scale, time between readings, and thermometer placement are unspecified. Those gaps limit verification but do not obscure which direction the reading reportedly moved.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers the rise from 18 to 21 after closure as a reason to believe the room warmed because she closed the window, and identifies heat generation by the glass as the mechanism.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted firsthand observation and substantial ground for ARG1. The room’s thermometer reading rose from 18 to 21 degrees after Alice closed the window.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Empirical outcome entailed by Alice’s causal assertion; it conflicts with CLAIM6. The room actually got warmer after the window was closed.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Alice’s central causal thesis and the conclusion of ARG1. Closing the window caused the room to get warmer.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Indispensable premise for Alice’s stated mechanism, but not for every possible causal explanation. The ordinary window glass itself generated the heat proposed to explain the room’s warming.</li></ul>
+          </li>
+      </ul>
+    </div>
+    <div class="speaker">
+      <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
+      <p class="position">The room did not get warmer, so closing the window did not warm it; Bob bases the denial on ordinary window glass not producing heat. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies actual warming, rather than merely challenging Alice’s explanation. He does not explicitly dispute the reported thermometer readings.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob objects to the factual premise that the glass generates heat.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Factual objection to CLAIM4 and stated premise for the denial in ARG3. Ordinary window glass is not itself a heat source in the situation described.</li></ul>
+          </li>
+          <li><a class="record" href="#ARG3">ARG3</a> · Bob infers that the room did not warm from the fact that the glass does not generate heat. The inference would require the glass to be the only possible route to warming, something Bob does not establish.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Factual objection to CLAIM4 and stated premise for the denial in ARG3. Ordinary window glass is not itself a heat source in the situation described.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Bob’s substantive denial, which would also rule out the causal thesis if true. The room did not get warmer after the window was closed.</li></ul>
+          </li>
+      </ul>
+    </div>
+  <div class="verify"><h4>Judge’s checks</h4><ul>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript documents Alice’s report, but supplies no independent measurement record, thermometer placement, or elapsed time between readings.</p></li><li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a></div><p>Ordinary passive window glass does not generate heat in the sense asserted. The proposed mechanism fails.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>A room can warm after a window is closed without the glass generating heat. This makes Bob’s inference invalid without establishing that such warming occurred here.</p></li>  </ul></div>
+<div class="tabwrap scorecard"><table class="">
+<caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
+      <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
+</table></div>  <p class="result"><b>Decision.</b> No winner on the central issue. Bob is correct about the glass, but whether the room warmed and whether closing the window caused it remain unresolved. Rejecting Alice’s mechanism leaves her reported reading untouched and her causal claim with only weak before-and-after support. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+  <details class="details"><summary>Score reasons, confidence and limitations</summary>
+      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is refuted, but that does not resolve the central causal thesis in <a class="record" href="#CLAIM3">CLAIM3</a>. The record is clearly insufficient to verify or refute that thesis.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> supplies a relevant temporal sequence, but a single reported reading change does not distinguish closure from other causes, and <a class="record" href="#CLAIM4">CLAIM4</a> supplies no usable mechanistic support.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> gives some reason to consider warming, but the transition from a higher reading after closure to warming caused by closure is a major unsupported leap.</li>      </ul>
+      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is correct, but it does not establish <a class="record" href="#CLAIM6">CLAIM6</a>. The available record cannot settle whether the room warmed.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> supports rejecting Alice’s mechanism, not Bob’s denial. In <a class="record" href="#ARG3">ARG3</a> he offers no usable evidence that the room stayed at the same temperature or became cooler.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG3">ARG3</a> makes the major unsupported leap from ruling out one source of heating to ruling out warming itself. <a class="record" href="#DERIV1">DERIV1</a> shows why that conclusion does not follow.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Time-stamped, representative room-temperature readings would help establish whether the room warmed. Comparable open- and closed-window measurements, accounting for heating, sunlight, outdoor conditions, and thermometer placement, would help isolate the effect of closure.</p>
+  </details>
+</article>
+</section>
+<section id="claims">
+  <h2>Claim register</h2><p>Each excerpt links to a turn. The status applies to the precise claim. Personal reports distinguish what was said from what could be independently verified.</p>
+<div class="tabwrap stack"><table class="ledger">
+  <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
+  <tbody><tr id="CLAIM1">
+      <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The room’s thermometer reading rose from 18 to 21 degrees after Alice closed the window.<span class="q">“After I closed the window, the thermometer in this room went from 18 to 21 degrees.”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted firsthand observation and substantial ground for ARG1.</span> The transcript verifies the report, not the readings. The unit scale, elapsed time, and measurement conditions are unspecified.</td>
+    </tr><tr id="CLAIM2">
+      <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The room actually got warmer after the window was closed.<span class="q">“Closing the window warmed the room”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Empirical outcome entailed by Alice’s causal assertion; it conflicts with CLAIM6.</span> A higher reading at one thermometer is evidence of warming, but without measurement context it does not establish a representative change in room temperature.</td>
+    </tr><tr id="CLAIM3">
+      <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Closing the window caused the room to get warmer.<span class="q">“Closing the window warmed the room”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s central causal thesis and the conclusion of ARG1.</span> Temporal order alone cannot isolate the effect of closure. <a class="record" href="#DERIV1">DERIV1</a> shows a possible route, not what happened in this room.</td>
+    </tr><tr id="CLAIM4">
+      <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The ordinary window glass itself generated the heat proposed to explain the room’s warming.<span class="q">“window glass produces heat.”</span></td>
+      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise for Alice’s stated mechanism, but not for every possible causal explanation.</span> The ruling concerns ordinary passive glass as a source of heat; it does not deny that glass can absorb and transfer energy.</td>
+    </tr><tr id="CLAIM5">
+      <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Ordinary window glass is not itself a heat source in the situation described.<span class="q">“Window glass does not produce heat.”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Factual objection to CLAIM4 and stated premise for the denial in ARG3.</span> This rules out the asserted source of heat, not warming from another source or through reduced heat loss.</td>
+    </tr><tr id="CLAIM6">
+      <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The room did not get warmer after the window was closed.<span class="q">“So the room did not get warmer.”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s substantive denial, which would also rule out the causal thesis if true.</span> Bob provides no measurement for the denial. <a class="record" href="#DERIV1">DERIV1</a> defeats his inference without proving that the room actually warmed.</td>
+    </tr></tbody>
+</table></div></section>
+<section id="arguments">
+  <h2>Argument checks</h2><p>Local EVID and LOG concern an individual argument. Repetition or adoption of an example gives no extra issue points. The last column identifies its target and the limits of its contribution.</p>
+<div class="tabwrap stack"><table class="argtable">
+  <thead><tr><th scope="col">Argument / issue</th><th scope="col">Participant / version</th><th scope="col">Grounds and conclusion</th><th scope="col">Premise check</th><th scope="col">EVID / LOG</th><th scope="col">Shared provenance</th><th scope="col">Objection, reply and contribution</th></tr></thead>
+  <tbody><tr id="ARG1">
+      <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">Alice offers the rise from 18 to 21 after closure as a reason to believe the room warmed because she closed the window, and identifies heat generation by the glass as the mechanism.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is an uncorroborated firsthand report. The reading is some evidence for <a class="record" href="#CLAIM2">CLAIM2</a>, but does not isolate the cause in <a class="record" href="#CLAIM3">CLAIM3</a>. <a class="record" href="#CLAIM4">CLAIM4</a> is false for ordinary passive glass.</td>
+      <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a> · <a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG2">ARG2</a> defeats the proposed glass mechanism. It leaves the reported reading untouched and the causal thesis with weak temporal support. Alice did not respond or offer a different mechanism.</td>
+    </tr><tr id="ARG2">
+      <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
+      <td data-label="Grounds and conclusion">Bob objects to the factual premise that the glass generates heat.<br><a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is correct on settled physical grounds (<a class="record" href="#SRC2">SRC2</a>), but Bob states the correction without supplying separate grounds for it.</td>
+      <td data-label="EVID / LOG"><span class="num">0 / —</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution">The objection directly defeats <a class="record" href="#CLAIM4">CLAIM4</a> and leaves <a class="record" href="#CLAIM1">CLAIM1</a> untouched. It removes Alice’s proposed explanation without settling whether the room warmed or whether closure caused it. The bare correction has no local inference to grade and does not earn issue-level LOG credit.</td>
+    </tr><tr id="ARG3">
+      <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
+      <td data-label="Grounds and conclusion">Bob infers that the room did not warm from the fact that the glass does not generate heat. The inference would require the glass to be the only possible route to warming, something Bob does not establish.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is true, but it does not support <a class="record" href="#CLAIM6">CLAIM6</a>. <a class="record" href="#DERIV1">DERIV1</a> illustrates how warming could occur without heat generation by the glass.</td>
+      <td data-label="EVID / LOG"><span class="num">0 / 1</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution">The counterexample leaves Bob’s factual correction intact but blocks his conclusion from following. His denial remains unverified, not refuted by the counterexample.</td>
+    </tr></tbody>
+</table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
+<dt id="GRP1" class="record">GRP1</dt><dd>One before-and-after thermometer report from Alice. The reported reading and the inferred room warming are not independent observations.</dd><dt id="GRP2" class="record">GRP2</dt><dd>The same disputed glass mechanism underlies Alice’s explanation, Bob’s factual objection, and Bob’s subsequent denial. The objection does not add independent evidence about the room’s temperature.</dd>  </dl></details>
+</section>
+<section id="sources">
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records the participants’ own statements. <a class="record" href="#SRC2">SRC2</a> and <a class="record" href="#DERIV1">DERIV1</a> are judge-side checks, not evidence or reasoning that either speaker supplied.</p>
+<div class="tabwrap stack"><table class="sources">
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <tbody><tr id="SRC1">
+      <td data-label="ID"><span class="record">SRC1</span></td>
+      <td data-label="Source"><a class="external" href="#transcript">31-mechanism-and-observation.log.md</a></td>
+      <td data-label="Date and scope">Conversation date unknown; header duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s reported readings, causal attribution, and mechanism. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s correction and denial of warming.</td>
+      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Limits and provenance">The transcript contains no independent thermometer log, room conditions, or comparison trial.</td>
+    </tr><tr id="SRC2">
+      <td data-label="ID"><span class="record">SRC2</span></td>
+      <td data-label="Source">Ordinary passive glass transfers energy rather than generating heat<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">Settled textbook physics predating the 2026-12-08 cutoff.</td>
+      <td data-label="Checked passage or finding">Ordinary passive window glass is not itself an energy source. A room’s temperature can rise when energy input exceeds energy loss.</td>
+      <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Limits and provenance">This rests on settled general knowledge; no external source was consulted. It does not establish the energy balance in this particular room.</td>
+    </tr></tbody>
+</table></div><h3 id="derivations">Reproducible derivations</h3>
+<div class="tabwrap stack"><table class="derivtable">
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <tbody><tr id="DERIV1">
+    <td data-label="ID"><span class="record">DERIV1</span></td>
+    <td data-label="Question checked">Counterexample: warming through reduced heat loss</td>
+    <td data-label="Inputs and steps">Assume an existing heater supplies 500 watts. Before closure, total heat loss is also 500 watts, so net input is zero. Suppose closing the window reduces total loss to 300 watts at the initial temperature. The room then gains energy at 500 − 300 = 200 watts and can begin to warm even though the glass generates no heat.</td>
+    <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">The rates are hypothetical, not measured. The example refutes the inference that no heat generation by glass means no warming; it does not establish the cause or size of any actual temperature change.</td>
+  </tr></tbody>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+  <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
+<div class="turn" id="TURN1">
+      <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
+      <p>After I closed the window, the thermometer in this room went from 18 to 21 degrees. Closing the window warmed the room because window glass produces heat.</p>
+    </div><div class="turn" id="TURN2">
+      <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
+      <p>Window glass does not produce heat. So the room did not get warmer.</p>
+    </div>  </details>
+</section>
+<section id="limits">
+  <h2>Coverage, limitations and open questions</h2>
+  <ul class="resolves"><li>No web search or independent evidence about the room was available.</li><li>No speaker attribution or transcription uncertainty is apparent. The temperature unit and measurement conditions are unspecified, but the reported direction of change is clear.</li><li>The unresolved central causal issue prevents an overall correctness winner.</li></ul>
+<h3 id="resolution">What would resolve the central disagreements</h3>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Time-stamped, representative room-temperature readings would help establish whether the room warmed. Comparable open- and closed-window measurements, accounting for heating, sunlight, outdoor conditions, and thermometer placement, would help isolate the effect of closure.</li></ul>
+</section>
+  </main>
+<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+  <script>function revealTarget() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  let opened = false;
+  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === "DETAILS" && !parent.open) {
+      parent.open = true;
+      opened = true;
+    }
+  }
+  if (opened) target.scrollIntoView();
+}
+addEventListener("hashchange", revealTarget);
+addEventListener("DOMContentLoaded", revealTarget);
+</script>
+</body>
+</html>

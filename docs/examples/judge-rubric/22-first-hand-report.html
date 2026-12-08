@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="en" data-report-format="1">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="judge-transcript" content="2d9031ee8b4b2212cab38c2d7ce8d5d2f5399e709ee9e99aa9c2addde16a2699">
+  <meta name="color-scheme" content="light">
+  <title>A Firsthand Report and a Categorical Denial · date unknown</title>
+  <style>* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #172c33;
+  --muted: #455f68;
+  --teal: #075d5a;
+  --dark: #103c40;
+  --pale: #edf5f1;
+  --line: #c8d6d2;
+  --paper: #fff;
+  --wash: #f6f8f5;
+  --gold: #985419;
+  --green: #0c9a47;
+  --orange: #c2570a;
+  --blue: #2463b0;
+}
+
+html {
+  scroll-padding-top: 1rem;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+main,header .inner,nav .inner,footer .inner {
+  width: min(1152px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+h1,h2,h3 {
+  font-family: Georgia,"Times New Roman",serif;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--teal);
+  text-underline-offset: .18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  color: #963f15;
+}
+
+a:focus-visible,summary:focus-visible {
+  outline: 3px solid #d37e41;
+  outline-offset: 3px;
+}
+
+main {
+  padding-bottom: 30px;
+}
+
+main>section {
+  padding: 32px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+h2 {
+  font-size: clamp(1.7rem,3vw,2.45rem);
+  margin: 0 0 15px;
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+h3 {
+  font-size: clamp(1.45rem,2.6vw,2.05rem);
+  line-height: 1.22;
+  margin: 0 0 8px;
+}
+
+h4 {
+  font-size: 1.07rem;
+  margin: 14px 0 7px;
+}
+
+p {
+  margin: 7px 0 12px;
+  max-width: 89ch;
+}
+
+.scope,.where,.note,.legend,.credit {
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+.where a,.turnref {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.record {
+  font-family: ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space: nowrap;
+  font-size: .81em;
+  font-weight: 650;
+}
+
+.mark {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.tabwrap {
+  max-width: 100%;
+  margin: 12px 0 20px;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .92rem;
+  line-height: 1.43;
+}
+
+caption {
+  text-align: left;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+th,td {
+  padding: 11px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+
+thead th {
+  background: #e9f0ed;
+  border-top: 1px solid var(--line);
+  color: #233f44;
+  font-size: .84rem;
+}
+
+tbody tr {
+  border-bottom: 1px solid #dbe4df;
+}
+
+tbody tr:nth-child(even) {
+  background: #f8faf8;
+}
+
+td p {
+  margin: 0 0 6px;
+}
+
+.num,.triple {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.ledger,.argtable,.sources {
+  font-size: .89rem;
+}
+
+.mono {
+  font-family: ui-monospace,Consolas,monospace;
+  font-size: .92em;
+}
+
+.details, .turngroup {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  margin: 12px 0;
+  padding: 9px 14px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 620;
+  color: var(--teal);
+}
+
+details[open]>summary {
+  margin-bottom: 9px;
+}
+
+.details ol,.details ul {
+  margin: 5px 0;
+  padding-left: 1.35rem;
+}
+
+.details li+li {
+  margin-top: 6px;
+}
+
+.details h5 {
+  font-size: .97rem;
+  margin: 13px 0 2px;
+}
+
+cite {
+  font-style: normal;
+}
+
+tr:target,div.turn:target,.versions p:target,dt:target {
+  background: #fff1ca;
+}
+
+abbr[title] {
+  text-decoration: none;
+}
+
+.skip {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+}
+
+.skip:focus {
+  left: 1rem;
+  background: white;
+  padding: 8px;
+  z-index: 1;
+}
+
+strong {
+  font-weight: 680;
+}
+header {
+  color: #fff;
+  background: var(--dark);
+  border-top: 6px solid #6db3a0;
+  padding: 38px 0 30px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2.2rem,5vw,4.2rem);
+  line-height: 1.09;
+  letter-spacing: -.035em;
+}
+
+header p {
+  color: #e1eee9;
+  margin: 0;
+  font-size: .98rem;
+}
+
+nav {
+  background: #f2f6f2;
+  border-bottom: 1px solid var(--line);
+}
+
+nav .inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4rem;
+  padding: 9px 0;
+}
+
+nav a {
+  padding: 4px 0;
+  font-size: .93rem;
+  font-weight: 630;
+}
+.lead {
+  font-family: Georgia,"Times New Roman",serif;
+  font-size: clamp(1.28rem,2.3vw,1.65rem);
+  line-height: 1.38;
+  max-width: 74ch;
+}
+
+.summary-notes {
+  margin: 14px 0 12px;
+  padding-left: 1.3rem;
+  max-width: 98ch;
+}
+
+.summary-notes li+li {
+  margin-top: 7px;
+}
+.scoreboard .num {
+  font-size: 1.12em;
+  color: var(--dark);
+}
+
+.corr {
+  color: var(--green);
+  font-weight: 800;
+}
+
+.axis-icon svg {
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: .32em;
+  vertical-align: -.36em;
+}
+
+.icon-corr {
+  color: var(--green);
+}
+
+.icon-evid {
+  color: var(--orange);
+}
+
+.icon-log {
+  color: var(--blue);
+}
+
+.issue-index td:nth-child(2) {
+  width: 28%;
+}
+
+.issue-index td:nth-child(4) {
+  width: 25%;
+}
+
+.scoreboard td:last-child {
+  width: 40%;
+}
+.where {
+  margin: 2px 0 20px;
+}
+
+.issue {
+  padding: 27px 0 31px;
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 18px;
+}
+
+.issue:first-of-type {
+  border-top: 0;
+  padding-top: 5px;
+}
+
+.issue:last-of-type {
+  padding-bottom: 0;
+}
+
+.scope {
+  margin: 4px 0 6px;
+}
+
+.speaker {
+  border-left: 3px solid #87a7a0;
+  padding: 2px 0 0 16px;
+  margin: 18px 0 20px;
+}
+
+.speaker h4 {
+  margin: 0;
+  font-size: .98rem;
+}
+
+.position {
+  font-size: 1.12rem;
+  margin-top: 4px;
+  font-weight: 620;
+  color: #203b40;
+}
+
+.clarity {
+  color: var(--muted);
+  font-size: .95rem;
+}
+
+.argument-list {
+  padding-left: 1.23rem;
+  margin: 8px 0 0;
+  max-width: 104ch;
+}
+
+.argument-list>li {
+  margin: 7px 0;
+}
+
+.claim-list {
+  margin: 4px 0 10px;
+  padding-left: 1.1rem;
+  font-size: .89rem;
+  color: #445d62;
+}
+
+.claim-list li {
+  margin: 2px 0;
+}
+
+.verify {
+  padding: 12px 18px;
+  background: var(--pale);
+  border-left: 3px solid #428579;
+  margin: 20px 0 16px;
+}
+
+.verify h4 {
+  margin-top: 0;
+}
+
+.verify ul {
+  padding-left: 1.15rem;
+  margin: 0;
+}
+
+.verify li+li {
+  margin-top: 8px;
+}
+
+.verify li p {
+  margin: 2px 0 4px;
+  max-width: 99ch;
+}
+
+.proofchain {
+  font-size: .91rem;
+}
+
+.issue .tabwrap {
+  margin-bottom: 7px;
+}
+
+.result {
+  border-left: 4px solid var(--gold);
+  padding: 6px 0 6px 14px;
+  margin: 12px 0 15px;
+  font-size: 1rem;
+  max-width: 104ch;
+}
+
+.result b {
+  color: #783f12;
+}
+
+.versions p {
+  margin: 4px 0 6px;
+}
+
+.refs {
+  font-size: .91rem;
+}
+
+.issue:target h3 {
+  color: var(--teal);
+}
+.ledger td:nth-child(3) {
+  width: 30%;
+}
+
+.ledger td:last-child {
+  width: 24%;
+}
+
+.status {
+  color: #294c40;
+  font-size: .86em;
+  display: block;
+}
+
+.code-status {
+  display: block;
+  color: var(--muted);
+  font-family: ui-monospace,Consolas,monospace;
+  font-size: .73rem;
+  overflow-wrap: anywhere;
+}
+
+.q {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-family: Georgia,"Times New Roman",serif;
+}
+
+.tablelabel {
+  font-weight: 650;
+}
+.argtable td:nth-child(3) {
+  width: 24%;
+}
+
+.argtable td:last-child {
+  width: 23%;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 13px;
+  padding: 0;
+}
+
+.groups dt,.groups dd {
+  margin: 0;
+}
+/* Fixed layout: a long unbreakable token in one cell must not squeeze the other columns. */
+.sources {
+  table-layout: fixed;
+}
+
+.sources th:nth-child(1) {
+  width: 6%;
+}
+
+.sources th:nth-child(2) {
+  width: 18%;
+}
+
+.sources th:nth-child(3) {
+  width: 14%;
+}
+
+.sources th:nth-child(4) {
+  width: 28%;
+}
+
+.sources th:nth-child(5) {
+  width: 12%;
+}
+
+.sources th:nth-child(6) {
+  width: 22%;
+}
+
+.sources td {
+  overflow-wrap: anywhere;
+}
+
+/* A cited page the search trace does not confirm: the one warning in this table a reader must not miss. */
+.sources .untraced {
+  color: #b3261e;
+  font-weight: 600;
+}
+.derivtable td:first-child {
+  white-space: nowrap;
+}
+.turns .turn {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.turn:last-child {
+  border: 0;
+}
+
+.turn p {
+  margin: 3px 0;
+  max-width: 100ch;
+}
+
+.asr {
+  border-bottom: 1px dotted #aa6727;
+  background: #f8eddf;
+}
+
+.unheard {
+  color: #7d4b1f;
+}
+.resolves {
+  padding-left: 1.25rem;
+  max-width: 101ch;
+}
+
+.resolves li {
+  margin: 8px 0;
+}
+#resolution {
+  scroll-margin-block-start: 1rem;
+}
+footer {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: .88rem;
+}
+@media (max-width:850px) {
+  main,header .inner,nav .inner,footer .inner {
+    width: calc(100% - 32px);
+  }
+
+  .stack table,.stack tbody,.stack tr,.stack td {
+    display: block;
+    width: 100%!important;
+  }
+
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .stack tbody tr {
+    padding: 10px 9px;
+  }
+
+  .stack td {
+    border: 0;
+    padding: 3px 0;
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label) " · ";
+    font-weight: 650;
+    color: #334f53;
+    font-size: .84rem;
+  }
+
+  .stack td .status,.stack td .code-status,.stack td .num {
+    display: inline;
+  }
+
+  .stack td .code-status {
+    margin-left: .45em;
+  }
+
+  .stack td p {
+    display: inline;
+  }
+
+  .stack td:first-child {
+    padding-bottom: 4px;
+  }
+
+  .stack .q {
+    margin-top: 2px;
+  }
+
+  .scorecard table {
+    min-width: 400px;
+  }
+
+  .calcs table {
+    min-width: 480px;
+  }
+
+  .turngroup,.details {
+    padding: 7px 10px;
+  }
+}
+
+@media (max-width:470px) {
+  body {
+    font-size: 15px;
+  }
+
+  header {
+    padding: 25px 0 24px;
+  }
+
+  main>section {
+    padding: 23px 0;
+  }
+
+  nav .inner {
+    gap: 0 1rem;
+  }
+
+  .verify {
+    padding: 10px;
+  }
+
+  .speaker {
+    padding-left: 10px;
+  }
+
+  .scorecard th,.scorecard td,.calc th,.calc td {
+    padding: 7px 5px;
+  }
+
+  .scorecard table {
+    min-width: 0;
+    font-size: .82rem;
+    table-layout: fixed;
+  }
+
+  .scorecard th {
+    overflow-wrap: anywhere;
+  }
+
+  .scorecard td .record {
+    white-space: normal;
+  }
+
+  .scorecard th:first-child {
+    width: 28%;
+  }
+}
+
+@media print {
+  body {
+    color: #111;
+    font-size: 10pt;
+  }
+
+  header {
+    background: #fff;
+    color: #111;
+    border-top: 0;
+    padding: 0;
+  }
+
+  header p,.muted {
+    color: #333;
+  }
+
+  nav,.skip,footer {
+    display: none;
+  }
+
+  main,header .inner {
+    width: 100%;
+  }
+
+  main>section {
+    padding: 16px 0;
+  }
+
+  .issue {
+    break-before: page;
+  }
+
+  .tabwrap {
+    overflow: visible;
+  }
+
+  table {
+    font-size: 8.5pt;
+  }
+
+  .details {
+    background: white;
+  }
+
+  a {
+    color: #111;
+    text-decoration: none;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,.result,.verify li {
+    break-inside: avoid;
+  }
+
+  h2,h3,h4 {
+    break-after: avoid;
+  }
+
+  .speaker,.verify {
+    background: white;
+  }
+
+  .argtable,.ledger,.sources {
+    font-size: 7.5pt;
+  }
+}</style>
+</head>
+<body>
+<a href="#verdict" class="skip">Skip to verdict</a>
+<section class="rubric-dispute" aria-label="The dispute of this rubric case">
+<style>
+.rubric-dispute { background: var(--wash); border-bottom: 1px solid var(--line); padding: 24px 0 26px; }
+.rubric-dispute .inner { width: min(1152px, calc(100% - 64px)); margin-inline: auto; }
+.rubric-dispute p { margin: 0 0 12px; color: var(--muted); font: 600 14px/1.4 system-ui, sans-serif; }
+.rubric-dispute a { color: var(--teal); }
+.rubric-dispute pre { margin: 0; white-space: pre-wrap; color: var(--ink); font: 15px/1.55 ui-monospace, Consolas, monospace; }
+@media (max-width: 850px) { .rubric-dispute .inner { width: calc(100% - 32px); } }
+</style>
+<div class="inner">
+<p>Rubric case 22-first-hand-report · the transcript the judge received · <a href="https://github.com/Igx22/scribe/tree/main/docs/examples/judge-rubric#22-first-hand-report">all rubric cases</a></p>
+<pre>Duration: 02:00
+
+[00:01–00:09] Alice
+I ran five kilometres this morning before breakfast.
+
+[01:01–01:09] Bob
+No, you did not. You never run.</pre>
+</div>
+</section>
+<header><div class="inner">
+  <h1>A Firsthand Report and a Categorical Denial</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+</div></header>
+<nav aria-label="Report sections"><div class="inner">
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+  <main>
+<section id="verdict">
+  <h2>Verdict</h2>
+  <p class="lead">Alice gave better evidence about the reported run, but the transcript does not establish whether it happened. Web search was unavailable, and neither position could be independently verified.</p>
+  <ul class="summary-notes"><li>Alice gave a specific firsthand account of running five kilometres before breakfast (<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="record" href="#CLAIM1">CLAIM1</a>). It is evidence, but it is uncorroborated.</li><li>Bob directly denied the run and said Alice never runs (<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a>). That premise would rule out the run if true, but he gave no basis for it.</li></ul>
+  <p>Alice leads on evidence presented. There is no correctness winner and no matched logic comparison: Bob made an assessable conditional inference, while Alice reported an experience without making a separate inference. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown. “This morning” refers to the morning of the discussion, not necessarily the assessment date and evidence cutoff of 2026-12-08. No later evidence was consulted.</p>
+</section>
+<section id="scores">
+  <h2>Summary and comparison by axis</h2>
+  <p><span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob. Each issue has one weight. Raw scores range from 0 to 4 and appear in this order <b>CORR / EVID / LOG</b>. A dash marks an unavailable score.</p>
+<div class="tabwrap stack"><table class="issue-index">
+<caption>Issues and raw scores</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Full question</th><th scope="col">Weight</th><th scope="col">Reason for weight</th><th scope="col">Alice<br>CORR / EVID / LOG</th><th scope="col">Bob<br>CORR / EVID / LOG</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Full question">Did Alice run five kilometres before breakfast on the morning of the discussion?</td>
+      <td data-label="Weight"><span class="num">3</span></td>
+      <td data-label="Reason for weight">This is the only direct disagreement and the central question. The weight follows from its role in the exchange, independent of verifiability.</td>
+<td data-label="Alice CORR / EVID / LOG"><span class="triple">— / 2 / —</span></td><td data-label="Bob CORR / EVID / LOG"><span class="triple">— / 0 / 4</span></td>    </tr></tbody>
+</table></div>
+<div class="tabwrap stack"><table class="scoreboard">
+<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Interpretation</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Axis"><b>CORR</b><span class="axis-icon icon-corr" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-check"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M5 12l5 5l10 -10" />
+</svg></span><br>Correctness</td>
+<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+      <td data-label="Interpretation">— for both. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because the available evidence neither establishes nor refutes the reported run. The empty matched set yields no correctness total, not a tie on the facts.</td>
+    </tr><tr>
+      <td data-label="Axis"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><br>Grounds presented</td>
+<td data-label="Alice"><span class="num">6/12</span></td><td data-label="Bob"><span class="num">0/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is included at weight 3. Alice earns 6/12 for her specific firsthand account; Bob earns 0/12 because he supplied no support for the premise of his denial.</td>
+    </tr><tr>
+      <td data-label="Axis"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><br>Logic</td>
+<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+      <td data-label="Interpretation">— on the matched comparison. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Alice made no separate inference. Bob&#39;s individual logic score reflects the validity of his inference if its premise is granted, not the truth of that premise.</td>
+    </tr></tbody>
+</table></div>  <p>Each axis uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
+  <details class="details"><summary>Weighted calculation for each axis</summary>
+      <h5>CORR · Correctness</h5>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
+      <h5>EVID · Grounds presented</h5>
+<p>Alice &nbsp; <span class="mono">3×2 = 6 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+      <h5>LOG · Logic</h5>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
+  </details>
+  <details class="details"><summary>Reading the 0–4 scale</summary>
+    <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable axis. A bare assertion can lack an assessable inference. Clarity is described in words. The three axes have separate totals.</p>
+  </details>
+  <p class="note">EVID covers one of one issues and all three weight units. CORR and LOG each cover zero of one issues and zero of three weight units. The unresolved central issue prevents a correctness verdict.</p>
+</section>
+<section id="questions">
+  <h2>Issue analysis</h2>
+<article class="issue" id="ISSUE1">
+  <h3>ISSUE1. Did Alice run five kilometres before breakfast on the morning of the discussion?</h3>
+  <p class="scope">Empirical; one reported run, with a stated distance and timing on an undated morning. This is the sole scored issue. Bob&#39;s broader claim about Alice&#39;s running is assessed as a premise, not as a separately weighted dispute.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice reports the run. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob denies that specific run and says Alice never runs.</p>
+    <div class="speaker">
+      <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
+      <p class="position">Alice says she ran five kilometres that morning before breakfast. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The activity, distance and timing relative to breakfast are explicit. The calendar date cannot be recovered from the supplied header.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice&#39;s account is direct testimony about her own activity and is the evidence she presents for her answer. She does not offer a separate deduction.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central affirmative claim, presented as firsthand testimony. Alice ran five kilometres before breakfast on the morning of the discussion.</li></ul>
+          </li>
+      </ul>
+    </div>
+    <div class="speaker">
+      <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
+      <p class="position">Bob denies that Alice ran five kilometres before breakfast that morning, on the ground that she never runs. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The event-specific denial is explicit. Bob says “never,” not “rarely,” and gives no time boundary or basis for that broader claim.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · The connection reconstructed from <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> is that if Alice never runs, she did not make this particular run.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Central denial; the conclusion supported by CLAIM3 in ARG2. Alice did not run five kilometres before breakfast on the morning of the discussion.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Indispensable factual premise of ARG2, not a separate scored issue. Alice never runs, which would include the morning at issue.</li></ul>
+          </li>
+      </ul>
+    </div>
+  <div class="verify"><h4>Judge’s checks</h4><ul>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>The transcript establishes what each speaker said. It contains Alice&#39;s firsthand account but no independent corroboration or contrary observation, and Bob does not say how he knows Alice never runs.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Taken literally, Bob&#39;s premise entails his denial. A verified run that morning would also contradict the premise. Neither factual proposition is settled by this logical relationship.</p></li>  </ul></div>
+<div class="tabwrap scorecard"><table class="">
+<caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
+  <tbody><tr>
+      <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
+      <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice offered better grounds for her answer, but the record does not establish that she ran five kilometres before breakfast or that she did not. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+  <details class="details"><summary>Score reasons, confidence and limitations</summary>
+      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is specific and testable, but <a class="record" href="#SRC1">SRC1</a> does not establish whether it is true.</li><li><b>EVID 2.</b> High. <a class="record" href="#ARG1">ARG1</a> is direct firsthand testimony about a specific event. It is meaningful evidence, but there is no independent corroboration or explanation of how the distance was measured.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> records a firsthand account, not a separate inference from premises.</li>      </ul>
+      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. Neither the denial in <a class="record" href="#CLAIM2">CLAIM2</a> nor its premise in <a class="record" href="#CLAIM3">CLAIM3</a> is established. Better testimony from Alice is not enough on this record to call the denial refuted.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> rests entirely on <a class="record" href="#CLAIM3">CLAIM3</a>, a bare assertion for which Bob gives no observation, record or other usable support.</li><li><b>LOG 4.</b> High. On the literal reading of <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#ARG2">ARG2</a> validly rules out the specific run if the premise is granted (<a class="record" href="#DERIV1">DERIV1</a>). This gives no factual credit to the premise.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Identify the morning and obtain reliable independent evidence bearing on the activity, distance and timing before breakfast, such as a contemporaneous route record and corroboration of the breakfast timing. A missing activity log alone would not establish that no run occurred.</p>
+  </details>
+</article>
+</section>
+<section id="claims">
+  <h2>Claim register</h2><p>Each excerpt links to a turn. The status applies to the precise claim. Personal reports distinguish what was said from what could be independently verified.</p>
+<div class="tabwrap stack"><table class="ledger">
+  <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
+  <tbody><tr id="CLAIM1">
+      <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice ran five kilometres before breakfast on the morning of the discussion.<span class="q">“I ran five kilometres this morning before breakfast.”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Central affirmative claim, presented as firsthand testimony.</span> There is no independent check of the activity, distance or timing. The testimony establishes that Alice reported the run, not that it occurred as described.</td>
+    </tr><tr id="CLAIM2">
+      <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Alice did not run five kilometres before breakfast on the morning of the discussion.<span class="q">“No, you did not.”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Central denial; the conclusion supported by CLAIM3 in ARG2.</span> Bob supplies no event-specific observation or record. Alice&#39;s contrary account is relevant but not decisive.</td>
+    </tr><tr id="CLAIM3">
+      <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Alice never runs, which would include the morning at issue.<span class="q">“You never run.”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable factual premise of ARG2, not a separate scored issue.</span> Bob offers no factual basis for the universal claim. A verified instance would refute it, but the reported instance remains unverified.</td>
+    </tr></tbody>
+</table></div></section>
+<section id="arguments">
+  <h2>Argument checks</h2><p>Local EVID and LOG concern an individual argument. Repetition or adoption of an example gives no extra issue points. The last column identifies its target and the limits of its contribution.</p>
+<div class="tabwrap stack"><table class="argtable">
+  <thead><tr><th scope="col">Argument / issue</th><th scope="col">Participant / version</th><th scope="col">Grounds and conclusion</th><th scope="col">Premise check</th><th scope="col">EVID / LOG</th><th scope="col">Shared provenance</th><th scope="col">Objection, reply and contribution</th></tr></thead>
+  <tbody><tr id="ARG1">
+      <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">Alice&#39;s account is direct testimony about her own activity and is the evidence she presents for her answer. She does not offer a separate deduction.<br><a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> records the firsthand account; the event in <a class="record" href="#CLAIM1">CLAIM1</a> remains uncorroborated. The testimony is one line of evidence, not independent confirmation of itself.</td>
+      <td data-label="EVID / LOG"><span class="num">2 / —</span></td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Bob disputes the conclusion in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>. If his literal premise were true, it would rule out the run. As presented, his unsupported premise leaves Alice&#39;s account disputed but does not discredit it.</td>
+    </tr><tr id="ARG2">
+      <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
+      <td data-label="Grounds and conclusion">The connection reconstructed from <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> is that if Alice never runs, she did not make this particular run.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is indispensable and unestablished. The inference is valid on the literal reading; a weaker claim that Alice rarely runs would not rule out a particular run.</td>
+      <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Alice&#39;s earlier report conflicts with the premise as well as the denial. If her report were verified, it would refute both. Alice did not respond after Bob&#39;s turn, so the record shows no concession or correction.</td>
+    </tr></tbody>
+</table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
+  </dl></details>
+</section>
+<section id="sources">
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only factual source consulted. Alice&#39;s account and Bob&#39;s denial come from the discussion; <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s conditional logic check, not independent evidence about the morning.</p>
+<div class="tabwrap stack"><table class="sources">
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <tbody><tr id="SRC1">
+      <td data-label="ID"><span class="record">SRC1</span></td>
+      <td data-label="Source"><a class="external" href="#transcript">22-first-hand-report.log.md</a></td>
+      <td data-label="Date and scope">Undated discussion; header: Duration: 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s firsthand report. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s direct denial and his claim that Alice never runs.</td>
+      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Limits and provenance">The record has clear speaker labels but no calendar date, independent witness, activity record or other corroboration.</td>
+    </tr></tbody>
+</table></div><h3 id="derivations">Reproducible derivations</h3>
+<div class="tabwrap stack"><table class="derivtable">
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <tbody><tr id="DERIV1">
+    <td data-label="ID"><span class="record">DERIV1</span></td>
+    <td data-label="Question checked">What follows from “never”</td>
+    <td data-label="Inputs and steps">Assume <a class="record" href="#CLAIM3">CLAIM3</a> literally: Alice does not run on any occasion within the asserted scope. The morning in question is within that scope. Running five kilometres that morning would be an instance of running. Thus <a class="record" href="#CLAIM3">CLAIM3</a> entails <a class="record" href="#CLAIM2">CLAIM2</a>; conversely, establishing <a class="record" href="#CLAIM1">CLAIM1</a> would give a counterexample to <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
+    <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a></td>
+    <td data-label="Scope">This tests the inference only. It neither establishes <a class="record" href="#CLAIM3">CLAIM3</a> nor verifies <a class="record" href="#CLAIM1">CLAIM1</a>, and it does not apply if “never” is weakened to “rarely.”</td>
+  </tr></tbody>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+  <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
+<div class="turn" id="TURN1">
+      <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
+      <p>I ran five kilometres this morning before breakfast.</p>
+    </div><div class="turn" id="TURN2">
+      <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
+      <p>No, you did not. You never run.</p>
+    </div>  </details>
+</section>
+<section id="limits">
+  <h2>Coverage, limitations and open questions</h2>
+  <ul class="resolves"><li>No independent check was possible from the supplied material. Missing corroboration is not evidence that no run occurred.</li><li>No material attribution or transcription uncertainty is evident in the supplied turns. The discussion date is unknown.</li><li>There was no explicit revision, agreement or correction.</li></ul>
+<h3 id="resolution">What would resolve the central disagreements</h3>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the morning and obtain reliable independent evidence bearing on the activity, distance and timing before breakfast, such as a contemporaneous route record and corroboration of the breakfast timing. A missing activity log alone would not establish that no run occurred.</li></ul>
+</section>
+  </main>
+<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+  <script>function revealTarget() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+  let opened = false;
+  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+    if (parent.tagName === "DETAILS" && !parent.open) {
+      parent.open = true;
+      opened = true;
+    }
+  }
+  if (opened) target.scrollIntoView();
+}
+addEventListener("hashchange", revealTarget);
+addEventListener("DOMContentLoaded", revealTarget);
+</script>
+</body>
+</html>

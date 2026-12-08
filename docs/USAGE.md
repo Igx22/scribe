@@ -504,7 +504,7 @@ For a report language other than the detected one, an excerpt, or research witho
 
 ## Standalone debate judge
 
-`./judge.sh` turns an existing speaker-labelled transcript into an evidence-linked debate report, with no transcription or audio processing. It saves its research as JSON in a cache directory, and rendering rebuilds the HTML from that cache offline.
+`./judge.sh` turns an existing speaker-labelled transcript into an evidence-linked debate report, with no transcription or audio processing. It saves its research as JSON in a cache directory, and rendering rebuilds the HTML from that cache offline. The [rubric case examples](examples/judge-rubric/) show what it produces for tiny disputes with known answers, next to the grades each case expects.
 
 The launcher uses the Python environment prepared by `./scribe.sh --setup` and installs the two judge dependencies on its first run. Without the speech models, any Python 3.12 or 3.13 environment with [src/judge/requirements.txt](../src/judge/requirements.txt) installed can run `python3 src/judge` with the same arguments.
 

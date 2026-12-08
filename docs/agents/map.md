@@ -50,6 +50,12 @@ local data lives. For one module's scope, read the first line of its docstring:
   judgments already saved there at no cost. When a grade differs from the
   expectation, decide whether the method or the expectation is wrong before changing
   either.
+- `docs/examples/judge-rubric/` is generated: one HTML report per rubric case and a
+  `README.md` index, served as a site by GitHub Pages from `docs/` of `main`.
+  Republish after the owner accepts a full run of a new method version, or after a
+  change to the report layout, with `--check DIR --publish`. It makes no API request
+  and refuses `--only`, a case without a judgment, and judgments of another
+  `algorithm.md`. Do not edit the folder by hand.
 
 ### Debate judge inside the pipeline
 

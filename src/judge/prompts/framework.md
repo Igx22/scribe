@@ -362,7 +362,7 @@ LLM judging studies have reported sensitivity to presentation, including order a
 
 The judge must also verify citation relevance [REF13]. An impressive source list does not repair an unsupported claim.
 
-The rubric cases in [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) are short disputes with known answers that are run against the live judge; the exact accounting of totals is covered by the unit tests. Renaming participants or repeating an existing argument should not alter the substantive verdict. Changing a quantifier may legitimately change it. Rechecking with the same model is a diagnostic exercise, not independent expert confirmation.
+The rubric cases in [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) are short disputes with known answers that are run against the live judge; the exact accounting of totals is covered by the unit tests. Renaming participants or repeating an existing argument should not alter the substantive verdict. Changing a quantifier may legitimately change it. Rechecking with the same model is a diagnostic exercise, not independent expert confirmation. The [judged examples](../../../docs/examples/judge-rubric/) publish one complete run: each case with its expected grades, the grades received and the full report.
 
 Two rules have no rubric case: keeping a participant's strongest wording (section 7), and stating what an objection leaves of the attacked position (section 12). The softening they answer was seen in one long judgment and did not reproduce in short disputes.
 

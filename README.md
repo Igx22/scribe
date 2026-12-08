@@ -30,6 +30,8 @@ Download the [example HTML report](docs/examples/youtube-report.html) and open i
   <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a sample Alice and Bob conversation, showing the verdict and scores by axis"></a>
 </p>
 
+**Debate judge rubric cases** · [42 judged examples](docs/examples/judge-rubric/): tiny disputes with known answers, each with the grades expected, the grades received and the judge's full report.
+
 ## Requirements
 
 macOS 14+, Apple Silicon, Python 3.12–3.13.
