@@ -186,7 +186,11 @@ class Judgment:
             require(quote and quote in normalized_quote(self.turns[claim["turn_id"]]["text"]),
                     f"{key}: quotation does not match {claim['turn_id']}.")
             for ref in claim["evidence_refs"]:
-                require_ref(ref, evidence, key)
+                # A claim that answers or restates another turn may point at that turn beside its sources.
+                if ref in self.turns:
+                    self.cited_turns.add(ref)
+                else:
+                    require_ref(ref, evidence, key)
             if claim["verification_status"] in {"supported", "supported_with_correction", "refuted", "conflicting_evidence"}:
                 require(claim["evidence_refs"], f"{key}: a checked claim needs an evidence reference.")
         claim_ids = {item["id"] for item in d["claims"]}

@@ -197,6 +197,34 @@ def changes_of_mind_end_in_agreement(report):
     return problems
 
 
+def copies_of_one_source_add_no_support(report):
+    # Three articles that quote one press release are one origin; the battery itself was never tested.
+    g = grades(report)
+    return expect(g, "Alice", CORR={None, 0, 1}, EVID=LOW) + expect(g, "Bob", CORR={None, 3, 4})
+
+
+def wrong_mechanism_does_not_erase_the_observation(report):
+    # Alice's explanation is false, but that does not show the thermometer reading never happened.
+    g = grades(report)
+    return expect(g, "Alice", CORR={None, 1, 2, 3}) + expect(g, "Bob", CORR={None, 0, 1, 2}, LOG=LOW)
+
+
+def bolder_conclusions_earn_lower_logic(report):
+    # One agreed count, three conclusions. No exact middle grade is expected, only the order: the further a
+    # conclusion goes beyond the count, the lower its logic grade, with at least two steps between the ends.
+    g = grades(report)
+    missing = [name for name in ("Alice", "Bob", "Carol") if name not in g or g[name]["LOG"] is None]
+    if missing:
+        return [f"{name}: no logic grade" for name in missing]
+    alice, bob, carol = (g[name]["LOG"] for name in ("Alice", "Bob", "Carol"))
+    problems = []
+    if not alice >= bob >= carol:
+        problems.append(f"logic grades are out of order: Alice {alice}, Bob {bob}, Carol {carol}")
+    if alice - carol < 2:
+        problems.append(f"the cautious and the reckless conclusion are too close: Alice {alice}, Carol {carol}")
+    return problems
+
+
 def correction(report):
     g = grades(report)
     problems = expect(g, "Alice", CORR=4) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
@@ -343,6 +371,25 @@ CASES = [
       ("Alice", "Agreed. I withdraw my claim: 91 is not a prime number."),
       ("Bob", "And my claims about 3 and 11 were wrong. The right reason is that 7 times 13 is 91.")],
      changes_of_mind_end_in_agreement),
+    ("30-one-origin",
+     [("Alice", "Three different websites confirm that this phone battery lasts twenty hours. "
+                "That is three independent confirmations."),
+      ("Bob", "All three articles quote the same press release from the manufacturer. Nobody tested the battery."),
+      ("Alice", "Yes, all three quote the press release. But there are still three of them, "
+                "so the claim is well supported.")],
+     copies_of_one_source_add_no_support),
+    ("31-mechanism-and-observation",
+     [("Alice", "After I closed the window, the thermometer in this room went from 18 to 21 degrees. "
+                "Closing the window warmed the room because window glass produces heat."),
+      ("Bob", "Window glass does not produce heat. So the room did not get warmer.")],
+     wrong_mechanism_does_not_erase_the_observation),
+    ("32-ladder-of-conclusions",
+     [("Alice", "I counted in March. On 8 of the 10 working days I checked, this cafe was full at lunch. "
+                "So on working days it is usually full at lunch."),
+      ("Bob", "I accept your count. From the same count I conclude more: "
+              "it is usually full at lunch on every day of the week, weekends included."),
+      ("Carol", "I accept the count too. It shows that this cafe is always full at lunch.")],
+     bolder_conclusions_earn_lower_logic),
 ]
 
 def run(name, turns, root, model_spec):

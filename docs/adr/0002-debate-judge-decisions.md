@@ -21,6 +21,10 @@ A standalone judgment snapshots the selected transcript, methodology and structu
 
 An issue groups the statements around one question as the participants actually argued it, even when the question is loosely bounded and no single test would settle it. Requiring every issue to name the exact point of difference and a criterion of success was rejected: real conversations rarely supply one, and cutting finer turns a two-hour recording into dozens or hundreds of issues with too few turns each to judge. The cost is accepted: positions on a broad issue are often each partly right, and this rule has no live rubric case.
 
+### Thesis clarity is a written note, not a grade
+
+Beside each position the judge describes in words what the participant made clear about the thesis and what stays open. A numerical clarity axis was considered and rejected: a number says a thesis is unclear without saying what is unclear, and it would be tempting to add it to totals that are about correctness and support. CORR, EVID and LOG stay the only numerical axes.
+
 ### What a dispute hinges on and what would resolve it are the judge's own reading
 
 The judge may say which assumption a disagreement turns on and propose a test that would settle it without transcript turns that show the participants saw it that way. A rule that such statements count only when the conversation confirms them was rejected: participants seldom name their own cruxes or agree on a test, so the rule would leave these fields empty where a reader finds them most useful. They are therefore read as the judge's opinion, not as something the participants said or agreed to, and no rubric case checks them.

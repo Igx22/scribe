@@ -525,7 +525,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Output.** Every command takes `--cache DIR` and rebuilds `report.html` inside it. `--html FILE` also writes the same self-contained report to a file of your choice; an existing file is replaced only when it is an earlier report on the same transcript. `research` starts a new directory or continues its own case, and refuses a directory that holds other files. Relative paths are resolved from the caller's directory.
 
-**Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. `framework.md` and `check.md` are reference documents for people.
+**Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. `framework.md` is a reference document for people.
 
 **Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning and marked in red in the report's source table; the report is published all the same, so check such a link yourself. In the report text, a citation of a registered source becomes its `SRC` ID when the two URLs are equal up to the `#fragment`. A citation of any other page stays a plain link to that page.
 

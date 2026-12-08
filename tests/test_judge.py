@@ -210,6 +210,37 @@ class JudgeTests(unittest.TestCase):
         self.assertIn("this speaker&#39;s position", html)
         self.assertNotIn('href="#None"', html)
 
+    def test_each_axis_totals_only_the_issues_both_speakers_were_graded_on(self):
+        """Four issues with gaps on different axes: a missing grade drops the issue from that axis for both."""
+        weights = {"ISSUE1": 3, "ISSUE2": 2, "ISSUE3": 3, "ISSUE4": 2}
+        # CORR, EVID, LOG for the first speaker, then for the second.
+        grades = {"ISSUE1": ([4, 3, 3], [1, 1, 2]), "ISSUE2": ([2, 2, None], [4, None, 3]),
+                  "ISSUE3": ([None, 0, 1], [None, 1, 1]), "ISSUE4": ([3, None, 4], [3, 2, 4])}
+        data = example()
+        issue, positions = data["issues"][0], data["positions"]
+        data["issues"], data["positions"] = [], []
+        for key, weight in weights.items():
+            data["issues"].append({**issue, "id": key, "weight": weight})
+            for speaker, values in enumerate(grades[key]):
+                position = copy.deepcopy(positions[speaker])
+                position.update(id=f"POS{len(data['positions']) + 1}", issue_id=key)
+                if data["positions"]:
+                    position["versions"] = []
+                for axis, value in zip(model.AXES, values):
+                    position["scores"][axis]["value"] = value
+                data["positions"].append(position)
+        data["verdict"]["highlights"] = ["See ISSUE1 DERIV9."]
+        data["limits"]["resolution_issue_ids"] = ["ISSUE1"]
+        board = render.scoreboard(model.Judgment(report(data)))
+        self.assertEqual(board["budget"], 10)
+        expected = {"CORR": (["ISSUE1", "ISSUE2", "ISSUE4"], [22, 17], 28, 7),
+                    "EVID": (["ISSUE1", "ISSUE3"], [9, 6], 24, 6),
+                    "LOG": (["ISSUE1", "ISSUE3", "ISSUE4"], [20, 17], 32, 8)}
+        for axis in board["axes"]:
+            with self.subTest(axis=axis["axis"]):
+                found = (axis["eligible"], [r["points"] for r in axis["results"]], axis["maximum"], axis["weight"])
+                self.assertEqual(found, expected[axis["axis"]])
+
     def test_scoreboard_leaves_coverage_to_the_calculation_and_marks_an_empty_shared_set(self):
         for language, coverage in (("en", "Coverage 1/1 issues, 2/2 weight units."),
                                    ("ru", "Охват 1/1 вопросов, 2/2 единиц веса.")):
@@ -294,6 +325,20 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(api.untraced_sources(judge, {"web_urls": []}), [])
         data["sources"][-1]["url"] = "https://example.org/pairs"
         with self.assertRaisesRegex(ValueError, "only a web source has a URL"):
+            model.Judgment(report(data))
+
+    def test_claim_evidence_may_name_a_turn_and_that_turn_is_shown(self):
+        data = example()
+        data["verdict"]["highlights"] = []
+        data["issues"][0]["passages"] = "TURN1"
+        data["limits"]["notes"] = []
+        data["claims"][0]["evidence_refs"].append("TURN2")
+        judge = model.Judgment(report(data))
+        self.assertIn("TURN2", [turn["id"] for turn in judge.cited_rows()])
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn('id="TURN2"', html)
+        data["claims"][0]["evidence_refs"].append("TURN99")
+        with self.assertRaisesRegex(ValueError, "TURN99"):
             model.Judgment(report(data))
 
     def test_web_source_is_matched_to_the_search_trace_by_host_and_path(self):
