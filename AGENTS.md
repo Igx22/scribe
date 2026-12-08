@@ -15,8 +15,8 @@
 - A previous chat is historical evidence, not a substitute for the current
   implementation or the user's request.
 
-## Development agreements
 
+## Generic development rules from the user (User edits this manually; no agent editing here without explicit permission)
 - In chat replies and explanations to the user, be extremely concise. Sacrifice grammar for the sake of concision.
   This is not applied to any plan mode or any spec generation.
 - Act as an owner of this codebase, not a contractor for the current request:
@@ -33,6 +33,12 @@
 - When listing supported languages, put English before any other language. Use Alice, Bob,
   or other conventional English names in examples; actual recordings keep the
   participants' names in their original language and script.
+- Keep personal paths out of committed examples; use `~/Movies` or generic paths.
+  Preserve existing private data and user edits.
+- Use PlantUML sequence diagrams for relevant interactions, ER diagrams when the database schema changes, and component views when helpful. Use English labels; distinguish added behavior in blue as specified in docs/DIAGRAM.md.
+
+## Development agreements
+
 - Keep this portable application simple: `scribe.sh` launches `src/scribe.py` and
   `judge.sh` launches the `src/judge` package. Introduce packaging or a dependency
   only for a task-related need.
@@ -48,9 +54,6 @@
   uncertainty as the evidence leaves it: speaker identities, uncertain speech and
   anchor/speech validation are never traded for apparent quality. ADR 0001 holds the
   reasons and the recovery rules.
-- Keep personal paths out of committed examples; use `~/Movies` or generic paths.
-  Preserve existing private data and user edits.
-- Use PlantUML sequence diagrams for relevant interactions, ER diagrams when the database schema changes, and component views when helpful. Use English labels; distinguish added behavior in blue as specified in docs/DIAGRAM.md.
 
 ## Verification
 
