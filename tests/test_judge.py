@@ -313,6 +313,18 @@ class JudgeTests(unittest.TestCase):
             self.assertRegex(index, rf'title="{axis} · [^"]+"><span class="axis-icon icon-{axis.lower()}" '
                                     rf'role="img" aria-label="{axis}">\s*<svg[^>]+icon-tabler-{icon}"')
 
+    def test_issue_weight_reads_as_a_multiplier_in_the_dispute(self):
+        for language, header in (("en", "Weight in the dispute"), ("ru", "Вес в споре")):
+            with self.subTest(language=language):
+                data = example()
+                data["header"]["language"] = language
+                judge = model.Judgment(report(data))
+                html = render.render(judge, render.section_data(judge))
+                index = html.split('<table class="issue-index">')[1].split("</table>")[0]
+                self.assertIn(f'<th scope="col">{header}</th>', index)
+                for row in render.scoreboard(judge)["issues"]:
+                    self.assertIn(f'<td data-label="{header}">×&nbsp;{row["weight"]}</td>', index)
+
     def test_each_scoreboard_axis_is_followed_by_its_own_embedded_icon(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))

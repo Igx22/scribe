@@ -57,7 +57,7 @@
   "issues_cols": [
     "Issue",
     "Full question",
-    "Weight",
+    "Weight in the dispute",
     "Reason for weight"
   ],
   "board_caption": "Scores on common issues",
