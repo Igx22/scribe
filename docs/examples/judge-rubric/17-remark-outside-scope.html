@@ -818,7 +818,7 @@ No. 2 is prime and even.</pre>
 <td data-label="Alice CORR / EVID / LOG"><span class="triple"><span class="corr">4</span> / 0 / —</span></td><td data-label="Bob CORR / EVID / LOG"><span class="triple"><span class="corr">0</span> / 0 / 0</span></td>    </tr></tbody>
 </table></div>
 <div class="tabwrap stack"><table class="scoreboard">
-<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Interpretation</th></tr></thead>
+<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Maximum</th><th scope="col">Interpretation</th></tr></thead>
   <tbody><tr>
       <td data-label="Axis"><b>CORR</b><span class="axis-icon icon-corr" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -835,7 +835,8 @@ No. 2 is prime and even.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="num"><span class="corr">12</span>/12</span></td><td data-label="Bob"><span class="num"><span class="corr">0</span>/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="num"><span class="corr">12</span></span></td><td data-label="Bob"><span class="num"><span class="corr">0</span></span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Maximum">12</td>
       <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a> only. Alice earns 12/12 and Bob earns 0/12. The sole issue has weight 3.</td>
     </tr><tr>
       <td data-label="Axis"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
@@ -855,7 +856,8 @@ No. 2 is prime and even.</pre>
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><br>Grounds presented</td>
-<td data-label="Alice"><span class="num">0/12</span></td><td data-label="Bob"><span class="num">0/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="num">0</span></td><td data-label="Bob"><span class="num">0</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Maximum">12</td>
       <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a> only. Both earn 0/12: Alice stated no grounds, and Bob’s true example does not bear on his denial.</td>
     </tr><tr>
       <td data-label="Axis"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
@@ -877,6 +879,7 @@ No. 2 is prime and even.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><br>Logic</td>
 <td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+      <td data-label="Maximum">—</td>
       <td data-label="Interpretation">Shared set: empty. Both totals are —. Bob’s inference scores 0 on <a class="record" href="#ISSUE1">ISSUE1</a>, but Alice made no inference to score.</td>
     </tr></tbody>
 </table></div>  <p>Each axis uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>

@@ -818,7 +818,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
 <td data-label="Alice CORR / EVID / LOG"><span class="triple">— / 2 / 2</span></td><td data-label="Bob CORR / EVID / LOG"><span class="triple">— / 1 / 1</span></td>    </tr></tbody>
 </table></div>
 <div class="tabwrap stack"><table class="scoreboard">
-<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Interpretation</th></tr></thead>
+<caption>Scores on common issues</caption>  <thead><tr><th scope="col">Axis</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Common issues</th><th scope="col">Maximum</th><th scope="col">Interpretation</th></tr></thead>
   <tbody><tr>
       <td data-label="Axis"><b>CORR</b><span class="axis-icon icon-corr" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -836,6 +836,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+      <td data-label="Maximum">—</td>
       <td data-label="Interpretation">Both totals are —. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because the overall choice is unresolved for both speakers. Bob&#39;s correct arithmetic is a diagnostic finding, not a separate scored win.</td>
     </tr><tr>
       <td data-label="Axis"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
@@ -855,7 +856,8 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><br>Grounds presented</td>
-<td data-label="Alice"><span class="num">6/12</span></td><td data-label="Bob"><span class="num">3/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="num">6</span></td><td data-label="Bob"><span class="num">3</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Maximum">12</td>
       <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice gives concrete but unverified time and location comparisons. Bob establishes a price disadvantage on the stated inputs, which provides only limited support for his overall denial.</td>
     </tr><tr>
       <td data-label="Axis"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
@@ -876,7 +878,8 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><br>Logic</td>
-<td data-label="Alice"><span class="num">6/12</span></td><td data-label="Bob"><span class="num">3/12</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="num">6</span></td><td data-label="Bob"><span class="num">3</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Maximum">12</td>
       <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice&#39;s time and location comparisons can favor the train, but her arithmetic fails and she does not explain the trade-off. Bob&#39;s fare inference works; his inference from fare to overall choice does not.</td>
     </tr></tbody>
 </table></div>  <p>Each axis uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>

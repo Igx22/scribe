@@ -247,7 +247,7 @@ The approved local report `judge-report1-good2.html` supplied the visual referen
 | --- | --- |
 | `heading` | Title, conversation date and duration, assessment date, method version and navigation. An excerpt also shows the selected turn count. |
 | `verdict` | Lead ruling, linked findings, comparison with a link to the score tables, and the date or evidence-cutoff note. |
-| `scores` | Two tables. The issue index has issue ID, full question, weight, reason and one CORR/EVID/LOG column per participant. The comparison has axis, points per participant, common issues, weight and count, and interpretation. Expandable details show the arithmetic and rubric. |
+| `scores` | Two tables. The issue index has issue ID, full question, weight, reason and one CORR/EVID/LOG column per participant. The comparison has axis, points per participant, common issues, the axis maximum and interpretation. Expandable details show the arithmetic with issue and weight coverage, and the rubric. |
 | `questions` | One issue card per neutral question. Python joins the positions, arguments and claims. The card order is specified below. |
 | `claims` | The six columns show claim/issue, participant/version/time, statement and excerpt, verification status, verification basis, then role and limits. |
 | `arguments` | The seven columns show argument/issue, participant/version, grounds and conclusion, premise check, local EVID/LOG, shared provenance, then objection and reply. A disclosure lists the dependency groups. |

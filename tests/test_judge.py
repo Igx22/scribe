@@ -250,19 +250,22 @@ class JudgeTests(unittest.TestCase):
                 judge = model.Judgment(report(data))
                 html = render.render(judge, render.section_data(judge))
                 board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
-                # The axis, one column per speaker, the shared issues and the interpretation.
-                self.assertEqual(board.count('<th scope="col">'), 5)
+                # The axis, one column per speaker, the shared issues, the maximum and the interpretation.
+                self.assertEqual(board.count('<th scope="col">'), 6)
                 self.assertNotIn("2/2", board)
-                # Only LOG has no shared issue; the speakers' own dashes sit inside a span.
-                self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 1)
+                # Only LOG has no shared issue: a dash for its shared issues and its maximum; the speakers'
+                # own dashes sit inside a span.
+                self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 2)
                 self.assertIn(coverage, html)
 
     def test_correctness_numbers_stand_out_in_both_score_tables_and_a_dash_does_not(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))
-        # A zero is a grade. EVID, LOG and the maximum keep the ordinary color.
+        # A zero is a grade. EVID, LOG and the maximum keep the ordinary color; the maximum is plain text in its
+        # own column.
         self.assertIn('<span class="triple"><span class="corr">0</span> / 1 / —</span>', html)
-        self.assertIn('<span class="num"><span class="corr">8</span>/8</span>', html)
+        self.assertIn('<span class="num"><span class="corr">8</span></span>', html)
+        self.assertIn('<td data-label="Maximum">8</td>', html)
         self.assertEqual(html.count('class="corr"'), 4)
         data = example()
         data["positions"][0]["scores"]["CORR"]["value"] = None

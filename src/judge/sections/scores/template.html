@@ -21,12 +21,14 @@
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
 
-  {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + l.board_cols %}
+  {# The maximum is the same for every speaker, so it has one plain column instead of repeating after each score. #}
+  {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + [l.board_cols[0], l.maximum, l.board_cols[1]] %}
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
     {% for row in board.axes %}<tr>
       <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b><span class="axis-icon icon-{{ row.axis|lower }}" aria-hidden="true">{% include "sections/scores/icons/" ~ axis_icons[row.axis] ~ ".svg" %}</span><br>{{ l.axes[row.axis] }}</td>
-      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ score(r.points, row.axis) }}/{{ row.maximum }}{% else %}—{% endif %}</span></td>{% endfor %}
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ score(r.points, row.axis) }}{% else %}—{% endif %}</span></td>{% endfor %}
       <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
+      <td data-label="{{ l.maximum }}">{{ row.maximum or "—" }}</td>
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
     </tr>{% endfor %}
   {% endcall %}
