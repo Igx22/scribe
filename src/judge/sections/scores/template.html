@@ -7,8 +7,8 @@
     {% set files = {"CORR": "check", "EVID": "speakerphone", "LOG": "logic-and"} -%}
     <span class="axis-icon icon-{{ axis|lower }}" {% if labeled %}role="img" aria-label="{{ axis }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[axis] ~ ".svg" %}</span>
   {%- endmacro %}
-  {# The totals open the section. Below them come the paragraph on reading the cells and the one on how the
-     totals are counted; the grades they are built from follow. #}
+  {# The totals open the section, with the participants and how the totals are counted below them. The grades
+     they are built from follow, with the note on reading their cells. #}
   {# The maximum is the same for every speaker, so it has one plain column instead of repeating after each score. #}
   {% set headers = [l.axis] + board.speakers|map(attribute="name")|list + [l.board_cols[0], l.maximum, l.board_cols[1]] %}
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
@@ -23,7 +23,6 @@
   {% endcall %}
   {# The only targets of the report's SPK links: keep this line wherever the paragraphs move. #}
   <p>{{ l.participants }}: {% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}.</p>
-  <p>{{ l.score_intro }} {{ l.dash }}</p>
   <p>{{ l.board_intro }}</p>
 
   {# The participants' grades follow the issue ID, so they are read before the long question and reason. #}
@@ -41,6 +40,7 @@
       <td data-label="{{ cols[3] }}">{{ row.weight_reason|rich }}</td>
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
+  <p>{{ l.score_intro }} {{ l.dash }}</p>
   <details class="details"><summary>{{ l.formula }}</summary>
     {% for row in board.axes %}
       <h5>{{ row.axis }} · {{ l.axes[row.axis] }}</h5>

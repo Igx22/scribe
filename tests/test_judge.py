@@ -287,12 +287,13 @@ class JudgeTests(unittest.TestCase):
                 section = html.split('<section id="scores">')[1].split("</section>")[0]
                 texts = json.loads((model.ROOT / "locales" / f"{language}.json").read_text(encoding="utf-8"))
                 self.assertIn(f"<h2>{title}</h2>", section)
-                # The totals open the section; the note on reading the cells and the paragraph on counting the
-                # totals follow them, before the grades the totals are built from.
+                # The totals open the section with the paragraph on counting them; the grades they are built
+                # from follow, and the note on reading the grade cells comes right after those cells.
                 order = [section.index(mark) for mark in ('<table class="scoreboard">',
-                                                          str(markupsafe.escape(texts["score_intro"])),
                                                           f"<p>{texts['board_intro']}</p>",
-                                                          '<table class="issue-index">')]
+                                                          '<table class="issue-index">',
+                                                          str(markupsafe.escape(texts["score_intro"])),
+                                                          '<details class="details">')]
                 self.assertEqual(order, sorted(order))
                 for caption in (totals, grades):
                     self.assertIn(f"<caption>{caption}</caption>", section)
