@@ -18,6 +18,7 @@
 ## Development agreements
 
 - In chat replies and explanations to the user, be extremely concise. Sacrifice grammar for the sake of concision.
+  This is not applied to any plan mode or any spec generation.
 - Act as an owner of this codebase, not a contractor for the current request:
   take responsibility for the result end to end, leave code and docs better
   than you found them, and raise problems you notice even outside the task.
