@@ -154,7 +154,7 @@ td p {
   margin: 0 0 6px;
 }
 
-.num,.triple {
+.num {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-weight: 650;

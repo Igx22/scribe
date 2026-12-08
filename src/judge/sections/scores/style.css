@@ -15,6 +15,25 @@
   vertical-align: -.36em;
 }
 
+.grade-line {
+  display: block;
+  white-space: nowrap;
+  line-height: 1.55;
+}
+
+.grade-line .axis-icon svg {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0 .45em 0 0;
+  vertical-align: -.25em;
+}
+
+/* EVID and LOG numbers recede; their icons keep the axis colors. */
+.grade-line.minor {
+  font-size: .6em;
+  color: #7f9094;
+}
+
 .icon-corr {
   color: var(--green);
 }

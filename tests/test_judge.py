@@ -78,6 +78,19 @@ def report(data=None):
                              model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [{"mode": "import"}])
 
 
+def grade_lines(html):
+    """(" minor" or "", axis, value markup) for each line of raw scores in the issue index, in document order."""
+    index = html.split('<table class="issue-index">')[1].split("</table>")[0]
+    return re.findall(r'<span class="grade-line( minor)?" title="(\w+) · [^"]*">.*?</span>'
+                      r'<span class="num">(.*?)</span></span>(?=<span class="grade-line|</td>)', index, re.S)
+
+
+def grade_cells(html):
+    """The CORR, EVID and LOG value markup of each participant cell in the issue index."""
+    values = [value for _, _, value in grade_lines(html)]
+    return [values[i:i + len(model.AXES)] for i in range(0, len(values), len(model.AXES))]
+
+
 class Markup(HTMLParser):
     def __init__(self, source):
         super().__init__()
@@ -263,7 +276,7 @@ class JudgeTests(unittest.TestCase):
         html = render.render(judge, render.section_data(judge))
         # A zero is a grade. EVID, LOG and the maximum keep the ordinary color; the maximum is plain text in its
         # own column.
-        self.assertIn('<span class="triple"><span class="corr">0</span> / 1 / —</span>', html)
+        self.assertIn(['<span class="corr">0</span>', "1", "—"], grade_cells(html))
         self.assertIn('<span class="num"><span class="corr">8</span></span>', html)
         self.assertIn('<td data-label="Maximum">8</td>', html)
         self.assertEqual(html.count('class="corr"'), 4)
@@ -271,8 +284,25 @@ class JudgeTests(unittest.TestCase):
         data["positions"][0]["scores"]["CORR"]["value"] = None
         judge = model.Judgment(report(data))
         html = render.render(judge, render.section_data(judge))
-        self.assertIn('<span class="triple">— / 2 / —</span>', html)
+        self.assertIn(["—", "2", "—"], grade_cells(html))
         self.assertEqual(html.count('class="corr"'), 1)
+
+    def test_each_participant_cell_lists_the_raw_scores_one_per_line_with_labeled_axis_icons(self):
+        judge = model.Judgment(report())
+        html = render.render(judge, render.section_data(judge))
+        index = html.split('<table class="issue-index">')[1].split("</table>")[0]
+        board = render.scoreboard(judge)
+        # The header names only the participant: the icon on each line says which axis it holds.
+        self.assertNotIn("CORR / EVID / LOG", index)
+        lines = grade_lines(html)
+        self.assertEqual(len(lines), len(model.AXES) * len(board["issues"]) * len(board["speakers"]))
+        self.assertEqual([axis for _, axis, _ in lines], list(model.AXES) * (len(lines) // len(model.AXES)))
+        # Only correctness keeps the full size; each line has the title and icon of its own axis.
+        self.assertEqual({(minor, axis) for minor, axis, _ in lines}, {("", "CORR"), (" minor", "EVID"),
+                                                                       (" minor", "LOG")})
+        for axis, icon in zip(model.AXES, ("check", "speakerphone", "logic-and")):
+            self.assertRegex(index, rf'title="{axis} · [^"]+"><span class="axis-icon icon-{axis.lower()}" '
+                                    rf'role="img" aria-label="{axis}">\s*<svg[^>]+icon-tabler-{icon}"')
 
     def test_each_scoreboard_axis_is_followed_by_its_own_embedded_icon(self):
         judge = model.Judgment(report())
@@ -282,7 +312,10 @@ class JudgeTests(unittest.TestCase):
             # The icon is decorative and inline: the report stays one file that works offline.
             self.assertRegex(board, rf'<b>{axis}</b><span class="axis-icon icon-{axis.lower()}" aria-hidden="true">'
                                     rf'\s*<svg[^>]+icon-tabler-{icon}"')
-        self.assertEqual(html.count("<svg"), 3)
+        # The intro names each axis beside its icon; every other icon heads one line of raw scores.
+        intro = html.split('<section id="scores">')[1].split("</p>")[0]
+        self.assertEqual(intro.count("<svg"), 3)
+        self.assertEqual(html.count("<svg"), 3 + 3 + len(grade_lines(html)))
         self.assertNotIn("<img", html)
 
     def test_invalid_links_transcript_and_scores_are_rejected(self):
