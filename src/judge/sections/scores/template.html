@@ -26,19 +26,19 @@
   <p>{{ l.score_intro }} {{ l.dash }}</p>
   <p>{{ l.board_intro }}</p>
 
-  {% set columns = namespace(names=l.issues_cols|list) %}
-  {% for p in board.speakers %}{% set columns.names = columns.names + [p.name] %}{% endfor %}
-  {% set headers = columns.names %}
+  {# The participants' grades follow the issue ID, so they are read before the long question and reason. #}
+  {% set cols = l.issues_cols %}
+  {% set headers = [cols[0]] + board.speakers|map(attribute="name")|list + cols[1:] %}
   {% call t.table(headers, "stack", "issue-index", l.issues_caption) %}
     {% for row in board.issues %}<tr>
-      <td data-label="{{ headers[0] }}">{{ row.id|rich }}</td>
-      <td data-label="{{ headers[1] }}">{{ row.question }}</td>
+      <td data-label="{{ cols[0] }}">{{ row.id|rich }}</td>
+      {# One line per axis. CORR leads in plain full-size type; EVID and LOG follow, smaller, after their icons. #}
+      {% for grades in row.grades %}<td data-label="{{ board.speakers[loop.index0].name }}">{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}</td>{% endfor %}
+      <td data-label="{{ cols[1] }}">{{ row.question }}</td>
       {# The weight multiplies the issue's grades in the totals, so it reads as a factor, in plain text that
          does not break after the sign. #}
-      <td data-label="{{ headers[2] }}">×&nbsp;{{ row.weight }}</td>
-      <td data-label="{{ headers[3] }}">{{ row.weight_reason|rich }}</td>
-      {# One line per axis. CORR leads in plain full-size type; EVID and LOG follow, smaller, after their icons. #}
-      {% for grades in row.grades %}<td data-label="{{ headers[loop.index0 + 4] }}">{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}</td>{% endfor %}
+      <td data-label="{{ cols[2] }}">×&nbsp;{{ row.weight }}</td>
+      <td data-label="{{ cols[3] }}">{{ row.weight_reason|rich }}</td>
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
   <details class="details"><summary>{{ l.formula }}</summary>

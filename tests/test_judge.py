@@ -329,7 +329,13 @@ class JudgeTests(unittest.TestCase):
         index = html.split('<table class="issue-index">')[1].split("</table>")[0]
         board = render.scoreboard(judge)
         # The header names only the participant: CORR is the top line, and an icon marks each smaller line.
-        self.assertNotIn("CORR / EVID / LOG", index)
+        # The participants follow the issue ID, ahead of the question, the weight and its reason.
+        names = [p["name"] for p in board["speakers"]]
+        self.assertEqual(re.findall(r'<th scope="col">([^<]*)</th>', index),
+                         ["Issue", *names, "Full question", "Weight in the dispute", "Reason for weight"])
+        row = index.split("<tbody>")[1].split("</tr>")[0]
+        self.assertEqual(re.findall(r'<td data-label="([^"]*)"', row),
+                         ["Issue", *names, "Full question", "Weight in the dispute", "Reason for weight"])
         lines = grade_lines(html)
         self.assertEqual(len(lines), len(model.AXES) * len(board["issues"]) * len(board["speakers"]))
         self.assertEqual([axis for _, axis, _ in lines], list(model.AXES) * (len(lines) // len(model.AXES)))
