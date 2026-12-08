@@ -332,6 +332,45 @@ nav a {
   color: inherit;
 }
 
+/* Chess pieces beside the CORR totals: gold for the leader, then silver, bronze, steel and gray. */
+.chess svg {
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: .3em;
+  vertical-align: -.3em;
+}
+
+.chess-step {
+  white-space: nowrap;
+}
+
+.chess-legend .chess svg {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0 .1em 0 0;
+  vertical-align: -.2em;
+}
+
+.chess-king {
+  color: #c8960c;
+}
+
+.chess-queen {
+  color: #a7b0ba;
+}
+
+.chess-rook {
+  color: #b8733a;
+}
+
+.chess-bishop,.chess-knight {
+  color: #6b7b85;
+}
+
+.chess-pawn {
+  color: #b9c2c6;
+}
+
 .icon-corr {
   color: var(--green);
 }
@@ -344,11 +383,12 @@ nav a {
   color: var(--blue);
 }
 
-.issue-index td:nth-child(2) {
+/* Counted from the end: the full question and the reason follow a column per participant. */
+.issue-index td:nth-last-child(3) {
   width: 28%;
 }
 
-.issue-index td:nth-child(4) {
+.issue-index td:last-child:not([colspan]) {
   width: 25%;
 }
 
@@ -832,40 +872,6 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
 </section>
 <section id="scores">
   <h2>Scores</h2>
-  <p><span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob. Each issue has one weight. Raw scores range from 0 to 4; each participant&#39;s cell lists them one per line: CORR on top, then, in smaller type, the criteria marked by their icons: <b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span> · <b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span>. A dash marks an unavailable score.</p>
 <div class="tabwrap stack"><table class="scoreboard">
 <caption>Total points</caption>  <thead><tr><th scope="col">Criterion</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Issues counted</th><th scope="col">Maximum</th><th scope="col">Interpretation</th></tr></thead>
   <tbody><tr>
@@ -997,15 +1003,13 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
       <td data-label="Maximum">12</td>
       <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue: both earn 3/12. Alice moves from a reported sequence to a definite cause; Bob moves from rejecting one mechanism to denying the outcome. The tie reflects a major inferential gap in each argument, not the same factual error.</td>
     </tr></tbody>
-</table></div>  <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
+</table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
+  <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
 
 <div class="tabwrap stack"><table class="issue-index">
-<caption>Grades by issue</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Full question</th><th scope="col">Weight in the dispute</th><th scope="col">Reason for weight</th><th scope="col">Alice</th><th scope="col">Bob</th></tr></thead>
+<caption>Grades by issue</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Full question</th><th scope="col">Weight in the dispute</th><th scope="col">Reason for weight</th></tr></thead>
   <tbody><tr>
       <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Full question">Did closing the window warm the room?</td>
-      <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">Frozen before verification: this is Alice’s principal causal assertion, and Bob disputes it by denying that any warming occurred.</td>
 <td data-label="Alice"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1072,8 +1076,12 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td>    </tr></tbody>
-</table></div>  <details class="details"><summary>Weighted calculation for each criterion</summary>
+</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">Did closing the window warm the room?</td>
+      <td data-label="Weight in the dispute">×&nbsp;3</td>
+      <td data-label="Reason for weight">Frozen before verification: this is Alice’s principal causal assertion, and Bob disputes it by denying that any warming occurred.</td>
+    </tr></tbody>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+  <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
       <h5>EVID · Grounds presented</h5>
