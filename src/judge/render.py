@@ -21,6 +21,19 @@ CITATION = re.compile(r"\[(?P<label>[^\]\n]+)\]\((?P<url>https?://(?:[^\s()]|\([
 LINKABLE = re.compile(f"{CITATION.pattern}|{model.REFERENCE.pattern}")
 
 
+# The lowest share, in percent of the leader's CORR points, that earns each piece below the king.
+PIECES = ((90, "queen"), (70, "rook"), (50, "bishop"), (25, "knight"), (0, "pawn"))
+
+
+def piece(points, leader):
+    """The chess piece of a CORR total: a king for the top total, otherwise by its share of the leader's."""
+    if points is None or not leader:
+        return None
+    if points == leader:
+        return "king"
+    return next(name for floor, name in PIECES if 100 * points >= floor * leader)
+
+
 def scoreboard(judge):
     data = judge.data
     issues, speakers = data["issues"], data["speakers"]
@@ -41,7 +54,11 @@ def scoreboard(judge):
         for n, speaker in enumerate(speakers):
             terms = [(r["weight"], r["grades"][n][index]) for r in eligible]
             results.append({"name": speaker["name"], "points": sum(w * g for w, g in terms) if terms else None,
-                            "formula": " + ".join(f"{w}×{g}" for w, g in terms)})
+                            "formula": " + ".join(f"{w}×{g}" for w, g in terms), "piece": None})
+        if axis == "CORR":
+            leader = max((r["points"] for r in results if r["points"] is not None), default=None)
+            for result in results:
+                result["piece"] = piece(result["points"], leader)
         axes.append({"axis": axis, "eligible": [r["id"] for r in eligible], "weight": weight,
                      "maximum": weight * 4, "results": results, "interpretation": data["score_notes"][axis]})
     return {"speakers": speakers, "issues": rows, "axes": axes, "budget": budget,

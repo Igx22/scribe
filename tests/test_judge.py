@@ -310,7 +310,8 @@ class JudgeTests(unittest.TestCase):
         # A zero is a grade, and no score is colored; the maximum is plain text in its own column.
         self.assertIn(["0", "1", "—"], grade_cells(html))
         self.assertNotIn('class="corr"', html)
-        self.assertIn('<span class="grade-line"><span class="num">8</span></span>', board)
+        # The leader's chess piece stays on the line of its total.
+        self.assertIn('<span class="grade-line"><span class="num">8</span><span class="chess chess-king"', board)
         self.assertIn('<td data-label="Maximum">8</td>', board)
         # On the scoreboard EVID and LOG points follow their labeled icons; LOG has no shared issue: a dash.
         self.assertEqual(board.count('<span class="grade-line minor">'), 2 * len(speakers))
@@ -369,9 +370,38 @@ class JudgeTests(unittest.TestCase):
             # The icon is decorative and inline: the report stays one file that works offline.
             self.assertRegex(board, rf'<b>{axis}</b><span class="axis-icon icon-{axis.lower()}" aria-hidden="true">'
                                     rf'\s*<svg[^>]+icon-tabler-{icon}"')
-        # The paragraphs carry no icons; every other icon heads one smaller line, in either table.
-        self.assertEqual(html.count("<svg"), 3 + html.count('class="grade-line minor"'))
+        # Besides the criterion names, an icon heads each smaller line or is a chess piece of the CORR totals.
+        self.assertEqual(html.count("<svg"), 3 + html.count('class="grade-line minor"') + html.count('class="chess '))
         self.assertNotIn("<img", html)
+
+    def test_chess_piece_follows_the_share_of_the_leaders_correctness_points(self):
+        cases = [((30, 30), "king"), ((27, 30), "queen"), ((26, 30), "rook"), ((21, 30), "rook"),
+                 ((20, 30), "bishop"), ((15, 30), "bishop"), ((14, 30), "knight"), ((8, 30), "knight"),
+                 ((7, 30), "pawn"), ((0, 30), "pawn"), ((None, 30), None), ((0, 0), None), ((3, None), None)]
+        for (points, leader), expected in cases:
+            with self.subTest(points=points, leader=leader):
+                self.assertEqual(render.piece(points, leader), expected)
+
+    def test_only_the_correctness_totals_carry_chess_pieces_explained_by_a_legend(self):
+        judge = model.Judgment(report())
+        html = render.render(judge, render.section_data(judge))
+        board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
+        rows = board.split("<tbody>")[1].split("</tr>")
+        corr = next(row for row in rows if "<b>CORR</b>" in row)
+        # The leader gets a king; a total of zero against eight is a pawn. Each piece names its meaning.
+        self.assertEqual(re.findall(r'class="chess chess-(\w+)" role="img"', corr), ["king", "pawn"])
+        self.assertIn('aria-label="King: leads on correctness"', corr)
+        self.assertEqual(sum("chess" in row for row in rows), 1)
+        legend = html.split('<p class="chess-legend">')[1].split("</p>")[0]
+        self.assertEqual(re.findall(r'class="chess chess-(\w+)" aria-hidden="true"', legend),
+                         ["king", "queen", "rook", "bishop", "knight", "pawn"])
+        data = example()
+        for position in data["positions"]:
+            position["scores"]["CORR"]["value"] = None
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        # Without CORR totals there is nothing to rank: no pieces and no legend.
+        self.assertNotIn('class="chess', html)
 
     def test_every_speaker_link_has_its_target_in_the_participants_line(self):
         judge = model.Judgment(report())

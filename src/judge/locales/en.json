@@ -68,6 +68,23 @@
     "Interpretation"
   ],
   "board_intro": "Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.",
+  "pieces_intro": "The piece beside each correctness total shows the gap to the leader:",
+  "pieces_scale": {
+    "king": "leader",
+    "queen": "90–99% of the leader's points",
+    "rook": "70–89%",
+    "bishop": "50–69%",
+    "knight": "25–49%",
+    "pawn": "under 25%"
+  },
+  "pieces": {
+    "king": "King: leads on correctness",
+    "queen": "Queen: 90–99% of the leader's points",
+    "rook": "Rook: 70–89% of the leader's points",
+    "bishop": "Bishop: 50–69% of the leader's points",
+    "knight": "Knight: 25–49% of the leader's points",
+    "pawn": "Pawn: under 25% of the leader's points"
+  },
   "formula": "Weighted calculation for each criterion",
   "out_of": "of",
   "coverage": "Coverage",

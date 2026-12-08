@@ -40,6 +40,45 @@
   color: inherit;
 }
 
+/* Chess pieces beside the CORR totals: gold for the leader, then silver, bronze, steel and gray. */
+.chess svg {
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: .3em;
+  vertical-align: -.3em;
+}
+
+.chess-step {
+  white-space: nowrap;
+}
+
+.chess-legend .chess svg {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0 .1em 0 0;
+  vertical-align: -.2em;
+}
+
+.chess-king {
+  color: #c8960c;
+}
+
+.chess-queen {
+  color: #a7b0ba;
+}
+
+.chess-rook {
+  color: #b8733a;
+}
+
+.chess-bishop,.chess-knight {
+  color: #6b7b85;
+}
+
+.chess-pawn {
+  color: #b9c2c6;
+}
+
 .icon-corr {
   color: var(--green);
 }

@@ -1,11 +1,16 @@
 <section id="scores">
   <h2>{{ l.scores }}</h2>
   {% set board = s.scores %}
-  {# Tabler Icons 3.55.0, outline set, unmodified; their MIT license is in icons/LICENSE. An icon beside its axis
-     name is decorative; an icon that stands alone for its axis is labeled with it. #}
+  {# Tabler Icons 3.55.0, outline set for the criteria and filled set for the chess pieces, unmodified; their MIT
+     license is in icons/LICENSE. An icon beside its name is decorative; an icon that stands alone is labeled. #}
   {% macro icon(axis, labeled=false) -%}
     {% set files = {"CORR": "check", "EVID": "speakerphone", "LOG": "logic-and"} -%}
     <span class="axis-icon icon-{{ axis|lower }}" {% if labeled %}role="img" aria-label="{{ axis }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[axis] ~ ".svg" %}</span>
+  {%- endmacro %}
+  {% macro chess(name, labeled=true) -%}
+    {% set files = {"king": "chess-king", "queen": "chess-queen", "rook": "chess-rook", "bishop": "chess-bishop",
+                    "knight": "chess-knight", "pawn": "chess"} -%}
+    <span class="chess chess-{{ name }}" {% if labeled %}role="img" aria-label="{{ l.pieces[name] }}" title="{{ l.pieces[name] }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[name] ~ "-filled.svg" %}</span>
   {%- endmacro %}
   {# The totals open the section, with the participants and how the totals are counted below them. The grades
      they are built from follow, with the note on reading their cells. #}
@@ -15,7 +20,7 @@
     {% for row in board.axes %}<tr>
       <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b>{{ icon(row.axis) }}<br>{{ l.axes[row.axis] }}</td>
       {# The same reading as the raw scores: CORR plain and full size, EVID and LOG smaller after their icons. #}
-      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="grade-line{% if row.axis != 'CORR' %} minor{% endif %}">{% if row.axis != "CORR" %}{{ icon(row.axis, true) }}{% endif %}<span class="num">{% if row.maximum %}{{ r.points|grade }}{% else %}—{% endif %}</span></span></td>{% endfor %}
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="grade-line{% if row.axis != 'CORR' %} minor{% endif %}">{% if row.axis != "CORR" %}{{ icon(row.axis, true) }}{% endif %}<span class="num">{% if row.maximum %}{{ r.points|grade }}{% else %}—{% endif %}</span>{% if r.piece %}{{ chess(r.piece) }}{% endif %}</span></td>{% endfor %}
       <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
       <td data-label="{{ l.maximum }}">{{ row.maximum or "—" }}</td>
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>
@@ -24,6 +29,10 @@
   {# The only targets of the report's SPK links: keep this line wherever the paragraphs move. #}
   <p>{{ l.participants }}: {% for p in board.speakers %}{{ t.anchor(p.id) }} · {{ p.name }}{% if not loop.last %} &nbsp; / &nbsp; {% endif %}{% endfor %}.</p>
   <p>{{ l.board_intro }}</p>
+  {# The CORR totals carry a chess piece by the gap to the leader; the legend appears only when they do. #}
+  {% if board.axes|map(attribute="results")|sum(start=[])|selectattr("piece")|list %}
+  <p class="chess-legend">{{ l.pieces_intro }} {% for name, share in l.pieces_scale.items() %}<span class="chess-step">{{ chess(name, false) }}&nbsp;{{ share }}</span>{% if not loop.last %} · {% endif %}{% endfor %}.</p>
+  {% endif %}
 
   {# The participants' grades follow the issue ID, so they are read before the long question and reason. #}
   {% set cols = l.issues_cols %}
