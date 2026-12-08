@@ -295,11 +295,6 @@ nav a {
   color: var(--dark);
 }
 
-.corr {
-  color: var(--green);
-  font-weight: 800;
-}
-
 .axis-icon svg {
   width: 1.5em;
   height: 1.5em;
@@ -324,6 +319,17 @@ nav a {
 .grade-line.minor {
   font-size: .6em;
   color: #7f9094;
+}
+
+/* A scoreboard cell holds one line: inline, it stays beside its label in the stacked layout. Smaller points
+   take the line's size and color instead of the scoreboard's larger dark numbers. */
+.scoreboard .grade-line {
+  display: inline;
+}
+
+.scoreboard .grade-line.minor .num {
+  font-size: inherit;
+  color: inherit;
 }
 
 .icon-corr {
@@ -1107,7 +1113,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="num"><span class="corr">12</span></span></td><td data-label="Bob"><span class="num"><span class="corr">0</span></span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="grade-line"><span class="num">12</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">0</span></span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
       <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> alone is matched: Alice 12/12, Bob 0/12. The two empirical claims remain unresolved, and Bob takes no substantive position on either.</td>
     </tr><tr>
@@ -1128,7 +1134,39 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><br>Grounds presented</td>
-<td data-label="Alice"><span class="num">12</span></td><td data-label="Bob"><span class="num">0</span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+<td data-label="Alice"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><span class="num">12</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><span class="num">0</span></span></td>      <td data-label="Common issues"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
       <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> alone is matched: Alice 12/12, Bob 0/12. Alice presents the quantities, prices, and subtotals; Bob supplies no grounds for €48. Alice’s anecdotes are assessed individually, not included in the comparison.</td>
     </tr><tr>
@@ -1150,7 +1188,41 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><br>Logic</td>
-<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+<td data-label="Alice"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><span class="num">—</span></span></td>      <td data-label="Common issues">—</td>
       <td data-label="Maximum">—</td>
       <td data-label="Interpretation">The shared set is empty, so both totals are —. Alice’s calculation is valid, but Bob gives no inference for his total. His objections on <a class="record" href="#ISSUE2">ISSUE2</a> and <a class="record" href="#ISSUE3">ISSUE3</a> are assessed on their own merits in <a class="record" href="#ARG3">ARG3</a> and <a class="record" href="#ARG5">ARG5</a>.</td>
     </tr></tbody>

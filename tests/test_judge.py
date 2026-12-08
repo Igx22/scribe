@@ -272,25 +272,27 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 2)
                 self.assertIn(coverage, html)
 
-    def test_correctness_numbers_stand_out_on_the_scoreboard_only_and_a_dash_does_not(self):
+    def test_both_score_tables_show_corr_plain_and_evid_and_log_smaller_after_their_icons(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))
-        index = html.split('<table class="issue-index">')[1].split("</table>")[0]
         board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
-        # A zero is a grade. The raw scores stay plain; on the scoreboard EVID, LOG and the maximum keep the
-        # ordinary color, and the maximum is plain text in its own column.
+        speakers = render.scoreboard(judge)["speakers"]
+        # A zero is a grade, and no score is colored; the maximum is plain text in its own column.
         self.assertIn(["0", "1", "—"], grade_cells(html))
-        self.assertNotIn('class="corr"', index)
-        self.assertIn('<span class="num"><span class="corr">8</span></span>', board)
+        self.assertNotIn('class="corr"', html)
+        self.assertIn('<span class="grade-line"><span class="num">8</span></span>', board)
         self.assertIn('<td data-label="Maximum">8</td>', board)
-        self.assertEqual(html.count('class="corr"'), board.count('class="corr"'))
+        # On the scoreboard EVID and LOG points follow their labeled icons; LOG has no shared issue: a dash.
+        self.assertEqual(board.count('<span class="grade-line minor">'), 2 * len(speakers))
+        for axis in ("EVID", "LOG"):
+            self.assertIn(f'<span class="grade-line minor"><span class="axis-icon icon-{axis.lower()}" role="img" '
+                          f'aria-label="{axis}">', board)
+        self.assertRegex(board, re.compile(r'aria-label="LOG">.*?</span><span class="num">—</span>', re.S))
         data = example()
         data["positions"][0]["scores"]["CORR"]["value"] = None
         judge = model.Judgment(report(data))
         html = render.render(judge, render.section_data(judge))
-        board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
         self.assertIn(["—", "2", "—"], grade_cells(html))
-        self.assertEqual(html.count('class="corr"'), board.count('class="corr"'))
 
     def test_each_participant_cell_lists_the_raw_scores_one_per_line_with_labeled_axis_icons(self):
         judge = model.Judgment(report())
@@ -323,8 +325,8 @@ class JudgeTests(unittest.TestCase):
         intro = html.split('<section id="scores">')[1].split("</p>")[0]
         self.assertEqual(intro.count("<svg"), 2)
         self.assertNotIn("icon-corr", intro)
-        minor = [line for line in grade_lines(html) if line[0]]
-        self.assertEqual(html.count("<svg"), 3 + 2 + len(minor))
+        # Every smaller line, in either table, starts with its own icon.
+        self.assertEqual(html.count("<svg"), 3 + 2 + html.count('class="grade-line minor"'))
         self.assertNotIn("<img", html)
 
     def test_invalid_links_transcript_and_scores_are_rejected(self):

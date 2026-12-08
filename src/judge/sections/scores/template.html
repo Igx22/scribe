@@ -1,11 +1,6 @@
 <section id="scores">
   <h2>{{ l.scores }}</h2>
   {% set board = s.scores %}
-  {# On the scoreboard correctness is the axis readers look for first, so its numbers stand out; a dash is not a
-     grade. #}
-  {% macro score(value, axis) -%}
-    {% if axis == "CORR" and value is not none %}<span class="corr">{{ value }}</span>{% else %}{{ value|grade }}{% endif %}
-  {%- endmacro %}
   {# Tabler Icons 3.55.0, outline set, unmodified; their MIT license is in icons/LICENSE. An icon beside its axis
      name is decorative; an icon that stands alone for its axis is labeled with it. #}
   {% macro icon(axis, labeled=false) -%}
@@ -32,7 +27,8 @@
   {% call t.table(headers, "stack", "scoreboard", l.board_caption) %}
     {% for row in board.axes %}<tr>
       <td data-label="{{ l.axis }}"><b>{{ row.axis }}</b>{{ icon(row.axis) }}<br>{{ l.axes[row.axis] }}</td>
-      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="num">{% if row.maximum %}{{ score(r.points, row.axis) }}{% else %}—{% endif %}</span></td>{% endfor %}
+      {# The same reading as the raw scores: CORR plain and full size, EVID and LOG smaller after their icons. #}
+      {% for r in row.results %}<td data-label="{{ r.name }}"><span class="grade-line{% if row.axis != 'CORR' %} minor{% endif %}">{% if row.axis != "CORR" %}{{ icon(row.axis, true) }}{% endif %}<span class="num">{% if row.maximum %}{{ r.points|grade }}{% else %}—{% endif %}</span></span></td>{% endfor %}
       <td data-label="{{ l.board_cols[0] }}">{{ t.refs(row.eligible) if row.eligible else "—" }}</td>
       <td data-label="{{ l.maximum }}">{{ row.maximum or "—" }}</td>
       <td data-label="{{ l.board_cols[1] }}">{{ row.interpretation|rich }}</td>

@@ -3,11 +3,6 @@
   color: var(--dark);
 }
 
-.corr {
-  color: var(--green);
-  font-weight: 800;
-}
-
 .axis-icon svg {
   width: 1.5em;
   height: 1.5em;
@@ -32,6 +27,17 @@
 .grade-line.minor {
   font-size: .6em;
   color: #7f9094;
+}
+
+/* A scoreboard cell holds one line: inline, it stays beside its label in the stacked layout. Smaller points
+   take the line's size and color instead of the scoreboard's larger dark numbers. */
+.scoreboard .grade-line {
+  display: inline;
+}
+
+.scoreboard .grade-line.minor .num {
+  font-size: inherit;
+  color: inherit;
 }
 
 .icon-corr {

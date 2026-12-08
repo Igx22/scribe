@@ -295,11 +295,6 @@ nav a {
   color: var(--dark);
 }
 
-.corr {
-  color: var(--green);
-  font-weight: 800;
-}
-
 .axis-icon svg {
   width: 1.5em;
   height: 1.5em;
@@ -324,6 +319,17 @@ nav a {
 .grade-line.minor {
   font-size: .6em;
   color: #7f9094;
+}
+
+/* A scoreboard cell holds one line: inline, it stays beside its label in the stacked layout. Smaller points
+   take the line's size and color instead of the scoreboard's larger dark numbers. */
+.scoreboard .grade-line {
+  display: inline;
+}
+
+.scoreboard .grade-line.minor .num {
+  font-size: inherit;
+  color: inherit;
 }
 
 .icon-corr {
@@ -956,7 +962,7 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+<td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Common issues">—</td>
       <td data-label="Maximum">—</td>
       <td data-label="Interpretation">No matched issue; the total is —. Alice’s runtime claim is unresolved, and Bob gave no answer about actual runtime.</td>
     </tr><tr>
@@ -977,7 +983,39 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><br>Grounds presented</td>
-<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+<td data-label="Alice"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M18 8a3 3 0 0 1 0 6" />
+  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
+  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
+</svg></span><span class="num">—</span></span></td>      <td data-label="Common issues">—</td>
       <td data-label="Maximum">—</td>
       <td data-label="Interpretation">No matched issue; the total is —. Alice’s score of 1 reflects a relevant but weakly documented manufacturer claim, not three independent measurements. Bob’s objection is assessed locally in <a class="record" href="#ARG2">ARG2</a>.</td>
     </tr><tr>
@@ -999,7 +1037,41 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><br>Logic</td>
-<td data-label="Alice"><span class="num">—</span></td><td data-label="Bob"><span class="num">—</span></td>      <td data-label="Common issues">—</td>
+<td data-label="Alice"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M22 12h-5" />
+  <path d="M2 9h5" />
+  <path d="M2 15h5" />
+  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
+</svg></span><span class="num">—</span></span></td>      <td data-label="Common issues">—</td>
       <td data-label="Maximum">—</td>
       <td data-label="Interpretation">No matched issue; the total is —. Alice’s score of 1 reflects the leap from three repetitions to strong support. Bob’s objection is not an inference to a runtime answer of his own.</td>
     </tr></tbody>
