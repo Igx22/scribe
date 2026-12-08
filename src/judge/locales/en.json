@@ -51,7 +51,7 @@
   "verdict": "Verdict",
   "score_link": "Score tables",
   "scores": "Summary and comparison by axis",
-  "score_intro": "Each issue has one weight. Raw scores range from 0 to 4; each participant's cell lists them one per line, marked by the axis icon:",
+  "score_intro": "Each issue has one weight. Raw scores range from 0 to 4; each participant's cell lists them one per line: CORR on top, then, in smaller type, the axes marked by their icons:",
   "dash": "A dash marks an unavailable score.",
   "issues_caption": "Issues and raw scores",
   "issues_cols": [

@@ -81,7 +81,8 @@ def report(data=None):
 def grade_lines(html):
     """(" minor" or "", axis, value markup) for each line of raw scores in the issue index, in document order."""
     index = html.split('<table class="issue-index">')[1].split("</table>")[0]
-    return re.findall(r'<span class="grade-line( minor)?" title="(\w+) · [^"]*">.*?</span>'
+    return re.findall(r'<span class="grade-line( minor)?" title="(\w+) · [^"]*">'
+                      r'(?:<span class="axis-icon[^>]*>.*?</span>)?'
                       r'<span class="num">(.*?)</span></span>(?=<span class="grade-line|</td>)', index, re.S)
 
 
@@ -271,36 +272,42 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(len(re.findall(r'<td data-label="[^"]+">—</td>', board)), 2)
                 self.assertIn(coverage, html)
 
-    def test_correctness_numbers_stand_out_in_both_score_tables_and_a_dash_does_not(self):
+    def test_correctness_numbers_stand_out_on_the_scoreboard_only_and_a_dash_does_not(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))
-        # A zero is a grade. EVID, LOG and the maximum keep the ordinary color; the maximum is plain text in its
-        # own column.
-        self.assertIn(['<span class="corr">0</span>', "1", "—"], grade_cells(html))
-        self.assertIn('<span class="num"><span class="corr">8</span></span>', html)
-        self.assertIn('<td data-label="Maximum">8</td>', html)
-        self.assertEqual(html.count('class="corr"'), 4)
+        index = html.split('<table class="issue-index">')[1].split("</table>")[0]
+        board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
+        # A zero is a grade. The raw scores stay plain; on the scoreboard EVID, LOG and the maximum keep the
+        # ordinary color, and the maximum is plain text in its own column.
+        self.assertIn(["0", "1", "—"], grade_cells(html))
+        self.assertNotIn('class="corr"', index)
+        self.assertIn('<span class="num"><span class="corr">8</span></span>', board)
+        self.assertIn('<td data-label="Maximum">8</td>', board)
+        self.assertEqual(html.count('class="corr"'), board.count('class="corr"'))
         data = example()
         data["positions"][0]["scores"]["CORR"]["value"] = None
         judge = model.Judgment(report(data))
         html = render.render(judge, render.section_data(judge))
+        board = html.split('<table class="scoreboard">')[1].split("</table>")[0]
         self.assertIn(["—", "2", "—"], grade_cells(html))
-        self.assertEqual(html.count('class="corr"'), 1)
+        self.assertEqual(html.count('class="corr"'), board.count('class="corr"'))
 
     def test_each_participant_cell_lists_the_raw_scores_one_per_line_with_labeled_axis_icons(self):
         judge = model.Judgment(report())
         html = render.render(judge, render.section_data(judge))
         index = html.split('<table class="issue-index">')[1].split("</table>")[0]
         board = render.scoreboard(judge)
-        # The header names only the participant: the icon on each line says which axis it holds.
+        # The header names only the participant: CORR is the top line, and an icon marks each smaller line.
         self.assertNotIn("CORR / EVID / LOG", index)
         lines = grade_lines(html)
         self.assertEqual(len(lines), len(model.AXES) * len(board["issues"]) * len(board["speakers"]))
         self.assertEqual([axis for _, axis, _ in lines], list(model.AXES) * (len(lines) // len(model.AXES)))
-        # Only correctness keeps the full size; each line has the title and icon of its own axis.
+        # Only correctness keeps the full size and needs no icon; each line has the title of its own axis.
         self.assertEqual({(minor, axis) for minor, axis, _ in lines}, {("", "CORR"), (" minor", "EVID"),
                                                                        (" minor", "LOG")})
-        for axis, icon in zip(model.AXES, ("check", "speakerphone", "logic-and")):
+        self.assertRegex(index, r'title="CORR · [^"]+"><span class="num">')
+        self.assertNotIn("icon-corr", index)
+        for axis, icon in (("EVID", "speakerphone"), ("LOG", "logic-and")):
             self.assertRegex(index, rf'title="{axis} · [^"]+"><span class="axis-icon icon-{axis.lower()}" '
                                     rf'role="img" aria-label="{axis}">\s*<svg[^>]+icon-tabler-{icon}"')
 
@@ -312,10 +319,12 @@ class JudgeTests(unittest.TestCase):
             # The icon is decorative and inline: the report stays one file that works offline.
             self.assertRegex(board, rf'<b>{axis}</b><span class="axis-icon icon-{axis.lower()}" aria-hidden="true">'
                                     rf'\s*<svg[^>]+icon-tabler-{icon}"')
-        # The intro names each axis beside its icon; every other icon heads one line of raw scores.
+        # The intro names EVID and LOG beside their icons; every other icon heads one smaller line of raw scores.
         intro = html.split('<section id="scores">')[1].split("</p>")[0]
-        self.assertEqual(intro.count("<svg"), 3)
-        self.assertEqual(html.count("<svg"), 3 + 3 + len(grade_lines(html)))
+        self.assertEqual(intro.count("<svg"), 2)
+        self.assertNotIn("icon-corr", intro)
+        minor = [line for line in grade_lines(html) if line[0]]
+        self.assertEqual(html.count("<svg"), 3 + 2 + len(minor))
         self.assertNotIn("<img", html)
 
     def test_invalid_links_transcript_and_scores_are_rejected(self):
