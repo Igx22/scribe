@@ -72,9 +72,20 @@ def detect_language(raw):
                      f"of its letters ({found}). Pass --language {' or --language '.join(LANGUAGE_SCRIPTS)}.")
 
 
-def normalized_quote(text):
+def spoken(text):
     # Wrappers describe the recognizer's uncertainty. Keep the original text for display.
-    return " ".join(UNCERTAIN.sub(lambda m: m[2] or m[0], text).split())
+    return UNCERTAIN.sub(lambda m: m[2] or m[0], text)
+
+
+def normalized_quote(text):
+    return " ".join(spoken(text).split())
+
+
+def quote_span(text, quote):
+    """The offsets in `spoken(text)` of the words a quotation was checked against, or None."""
+    words = normalized_quote(quote).split()
+    found = re.search(r"\s+".join(map(re.escape, words)), spoken(text)) if words else None
+    return found.span() if found else None
 
 
 def require(condition, message):

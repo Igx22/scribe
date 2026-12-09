@@ -610,8 +610,37 @@ nav a {
   white-space: nowrap;
 }
 .turns .turn {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  scroll-margin-top: 12px;
+}
+
+.turns .turn.cited {
+  border-left-color: var(--teal);
+}
+
+.turns .turn:target {
+  border-left-color: var(--blue);
+}
+
+.quoted {
+  color: inherit;
+  background: none;
+  text-decoration: underline solid #8fb0e8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quoted.aimed {
+  background: #e4edfc;
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+
+.turn span[id] {
+  scroll-margin-top: 80px;
 }
 
 .turn:last-child {
@@ -1235,28 +1264,28 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“all prime numbers are odd.”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted universal conclusion of ARG1.</span> No exception was stated; the counterexample 2 defeats the claim as worded.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Alice is a professor of mathematics.<span class="q">“I am a professor of mathematics,”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Self-reported credential invoked as support in ARG1.</span> The transcript establishes only that Alice made the claim. No independent verification was available, and the credential’s truth would not change the mathematical result.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The integer 2 is prime.<span class="q">“2 is prime”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted and indispensable premise of ARG2.</span> Assessed under the standard definition of a prime number.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The integer 2 is even.<span class="q">“2 is prime and even.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
@@ -1309,14 +1338,14 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
     <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
     <td data-label="Scope">This is the judge’s verification under standard definitions, not a derivation stated by Bob.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
-<div class="turn" id="TURN1">
+<div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>I am a professor of mathematics, and I assure you that all prime numbers are odd. This is obvious to serious people.</p>
-    </div><div class="turn" id="TURN2">
+      <p><span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">I am a professor of mathematics,</mark> and I assure you that <span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">all prime numbers are odd.</mark> This is obvious to serious people.</p>
+    </div><div class="turn cited" id="TURN2">
       <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>2 is prime and even.</p>
+      <p><span id="CLAIM3-quote"></span><span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1328,7 +1357,13 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  // A claim's link names its quotation, which can lie in several pieces of one turn.
+  const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
+  for (const piece of document.querySelectorAll("mark.quoted")) {
+    piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
+  }
+  const target = document.getElementById(id);
   if (!target) return;
   let opened = false;
   for (let parent = target.parentElement; parent; parent = parent.parentElement) {

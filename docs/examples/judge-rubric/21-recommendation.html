@@ -610,8 +610,37 @@ nav a {
   white-space: nowrap;
 }
 .turns .turn {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  scroll-margin-top: 12px;
+}
+
+.turns .turn.cited {
+  border-left-color: var(--teal);
+}
+
+.turns .turn:target {
+  border-left-color: var(--blue);
+}
+
+.quoted {
+  color: inherit;
+  background: none;
+  text-decoration: underline solid #8fb0e8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quoted.aimed {
+  background: #e4edfc;
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+
+.turn span[id] {
+  scroll-margin-top: 80px;
 }
 
 .turn:last-child {
@@ -1235,56 +1264,56 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The participants agreed that being at the office by 9:00 is mandatory.<span class="q">“We agreed that we must be at the office by nine.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Shared requirement and indispensable premise of ARG1.</span> Bob confirms the requirement in the supplied exchange; any earlier agreement is not separately documented.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train arrives at 8:40 for the trip under discussion.<span class="q">“The train arrives at 8:40”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Linked timing premise of ARG1, explicitly adopted by Bob.</span> Accepted for the comparison; no route, travel date, or schedule was independently verified.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The bus arrives at 9:20 for the trip under discussion.<span class="q">“the bus arrives at 9:20.”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Linked timing premise of ARG1, explicitly adopted by Bob.</span> Accepted for the comparison; no route, travel date, or schedule was independently verified.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">They should take the train.<span class="q">“So we should take the train.”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Practical conclusion of ARG1.</span> This is a recommendation, not a standalone empirical claim. It follows under the shared deadline and arrival times.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Bob accepts Alice&#39;s stated train and bus arrival times.<span class="q">“those are the arrival times”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit adoption of CLAIM2 and CLAIM3, not independent confirmation of the times.</span> The transcript verifies Bob&#39;s agreement, not the external schedules.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Bob accepts that they must be at the office by 9:00.<span class="q">“yes, we must be there by nine.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit agreement with the hard constraint in CLAIM1.</span> This establishes the requirement for the discussion, not any external office policy.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The bus is cheaper than the train for the trip under discussion.<span class="q">“because it is cheaper.”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Sole positive premise Bob gives for ARG2.</span> No fares or fare conditions were provided, and web search was unavailable.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">They should take the bus because it costs less than the train.<span class="q">“we should take the bus, because it is cheaper.”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
@@ -1337,14 +1366,14 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
     <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM8">CLAIM8</a></td>
     <td data-label="Scope">This calculation checks the shared premises, not whether the quoted times are accurate for a real trip. It makes explicit the comparison already used by Alice.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
-<div class="turn" id="TURN1">
+<div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>We agreed that we must be at the office by nine. The train arrives at 8:40 and the bus arrives at 9:20. So we should take the train.</p>
-    </div><div class="turn" id="TURN2">
+      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">We agreed that we must be at the office by nine.</mark> <span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">The train arrives at 8:40</mark> and <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">the bus arrives at 9:20.</mark> <span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM4">So we should take the train.</mark></p>
+    </div><div class="turn cited" id="TURN2">
       <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>Yes, those are the arrival times, and yes, we must be there by nine. But we should take the bus, because it is cheaper.</p>
+      <p>Yes, <span id="CLAIM5-quote"></span><mark class="quoted" data-claims="CLAIM5">those are the arrival times</mark>, and <span id="CLAIM6-quote"></span><mark class="quoted" data-claims="CLAIM6">yes, we must be there by nine.</mark> But <span id="CLAIM8-quote"></span><mark class="quoted" data-claims="CLAIM8">we should take the bus, </mark><span id="CLAIM7-quote"></span><mark class="quoted" data-claims="CLAIM7 CLAIM8">because it is cheaper.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1356,7 +1385,13 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  // A claim's link names its quotation, which can lie in several pieces of one turn.
+  const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
+  for (const piece of document.querySelectorAll("mark.quoted")) {
+    piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
+  }
+  const target = document.getElementById(id);
   if (!target) return;
   let opened = false;
   for (let parent = target.parentElement; parent; parent = parent.parentElement) {

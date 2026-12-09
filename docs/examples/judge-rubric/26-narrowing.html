@@ -610,8 +610,37 @@ nav a {
   white-space: nowrap;
 }
 .turns .turn {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  scroll-margin-top: 12px;
+}
+
+.turns .turn.cited {
+  border-left-color: var(--teal);
+}
+
+.turns .turn:target {
+  border-left-color: var(--blue);
+}
+
+.quoted {
+  color: inherit;
+  background: none;
+  text-decoration: underline solid #8fb0e8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quoted.aimed {
+  background: #e4edfc;
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+
+.turn span[id] {
+  scroll-margin-top: 80px;
 }
 
 .turn:last-child {
@@ -1239,35 +1268,35 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“All prime numbers are odd”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Original conclusion in POS1-VER1; superseded for main scoring.</span> The statement has no exception for 2.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The five listed numbers are examples of odd primes.<span class="q">“3, 5, 7, 11, 13.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV3">DERIV3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative grounds for POS1-VER1.</span> All five examples are correct, but none addresses whether an even prime exists.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">2 is a prime number.<span class="q">“2 is prime”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">First indispensable premise of Bob’s counterexample.</span> Primality alone does not make 2 a counterexample; its parity also matters.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">2 is even.<span class="q">“2 is prime and even.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Second indispensable premise of Bob’s counterexample; this entry isolates the parity claim.</span> Evenness alone would not suffice without <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 02:01–02:09">02:01</a></td>
       <td data-label="Claim and excerpt">Every prime number greater than 2 is odd.<span class="q">“every prime number greater than 2 is odd”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
@@ -1332,17 +1361,17 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
     <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a></td>
     <td data-label="Scope">This verifies the listed cases only; it does not justify either universal claim.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
-<div class="turn" id="TURN1">
+<div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>All prime numbers are odd: 3, 5, 7, 11, 13.</p>
-    </div><div class="turn" id="TURN2">
+      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">All prime numbers are odd</mark>: <span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">3, 5, 7, 11, 13.</mark></p>
+    </div><div class="turn cited" id="TURN2">
       <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>No, 2 is prime and even.</p>
-    </div><div class="turn" id="TURN3">
+      <p>No, <span id="CLAIM3-quote"></span><span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
+    </div><div class="turn cited" id="TURN3">
       <strong>02:01–02:09 · Alice</strong> &nbsp; <span class="record">TURN3</span>
-      <p>Fine, but every prime number greater than 2 is odd, and that is what I meant.</p>
+      <p>Fine, but <span id="CLAIM5-quote"></span><mark class="quoted" data-claims="CLAIM5">every prime number greater than 2 is odd</mark>, and that is what I meant.</p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1354,7 +1383,13 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  // A claim's link names its quotation, which can lie in several pieces of one turn.
+  const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
+  for (const piece of document.querySelectorAll("mark.quoted")) {
+    piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
+  }
+  const target = document.getElementById(id);
   if (!target) return;
   let opened = false;
   for (let parent = target.parentElement; parent; parent = parent.parentElement) {

@@ -105,10 +105,18 @@ def section_data(judge):
     # The research run opens the case and holds its search trace; an imported case has none to compare with.
     trace = report["runs"][0].get("web_urls")
     untraced = {s["id"] for s in model.untraced_sources(judge, trace)} if trace is not None else set()
+    # Every supplied turn is shown. A claim's quotation is located in its turn so that the claim can
+    # link to the quoted words; any other reference names the whole turn.
+    quoted = defaultdict(list)
+    for claim in claims:
+        span = model.quote_span(judge.turns[claim["turn_id"]]["text"], claim["quote"])
+        claim["quote_target"] = claim["id"] + "-quote" if span else claim["turn_id"]
+        if span:
+            quoted[claim["turn_id"]].append({"claim": claim["id"], "start": span[0], "end": span[1]})
     spans = defaultdict(list)
-    for turn in judge.cited_rows():
+    for key, turn in judge.turns.items():
         bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
-        spans[bucket].append(turn)
+        spans[bucket].append({**turn, "cited": key in judge.cited_turns, "quotes": quoted[key]})
     return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge),
             "questions": {"issues": issues}, "claims": {"rows": claims},
             "arguments": {"rows": arguments, "groups": data["groups"]},
@@ -148,6 +156,12 @@ def render(judge, sections):
         owners = documents.get(urldefrag(url).url, ())
         return source_ids.get(url) or (next(iter(owners)) if len(owners) == 1 else None)
 
+    def turn_link(key, at_end=False, target=None):
+        turn = judge.turns[key]
+        timing = turn["end" if at_end else "start"] or labels["untimed"]
+        title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
+        return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(target or key, title, timing)
+
     def rich(text, source_id=None):
         before, separator, tail = text.rpartition(" (")
         last = CITATION.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
@@ -164,10 +178,7 @@ def render(judge, sections):
                 if not key:
                     return Markup('<a class="external" href="{}">{}</a>').format(match["url"], match["label"])
             if key in judge.turns:
-                turn = judge.turns[key]
-                timing = turn["end" if match["end"] else "start"] or labels["untimed"]
-                title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
-                return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(key, title, timing)
+                return turn_link(key, match["end"])
             return Markup('<a class="record" href="#{}">{}</a>').format(key, key)
         return marked_text(text, LINKABLE, link)
 
@@ -179,17 +190,44 @@ def render(judge, sections):
             return match[0]
         return rich(TURN_WITH_TIMES.sub(linked_range, text))
 
-    def speech(text):
-        def marker(match):
-            if match[1] is None:
-                return Markup('<span class="unheard">{}</span>').format(labels["unheard"])
-            titles = [labels["uncertain_voice" if kind == "speaker uncertain" else "uncertain_text"]
-                      for kind in match[1].split("; ")]
-            return Markup('<span class="asr" title="{}">{}</span>').format(" · ".join(titles), match[2])
-        return marked_text(text, model.UNCERTAIN, marker)
+    def speech(turn):
+        """The turn's words in pieces cut where a recognition marker or a quotation starts or ends."""
+        quotes = turn["quotes"]
+        parts, offset, last = [], 0, 0
+        runs = []
+        for match in model.UNCERTAIN.finditer(turn["text"]):
+            runs.extend(((turn["text"][last:match.start()], None), (match[2] or match[0], match)))
+            last = match.end()
+        runs.append((turn["text"][last:], None))
+        for text, marker in runs:
+            end = offset + len(text)
+            unheard = marker is not None and marker[1] is None
+            cuts = {q[edge] for q in quotes for edge in ("start", "end") if offset < q[edge] < end and not unheard}
+            edges = [offset, *sorted(cuts), end]
+            for start, stop in zip(edges, edges[1:]):
+                if start == stop:
+                    continue
+                piece = escape(text[start - offset:stop - offset])
+                if unheard:
+                    piece = Markup('<span class="unheard">{}</span>').format(labels["unheard"])
+                elif marker:
+                    titles = [labels["uncertain_voice" if kind == "speaker uncertain" else "uncertain_text"]
+                              for kind in marker[1].split("; ")]
+                    piece = Markup('<span class="asr" title="{}">{}</span>').format(" · ".join(titles), piece)
+                owners = [q["claim"] for q in quotes if q["start"] < stop and q["end"] > start]
+                # An unheard run is one piece, so a quotation that starts inside it is anchored before it.
+                parts.extend(Markup('<span id="{}-quote"></span>').format(q["claim"])
+                             for q in quotes if start <= q["start"] < stop)
+                if owners:
+                    piece = Markup('<mark class="quoted" data-claims="{}">{}</mark>').format(" ".join(owners), piece)
+                parts.append(piece)
+            offset = end
+        return Markup("").join(parts)
 
     confidence = {**labels["confidence"], **{v.casefold(): v for v in labels["confidence"].values()}}
-    env.filters.update(rich=rich, speech=speech, passages=passages, grade=lambda v: "—" if v is None else str(v),
+    env.filters.update(rich=rich, speech=speech, passages=passages,
+                       quoteref=lambda claim: turn_link(claim["turn_id"], target=claim["quote_target"]),
+                       grade=lambda v: "—" if v is None else str(v),
                        sentence=lambda v: v.rstrip() if v.rstrip().endswith((".", "?", "!", "…")) else v.rstrip() + ".",
                        confidence=lambda v: confidence.get(v.strip().rstrip(".").casefold(), v),
                        localdate=lambda v: format_date(v, lang, labels))

@@ -150,7 +150,8 @@
     "Scope"
   ],
   "transcript": "Transcript by timestamp",
-  "turn_intro": "These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
+  "turn_intro": "Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
+  "turn_marks": "A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.",
   "excerpt_turn_intro": "Turn IDs follow the order in the excerpt. Timestamps refer to the original recording and are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
   "turns": "transcript turns",
   "uncertain_voice": "Uncertain speaker attribution",

@@ -610,8 +610,37 @@ nav a {
   white-space: nowrap;
 }
 .turns .turn {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  scroll-margin-top: 12px;
+}
+
+.turns .turn.cited {
+  border-left-color: var(--teal);
+}
+
+.turns .turn:target {
+  border-left-color: var(--blue);
+}
+
+.quoted {
+  color: inherit;
+  background: none;
+  text-decoration: underline solid #8fb0e8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quoted.aimed {
+  background: #e4edfc;
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+
+.turn span[id] {
+  scroll-margin-top: 80px;
 }
 
 .turn:last-child {
@@ -1154,84 +1183,84 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train is the better choice for the group&#39;s trip.<span class="q">“For our trip the train is better than the bus.”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted central conclusion.</span> The fare argument fails on the stated inputs; the other trip details and the group&#39;s priorities do not establish an overall ranking.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train journey takes three hours.<span class="q">“It is faster: three hours against five.”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted input to the travel-time comparison.</span> No dated itinerary or timetable was available.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The bus journey takes five hours.<span class="q">“It is faster: three hours against five.”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted comparator for the travel-time argument.</span> No dated itinerary or timetable was available.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train departs from the city centre.<span class="q">“It leaves from the centre”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise of the departure-location argument.</span> The departure station and the group&#39;s starting point are not identified.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The bus station is an hour away for the trip as discussed.<span class="q">“the bus station is an hour away”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted access-time premise of the departure-location argument.</span> The starting point and means of reaching the station are not specified.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train fare comparison uses four tickets at €30 each.<span class="q">“four tickets at 30 euros”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted fare input used by both speakers.</span> No booking record verifies the quoted unit price.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM7-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Four €30 tickets total €100.<span class="q">“four tickets at 30 euros make 100 euros”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted intermediate result indispensable to Alice&#39;s stated price argument.</span> The correct total for those inputs is €120.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM8-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The bus fare for the group totals €110.<span class="q">“110 for the bus.”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted fare comparator used by both speakers.</span> No booking record verifies the quoted bus total.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM9-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The train is cheaper than the bus on the quoted ticket inputs.<span class="q">“And it is cheaper:”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted price advantage supporting the train recommendation.</span> This finding concerns the quoted inputs, not independently verified fares or additional trip costs.</td>
     </tr><tr id="CLAIM10">
       <td data-label="Claim / issue"><span class="record">CLAIM10</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM10-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Four multiplied by 30 equals 120, not 100.<span class="q">“Four times 30 is 120, not 100.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit correction to Alice&#39;s arithmetic and premise of Bob&#39;s fare comparison.</span> Correct multiplication does not verify the ticket prices.</td>
     </tr><tr id="CLAIM11">
       <td data-label="Claim / issue"><span class="record">CLAIM11</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM11-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The train is not cheaper than the bus on the quoted ticket inputs.<span class="q">“the train is not cheaper”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted fare conclusion and sole stated ground for Bob&#39;s overall denial.</span> The fare conclusion depends on the quoted ticket inputs.</td>
     </tr><tr id="CLAIM12">
       <td data-label="Claim / issue"><span class="record">CLAIM12</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM12-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The train is not the better choice for the group&#39;s trip.<span class="q">“it is not the better choice.”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
@@ -1308,14 +1337,14 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
     <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
     <td data-label="Scope">This calculation checks the stated inputs only and does not determine which option is better overall.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
-<div class="turn" id="TURN1">
+<div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>For our trip the train is better than the bus. It is faster: three hours against five. It leaves from the centre, while the bus station is an hour away. And it is cheaper: four tickets at 30 euros make 100 euros, against 110 for the bus.</p>
-    </div><div class="turn" id="TURN2">
+      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">For our trip the train is better than the bus.</mark> <span id="CLAIM2-quote"></span><span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM2 CLAIM3">It is faster: three hours against five.</mark> <span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM4">It leaves from the centre</mark>, while <span id="CLAIM5-quote"></span><mark class="quoted" data-claims="CLAIM5">the bus station is an hour away</mark>. <span id="CLAIM9-quote"></span><mark class="quoted" data-claims="CLAIM9">And it is cheaper:</mark> <span id="CLAIM6-quote"></span><span id="CLAIM7-quote"></span><mark class="quoted" data-claims="CLAIM6 CLAIM7">four tickets at 30 euros</mark><mark class="quoted" data-claims="CLAIM7"> make 100 euros</mark>, against <span id="CLAIM8-quote"></span><mark class="quoted" data-claims="CLAIM8">110 for the bus.</mark></p>
+    </div><div class="turn cited" id="TURN2">
       <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>Four times 30 is 120, not 100. So the train is not cheaper, and it is not the better choice.</p>
+      <p><span id="CLAIM10-quote"></span><mark class="quoted" data-claims="CLAIM10">Four times 30 is 120, not 100.</mark> So <span id="CLAIM11-quote"></span><mark class="quoted" data-claims="CLAIM11">the train is not cheaper</mark>, and <span id="CLAIM12-quote"></span><mark class="quoted" data-claims="CLAIM12">it is not the better choice.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1327,7 +1356,13 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  // A claim's link names its quotation, which can lie in several pieces of one turn.
+  const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
+  for (const piece of document.querySelectorAll("mark.quoted")) {
+    piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
+  }
+  const target = document.getElementById(id);
   if (!target) return;
   let opened = false;
   for (let parent = target.parentElement; parent; parent = parent.parentElement) {

@@ -159,6 +159,26 @@ class JudgeTests(unittest.TestCase):
                     for expected in (count, duration, numbering):
                         self.assertEqual(expected in html, is_excerpt, expected)
 
+    def test_transcript_shows_every_turn_and_a_claim_links_to_its_quoted_words(self):
+        case = report()
+        case["transcript"] = model.snapshot("talk.log.md", TRANSCRIPT + "\n[00:14–00:15] Bob\nNever mind.\n")
+        judge = model.Judgment(case)
+        sections = render.section_data(judge)
+        turns = [turn for group in sections["transcript"]["groups"] for turn in group]
+        self.assertEqual([(t["id"], t["cited"]) for t in turns],
+                         [("TURN1", True), ("TURN2", True), ("TURN4", False), ("TURN3", True)])
+        # The quotation was checked against the words without the recognizer's wrappers.
+        self.assertEqual(turns[0]["quotes"], [{"claim": "CLAIM3", "start": 10, "end": 19}])
+        html = render.render(judge, sections)
+        self.assertIn('<div class="turn" id="TURN4">', html)
+        self.assertIn('href="#CLAIM3-quote"', html.split('<tr id="CLAIM3">')[1].split("</tr>")[0])
+        # A quotation that crosses a recognition marker is highlighted in pieces behind one anchor.
+        self.assertIn('Two pairs <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
+                      '<mark class="quoted" data-claims="CLAIM3"><span class="asr"', html)
+        page = Markup(html)
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        self.assertLessEqual(set(page.links), set(page.ids))
+
     def test_hosted_citations_link_to_checked_sources_and_confidence_is_localized(self):
         data = example()
         data["header"]["language"] = "ru"

@@ -610,8 +610,37 @@ nav a {
   white-space: nowrap;
 }
 .turns .turn {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  scroll-margin-top: 12px;
+}
+
+.turns .turn.cited {
+  border-left-color: var(--teal);
+}
+
+.turns .turn:target {
+  border-left-color: var(--blue);
+}
+
+.quoted {
+  color: inherit;
+  background: none;
+  text-decoration: underline solid #8fb0e8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.quoted.aimed {
+  background: #e4edfc;
+  text-decoration: underline wavy var(--blue);
+  text-decoration-thickness: 2px;
+  text-decoration-skip-ink: none;
+}
+
+.turn span[id] {
+  scroll-margin-top: 80px;
 }
 
 .turn:last-child {
@@ -1153,28 +1182,28 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Movers to the capital end up earning three to ten times their pre-move earnings.<span class="q">“People who move to the capital end up earning three to ten times more.”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted empirical thesis and conclusion of ARG1.</span> The anecdote suggests a pay ratio, but the population, quantifier, earnings measure and time horizon are unspecified. No external check was possible.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at 23 and found a job within a year paying four times what she had earned at home.<span class="q">“My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reported observation and sole factual ground for ARG1. The pay ratio is the relevant evidential detail; age and timing describe the case.</span> The transcript verifies that Alice made the report, not the underlying move, timing or pay figures. The example does not isolate the effect of moving.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 02:01–02:09">02:01</a></td>
       <td data-label="Claim and excerpt">Alice reaffirms the three-to-tenfold earnings claim without changing its scope.<span class="q">“I still say it is three to ten times.”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Final reaffirmation of CLAIM1, not an independent claim or source of support.</span> The restatement supplies no new evidence or clarification.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">The single reported case cannot establish the three-to-tenfold range for movers generally.<span class="q">“You cannot get &#39;three to ten times&#39; from one person.”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
@@ -1227,18 +1256,18 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
     <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
     <td data-label="Scope">These are hypothetical cohorts, not data about the capital. They show why the case alone cannot establish either a typical or a universal range.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">These are the turns cited by the assessment, in their original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–03:09 · transcript turns</summary>
-<div class="turn" id="TURN1">
+<div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>People who move to the capital end up earning three to ten times more. My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</p>
-    </div><div class="turn" id="TURN2">
+      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">People who move to the capital end up earning three to ten times more.</mark> <span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</mark></p>
+    </div><div class="turn cited" id="TURN2">
       <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>One cousin is one case. How many people moved and earn the same as before, or less? And will she still earn that in ten years? You cannot get &#39;three to ten times&#39; from one person.</p>
-    </div><div class="turn" id="TURN3">
+      <p>One cousin is one case. How many people moved and earn the same as before, or less? And will she still earn that in ten years? <span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM4">You cannot get &#39;three to ten times&#39; from one person.</mark></p>
+    </div><div class="turn cited" id="TURN3">
       <strong>02:01–02:09 · Alice</strong> &nbsp; <span class="record">TURN3</span>
-      <p>I still say it is three to ten times.</p>
-    </div><div class="turn" id="TURN4">
+      <p><span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">I still say it is three to ten times.</mark></p>
+    </div><div class="turn cited" id="TURN4">
       <strong>03:01–03:09 · Bob</strong> &nbsp; <span class="record">TURN4</span>
       <p>Fine, you have your own statistics. One cousin still does not show it.</p>
     </div>  </details>
@@ -1252,7 +1281,13 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
-  const target = document.getElementById(location.hash.slice(1));
+  const id = location.hash.slice(1);
+  // A claim's link names its quotation, which can lie in several pieces of one turn.
+  const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
+  for (const piece of document.querySelectorAll("mark.quoted")) {
+    piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
+  }
+  const target = document.getElementById(id);
   if (!target) return;
   let opened = false;
   for (let parent = target.parentElement; parent; parent = parent.parentElement) {
