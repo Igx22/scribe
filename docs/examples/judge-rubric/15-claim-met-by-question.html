@@ -620,23 +620,17 @@ nav a {
   border-left-color: var(--teal);
 }
 
-.turns .turn:target {
-  border-left-color: var(--blue);
-}
-
+/* Green marks what the assessment refers to; the warm fill marks where a followed link landed. */
 .quoted {
+  padding-bottom: 5px;
   color: inherit;
-  background: none;
-  text-decoration: underline solid #8fb0e8;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 4.3 4 .7 8 4.3' fill='none' stroke='%23075d5a' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x left bottom;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .quoted.aimed {
-  background: #e4edfc;
-  text-decoration: underline wavy var(--blue);
-  text-decoration-thickness: 2px;
-  text-decoration-skip-ink: none;
+  background-color: #fff1ca;
 }
 
 .turn span[id] {
@@ -1224,7 +1218,7 @@ How do you know? Nobody has opened it.</pre>
     <td data-label="Claims"></td>
     <td data-label="Scope">This establishes that the opening-history premise alone does not settle the contents. Neither scenario is evidence about the actual box.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a blue underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Dotted underlining and a warm background mark uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
