@@ -5,17 +5,52 @@ function revealTarget() {
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

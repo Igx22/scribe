@@ -29,7 +29,7 @@
   <p class="result"><b>{{ l.decision }}</b> {{ issue.ruling|rich }} <span class="refs">{{ t.refs(issue.ruling_refs, " ") }}</span></p>
   <details class="details"><summary>{{ l.reasons }}</summary>
     {% for p in issue.positions if p.id %}
-      <h5>{{ t.pos(p) }}</h5><ul>
+      <h5 id="{{ p.id }}-reasons">{{ t.pos(p) }}</h5><ul>
         {% for axis in axes %}{% set grade = p.scores[axis] %}<li><b>{{ axis }} {{ grade.value|grade }}.</b> {{ grade.confidence|confidence|sentence }} {{ grade.rationale|rich }}</li>{% endfor %}
       </ul>
       {% if p.versions or p.history_note %}<div class="versions"><p><strong>{{ l.changes }}</strong></p>

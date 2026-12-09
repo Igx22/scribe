@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1282,10 +1282,10 @@ Being even does not make a number a multiple of four: six divided by four leaves
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is six a multiple of four?</h3>
   <p class="scope">Mathematical and logical; standard integer divisibility. This is the sole scored issue, with no parent. The direction of the implication is diagnostic and receives no separate weight.</p>
-  <p class="where">Transcript passages &nbsp; In <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>, Alice concludes that six is a multiple of four because it is even and every multiple of four is even. In <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>, Bob rejects that inference and gives a nonzero remainder for six divided by four.</p>
+  <p class="where">Transcript passages &nbsp; In <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>, Alice concludes that six is a multiple of four because it is even and every multiple of four is even. In <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>, Bob rejects that inference and gives a nonzero remainder for six divided by four.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Six is a multiple of four. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">Six is a multiple of four. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice states her conclusion and both premises explicitly. There is no material ambiguity.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice links two premises: multiples of four are even, and six is even. She concludes that six is a multiple of four.
@@ -1295,10 +1295,10 @@ Being even does not make a number a multiple of four: six divided by four leaves
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Six is not a multiple of four. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Six is not a multiple of four. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob identifies six and four and gives the remainder. His answer follows directly from the calculation, rather than merely from his criticism of Alice&#39;s inference.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob gives a remainder of two for six divided by four, which rules out divisibility. Since six is even, as Alice stated in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, this also supplies a counterexample to the reverse implication.
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob gives a remainder of two for six divided by four, which rules out divisibility. Since six is even, as Alice stated in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, this also supplies a counterexample to the reverse implication.
             <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted objection to the inference in ARG1, supported by the counterexample in ARG2. Not every even integer is a multiple of four.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted arithmetic ground in ARG2; it directly entails Bob&#39;s answer to ISSUE1. Integer division of six by four gives remainder two.</li></ul>
           </li>
       </ul>
@@ -1314,9 +1314,9 @@ Being even does not make a number a multiple of four: six divided by four leaves
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Bob is correct. His calculation both defeats the inference from evenness and independently establishes that Alice&#39;s conclusion is false. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> refutes the binary conclusion in <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a> are true, but neither alone nor together supplies usable support for <a class="record" href="#CLAIM3">CLAIM3</a> (<a class="record" href="#ARG1">ARG1</a>).</li><li><b>LOG 0.</b> High. The essential transition in <a class="record" href="#ARG1">ARG1</a> is invalid: Alice infers divisibility by four from evenness using a rule that goes in the opposite direction.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is verified by <a class="record" href="#DERIV1">DERIV1</a> and establishes Bob&#39;s answer as stated.</li><li><b>EVID 4.</b> High. Bob supplies the decisive nonzero remainder himself (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#ARG2">ARG2</a>).</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> validly uses the nonzero remainder to establish nondivisibility, without making a stronger claim than the calculation supports.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Already resolved by integer division. To establish Alice&#39;s answer under the stated definition would require an integer k with 6 = 4k; the unique remainder of two rules that out.</p>
   </details>
@@ -1328,36 +1328,36 @@ Being even does not make a number a multiple of four: six divided by four leaves
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every integer divisible by four is divisible by two.<span class="q">“<a href="#CLAIM1-quote">Every multiple of four is even.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Every integer divisible by four is divisible by two.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every multiple of four is even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted general premise in ARG1.</span> The implication only runs from divisibility by four to evenness.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Six is divisible by two.<span class="q">“<a href="#CLAIM2-quote">Six is even.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Six is divisible by two.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Six is even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise about six in ARG1.</span> Being even does not establish that six is divisible by four.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Six is divisible by four.<span class="q">“<a href="#CLAIM3-quote">Therefore six is a multiple of four.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Six is divisible by four.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Therefore six is a multiple of four.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion in ARG1 and Alice&#39;s answer to ISSUE1.</span> The conclusion is false, not merely unsupported by Alice&#39;s premises.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Not every even integer is a multiple of four.<span class="q">“<a href="#CLAIM4-quote">Being even does not make a number a multiple of four</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Not every even integer is a multiple of four.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Being even does not make a number a multiple of four</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted objection to the inference in ARG1, supported by the counterexample in ARG2.</span> This does not deny that some even integers are multiples of four.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Integer division of six by four gives remainder two.<span class="q">“<a href="#CLAIM5-quote">six divided by four leaves a remainder of two.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Integer division of six by four gives remainder two.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">six divided by four leaves a remainder of two.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted arithmetic ground in ARG2; it directly entails Bob&#39;s answer to ISSUE1.</span> Evenness is also needed to use six as a counterexample to the general implication, but not to establish its nondivisibility by four.</td>
@@ -1374,11 +1374,11 @@ Being even does not make a number a multiple of four: six divided by four leaves
       <td data-label="Premise check">Both premises are true (<a class="record" href="#DERIV2">DERIV2</a>), but the form is invalid: if P then Q, and Q, do not imply P. Neither premise supplies a valid route to the conclusion.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the inference without disputing either premise. That objection alone leaves Alice&#39;s conclusion unsupported; Bob&#39;s separate arithmetic step also proves it false. Alice does not reply in the supplied transcript.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the inference without disputing either premise. That objection alone leaves Alice&#39;s conclusion unsupported; Bob&#39;s separate arithmetic step also proves it false. Alice does not reply in the supplied transcript.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob gives a remainder of two for six divided by four, which rules out divisibility. Since six is even, as Alice stated in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, this also supplies a counterexample to the reverse implication.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Grounds and conclusion">Bob gives a remainder of two for six divided by four, which rules out divisibility. Since six is even, as Alice stated in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, this also supplies a counterexample to the reverse implication.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
       <td data-label="Premise check">Bob&#39;s stated remainder is correct (<a class="record" href="#DERIV1">DERIV1</a>), and the evenness of six is correct (<a class="record" href="#DERIV2">DERIV2</a>). A nonzero remainder is sufficient for Bob&#39;s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
@@ -1395,7 +1395,7 @@ Being even does not make a number a multiple of four: six divided by four leaves
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">04-reversed-implication.log.md</a></td>
       <td data-label="Date and scope">Discussion date unspecified; supplied header lists a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> (00:01–00:09) records Alice&#39;s deduction. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> (01:01–01:09) records Bob&#39;s objection and remainder calculation.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> (00:01–00:09) records Alice&#39;s deduction. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> (01:01–01:09) records Bob&#39;s objection and remainder calculation.</td>
       <td data-label="Claims"></td>
       <td data-label="Limits and provenance">The supplied text establishes the recorded wording and attribution, not the truth of the mathematical claims.</td>
     </tr></tbody>
@@ -1418,9 +1418,9 @@ Being even does not make a number a multiple of four: six divided by four leaves
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every multiple of four is even.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Six is even.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore six is a multiple of four.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every multiple of four is even.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Six is even.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore six is a multiple of four.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Being even does not make a number a multiple of four</mark>: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">six divided by four leaves a remainder of two.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Being even does not make a number a multiple of four</mark>: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">six divided by four leaves a remainder of two.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1438,17 +1438,52 @@ Being even does not make a number a multiple of four: six divided by four leaves
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

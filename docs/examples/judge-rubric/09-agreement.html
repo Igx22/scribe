@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1356,17 +1356,17 @@ Agreed, nine.</pre>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. What is two plus two?</h3>
   <p class="scope">Mathematical; standard addition of natural numbers. This is a scored issue with no parent. Both speakers answer four.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the sum. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly agrees before introducing the multiplication question.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the sum. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly agrees before introducing the multiplication question.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice states the full equation directly.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob&#39;s agreement and repetition of the result clearly refer to the preceding sum.</p>
       <ul class="argument-list">
       </ul>
@@ -1382,9 +1382,9 @@ Agreed, nine.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Both speakers are correct and explicitly agree. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies <a class="record" href="#CLAIM1">CLAIM1</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM1">CLAIM1</a>.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies <a class="record" href="#CLAIM1">CLAIM1</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM1">CLAIM1</a>.</li>      </ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies the answer Bob affirms in <a class="record" href="#CLAIM2">CLAIM2</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> affirms the result without providing or adopting any grounds.</li><li><b>LOG —.</b> High. The agreement in <a class="record" href="#CLAIM2">CLAIM2</a> contains no inference.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Already resolved by direct calculation under standard addition.</p>
   </details>
@@ -1392,17 +1392,17 @@ Agreed, nine.</pre>
 <article class="issue" id="ISSUE2">
   <h3>ISSUE2. What is three times three?</h3>
   <p class="scope">Mathematical; standard multiplication of natural numbers. This is a scored issue with no parent. Both speakers answer nine.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob states the product. <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice explicitly agrees.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob states the product. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice explicitly agrees.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS4">POS4</span></h4>
-      <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice&#39;s agreement and repetition of the result clearly refer to the preceding product.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS3">POS3</span></h4>
-      <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob states the full equation directly.</p>
       <ul class="argument-list">
       </ul>
@@ -1418,10 +1418,10 @@ Agreed, nine.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Both speakers are correct and explicitly agree. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS4">POS4</a></h5><ul>
+      <h5 id="POS4-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS4">POS4</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies the answer Alice affirms in <a class="record" href="#CLAIM4">CLAIM4</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> affirms the result without providing or adopting any grounds.</li><li><b>LOG —.</b> High. The agreement in <a class="record" href="#CLAIM4">CLAIM4</a> contains no inference.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS3">POS3</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies <a class="record" href="#CLAIM3">CLAIM3</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> states <a class="record" href="#CLAIM3">CLAIM3</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM3">CLAIM3</a>.</li>      </ul>
+      <h5 id="POS3-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS3">POS3</a></h5><ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies <a class="record" href="#CLAIM3">CLAIM3</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> states <a class="record" href="#CLAIM3">CLAIM3</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM3">CLAIM3</a>.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Already resolved by direct calculation under standard multiplication.</p>
   </details>
 </article>
@@ -1432,29 +1432,29 @@ Agreed, nine.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM1-quote">Two plus two equals four.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Two plus two equals four.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s direct answer to ISSUE1.</span> Alice did not show the calculation.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM2-quote">Yes, four.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Yes, four.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s explicit agreement with CLAIM1.</span> The agreement reiterates the answer and adds no independent support.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM3-quote">And three times three equals nine.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">And three times three equals nine.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s direct answer to ISSUE2.</span> Bob did not show the calculation.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM4-quote">Agreed, nine.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN3">Agreed, nine.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s explicit agreement with CLAIM3.</span> The agreement reiterates the answer and adds no independent support.</td>
@@ -1476,7 +1476,7 @@ Agreed, nine.</pre>
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">09-agreement.log.md</a></td>
       <td data-label="Date and scope">Discussion date unspecified; supplied header: Duration: 03:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> record two arithmetic assertions, each explicitly affirmed by the other speaker.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> record two arithmetic assertions, each explicitly affirmed by the other speaker.</td>
       <td data-label="Claims"></td>
       <td data-label="Limits and provenance">The transcript establishes attribution and agreement, not arithmetic correctness.</td>
     </tr></tbody>
@@ -1499,11 +1499,11 @@ Agreed, nine.</pre>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Two plus two equals four.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Two plus two equals four.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Yes, four.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">And three times three equals nine.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-reasons" title="POS3-reasons">Position 3 · scores</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Yes, four.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">And three times three equals nine.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Agreed, nine.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS4" title="POS4">Position 4</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Agreed, nine.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1521,17 +1521,52 @@ Agreed, nine.</pre>
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

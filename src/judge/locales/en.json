@@ -152,6 +152,7 @@
   "transcript": "Transcript by timestamp",
   "turn_intro": "Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
   "record_names": {"ISSUE": "Issue", "POS": "Position", "CLAIM": "Claim", "ARG": "Argument", "GRP": "Group", "SRC": "Source", "DERIV": "Derivation", "SPK": "Speaker"},
+  "backlink_parts": {"version": "version {}", "reasons": "scores"},
   "turn_marks": "A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.",
   "excerpt_turn_intro": "Timestamps refer to the original recording and are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
   "turns": "transcript turns",

@@ -76,10 +76,17 @@ def referrers(judge):
                 if match["id"] in judge.turns and place not in found[match["id"]]:
                     found[match["id"]].append(place)
     for key, value in judge.data.items():
-        if key in model.COLLECTIONS:
+        if key == "positions":
+            # An issue card shows a position in three places: its statement, its score reasons and its versions.
+            for pos in value:
+                later = {"scores": pos["scores"], "history_note": pos["history_note"]}
+                note(pos["id"], {k: v for k, v in pos.items() if k not in later and k != "versions"})
+                note(pos["id"] + "-reasons", later)
+                for version in pos["versions"]:
+                    note(version["id"], version)
+        elif key in model.COLLECTIONS:
             for record in value:
-                # A position is shown inside the card of its issue.
-                note(record.get("issue_id", record["id"]), record)
+                note(record["id"], record)
         elif key in sections:
             note(sections[key], value)
     return found
@@ -182,12 +189,18 @@ def render(judge, sections):
         turn = judge.turns[key]
         timing = turn["end" if at_end else "start"] or labels["untimed"]
         title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
-        return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(target or key, title, timing)
+        # data-turn lets a link back from the transcript find the links that lead to its turn.
+        return Markup('<a class="turnref" href="#{}" data-turn="{}" title="{}">{}</a>').format(
+            target or key, key, title, timing)
 
     def backlink(place, arrow="↩ "):
         """A link from the transcript back to a record or a section that refers to it."""
-        record = re.fullmatch(r"([A-Z]+)(\d+)", place)
-        name = f"{labels['record_names'][record[1]]} {record[2]}" if record else labels["nav"][place]
+        record = re.fullmatch(r"([A-Z]+)(\d+)(?:-VER(\d+)|-(reasons))?", place)
+        name = labels["nav"][place] if not record else f"{labels['record_names'][record[1]]} {record[2]}"
+        if record and record[3]:
+            name += " · " + labels["backlink_parts"]["version"].format(record[3])
+        elif record and record[4]:
+            name += " · " + labels["backlink_parts"]["reasons"]
         return Markup('<a class="backlink" href="#{}"{}>{}{}</a>').format(
             place, Markup(' title="{}"').format(place) if record else "", arrow, name)
 

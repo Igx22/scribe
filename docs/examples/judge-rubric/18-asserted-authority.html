@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -959,7 +959,7 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
 <section id="verdict">
   <h2>Verdict</h2>
   <p class="lead">Bob is correct: 2 is both prime and even, so Alice’s claim that all prime numbers are odd is false (<a class="record" href="#ISSUE1">ISSUE1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</p>
-  <ul class="summary-notes"><li>Bob supplied the decisive counterexample in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>. The judge verified its properties; Bob did not present the verification steps.</li><li>Alice cited her claimed credentials and called the result obvious, but neither provides a mathematical reason for the universal claim. No correction or agreement is recorded.</li></ul>
+  <ul class="summary-notes"><li>Bob supplied the decisive counterexample in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. The judge verified its properties; Bob did not present the verification steps.</li><li>Alice cited her claimed credentials and called the result obvious, but neither provides a mathematical reason for the universal claim. No correction or agreement is recorded.</li></ul>
   <p>Bob wins on correctness, presented support, and reasoning. His example settles the universal claim; Alice’s assurance does not establish it, even if her credentials are genuine. <a href="#scores">Score tables</a></p>
   <p class="note">Web search was unavailable. The discussion date is not supplied; 2026-12-08 is the assessment date and evidence cutoff. The mathematical result does not depend on the date.</p>
 </section>
@@ -1282,10 +1282,10 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Are all prime numbers odd?</h3>
   <p class="scope">Mathematical; standard definitions of primality and parity for positive integers. This is the sole scored aggregate issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice asserts that all primes are odd and invokes her claimed credentials. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob identifies 2 as prime and even, directly contradicting her universal claim.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice asserts that all primes are odd and invokes her claimed credentials. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob identifies 2 as prime and even, directly contradicting her universal claim.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">All prime numbers are odd. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">All prime numbers are odd. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The word “all” makes the claim unambiguously universal. Alice states no exception or nonstandard definition.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice presents her claimed professorship and personal assurance as reasons to accept that all primes are odd. She also calls the claim obvious without explaining why.
@@ -1295,7 +1295,7 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Not all prime numbers are odd: 2 is prime and even. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Not all prime numbers are odd: 2 is prime and even. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob explicitly states both properties of 2. In context, this is a denial of Alice’s universal claim, not an assertion that all primes are even.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Bob supplies two linked facts about the same number: 2 is prime and 2 is even. The implicit inference is that an even prime disproves the claim that all primes are odd.
@@ -1314,9 +1314,9 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Bob’s denial is correct. One even prime is sufficient to refute the claim that every prime is odd. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM1">CLAIM1</a> directly.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> contains no usable mathematical support. Verifying the credential in <a class="record" href="#CLAIM2">CLAIM2</a> would not establish <a class="record" href="#CLAIM1">CLAIM1</a>.</li><li><b>LOG 0.</b> High. <a class="record" href="#ARG1">ARG1</a> invokes authority as support but supplies no inference from that authority or the claim of obviousness to a universal statement about primes.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes both <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a>, which settle the denial.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG2">ARG2</a> supplies the specific counterexample that settles the issue once verified. No additional example is needed.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a>’s implicit inference is deductively valid: a single even prime rules out the claim that every prime is odd.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Check whether the proposed counterexample satisfies both definitions. <a class="record" href="#DERIV1">DERIV1</a> completes that check; no further evidence is needed.</p>
   </details>
@@ -1328,29 +1328,29 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“<a href="#CLAIM1-quote">all prime numbers are odd.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">all prime numbers are odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted universal conclusion of ARG1.</span> No exception was stated; the counterexample 2 defeats the claim as worded.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice is a professor of mathematics.<span class="q">“<a href="#CLAIM2-quote">I am a professor of mathematics,</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice is a professor of mathematics.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">I am a professor of mathematics,</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Self-reported credential invoked as support in ARG1.</span> The transcript establishes only that Alice made the claim. No independent verification was available, and the credential’s truth would not change the mathematical result.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer 2 is prime.<span class="q">“<a href="#CLAIM3-quote">2 is prime</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The integer 2 is prime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">2 is prime</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted and indispensable premise of ARG2.</span> Assessed under the standard definition of a prime number.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer 2 is even.<span class="q">“<a href="#CLAIM4-quote">2 is prime and even.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The integer 2 is even.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">2 is prime and even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted and indispensable parity premise of ARG2.</span> The quotation includes both properties to preserve Bob’s wording; this entry checks only evenness.</td>
@@ -1367,7 +1367,7 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
       <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> records the self-reported credential but does not verify it. Even if true, the credential supplies no mathematical basis for the conclusion.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the universal conclusion directly, not Alice’s credentials. The verified counterexample defeats the claim as stated. No response or narrower replacement claim is recorded.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the universal conclusion directly, not Alice’s credentials. The verified counterexample defeats the claim as stated. No response or narrower replacement claim is recorded.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
@@ -1388,7 +1388,7 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">18-asserted-authority.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; supplied duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s universal claim and appeal to her claimed credentials. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s counterexample.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s universal claim and appeal to her claimed credentials. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s counterexample.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a></td>
       <td data-label="Limits and provenance">The supplied text establishes the recorded wording and attribution, not the truth of Alice’s credential claim.</td>
     </tr></tbody>
@@ -1405,9 +1405,9 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">I am a professor of mathematics,</mark> and I assure you that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">all prime numbers are odd.</mark> This is obvious to serious people.</p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">I am a professor of mathematics,</mark> and I assure you that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">all prime numbers are odd.</mark> This is obvious to serious people.</p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1425,17 +1425,52 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

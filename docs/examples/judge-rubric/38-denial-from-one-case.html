@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -962,7 +962,7 @@ That is one traffic jam. I still say the car is the best.</pre>
 <section id="verdict">
   <h2>Verdict</h2>
   <p class="lead">Neither speaker establishes whether the car is the best way to get around the city. Bob offers the only concrete travel comparison, but it concerns one trip. Alice identifies that limitation without giving a reason to rank the car first.</p>
-  <ul class="summary-notes"><li>Bob explicitly denies Alice’s overall claim; he does not merely say the metro was faster on one trip (<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>If the reported times are accurate and comparable, they favor the metro on speed for that trip. They do not establish which mode is best overall (<a class="record" href="#DERIV1">DERIV1</a>).</li><li>Alice’s objection limits what Bob’s example can show. She reaffirms her original position; there is no correction or final agreement (<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>, <a class="record" href="#ARG2">ARG2</a>).</li></ul>
+  <ul class="summary-notes"><li>Bob explicitly denies Alice’s overall claim; he does not merely say the metro was faster on one trip (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>If the reported times are accurate and comparable, they favor the metro on speed for that trip. They do not establish which mode is best overall (<a class="record" href="#DERIV1">DERIV1</a>).</li><li>Alice’s objection limits what Bob’s example can show. She reaffirms her original position; there is no correction or final agreement (<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>, <a class="record" href="#ARG2">ARG2</a>).</li></ul>
   <p>Bob provides stronger support for his answer, though that support is weak for a citywide ranking. Correctness remains unresolved, and there is no matched logic comparison: Bob makes an inference to his answer, while Alice only challenges his inference. <a href="#scores">Score tables</a></p>
   <p class="note">Assessment cutoff: 2026-12-08. Web search was unavailable. The discussion date and city are not supplied, so Bob’s “Last Friday” cannot be assigned a calendar date.</p>
 </section>
@@ -1195,10 +1195,10 @@ That is one traffic jam. I still say the car is the best.</pre>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is the car the best way to get around this city?</h3>
   <p class="scope">Mixed empirical and evaluative issue; sole scored aggregate row. Alice ranks the car first for getting around an unnamed city, and Bob denies that ranking. Neither defines “best,” the trips covered, or how to weigh speed against other criteria. The concrete comparison concerns a two-kilometre journey through the centre on a Friday at 6 p.m.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the citywide ranking. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob denies it and compares a reported drive with a stated metro time. <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice calls it one traffic jam and reaffirms her ranking. No material attribution or transcription uncertainty is apparent in <a class="record" href="#SRC1">SRC1</a>.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the citywide ranking. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob denies it and compares a reported drive with a stated metro time. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice calls it one traffic jam and reaffirms her ranking. No material attribution or transcription uncertainty is apparent in <a class="record" href="#SRC1">SRC1</a>.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The car is the best way to get around this city. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="position">The car is the best way to get around this city. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice makes her ranking clear but does not define “best” or specify whether it applies to typical trips or every trip. Her reply disputes the reach of Bob’s example, not the ranking she originally asserted.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Alice objects that Bob has cited only one episode, which does not by itself settle an overall ranking.
@@ -1208,7 +1208,7 @@ That is one traffic jam. I still say the car is the best.</pre>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The car is not the best way to get around this city. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">The car is not the best way to get around this city. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies the overall ranking. His grounds concern speed on one central-city trip; he does not define speed as the sole criterion or claim that the metro is best overall.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Bob uses a reported 50-minute drive and a stated five-minute metro alternative to deny that the car is best overall. The reconstructed connection is that a large speed disadvantage counts against the car; Bob does not explain why it decides the citywide ranking.
@@ -1227,10 +1227,10 @@ That is one traffic jam. I still say the car is the best.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Unresolved. Bob’s example makes a specific case for the metro on speed if the times are comparable. Alice is right that a single episode does not settle the broader ranking, but that limitation does not establish her answer. <span class="refs"><a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#SRC1">SRC1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> has no specified ranking criterion and no citywide evidence establishes or refutes it. Confidence is in the limitation, not in the truth of the claim.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Bob’s support but supplies no observation or reason that favors the car overall.</li><li><b>LOG —.</b> High. Alice reasserts <a class="record" href="#CLAIM1">CLAIM1</a> without an inference to it. <a class="record" href="#ARG2">ARG2</a> is assessed locally as an objection, not treated as an argument that the car therefore ranks first.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p class="note"><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> reaffirms <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> without a substantive revision or adoption of Bob’s comparison as support for Alice’s ranking.</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<p class="note"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> reaffirms <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> without a substantive revision or adoption of Bob’s comparison as support for Alice’s ranking.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is unresolved. Even if <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a> are accurate and comparable, they do not determine the overall ranking.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a> provide a concrete, relevant comparison, but only for one trip. Its comparability is unestablished, and Bob gives no evidence that it is representative.</li><li><b>LOG 1.</b> High. Even granting both times and a fair comparison, <a class="record" href="#ARG1">ARG1</a> moves from a local speed disadvantage to an overall denial without a stated criterion or a reason the case decides the ranking. The narrower inference about that trip is sound conditionally.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Identify the city and relevant period, specify what counts as “best” and for which trips, and compare the relevant modes under that standard. For a typical-trip claim, use representative door-to-door comparisons across routes and times. For an explicit every-trip speed claim, one verified, like-for-like counterexample would suffice to refute it.</p>
   </details>
@@ -1242,36 +1242,36 @@ That is one traffic jam. I still say the car is the best.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The car ranks first among ways of getting around the city.<span class="q">“<a href="#CLAIM1-quote">The car is the best way to get around this city.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The car ranks first among ways of getting around the city.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">The car is the best way to get around this city.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion, reaffirmed in TURN3.</span> The city, trip scope and standard for ranking modes are unspecified. <a class="record" href="#SRC1">SRC1</a> establishes the assertion, not its truth.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The car does not rank first as a way to get around the city.<span class="q">“<a href="#CLAIM2-quote">No, it is not the best.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The car does not rank first as a way to get around the city.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">No, it is not the best.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s central denial, at the same scope as Alice’s assertion.</span> The denial inherits the undefined ranking criterion and trip scope. The narrow example is its ground, not its conclusion.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob reports that his two-kilometre drive through the centre at 6 p.m. the previous Friday took 50 minutes.<span class="q">“<a href="#CLAIM3-quote">Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Bob reports that his two-kilometre drive through the centre at 6 p.m. the previous Friday took 50 minutes.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Firsthand report and linked premise for the car–metro comparison.</span> No independent trip record is supplied, and the city, calendar date and exact endpoints are unknown.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob asserts that the metro covers the referenced journey in five minutes.<span class="q">“<a href="#CLAIM4-quote">The metro covers that in five minutes.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Bob asserts that the metro covers the referenced journey in five minutes.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">The metro covers that in five minutes.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Linked comparator premise for the car–metro comparison.</span> No route, timetable or measured metro trip is supplied, and browsing was unavailable. It is unclear whether the five minutes include access, waiting and walking or refer only to time on the train.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice characterizes Bob’s driving example as a single traffic-jam episode.<span class="q">“<a href="#CLAIM5-quote">That is one traffic jam.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">Alice characterizes Bob’s driving example as a single traffic-jam episode.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN3">That is one traffic jam.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Objection to the scope of Bob’s evidence, not positive evidence that the car ranks first.</span> <a class="record" href="#SRC1">SRC1</a> confirms that Bob gives one driving example, not that congestion caused the delay or that such delays are rare.</td>
@@ -1309,7 +1309,7 @@ That is one traffic jam. I still say the car is the best.</pre>
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">38-denial-from-one-case.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; header states “Duration: 03:00”; supplied turns span 00:01–02:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> establish Alice’s unchanged ranking; <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> establishes Bob’s explicit denial, personal driving report and metro comparison.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> establish Alice’s unchanged ranking; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> establishes Bob’s explicit denial, personal driving report and metro comparison.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
       <td data-label="Limits and provenance">No city, calendar date, exact route, independent travel records or agreed definition of “best” is supplied.</td>
     </tr></tbody>
@@ -1326,11 +1326,11 @@ That is one traffic jam. I still say the car is the best.</pre>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">The car is the best way to get around this city.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">The car is the best way to get around this city.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No, it is not the best.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">The metro covers that in five minutes.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No, it is not the best.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">The metro covers that in five minutes.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">That is one traffic jam.</mark> I still say the car is the best.</p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">That is one traffic jam.</mark> I still say the car is the best.</p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1348,17 +1348,52 @@ That is one traffic jam. I still say the car is the best.</pre>
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

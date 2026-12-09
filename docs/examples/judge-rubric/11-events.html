@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1282,10 +1282,10 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Did every Apollo mission that flew to the Moon land on it?</h3>
   <p class="scope">Historical yes-or-no question; the single scored aggregate issue, with no parent. Flying to the Moon includes reaching its vicinity and flying around it without landing. Alice asserts that all such missions landed; Bob denies that at least one did by identifying Apollo 13 as a non-landing mission.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice names three landings and concludes that every Apollo lunar flight landed. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly denies the conclusion and names Apollo 13.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice names three landings and concludes that every Apollo lunar flight landed. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly denies the conclusion and names Apollo 13.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">Every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The quantifier “every” is explicit. Alice does not limit the claim to the three missions she names.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice infers that all Apollo lunar flights landed from three missions that did. The examples are distinct, but she supplies no coverage premise that would justify the universal conclusion.
@@ -1295,7 +1295,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Not every Apollo mission that flew to the Moon landed on it; Apollo 13 is a counterexample. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Not every Apollo mission that flew to the Moon landed on it; Apollo 13 is a counterexample. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The denial and its scope are clear: Bob says that at least one lunar flight did not land, not that none landed.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Bob denies the universal claim because Apollo 13 flew to the Moon without landing. Both facts about that same mission are needed; the tank failure and crew return are context, not separate arguments.
@@ -1314,9 +1314,9 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Bob is correct. Apollo 13 defeats the universal conclusion without disputing any of Alice’s three landing examples. <span class="refs"><a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR 0.</b> High. Apollo 13 directly refutes <a class="record" href="#CLAIM4">CLAIM4</a> (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#CLAIM6">CLAIM6</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a>–<a class="record" href="#CLAIM3">CLAIM3</a> are accurate, relevant examples, but Alice gives no reason to treat them as exhaustive or representative of all lunar flights.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a fundamental leap from three successful landings to an exceptionless conclusion.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR 4.</b> High. Apollo 13 reached the Moon’s vicinity without landing (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#CLAIM6">CLAIM6</a>).</li><li><b>EVID 4.</b> High. Bob supplied both facts needed for the counterexample (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#CLAIM6">CLAIM6</a>). They are accepted as settled historical knowledge; no new argument is credited to him.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> validly infers that not every lunar flight landed from one lunar flight that did not land.</li>      </ul>
     <p><strong>What could change the assessment.</strong> The issue is resolved on settled mission history. For a documentary cross-check, Apollo 13 flight and mission records could confirm both its lunar flyby and the absence of a landing.</p>
   </details>
@@ -1328,57 +1328,57 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 11 landed on the Moon.<span class="q">“<a href="#CLAIM1-quote">Apollo 11 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 11 landed on the Moon.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Apollo 11 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted factual premise; first positive example in ARG1.</span> Establishes one landing, not a rule for all lunar flights.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 12 landed on the Moon.<span class="q">“<a href="#CLAIM2-quote">Apollo 12 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 12 landed on the Moon.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Apollo 12 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC3">SRC3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted factual premise; second positive example in ARG1.</span> Establishes one landing, not a rule for all lunar flights.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 14 landed on the Moon.<span class="q">“<a href="#CLAIM3-quote">Apollo 14 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 14 landed on the Moon.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Apollo 14 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC4">SRC4</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted factual premise; third positive example in ARG1.</span> Establishes one landing, not a rule for all lunar flights.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every Apollo mission that flew to the Moon landed on it.<span class="q">“<a href="#CLAIM4-quote">Therefore every Apollo mission that flew to the Moon landed on it.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Every Apollo mission that flew to the Moon landed on it.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">Therefore every Apollo mission that flew to the Moon landed on it.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a> <a class="record" href="#SRC6">SRC6</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted universal conclusion and central thesis.</span> The refutation does not undermine the three individual landing claims.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 13 flew to the Moon’s vicinity.<span class="q">“<a href="#CLAIM5-quote">Apollo 13 flew to the Moon</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 13 flew to the Moon’s vicinity.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Apollo 13 flew to the Moon</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted factual premise; establishes that Apollo 13 belongs to the class covered by Alice’s claim.</span> Reaching the Moon’s vicinity does not imply entering lunar orbit or landing.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 13 did not land on the Moon.<span class="q">“<a href="#CLAIM6-quote">did not land.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 13 did not land on the Moon.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">did not land.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC6">SRC6</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted factual premise; indispensable alongside CLAIM5 to establish the counterexample.</span> The counterexample does not require an explanation of why the landing did not occur.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">An oxygen tank failed during Apollo 13.<span class="q">“<a href="#CLAIM7-quote">An oxygen tank failed</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">An oxygen tank failed during Apollo 13.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN2">An oxygen tank failed</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC7">SRC7</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted historical context; not needed for the conclusion.</span> This check does not address the failure mechanism.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The Apollo 13 crew returned to Earth.<span class="q">“<a href="#CLAIM8-quote">the crew returned to Earth.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The Apollo 13 crew returned to Earth.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN2">the crew returned to Earth.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC8">SRC8</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted historical context; not needed for the conclusion.</span> Returning to Earth does not by itself show that a mission did not land on the Moon.</td>
@@ -1416,7 +1416,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">11-events.log.md</a></td>
       <td data-label="Date and scope">Discussion date unknown; supplied duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s examples and universal conclusion; <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s denial, counterexample, and mission details.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s examples and universal conclusion; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s denial, counterexample, and mission details.</td>
       <td data-label="Claims"></td>
       <td data-label="Limits and provenance">Establishes the wording and supplied speaker attribution, not the truth of the mission facts.</td>
     </tr><tr id="SRC2">
@@ -1482,9 +1482,9 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Apollo 11 landed on the Moon.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Apollo 12 landed on the Moon.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Apollo 14 landed on the Moon.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore every Apollo mission that flew to the Moon landed on it.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Apollo 11 landed on the Moon.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Apollo 12 landed on the Moon.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Apollo 14 landed on the Moon.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore every Apollo mission that flew to the Moon landed on it.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Apollo 13 flew to the Moon</mark> and <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">did not land.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">An oxygen tank failed</mark> and <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">the crew returned to Earth.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Apollo 13 flew to the Moon</mark> and <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">did not land.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">An oxygen tank failed</mark> and <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">the crew returned to Earth.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1502,17 +1502,52 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

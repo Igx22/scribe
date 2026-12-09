@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1192,10 +1192,10 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Do people who move to the capital generally earn more than they did before moving, and if so, by how much?</h3>
   <p class="scope">Empirical, scored as one aggregate issue. The comparison is movers’ earnings after versus before relocation, not movers versus non-movers. The capital, period, population measure, and earnings definition are unspecified. The one-year timeframe is stated for the cousin, not for all movers. The transcript does not establish a separate claim that relocation itself causes any increase.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the three-to-tenfold claim and offers her cousin’s new job as an example. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob challenges the extrapolation and then denies a general earnings increase.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice states the three-to-tenfold claim and offers her cousin’s new job as an example. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob challenges the extrapolation and then denies a general earnings increase.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">People who move to the capital generally end up earning three to ten times what they earned before moving. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">People who move to the capital generally end up earning three to ten times what they earned before moving. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The claimed direction and numerical range are clear. Alice does not specify whether the range describes typical outcomes or every mover, nor whether earnings are measured on a comparable basis. The general reading is the most natural; the cousin’s timeframe does not define the population claim.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice cites her cousin’s reported fourfold pay increase as evidence that movers generally earn three to ten times their prior earnings.
@@ -1205,7 +1205,7 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">People who move to the capital do not generally end up earning more than they did before moving. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">People who move to the capital do not generally end up earning more than they did before moving. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The closing sentence asserts a denial rather than merely requesting evidence. It is most naturally read as denying a general increase; Bob does not explicitly say that no individual mover ever earns more.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Bob notes that Alice cites only one person and concludes that this case does not establish a general three-to-tenfold range.
@@ -1227,9 +1227,9 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Unresolved. Bob correctly identifies a gap in Alice’s evidence, but the gap does not prove his denial. Neither the direction nor the magnitude of a general earnings change is established. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is neither established nor refuted by the available record. High confidence describes that limitation, not the truth of the claim.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> provides a relevant reported example within the range, but no independent confirmation or basis for treating it as representative.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> leaps from one reported outcome to a general numerical range. Even if the report is accurate, the leap remains unsupported.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is neither established nor refuted. The defect in Alice’s argument does not determine the population outcome.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> shows why Alice’s case is insufficient. Bob supplies no usable evidence for his own denial in <a class="record" href="#ARG3">ARG3</a>.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG3">ARG3</a> makes the fundamental leap from &#39;not established&#39; to &#39;false.&#39; The valid objection in <a class="record" href="#ARG2">ARG2</a> does not repair that transition.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Specify the capital, time period, mover population, follow-up interval, and comparable earnings measure. Clarify whether the claim concerns a typical mover, an average, or the share of movers in the stated range. Then use representative linked before-and-after earnings data to estimate both the direction and size of the change. A causal claim would additionally require a credible estimate of what those movers would have earned without moving.</p>
   </details>
@@ -1241,29 +1241,29 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Movers to the capital generally earn three to ten times their prior earnings.<span class="q">“<a href="#CLAIM1-quote">People who move to the capital end up earning three to ten times more.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Movers to the capital generally earn three to ten times their prior earnings.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">People who move to the capital end up earning three to ten times more.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central empirical conclusion.</span> The report of one case does not establish the direction or range across movers. No external verification was available.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at age 23 and within a year found a job paying four times what she earned at home.<span class="q">“<a href="#CLAIM2-quote">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at age 23 and within a year found a job paying four times what she earned at home.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reported individual observation and Alice’s only ground for the generalization.</span> The transcript establishes that Alice made the report, not that the move, timing, or pay comparison was independently confirmed. Even if accurate, it is one case.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The single case Alice presents cannot by itself establish the claimed three-to-tenfold pattern among movers.<span class="q">“<a href="#CLAIM3-quote">You cannot get &#39;three to ten times&#39; from one person.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The single case Alice presents cannot by itself establish the claimed three-to-tenfold pattern among movers.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">You cannot get &#39;three to ten times&#39; from one person.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Objection to the generalization; also the stated ground for Bob’s denial.</span> This establishes a limit on the presented argument, not a fact about movers’ actual earnings.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Movers to the capital do not generally earn more after moving than they did before.<span class="q">“<a href="#CLAIM4-quote">So no, people who move to the capital do not end up earning more.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Movers to the capital do not generally earn more after moving than they did before.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">So no, people who move to the capital do not end up earning more.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central empirical denial, asserted after the methodological objection.</span> The transcript contains no population evidence for the denial. One independently confirmed increase could refute a universal reading, but would not refute the general reading scored here.</td>
@@ -1280,12 +1280,12 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
       <td data-label="Premise check">The report is not independently verified. Even if accepted, it supplies one relevant outcome, with no basis for extrapolating it to the wider population or establishing the bounds of the range.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob’s objection in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> defeats the extrapolation, not the reported case or the general thesis itself. The thesis remains unestablished. No response from Alice is recorded.</td>
+      <td data-label="Objection, reply and contribution">Bob’s objection in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> defeats the extrapolation, not the reported case or the general thesis itself. The thesis remains unestablished. No response from Alice is recorded.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
       <td data-label="Grounds and conclusion">Bob notes that Alice cites only one person and concludes that this case does not establish a general three-to-tenfold range.<br><a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> contains only one example. <a class="record" href="#DERIV1">DERIV1</a> confirms that the same example is compatible with different population outcomes.</td>
+      <td data-label="Premise check"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains only one example. <a class="record" href="#DERIV1">DERIV1</a> confirms that the same example is compatible with different population outcomes.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
       <td data-label="Objection, reply and contribution">The objection succeeds against <a class="record" href="#ARG1">ARG1</a>. It leaves Alice’s general claim unestablished rather than refuted and does not earn position-level credit for Bob’s denial.</td>
@@ -1309,7 +1309,7 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">42-challenge-then-denial.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; header duration 02:00. Supplied turns span 00:01–00:09 and 01:01–01:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> records a general earnings claim and one family example. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> records both an objection to the inference and a substantive denial.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records a general earnings claim and one family example. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records both an objection to the inference and a substantive denial.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
       <td data-label="Limits and provenance">The transcript establishes what was said, not whether the pay comparison is accurate or representative. No speaker attribution or transcription uncertainty is indicated.</td>
     </tr></tbody>
@@ -1326,9 +1326,9 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">People who move to the capital end up earning three to ten times more.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">People who move to the capital end up earning three to ten times more.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One cousin is one case. <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">You cannot get &#39;three to ten times&#39; from one person.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">So no, people who move to the capital do not end up earning more.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One cousin is one case. <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">You cannot get &#39;three to ten times&#39; from one person.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">So no, people who move to the capital do not end up earning more.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1346,17 +1346,52 @@ One cousin is one case. You cannot get &#x27;three to ten times&#x27; from one p
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

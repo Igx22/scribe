@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -959,7 +959,7 @@ Two is even.</pre>
 <section id="verdict">
   <h2>Verdict</h2>
   <p class="lead">Bob is correct that two is even. Whether that refutes Alice is unresolved: the transcript marks “greater than two” as low-confidence speech. With that qualifier, Alice is correct and the statements are compatible. Without it, two is a decisive counterexample. There is no overall winner on this record.</p>
-  <ul class="summary-notes"><li><a class="record" href="#DERIV1">DERIV1</a> shows that two is prime and even, and that every prime greater than two is odd.</li><li>Alice supplied no supporting grounds in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>. Bob supplied the fact that two is even in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>; it supports a denial only if Alice&#39;s claim included two.</li><li>Neither speaker made an explicit correction or concession.</li></ul>
+  <ul class="summary-notes"><li><a class="record" href="#DERIV1">DERIV1</a> shows that two is prime and even, and that every prime greater than two is odd.</li><li>Alice supplied no supporting grounds in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. Bob supplied the fact that two is even in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; it supports a denial only if Alice&#39;s claim included two.</li><li>Neither speaker made an explicit correction or concession.</li></ul>
   <p>No axis has a matched score on <a class="record" href="#ISSUE1">ISSUE1</a>. The unresolved point is what Alice said, not the arithmetic. <a href="#scores">Score tables</a></p>
   <p class="note">The discussion date is unknown; the header gives only a duration. The assessment cutoff is 2026-12-08. The mathematics is not date-sensitive. Web search was unavailable and was not needed for the proof.</p>
 </section>
@@ -1192,18 +1192,18 @@ Two is even.</pre>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Are all prime numbers in the stated range odd?</h3>
   <p class="scope">Mathematical; sole scored aggregate issue, with no parent. Under the standard definitions of prime and odd, the range is either all prime numbers or only those greater than two. Whether two is prime and even is a diagnostic check, not a separately weighted issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice&#39;s universal assertion includes a low-confidence span where a range qualifier would appear. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob states that two is even. The speakers conflict only if Alice&#39;s range includes two.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice&#39;s universal assertion includes a low-confidence span where a range qualifier would appear. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob states that two is even. The speakers conflict only if Alice&#39;s range includes two.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Every prime in the stated range is odd; the range is all primes or primes greater than two, depending on the uncertain speech. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">Every prime in the stated range is odd; the range is all primes or primes greater than two, depending on the uncertain speech. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The universal quantifier and the oddness claim are clear. The transcript makes the range uncertain, and that uncertainty changes the truth of the assertion.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Two is even. In context, this amounts to a denial that all primes are odd if Alice&#39;s assertion included two; it gives no contrary answer if she excluded two. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob&#39;s statement about two is unambiguous. Its role as a counterexample depends on the range in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, and Bob does not expressly state a broader conclusion.</p>
+      <p class="position">Two is even. In context, this amounts to a denial that all primes are odd if Alice&#39;s assertion included two; it gives no contrary answer if she excluded two. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob&#39;s statement about two is unambiguous. Its role as a counterexample depends on the range in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, and Bob does not expressly state a broader conclusion.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Conditional reconstruction: two is even (Bob&#39;s stated ground) and two is prime (implicit premise), so not all primes are odd. This is a counterexample to Alice&#39;s conclusion only if she included two.
             <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Explicit mathematical assertion and the stated ground for a possible counterexample. The integer two is even.</li></ul>
@@ -1221,11 +1221,11 @@ Two is even.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Unresolved as a disagreement. If Alice said “greater than two,” both statements are true and compatible. If she made the unrestricted claim, Bob&#39;s example defeats it, and the narrower theorem remains true. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> would earn 4 if restricted and 0 if unrestricted (<a class="record" href="#DERIV1">DERIV1</a>). The transcript does not justify choosing either reading.</li><li><b>EVID 0.</b> High. Under either reading, <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> gives no grounds for <a class="record" href="#CLAIM1">CLAIM1</a>. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s proof, not Alice&#39;s.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is a bare assertion; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> gives no inferential transition to assess.</li>      </ul>
-      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is true. The implied denial would earn 4 if Alice included two, but if she excluded it Bob&#39;s remark does not answer <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is decisive support for the reconstructed denial in <a class="record" href="#ARG1">ARG1</a> only if two is in scope. That condition is unresolved.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> reconstructs a valid counterexample inference on the unrestricted reading. On the restricted reading, <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> supplies no assessable inference to an answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Check the original audio for <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, obtain a reliable retranscription, or ask Alice whether she said “greater than two.”</p>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> would earn 4 if restricted and 0 if unrestricted (<a class="record" href="#DERIV1">DERIV1</a>). The transcript does not justify choosing either reading.</li><li><b>EVID 0.</b> High. Under either reading, <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives no grounds for <a class="record" href="#CLAIM1">CLAIM1</a>. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s proof, not Alice&#39;s.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is a bare assertion; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives no inferential transition to assess.</li>      </ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is true. The implied denial would earn 4 if Alice included two, but if she excluded it Bob&#39;s remark does not answer <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is decisive support for the reconstructed denial in <a class="record" href="#ARG1">ARG1</a> only if two is in scope. That condition is unresolved.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> reconstructs a valid counterexample inference on the unrestricted reading. On the restricted reading, <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> supplies no assessable inference to an answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Check the original audio for <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, obtain a reliable retranscription, or ask Alice whether she said “greater than two.”</p>
   </details>
 </article>
 </section>
@@ -1235,15 +1235,15 @@ Two is even.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Either every prime number greater than two is odd, or every prime number is odd, depending on whether the qualifier was spoken.<span class="q">“<a href="#CLAIM1-quote">Every prime number [low-confidence speech: greater than two] is odd.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Either every prime number greater than two is odd, or every prime number is odd, depending on whether the qualifier was spoken.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every prime number [low-confidence speech: greater than two] is odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s central mathematical assertion.</span> The ambiguity is in the transcript, not the mathematics. The restricted reading is supported and the unrestricted reading is refuted; neither can be selected as Alice&#39;s actual assertion on this record.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer two is even.<span class="q">“<a href="#CLAIM2-quote">Two is even.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The integer two is even.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Two is even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit mathematical assertion and the stated ground for a possible counterexample.</span> Bob did not explicitly state that two is prime. Its primality is verified by the judge; its inclusion in Alice&#39;s range is unresolved.</td>
@@ -1257,7 +1257,7 @@ Two is even.</pre>
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
       <td data-label="Grounds and conclusion">Conditional reconstruction: two is even (Bob&#39;s stated ground) and two is prime (implicit premise), so not all primes are odd. This is a counterexample to Alice&#39;s conclusion only if she included two.<br><a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies both the stated ground and the implicit premise. Inclusion in the stated range depends on the uncertain qualifier in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>.</td>
+      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies both the stated ground and the implicit premise. Inclusion in the stated range depends on the uncertain qualifier in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</td>
       <td data-label="EVID / LOG"><span class="num">— / —</span></td>
       <td data-label="Shared provenance"></td>
       <td data-label="Objection, reply and contribution">No reply is recorded. On the unrestricted reading, the example is decisive and the deduction is valid: the universal claim fails, but the narrower theorem survives. On the restricted reading, the example is out of scope and leaves Alice&#39;s claim untouched.</td>
@@ -1273,7 +1273,7 @@ Two is even.</pre>
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">20-uncertain-speech.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; transcript header gives a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> marks “greater than two” as low-confidence speech. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> clearly records Bob&#39;s assertion that two is even.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> marks “greater than two” as low-confidence speech. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> clearly records Bob&#39;s assertion that two is even.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a></td>
       <td data-label="Limits and provenance">The transcript is not accompanied by audio, so it cannot settle whether the marked qualifier was spoken.</td>
     </tr></tbody>
@@ -1290,16 +1290,16 @@ Two is even.</pre>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number </mark><mark class="quoted" data-claims="CLAIM1"><span class="asr" title="Uncertain recognition">greater than two</span></mark><mark class="quoted" data-claims="CLAIM1"> is odd.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number </mark><mark class="quoted" data-claims="CLAIM1"><span class="asr" title="Uncertain recognition">greater than two</span></mark><mark class="quoted" data-claims="CLAIM1"> is odd.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is even.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is even.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
   <ul class="resolves"><li>The original audio was not supplied. The low-confidence qualifier prevents a definitive ruling on the only central issue.</li><li>Web search was unavailable; the arithmetic was verified directly.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Check the original audio for <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, obtain a reliable retranscription, or ask Alice whether she said “greater than two.”</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Check the original audio for <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, obtain a reliable retranscription, or ask Alice whether she said “greater than two.”</li></ul>
 </section>
   </main>
 <footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
@@ -1310,17 +1310,52 @@ Two is even.</pre>
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

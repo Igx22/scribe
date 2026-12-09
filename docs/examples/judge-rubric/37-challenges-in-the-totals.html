@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1436,10 +1436,10 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. What is the total for the listed pizzas and drinks?</h3>
   <p class="scope">Arithmetic for the stated quantities and unit prices, with no additional items, fees, or discounts included.</p>
-  <p class="where">Transcript passages &nbsp; Alice lists the items and calculates €44 in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>. Bob asserts €48 in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>. Alice repeats the addition in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:09</a>.</p>
+  <p class="where">Transcript passages &nbsp; Alice lists the items and calculates €44 in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>. Bob asserts €48 in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>. Alice repeats the addition in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:09</a>.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The listed pizzas and drinks cost €44 in total. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="position">The listed pizzas and drinks cost €44 in total. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The quantities, unit prices, subtotals, and final sum are explicit.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice calculates each category’s subtotal from its quantity and unit price, then adds the linked subtotals to get €44.
@@ -1449,7 +1449,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The listed items cost €48 in total. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">The listed items cost €48 in total. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The alternative total is clear. Bob does not identify a different price, quantity, or charge.</p>
       <ul class="argument-list">
       </ul>
@@ -1465,22 +1465,22 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Alice is correct for the listed items. Bob’s €48 is refuted on that scope. No revision or agreement is recorded. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies <a class="record" href="#CLAIM3">CLAIM3</a> exactly from the stated inputs.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> gives enough information to check the subtotal for each category and the final sum.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> correctly multiplies each quantity by its unit price and adds the subtotals.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · €44 in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, reaffirmed without change in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>; final recorded position.</p><p class="note"><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> repeats part of the original calculation rather than introducing independent support.</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> yields €44, directly contradicting <a class="record" href="#CLAIM4">CLAIM4</a> under the stated bill inputs.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is a bare assertion with no stated grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> gives no inferential steps to assess.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · €44 in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, reaffirmed without change in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>; final recorded position.</p><p class="note"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> repeats part of the original calculation rather than introducing independent support.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> yields €44, directly contradicting <a class="record" href="#CLAIM4">CLAIM4</a> under the stated bill inputs.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is a bare assertion with no stated grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives no inferential steps to assess.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · €48 in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>; no explicit revision follows.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved on the stated inputs. An itemized receipt would matter only if the question were whether the actual bill included a different price, item, or charge.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · €48 in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; no explicit revision follows.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved on the stated inputs. An itemized receipt would matter only if the question were whether the actual bill included a different price, item, or charge.</p>
   </details>
 </article>
 <article class="issue" id="ISSUE2">
   <h3>ISSUE2. Is this pizzeria always full on weekdays?</h3>
   <p class="scope">Empirical claim about table occupancy at this pizzeria. “Always” is universal, but the relevant time span and hours within each weekday are unspecified.</p>
-  <p class="where">Transcript passages &nbsp; Alice asserts the pattern and cites last Tuesday in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:09</a>. Bob challenges the generalization in <a class="turnref" href="#TURN4" title="Bob · 03:01–03:09">03:01</a>–<a class="turnref" href="#TURN4" title="Bob · 03:01–03:09">03:09</a> without claiming that any weekday had a free table.</p>
+  <p class="where">Transcript passages &nbsp; Alice asserts the pattern and cites last Tuesday in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:09</a>. Bob challenges the generalization in <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:09</a> without claiming that any weekday had a free table.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS3">POS3</span></h4>
-      <p class="position">This pizzeria is always full on weekdays. <span class="refs"><a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="position">This pizzeria is always full on weekdays. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The universal wording is clear. The relevant weekday hours and the period over which the pattern is claimed are not specified. The observation concerns whether any table was free.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Alice uses a reported full pizzeria on one Tuesday to infer that it is always full on weekdays.
@@ -1490,7 +1490,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS4">POS4</span></h4>
-      <p class="position">Objection only: one Tuesday does not establish that the pizzeria is always full on weekdays. <span class="refs"><a class="turnref" href="#TURN4" title="Bob · 03:01–03:09">03:01</a></span></p>
+      <p class="position">Objection only: one Tuesday does not establish that the pizzeria is always full on weekdays. <span class="refs"><a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob challenges the generalization and suggests broader observation. He does not assert that the pizzeria is ever less than full on a weekday.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG3">ARG3</a> · Bob objects that the single observation cannot establish “always” and calls for observations across several days.
@@ -1509,10 +1509,10 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Alice’s universal claim is neither established nor refuted. Bob’s objection to the inference is sound and compatible with the claim being true. <span class="refs"><a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#CLAIM7">CLAIM7</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS3">POS3</a></h5><ul>
+      <h5 id="POS3-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS3">POS3</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM7">CLAIM7</a> does not establish or refute <a class="record" href="#CLAIM6">CLAIM6</a>, and no occupancy records or counterexamples are available.</li><li><b>EVID 1.</b> High. The firsthand report in <a class="record" href="#CLAIM7">CLAIM7</a> is relevant to one occasion, but it is weak support for a universal weekday pattern.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> generalizes from one Tuesday to every relevant weekday occasion without a basis for doing so.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS3-VER1">POS3-VER1</span> · Universal weekday occupancy claim in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>; not narrowed after the objection.</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS4">POS4</a></h5><ul>
+<p><span class="record" id="POS3-VER1">POS3-VER1</span> · Universal weekday occupancy claim in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>; not narrowed after the objection.</p>      </div>      <h5 id="POS4-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS4">POS4</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#ARG3">ARG3</a> is an objection, not an answer about weekday occupancy.</li><li><b>EVID —.</b> High. Bob presents no occupancy thesis of his own to support.</li><li><b>LOG —.</b> High. The objection’s reasoning is assessed locally in <a class="record" href="#ARG3">ARG3</a>, not as reasoning for Bob’s own occupancy conclusion.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Define the relevant period and weekday hours. One verified free table within that scope would refute the universal claim; sufficiently complete occupancy records could establish it for a defined period. Several spot checks alone would not establish “always.”</p>
   </details>
@@ -1520,10 +1520,10 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 <article class="issue" id="ISSUE3">
   <h3>ISSUE3. Do customers of this pizzeria return ten times more often than they do to other places?</h3>
   <p class="scope">Empirical claim about comparative return frequency. The customer population, comparison venues, observation window, and measure of return frequency are unspecified.</p>
-  <p class="where">Transcript passages &nbsp; Alice asserts the comparison and cites her neighbour in <a class="turnref" href="#TURN5" title="Alice · 04:01–04:09">04:01</a>–<a class="turnref" href="#TURN5" title="Alice · 04:01–04:09">04:09</a>. Bob challenges the lack of a comparison in <a class="turnref" href="#TURN6" title="Bob · 05:01–05:09">05:01</a>–<a class="turnref" href="#TURN6" title="Bob · 05:01–05:09">05:09</a>, without proposing a different rate or ratio.</p>
+  <p class="where">Transcript passages &nbsp; Alice asserts the comparison and cites her neighbour in <a class="turnref" href="#TURN5" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a>–<a class="turnref" href="#TURN5" data-turn="TURN5" title="Alice · 04:01–04:09">04:09</a>. Bob challenges the lack of a comparison in <a class="turnref" href="#TURN6" data-turn="TURN6" title="Bob · 05:01–05:09">05:01</a>–<a class="turnref" href="#TURN6" data-turn="TURN6" title="Bob · 05:01–05:09">05:09</a>, without proposing a different rate or ratio.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS5">POS5</span></h4>
-      <p class="position">Customers of this pizzeria return ten times more often than they do to other places. <span class="refs"><a class="turnref" href="#TURN5" title="Alice · 04:01–04:09">04:01</a></span></p>
+      <p class="position">Customers of this pizzeria return ten times more often than they do to other places. <span class="refs"><a class="turnref" href="#TURN5" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice states a numerical comparison, but does not define the comparison venues, customer sample, time window, or how return frequency is measured.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG4">ARG4</a> · Alice uses her neighbour’s reported weekly visits as grounds for a ten-times return-frequency comparison among customers.
@@ -1533,7 +1533,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS6">POS6</span></h4>
-      <p class="position">Objection only: one neighbour’s weekly visits and no comparison rate cannot support the claimed multiplier. <span class="refs"><a class="turnref" href="#TURN6" title="Bob · 05:01–05:09">05:01</a></span></p>
+      <p class="position">Objection only: one neighbour’s weekly visits and no comparison rate cannot support the claimed multiplier. <span class="refs"><a class="turnref" href="#TURN6" data-turn="TURN6" title="Bob · 05:01–05:09">05:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob asks about visits to other places and notes that no number was supplied. He does not claim to know the true comparison.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG5">ARG5</a> · Bob points out that one neighbour is not a population comparison and asks for the missing visit frequency at other places.
@@ -1552,10 +1552,10 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> The claimed comparison is neither established nor refuted. Bob correctly identifies the missing comparison and the limits of the single example. <span class="refs"><a class="record" href="#CLAIM9">CLAIM9</a> <a class="record" href="#CLAIM10">CLAIM10</a> <a class="record" href="#ARG4">ARG4</a> <a class="record" href="#ARG5">ARG5</a> <a class="record" href="#DERIV3">DERIV3</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS5">POS5</a></h5><ul>
+      <h5 id="POS5-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS5">POS5</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM10">CLAIM10</a> cannot verify or refute <a class="record" href="#CLAIM9">CLAIM9</a>; neither the population rate nor the comparison rate is known.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM10">CLAIM10</a> offers a relevant but isolated report of repeat visits; it gives no direct support for the claimed multiplier.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG4">ARG4</a> moves from one person’s visits to a population comparison without a representative sample or even that person’s comparison rate.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS5-VER1">POS5-VER1</span> · Ten-times comparison in <a class="turnref" href="#TURN5" title="Alice · 04:01–04:09">04:01</a>; no later qualification or retraction.</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS6">POS6</a></h5><ul>
+<p><span class="record" id="POS5-VER1">POS5-VER1</span> · Ten-times comparison in <a class="turnref" href="#TURN5" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a>; no later qualification or retraction.</p>      </div>      <h5 id="POS6-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS6">POS6</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#ARG5">ARG5</a> challenges the support for the multiplier without asserting an alternative.</li><li><b>EVID —.</b> High. Bob presents no return-frequency thesis of his own to support.</li><li><b>LOG —.</b> High. The objection is assessed locally in <a class="record" href="#ARG5">ARG5</a>; there is no inference to a return-frequency conclusion of Bob’s own.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Define the customer group, comparison venues, time window, and return-frequency metric. Measure both rates on the same basis for a representative set of customers, with enough data to assess the claimed multiplier.</p>
   </details>
@@ -1567,78 +1567,78 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The calculation includes three pizzas priced at €12 each.<span class="q">“<a href="#CLAIM1-quote">Three pizzas at 12 euros</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The calculation includes three pizzas priced at €12 each.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Three pizzas at 12 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Stated, indispensable input for the pizza subtotal.</span> Established as an input to the stated calculation, not independently verified against a receipt.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The calculation includes two drinks priced at €4 each.<span class="q">“<a href="#CLAIM2-quote">two drinks at 4 euros</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The calculation includes two drinks priced at €4 each.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">two drinks at 4 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Stated, indispensable input for the drinks subtotal.</span> Established as an input to the stated calculation, not independently verified against a receipt.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">For the stated quantities and prices, the listed items total €44.<span class="q">“<a href="#CLAIM3-quote">make 44 euros: 36 plus 8.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">For the stated quantities and prices, the listed items total €44.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">make 44 euros: 36 plus 8.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central arithmetic conclusion, using both subtotals.</span> Applies to the listed items and prices only.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The same listed items total €48.<span class="q">“<a href="#CLAIM4-quote">No, it comes to 48 euros.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The same listed items total €48.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">No, it comes to 48 euros.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Competing arithmetic conclusion, asserted without grounds.</span> Bob does not state any different inputs.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Adding the two stated subtotals gives €44.<span class="q">“<a href="#CLAIM5-quote">36 plus 8 is 44.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">Adding the two stated subtotals gives €44.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN3">36 plus 8 is 44.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reaffirmation of the addition in CLAIM3, not a separate line of evidence.</span> Repeats the addition without changing the calculation.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM6-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">This pizzeria has no free table on any relevant weekday occasion.<span class="q">“<a href="#CLAIM6-quote">this pizzeria is always full on weekdays</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">This pizzeria has no free table on any relevant weekday occasion.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">this pizzeria is always full on weekdays</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Universal empirical conclusion.</span> The relevant hours and period are unspecified, and one reported occasion cannot establish the universal.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM7-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that there was no free table when she visited the previous Tuesday.<span class="q">“<a href="#CLAIM7-quote">I was here last Tuesday and there was no free table.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">Alice reports that there was no free table when she visited the previous Tuesday.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">I was here last Tuesday and there was no free table.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Sole firsthand observation offered for CLAIM6.</span> The transcript verifies that Alice made the report, not that the visit or occupancy occurred as described. No independent records were available.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM8-quote" title="Bob · 03:01–03:09">03:01</a></td>
-      <td data-label="Claim and excerpt">The single reported Tuesday is insufficient to establish the universal claim.<span class="q">“<a href="#CLAIM8-quote">One Tuesday does not show &#39;always&#39;.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></td>
+      <td data-label="Claim and excerpt">The single reported Tuesday is insufficient to establish the universal claim.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN4">One Tuesday does not show &#39;always&#39;.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Objection to the scope of the inference from CLAIM7 to CLAIM6.</span> Does not establish the existence of a weekday with a free table.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM9-quote" title="Alice · 04:01–04:09">04:01</a></td>
-      <td data-label="Claim and excerpt">Customers of this pizzeria return ten times more often than they do to other places.<span class="q">“<a href="#CLAIM9-quote">people who eat here come back ten times more often than to other places.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM9-quote" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a></td>
+      <td data-label="Claim and excerpt">Customers of this pizzeria return ten times more often than they do to other places.<span class="q">“<a href="#CLAIM9-quote" data-turn="TURN5">people who eat here come back ten times more often than to other places.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV3">DERIV3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Numerical empirical conclusion about comparative behavior.</span> The comparison group and measurement basis are undefined, and no comparative data are supplied.</td>
     </tr><tr id="CLAIM10">
       <td data-label="Claim / issue"><span class="record">CLAIM10</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM10-quote" title="Alice · 04:01–04:09">04:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that her neighbour visits this pizzeria every week.<span class="q">“<a href="#CLAIM10-quote">My neighbour comes every week.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM10-quote" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a></td>
+      <td data-label="Claim and excerpt">Alice reports that her neighbour visits this pizzeria every week.<span class="q">“<a href="#CLAIM10-quote" data-turn="TURN5">My neighbour comes every week.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Sole example offered for CLAIM9.</span> The weekly visits are not independently verified; the report says nothing about the neighbour’s visits elsewhere.</td>
     </tr><tr id="CLAIM11">
       <td data-label="Claim / issue"><span class="record">CLAIM11</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS6">POS6</a><br><a class="turnref" href="#CLAIM11-quote" title="Bob · 05:01–05:09">05:01</a></td>
-      <td data-label="Claim and excerpt">Alice has supplied no numerical visit frequency for other venues in this discussion.<span class="q">“<a href="#CLAIM11-quote">You have no number for those.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS6">POS6</a><br><a class="turnref" href="#CLAIM11-quote" data-turn="TURN6" title="Bob · 05:01–05:09">05:01</a></td>
+      <td data-label="Claim and excerpt">Alice has supplied no numerical visit frequency for other venues in this discussion.<span class="q">“<a href="#CLAIM11-quote" data-turn="TURN6">You have no number for those.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Transcript-based premise for the objection to CLAIM9.</span> The finding concerns what Alice presented, not whether she or someone else has data outside the discussion.</td>
@@ -1655,7 +1655,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
       <td data-label="Premise check">The quantities and unit prices are the stated inputs in <a class="record" href="#SRC1">SRC1</a>. <a class="record" href="#DERIV1">DERIV1</a> verifies both subtotals and the final sum.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob directly contradicts the total in <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> but does not challenge an input or identify an error. Alice repeats the decisive addition in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>. The calculation and conclusion stand.</td>
+      <td data-label="Objection, reply and contribution">Bob directly contradicts the total in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> but does not challenge an input or identify an error. Alice repeats the decisive addition in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>. The calculation and conclusion stand.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS3">POS3</a></td>
@@ -1690,7 +1690,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
       <td data-label="Objection, reply and contribution">The objection targets <a class="record" href="#ARG4">ARG4</a>’s missing comparator and unsupported generalization. It supplies no alternative rate, so it leaves <a class="record" href="#CLAIM9">CLAIM9</a> unresolved. No response follows.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>One linked bill calculation from the two categories in <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>. <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> repeats its addition; it is not independent evidence.</dd><dt id="GRP2" class="record">GRP2</dt><dd>One reported Tuesday observation in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> and the objection to its scope in <a class="turnref" href="#TURN4" title="Bob · 03:01–03:09">03:01</a>. Neither turn supplies a second occupancy observation.</dd><dt id="GRP3" class="record">GRP3</dt><dd>One reported customer example in <a class="turnref" href="#TURN5" title="Alice · 04:01–04:09">04:01</a> and the objection to its scope and missing comparator in <a class="turnref" href="#TURN6" title="Bob · 05:01–05:09">05:01</a>. Neither turn provides comparative data.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>One linked bill calculation from the two categories in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> repeats its addition; it is not independent evidence.</dd><dt id="GRP2" class="record">GRP2</dt><dd>One reported Tuesday observation in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> and the objection to its scope in <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>. Neither turn supplies a second occupancy observation.</dd><dt id="GRP3" class="record">GRP3</dt><dd>One reported customer example in <a class="turnref" href="#TURN5" data-turn="TURN5" title="Alice · 04:01–04:09">04:01</a> and the objection to its scope and missing comparator in <a class="turnref" href="#TURN6" data-turn="TURN6" title="Bob · 05:01–05:09">05:01</a>. Neither turn provides comparative data.</dd>  </dl></details>
 </section>
 <section id="sources">
   <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records the speakers’ actual grounds. <a class="record" href="#DERIV1">DERIV1</a> reproduces Alice’s arithmetic; <a class="record" href="#DERIV2">DERIV2</a> and <a class="record" href="#DERIV3">DERIV3</a> test the inferences without verifying either anecdote or adding grounds the speakers did not present.</p>
@@ -1700,7 +1700,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">37-challenges-in-the-totals.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; supplied header gives a duration of 06:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN6" title="Bob · 05:01–05:09">05:01</a> identify Alice and Bob, the stated bill inputs and totals, the two anecdotal observations, and Bob’s objections. No attribution or transcription uncertainty is indicated in the supplied text.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN6" data-turn="TURN6" title="Bob · 05:01–05:09">05:01</a> identify Alice and Bob, the stated bill inputs and totals, the two anecdotal observations, and Bob’s objections. No attribution or transcription uncertainty is indicated in the supplied text.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a></td>
       <td data-label="Limits and provenance">The transcript establishes what was said. It does not independently document actual menu prices, table occupancy, or customer visits.</td>
     </tr></tbody>
@@ -1710,7 +1710,7 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
     <td data-label="Question checked">Recalculation of the stated bill</td>
-    <td data-label="Inputs and steps">From <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>: 3 × €12 = €36; 2 × €4 = €8; €36 + €8 = €44. The proposed €48 is €4 higher.</td>
+    <td data-label="Inputs and steps">From <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: 3 × €12 = €36; 2 × €4 = €8; €36 + €8 = €44. The proposed €48 is €4 higher.</td>
     <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
     <td data-label="Scope">Uses the quantities and unit prices as stated and includes no additional charge.</td>
   </tr><tr id="DERIV2">
@@ -1729,17 +1729,17 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–05:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p>Let us settle the bill. <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Three pizzas at 12 euros</mark> and <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">two drinks at 4 euros</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make 44 euros: 36 plus 8.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p>Let us settle the bill. <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Three pizzas at 12 euros</mark> and <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">two drinks at 4 euros</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make 44 euros: 36 plus 8.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">No, it comes to 48 euros.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">No, it comes to 48 euros.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">36 plus 8 is 44.</mark> By the way, <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">this pizzeria is always full on weekdays</mark>: <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">I was here last Tuesday and there was no free table.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-VER1" title="POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">36 plus 8 is 44.</mark> By the way, <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">this pizzeria is always full on weekdays</mark>: <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">I was here last Tuesday and there was no free table.</mark></p>
     </div><div class="turn cited" id="TURN4">
-      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">One Tuesday does not show &#39;always&#39;.</mark> You would have to count on several days.</p>
+      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS4" title="POS4">Position 4</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">One Tuesday does not show &#39;always&#39;.</mark> You would have to count on several days.</p>
     </div><div class="turn cited" id="TURN5">
-      <strong>04:01–04:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a></span>      <p>And <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">people who eat here come back ten times more often than to other places.</mark> <span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">My neighbour comes every week.</mark></p>
+      <strong>04:01–04:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#POS5" title="POS5">Position 5</a><a class="backlink" href="#POS5-VER1" title="POS5-VER1">Position 5 · version 1</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a></span>      <p>And <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">people who eat here come back ten times more often than to other places.</mark> <span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">My neighbour comes every week.</mark></p>
     </div><div class="turn cited" id="TURN6">
-      <strong>05:01–05:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One neighbour is not a comparison. How often does he go to other places? <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">You have no number for those.</mark></p>
+      <strong>05:01–05:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#POS6" title="POS6">Position 6</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One neighbour is not a comparison. How often does he go to other places? <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">You have no number for those.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1757,17 +1757,52 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

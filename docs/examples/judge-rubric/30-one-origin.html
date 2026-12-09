@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -962,7 +962,7 @@ Yes, all three quote the press release. But there are still three of them, so th
 <section id="verdict">
   <h2>Verdict</h2>
   <p class="lead">Bob correctly challenged Alice’s claim of independent confirmation: three articles repeating the same manufacturer statement do not provide three independent checks. Whether the phone battery actually lasts twenty hours remains unresolved.</p>
-  <ul class="summary-notes"><li>Alice initially called the reports independent. She then accepted Bob’s account that they quote the same press release but continued to argue that three reports make the claim well supported (<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>).</li><li>Bob’s shared-source objection succeeds on the agreed account. His broader assertion that nobody tested the battery is unverified and does not follow from the shared sourcing (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#CLAIM5">CLAIM5</a>).</li></ul>
+  <ul class="summary-notes"><li>Alice initially called the reports independent. She then accepted Bob’s account that they quote the same press release but continued to argue that three reports make the claim well supported (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>).</li><li>Bob’s shared-source objection succeeds on the agreed account. His broader assertion that nobody tested the battery is unverified and does not follow from the shared sourcing (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#CLAIM5">CLAIM5</a>).</li></ul>
   <p>Bob made the stronger argument about the evidence presented, but he did not claim that the battery falls short of twenty hours. There is no correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a> and no matched numerical comparison. <a href="#scores">Score tables</a></p>
   <p class="note">Web search was unavailable. The assessment cutoff is 2026-12-08. The discussion date, press release date, and any test dates are unknown.</p>
 </section>
@@ -1195,11 +1195,11 @@ Yes, all three quote the press release. But there are still three of them, so th
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Does the phone battery last twenty hours?</h3>
   <p class="scope">Empirical; the phone referred to in the transcript. The model, battery condition, usage profile, and test conditions are unspecified. Alice asserts the runtime; Bob challenges the evidence without denying the runtime. This is the sole scored aggregate issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice cites three websites as independent confirmations. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob identifies a shared press release and says nobody tested the battery. <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice accepts the shared source but maintains that three articles make the claim well supported.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice cites three websites as independent confirmations. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob identifies a shared press release and says nobody tested the battery. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:09</a>: Alice accepts the shared source but maintains that three articles make the claim well supported.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The phone battery lasts twenty hours, and the three articles make the claim well supported even though they quote the same press release. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The asserted duration is clear, but the phone model and usage conditions are unstated. Alice clearly accepts common sourcing in <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> without retracting the runtime claim.</p>
+      <p class="position">The phone battery lasts twenty hours, and the three articles make the claim well supported even though they quote the same press release. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The asserted duration is clear, but the phone model and usage conditions are unstated. Alice clearly accepts common sourcing in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> without retracting the runtime claim.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice moves from three websites to three independent confirmations and uses those supposed confirmations to support twenty-hour runtime.
             <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central empirical conclusion, retained in both versions. The phone battery lasts twenty hours.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Initial premise about the number of reports. Three distinct websites report the twenty-hour claim.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Initial inference about the evidence actually cited. The three cited reports supply three independent confirmations of twenty-hour runtime.</li></ul>
@@ -1211,7 +1211,7 @@ Yes, all three quote the press release. But there are still three of them, so th
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Objects that all three articles quote the same manufacturer press release and asserts that nobody tested the battery. Takes no position on whether it actually lasts twenty hours. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Objects that all three articles quote the same manufacturer press release and asserts that nobody tested the battery. Takes no position on whether it actually lasts twenty hours. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> The common-source objection is clear. “Nobody” is unqualified: Bob does not say whether he means the three outlets alone or anyone, including the manufacturer.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Bob identifies one source behind the three articles, undercutting their treatment as independent confirmations. He separately says that nobody tested the battery.
@@ -1230,10 +1230,10 @@ Yes, all three quote the press release. But there are still three of them, so th
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Actual runtime is unresolved. Bob’s objection removes the claimed independent corroboration, not the possibility of twenty-hour runtime or the limited evidential value of the reported manufacturer statement. <span class="refs"><a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is neither established nor refuted; no identified test or operating conditions are available.</li><li><b>EVID 1.</b> High. <a class="record" href="#ARG3">ARG3</a> retains a relevant secondhand manufacturer claim, but <a class="record" href="#GRP1">GRP1</a> adds no independent measurements and no test method is presented.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG3">ARG3</a> treats the number of articles as grounds for strong support after conceding their common source. The underlying report is relevant, but the article count does not justify that level of confidence.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>: Asserts twenty-hour runtime and treats three websites as three independent confirmations.</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a>, final: Accepts that the three websites quote the same press release but still treats their number as strong support for the unchanged runtime claim.</p><p class="note">Alice explicitly accepted Bob’s premise about provenance, not his statement that nobody tested the battery. The main scores apply only to <a class="record" href="#POS1-VER2">POS1-VER2</a>.</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Asserts twenty-hour runtime and treats three websites as three independent confirmations.</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>, final: Accepts that the three websites quote the same press release but still treats their number as strong support for the unchanged runtime claim.</p><p class="note">Alice explicitly accepted Bob’s premise about provenance, not his statement that nobody tested the battery. The main scores apply only to <a class="record" href="#POS1-VER2">POS1-VER2</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Alice’s support without asserting a runtime.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> presents grounds for an objection, not for a runtime answer of Bob’s own.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> contains no inference to an answer on actual runtime; its reasoning is assessed locally.</li>      </ul>
     <p><strong>What could change the assessment.</strong> Identify the phone and the usage conditions to which twenty hours is meant to apply, then inspect reproducible runtime measurements under those conditions. The original press release and articles could also clarify whether they contain test data or any independent measurements.</p>
   </details>
@@ -1245,50 +1245,50 @@ Yes, all three quote the press release. But there are still three of them, so th
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The phone battery lasts twenty hours.<span class="q">“<a href="#CLAIM1-quote">this phone battery lasts twenty hours</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The phone battery lasts twenty hours.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">this phone battery lasts twenty hours</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central empirical conclusion, retained in both versions.</span> The transcript reports a manufacturer claim through the articles but supplies no identified phone model, test conditions, or measurements. No external check was possible.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Three distinct websites report the twenty-hour claim.<span class="q">“<a href="#CLAIM2-quote">Three different websites confirm</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Three distinct websites report the twenty-hour claim.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Three different websites confirm</a>”</span></td>
       <td data-label="Status"><span class="status">Supported with a correction</span> <span class="code-status" lang="en">supported_with_correction</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Initial premise about the number of reports.</span> The count is accepted by both speakers, but the websites were not inspected. “Confirm” goes beyond what common-source reporting establishes.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The three cited reports supply three independent confirmations of twenty-hour runtime.<span class="q">“<a href="#CLAIM3-quote">That is three independent confirmations.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The three cited reports supply three independent confirmations of twenty-hour runtime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">That is three independent confirmations.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Initial inference about the evidence actually cited.</span> Refuted for the shared quotations presented in the debate. This does not establish that the articles could not contain other material.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The three articles quote one manufacturer press release.<span class="q">“<a href="#CLAIM4-quote">All three articles quote the same press release from the manufacturer.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">The three articles quote one manufacturer press release.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">All three articles quote the same press release from the manufacturer.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Decisive premise of Bob’s independence objection; Alice explicitly accepts the shared-release premise in TURN3.</span> Established as agreed provenance in the discussion, not independently verified against the articles.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Nobody tested the battery.<span class="q">“<a href="#CLAIM5-quote">Nobody tested the battery.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Nobody tested the battery.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Nobody tested the battery.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"></td>
       <td data-label="Role and scope"><span class="tablelabel">Additional assertion, not needed to establish that the quoted material is dependent.</span> The scope of “nobody” is unstated. Neither shared sourcing nor the lack of a test presented in the transcript establishes that no test occurred. External materials were unavailable.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM6-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">All three reports quote the same press release identified by Bob.<span class="q">“<a href="#CLAIM6-quote">Yes, all three quote the press release.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">All three reports quote the same press release identified by Bob.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">Yes, all three quote the press release.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicitly adopted premise; duplicates the shared-source part of CLAIM4 rather than adding new evidence.</span> The agreement establishes the premise for judging the argument, not the contents or methodology of the press release.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM7-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">The three articles make the twenty-hour claim well supported despite sharing a source.<span class="q">“<a href="#CLAIM7-quote">But there are still three of them, so the claim is well supported.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">The three articles make the twenty-hour claim well supported despite sharing a source.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">But there are still three of them, so the claim is well supported.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Final assessment of the strength of the presented evidence.</span> The number of repetitions does not establish strong support. The underlying release could be more informative than the transcript shows, but no such information was presented.</td>
@@ -1334,7 +1334,7 @@ Yes, all three quote the press release. But there are still three of them, so th
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">30-one-origin.log.md</a></td>
       <td data-label="Date and scope">Undated discussion; stated duration 03:00; supplied turns span 00:01–02:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> gives Alice’s runtime claim and initial independence argument; <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> gives Bob’s provenance objection and no-testing assertion; <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> records Alice’s acceptance of common sourcing.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives Alice’s runtime claim and initial independence argument; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives Bob’s provenance objection and no-testing assertion; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> records Alice’s acceptance of common sourcing.</td>
       <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
       <td data-label="Limits and provenance">Establishes what was said and agreed in the discussion, not actual source contents, test history, or battery performance.</td>
     </tr></tbody>
@@ -1344,18 +1344,18 @@ Yes, all three quote the press release. But there are still three of them, so th
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
     <td data-label="Question checked">Count origins rather than outlets</td>
-    <td data-label="Inputs and steps">Use <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN3" title="Alice · 02:01–02:09">02:01</a> as inputs: each of the three cited articles quotes the same release. Assign each quoted report to its stated origin, then count distinct origins: three reports map to one release. Thus the cited quotations do not supply three independent confirmations.</td>
+    <td data-label="Inputs and steps">Use <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> as inputs: each of the three cited articles quotes the same release. Assign each quoted report to its stated origin, then count distinct origins: three reports map to one release. Thus the cited quotations do not supply three independent confirmations.</td>
     <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
     <td data-label="Scope">This counts origins of the material cited in the discussion. It does not determine whether the release drew on tests or whether any article contained separate measurements.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Three different websites confirm</mark> that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">this phone battery lasts twenty hours</mark>. <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">That is three independent confirmations.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Three different websites confirm</mark> that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">this phone battery lasts twenty hours</mark>. <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">That is three independent confirmations.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">All three articles quote the same press release from the manufacturer.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Nobody tested the battery.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">All three articles quote the same press release from the manufacturer.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Nobody tested the battery.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Yes, all three quote the press release.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">But there are still three of them, so the claim is well supported.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER2" title="POS1-VER2">Position 1 · version 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Yes, all three quote the press release.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">But there are still three of them, so the claim is well supported.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1373,17 +1373,52 @@ Yes, all three quote the press release. But there are still three of them, so th
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 

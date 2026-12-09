@@ -174,13 +174,15 @@ class JudgeTests(unittest.TestCase):
         row = html.split('<tr id="CLAIM3">')[1].split("</tr>")[0]
         # Both the timestamp and the quotation itself lead to the quoted words.
         self.assertEqual(row.count('href="#CLAIM3-quote"'), 2)
-        self.assertIn('<a href="#CLAIM3-quote">make four</a>', row)
+        self.assertIn('<a href="#CLAIM3-quote" data-turn="TURN1">make four</a>', row)
         # A quotation that crosses a recognition marker is highlighted in pieces behind one anchor.
         self.assertIn('Two pairs <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" '
                       'title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
                       '<mark class="quoted" data-claims="CLAIM3"><span class="asr"', html)
         # A turn names the places that refer to it; its own number is internal and stays out of sight.
-        self.assertEqual(turns[0]["referrers"], ["ISSUE7", "CLAIM3"])
+        # A position is named where its statement, its version or its score reasons are shown.
+        self.assertEqual(turns[0]["referrers"], ["ISSUE7", "POS1", "POS1-VER1", "CLAIM3"])
+        self.assertIn('<a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a>', html)
         self.assertEqual(turns[2]["referrers"], [])
         self.assertIn('<a class="backlink" href="#ISSUE7" title="ISSUE7">Issue 7</a>', html)
         self.assertNotIn(">TURN1<", html)

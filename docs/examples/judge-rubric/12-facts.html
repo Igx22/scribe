@@ -213,7 +213,7 @@ cite {
   font-style: normal;
 }
 
-tr:target,div.turn:target,.versions p:target,dt:target {
+tr:target,div.turn:target,.versions p:target,dt:target,h4 .record:target,h5:target,a.came {
   background: #fff1ca;
 }
 
@@ -667,7 +667,6 @@ nav a {
   margin-left: 10px;
   color: var(--teal);
   font-size: .8rem;
-  white-space: nowrap;
   opacity: 0;
   transition: opacity .12s;
 }
@@ -685,6 +684,7 @@ nav a {
   background: var(--paper);
   color: var(--teal);
   line-height: 1.5;
+  white-space: nowrap;
   text-decoration: none;
 }
 
@@ -1282,10 +1282,10 @@ Being a citizen does not make a person president. Albert Einstein never held tha
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Did Albert Einstein ever serve as president of the United States?</h3>
   <p class="scope">Historical and empirical. The question concerns whether Einstein actually held the U.S. presidency at any time in his life, not whether he was a citizen or eligible for office. This is the sole scored issue, with no parent issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice concludes that Einstein was president from two citizenship premises. <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob challenges the inference and separately denies that Einstein ever held the office.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice concludes that Einstein was president from two citizenship premises. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob challenges the inference and separately denies that Einstein ever held the office.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Albert Einstein served as president of the United States. <span class="refs"><a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="position">Albert Einstein served as president of the United States. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Alice states an unqualified historical conclusion and explicitly marks it as an inference with “Therefore.”</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG1">ARG1</a> · Alice argues that every U.S. president has been a U.S. citizen and that Einstein was a U.S. citizen, so Einstein must have been president. The two premises are offered jointly, not as independent lines of support.
@@ -1295,7 +1295,7 @@ Being a citizen does not make a person president. Albert Einstein never held tha
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Albert Einstein never served as president of the United States. <span class="refs"><a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="position">Albert Einstein never served as president of the United States. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
       <p class="clarity"><strong>Clarity.</strong> Bob distinguishes his objection to the inference from his categorical denial that Einstein ever held the office.</p>
       <ul class="argument-list">
           <li><a class="record" href="#ARG2">ARG2</a> · Bob objects that being a citizen does not make someone president. This directly challenges the inference in <a class="record" href="#ARG1">ARG1</a>; it is not an argument for <a class="record" href="#CLAIM5">CLAIM5</a>.
@@ -1314,13 +1314,13 @@ Being a citizen does not make a person president. Albert Einstein never held tha
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div>  <p class="result"><b>Decision.</b> Bob is correct on the historical question. His rejection of Alice&#39;s inference is also correct, but it is a separate finding. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
-      <h5><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
+      <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
 <li><b>CORR 0.</b> High. <a class="record" href="#SRC2">SRC2</a> directly contradicts the central assertion in <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a> concern citizenship. Even taken together as true, they provide no usable support that Einstein actually held the office (<a class="record" href="#ARG1">ARG1</a>).</li><li><b>LOG 0.</b> High. The explicit transition in <a class="record" href="#ARG1">ARG1</a> is invalid: it infers membership in a narrower class from membership in the broader class. <a class="record" href="#DERIV1">DERIV1</a> shows that both premises can be true while the conclusion is false.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final stated position: Einstein was a U.S. president (<a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a>).</p>      </div>      <h5><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final stated position: Einstein was a U.S. president (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>).</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
 <li><b>CORR 4.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is supported as stated by settled historical knowledge (<a class="record" href="#SRC2">SRC2</a>).</li><li><b>EVID 0.</b> High. Bob gives no independent grounds for <a class="record" href="#CLAIM5">CLAIM5</a>. <a class="record" href="#ARG2">ARG2</a> shows why Alice&#39;s conclusion does not follow, not why it is historically false.</li><li><b>LOG —.</b> High. Bob asserts <a class="record" href="#CLAIM5">CLAIM5</a> without an assessable inference to it. The reasoning in his objection is evaluated separately in <a class="record" href="#ARG2">ARG2</a>.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final stated position: Einstein never held the U.S. presidency (<a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> The question is resolved on settled historical knowledge. A complete presidential roster covering Einstein&#39;s lifetime would document the denial independently; an authenticated record that he held the office would overturn it.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final stated position: Einstein never held the U.S. presidency (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> The question is resolved on settled historical knowledge. A complete presidential roster covering Einstein&#39;s lifetime would document the denial independently; an authenticated record that he held the office would overturn it.</p>
   </details>
 </article>
 </section>
@@ -1330,36 +1330,36 @@ Being a citizen does not make a person president. Albert Einstein never held tha
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every person who had served as U.S. president by the discussion date had been a U.S. citizen.<span class="q">“<a href="#CLAIM1-quote">Every president of the United States has been a citizen of the United States.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Every person who had served as U.S. president by the discussion date had been a U.S. citizen.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every president of the United States has been a citizen of the United States.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted historical universal and the first of Alice&#39;s two linked premises.</span> No complete check of the historical universal was made without web access. <a class="record" href="#DERIV1">DERIV1</a> grants it for the sake of testing the inference.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Albert Einstein held U.S. citizenship during his lifetime.<span class="q">“<a href="#CLAIM2-quote">Albert Einstein was a citizen of the United States.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Albert Einstein held U.S. citizenship during his lifetime.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Albert Einstein was a citizen of the United States.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC3">SRC3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted biographical fact and the second of Alice&#39;s two linked premises.</span> Accepted as settled general knowledge, without consulting a biographical or citizenship record.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Albert Einstein held the office of president of the United States.<span class="q">“<a href="#CLAIM3-quote">Therefore Albert Einstein was a president of the United States.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Albert Einstein held the office of president of the United States.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Therefore Albert Einstein was a president of the United States.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s historical conclusion and answer to ISSUE1.</span> The historical finding refutes the claim. The invalid inference alone would only leave it unsupported.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">U.S. citizenship alone does not imply that a person has held the U.S. presidency.<span class="q">“<a href="#CLAIM4-quote">Being a citizen does not make a person president.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">U.S. citizenship alone does not imply that a person has held the U.S. presidency.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Being a citizen does not make a person president.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Logical objection to the transition from Alice&#39;s premises to her conclusion.</span> This objection establishes non-entailment, not the historical fact of whether Einstein served.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Albert Einstein never held the office of president of the United States.<span class="q">“<a href="#CLAIM5-quote">Albert Einstein never held that office.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">Albert Einstein never held the office of president of the United States.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Albert Einstein never held that office.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s direct historical answer to ISSUE1, not a conclusion drawn from CLAIM4.</span> Settled historical knowledge supports the denial, but Bob did not present a roster, record, or other independent ground.</td>
@@ -1376,7 +1376,7 @@ Being a citizen does not make a person president. Albert Einstein never held tha
       <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> was not checked; <a class="record" href="#CLAIM2">CLAIM2</a> is supported by <a class="record" href="#SRC3">SRC3</a>. Even granting both premises, <a class="record" href="#CLAIM3">CLAIM3</a> does not follow. The argument treats a necessary condition as sufficient (<a class="record" href="#DERIV1">DERIV1</a>).</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">In <a class="turnref" href="#TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#ARG2">ARG2</a> attacks the inference, not either premise. The objection leaves Alice&#39;s historical assertion unchanged but removes its only offered support. Alice does not reply in the supplied transcript.</td>
+      <td data-label="Objection, reply and contribution">In <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#ARG2">ARG2</a> attacks the inference, not either premise. The objection leaves Alice&#39;s historical assertion unchanged but removes its only offered support. Alice does not reply in the supplied transcript.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
@@ -1428,9 +1428,9 @@ Being a citizen does not make a person president. Albert Einstein never held tha
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every president of the United States has been a citizen of the United States.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Albert Einstein was a citizen of the United States.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore Albert Einstein was a president of the United States.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every president of the United States has been a citizen of the United States.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Albert Einstein was a citizen of the United States.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore Albert Einstein was a president of the United States.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Being a citizen does not make a person president.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Albert Einstein never held that office.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Being a citizen does not make a person president.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Albert Einstein never held that office.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1448,17 +1448,52 @@ Being a citizen does not make a person president. Albert Einstein never held tha
   for (const piece of document.querySelectorAll("mark.quoted")) {
     piece.classList.toggle("aimed", claim !== null && piece.dataset.claims.split(" ").includes(claim));
   }
+  for (const link of document.querySelectorAll("a.came")) link.classList.remove("came");
   const target = document.getElementById(id);
   if (!target) return;
+  const links = returning ? linksTo(returning, target) : [];
+  returning = null;
+  const opened = open(links[0] || target);
+  for (const link of links) link.classList.add("came");
+  if (links.length) links[0].scrollIntoView({block: "center"});
+  else if (opened) target.scrollIntoView();
+}
+function open(node) {
   let opened = false;
-  for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = node.parentElement; parent; parent = parent.parentElement) {
     if (parent.tagName === "DETAILS" && !parent.open) {
       parent.open = true;
       opened = true;
     }
   }
-  if (opened) target.scrollIntoView();
+  return opened;
 }
+// A link back from the transcript names a record or a section. The links that lead to the turn are
+// looked for in that place: in the named element, then in what follows it up to the next named
+// element, then the same way around each enclosing element.
+let returning = null;
+function linksTo(turn, place) {
+  const selector = 'a[data-turn="' + turn + '"]';
+  for (let node = place; node && node !== document.body; node = node.parentElement) {
+    const found = [];
+    for (let part = node; part; part = part.nextElementSibling) {
+      if (part !== node && part.id) break;
+      if (part.matches(selector)) found.push(part);
+      found.push(...part.querySelectorAll(selector));
+    }
+    if (found.length) return found;
+  }
+  return [];
+}
+addEventListener("click", event => {
+  const link = event.target.closest ? event.target.closest(".turn a.backlink") : null;
+  if (!link) return;
+  returning = link.closest(".turn").id;
+  if (link.hash === location.hash) {
+    event.preventDefault();
+    revealTarget();
+  }
+});
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
 
