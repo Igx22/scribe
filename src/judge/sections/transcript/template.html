@@ -1,7 +1,7 @@
 <h3 id="transcript">{{ l.transcript }}</h3><p class="note">{{ l.excerpt_turn_intro if s.heading.excerpt_turn_count is defined else l.turn_intro }} {{ l.turn_marks }}</p>
 {% for group in s.transcript.groups %}
   <details class="turngroup turns"><summary>{% if group[0].start %}{{ group[0].start }}–{{ group[-1].end }}{% else %}{{ l.untimed }}{% endif %} · {{ l.turns }}</summary>
-    {% for turn in group %}<div class="turn{% if turn.cited %} cited{% endif %}" id="{{ turn.id }}">
+    {% for turn in group %}<div class="turn{% if turn.cited %} cited{% elif turn.referrers %} covered{% endif %}" id="{{ turn.id }}">
       <strong>{% if turn.start %}{{ turn.start }}–{{ turn.end }}{% else %}{{ l.untimed }}{% endif %} · {{ turn.speaker }}</strong>{% if turn.referrers %}<span class="back"><span aria-hidden="true">↩</span>{% for place in turn.referrers %}{{ place|backlink("") }}{% endfor %}</span>{% endif %}
       <p>{{ turn|speech }}</p>
     </div>{% endfor %}

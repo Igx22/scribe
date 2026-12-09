@@ -16,6 +16,8 @@ SECTIONS = ("heading", "verdict", "scores", "questions", "claims", "arguments", 
             "derivations", "transcript", "limits", "resolution", "footer")
 FORMAT_VERSION = 1
 TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
+# A passage written as its first and last turn covers every turn between them.
+TURN_RANGE = re.compile(r"\bTURN([1-9]\d*)[–-]TURN([1-9]\d*)(?:\.end)?\b")
 # A Markdown link as hosted search writes it. The URL may hold one level of balanced parentheses.
 CITATION = re.compile(r"\[(?P<label>[^\]\n]+)\]\((?P<url>https?://(?:[^\s()]|\([^\s()]*\))+)\)")
 LINKABLE = re.compile(f"{CITATION.pattern}|{model.REFERENCE.pattern}")
@@ -72,9 +74,14 @@ def referrers(judge):
 
     def note(place, value):
         for text in model.prose_values(value):
-            for match in model.REFERENCE.finditer(text):
-                if match["id"] in judge.turns and place not in found[match["id"]]:
-                    found[match["id"]].append(place)
+            keys = [match["id"] for match in model.REFERENCE.finditer(text)]
+            for first, last in TURN_RANGE.findall(text):
+                # A passage that spans the whole transcript says nothing about any one turn.
+                if (int(first), int(last)) != (1, len(judge.turns)):
+                    keys.extend(f"TURN{n}" for n in range(int(first) + 1, int(last)))
+            for key in keys:
+                if key in judge.turns and place not in found[key]:
+                    found[key].append(place)
     for key, value in judge.data.items():
         if key == "positions":
             # An issue card shows a position in three places: its statement, its score reasons and its versions.
@@ -144,6 +151,7 @@ def section_data(judge):
     spans = defaultdict(list)
     for key, turn in judge.turns.items():
         bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
+        # A turn that has referrers without being cited lies inside a passage and is not named itself.
         spans[bucket].append({**turn, "cited": key in judge.cited_turns, "referrers": places[key],
                               "quotes": quoted[key]})
     return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge),
@@ -185,13 +193,15 @@ def render(judge, sections):
         owners = documents.get(urldefrag(url).url, ())
         return source_ids.get(url) or (next(iter(owners)) if len(owners) == 1 else None)
 
-    def turn_link(key, at_end=False, target=None):
+    def turn_link(key, at_end=False, target=None, passage=None):
         turn = judge.turns[key]
         timing = turn["end" if at_end else "start"] or labels["untimed"]
         title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
-        # data-turn lets a link back from the transcript find the links that lead to its turn.
-        return Markup('<a class="turnref" href="#{}" data-turn="{}" title="{}">{}</a>').format(
-            target or key, key, title, timing)
+        # A link back from the transcript finds the links that lead to its turn by data-turn, and the
+        # two ends of a passage that covers it by data-passage.
+        covers = Markup(' data-passage="{}-{}"').format(*passage) if passage else ""
+        return Markup('<a class="turnref" href="#{}" data-turn="{}"{} title="{}">{}</a>').format(
+            target or key, key, covers, title, timing)
 
     def backlink(place, arrow="↩ "):
         """A link from the transcript back to a record or a section that refers to it."""
@@ -213,6 +223,10 @@ def render(judge, sections):
             if cited == source_id or any(m["id"] == cited for m in model.REFERENCE.finditer(last_sentence)):
                 text = before
 
+        covered = {}
+        for found in TURN_RANGE.finditer(text):
+            covered[found.start()] = covered[found.start(2) - len("TURN")] = (found[1], found[2])
+
         def link(match):
             key = match["id"]
             if match["url"]:
@@ -220,7 +234,7 @@ def render(judge, sections):
                 if not key:
                     return Markup('<a class="external" href="{}">{}</a>').format(match["url"], match["label"])
             if key in judge.turns:
-                return turn_link(key, match["end"])
+                return turn_link(key, match["end"], passage=covered.get(match.start("id")))
             return Markup('<a class="record" href="#{}">{}</a>').format(key, key)
         return marked_text(text, LINKABLE, link)
 

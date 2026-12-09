@@ -190,6 +190,23 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(len(page.ids), len(set(page.ids)))
         self.assertLessEqual(set(page.links), set(page.ids))
 
+    def test_a_passage_covers_the_turns_between_its_ends(self):
+        data = example()
+        data["issues"][0]["passages"] = "TURN2–TURN5.end"
+        data["sources"][0]["finding"] = "The whole talk, TURN1–TURN5.end."
+        case = report(data)
+        extra = "\n[00:11–00:12] Bob\nFive, I think.\n\n[00:14–00:15] Bob\nNever mind.\n"
+        case["transcript"] = model.snapshot("talk.log.md", TRANSCRIPT.replace("\nADDITIONAL SPEECH", extra + "\nADDITIONAL SPEECH"))
+        judge = model.Judgment(case)
+        sections = render.section_data(judge)
+        turns = {turn["id"]: turn for group in sections["transcript"]["groups"] for turn in group}
+        # TURN4 lies inside the issue's passage; the source's passage spans the transcript and covers nothing.
+        self.assertEqual((turns["TURN4"]["cited"], turns["TURN4"]["referrers"]), (False, ["ISSUE7"]))
+        html = render.render(judge, sections)
+        self.assertIn('<div class="turn covered" id="TURN4">', html)
+        self.assertIn('href="#TURN2" data-turn="TURN2" data-passage="2-5"', html)
+        self.assertIn('href="#TURN5" data-turn="TURN5" data-passage="2-5"', html)
+
     def test_hosted_citations_link_to_checked_sources_and_confidence_is_localized(self):
         data = example()
         data["header"]["language"] = "ru"

@@ -25,18 +25,21 @@ function open(node) {
   }
   return opened;
 }
-// A link back from the transcript names a record or a section. The links that lead to the turn are
-// looked for in that place: in the named element, then in what follows it up to the next named
-// element, then the same way around each enclosing element.
+// A link back from the transcript names a record or a section. The links that lead to the turn, or
+// to a passage that covers it, are looked for in that place: in the named element, then in what
+// follows it up to the next named element, then the same way around each enclosing element.
 let returning = null;
 function linksTo(turn, place) {
-  const selector = 'a[data-turn="' + turn + '"]';
+  const number = Number(turn.slice("TURN".length));
+  const leads = link => {
+    const [first, last] = (link.dataset.passage || "").split("-").map(Number);
+    return link.dataset.turn === turn || (first <= number && number <= last);
+  };
   for (let node = place; node && node !== document.body; node = node.parentElement) {
     const found = [];
     for (let part = node; part; part = part.nextElementSibling) {
       if (part !== node && part.id) break;
-      if (part.matches(selector)) found.push(part);
-      found.push(...part.querySelectorAll(selector));
+      found.push(...[part, ...part.querySelectorAll("a[data-turn]")].filter(link => link.dataset.turn && leads(link)));
     }
     if (found.length) return found;
   }

@@ -9,6 +9,10 @@
   border-left-color: var(--teal);
 }
 
+.turns .turn.covered {
+  border-left-color: #a9cbc4;
+}
+
 /* Green marks what the assessment refers to; the warm fill marks where a followed link landed. */
 .quoted {
   padding-bottom: 5px;

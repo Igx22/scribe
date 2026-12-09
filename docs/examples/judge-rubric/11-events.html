@@ -626,6 +626,10 @@ nav a {
   border-left-color: var(--teal);
 }
 
+.turns .turn.covered {
+  border-left-color: #a9cbc4;
+}
+
 /* Green marks what the assessment refers to; the warm fill marks where a followed link landed. */
 .quoted {
   padding-bottom: 5px;
@@ -1282,7 +1286,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Did every Apollo mission that flew to the Moon land on it?</h3>
   <p class="scope">Historical yes-or-no question; the single scored aggregate issue, with no parent. Flying to the Moon includes reaching its vicinity and flying around it without landing. Alice asserts that all such missions landed; Bob denies that at least one did by identifying Apollo 13 as a non-landing mission.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:09</a>: Alice names three landings and concludes that every Apollo lunar flight landed. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly denies the conclusion and names Apollo 13.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice names three landings and concludes that every Apollo lunar flight landed. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly denies the conclusion and names Apollo 13.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">Every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
@@ -1479,7 +1483,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
     <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a></td>
     <td data-label="Scope">This derivation checks the inference from Bob’s stated premises; it does not independently verify the historical premises.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Apollo 11 landed on the Moon.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Apollo 12 landed on the Moon.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Apollo 14 landed on the Moon.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore every Apollo mission that flew to the Moon landed on it.</mark></p>
@@ -1522,18 +1526,21 @@ function open(node) {
   }
   return opened;
 }
-// A link back from the transcript names a record or a section. The links that lead to the turn are
-// looked for in that place: in the named element, then in what follows it up to the next named
-// element, then the same way around each enclosing element.
+// A link back from the transcript names a record or a section. The links that lead to the turn, or
+// to a passage that covers it, are looked for in that place: in the named element, then in what
+// follows it up to the next named element, then the same way around each enclosing element.
 let returning = null;
 function linksTo(turn, place) {
-  const selector = 'a[data-turn="' + turn + '"]';
+  const number = Number(turn.slice("TURN".length));
+  const leads = link => {
+    const [first, last] = (link.dataset.passage || "").split("-").map(Number);
+    return link.dataset.turn === turn || (first <= number && number <= last);
+  };
   for (let node = place; node && node !== document.body; node = node.parentElement) {
     const found = [];
     for (let part = node; part; part = part.nextElementSibling) {
       if (part !== node && part.id) break;
-      if (part.matches(selector)) found.push(part);
-      found.push(...part.querySelectorAll(selector));
+      found.push(...[part, ...part.querySelectorAll("a[data-turn]")].filter(link => link.dataset.turn && leads(link)));
     }
     if (found.length) return found;
   }
