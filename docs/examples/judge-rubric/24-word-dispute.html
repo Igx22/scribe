@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1167,21 +1175,21 @@ No. A tomato is a vegetable.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">A tomato is a fruit in the standard botanical sense.<span class="q">“A tomato is a fruit.”</span></td>
+      <td data-label="Claim and excerpt">A tomato is a fruit in the standard botanical sense.<span class="q">“<a href="#CLAIM1-quote">A tomato is a fruit.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion.</span> The botanical classification does not establish how a tomato must be categorized in cooking.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob denies Alice’s fruit classification without specifying the classification system.<span class="q">“No.”</span></td>
+      <td data-label="Claim and excerpt">Bob denies Alice’s fruit classification without specifying the classification system.<span class="q">“<a href="#CLAIM2-quote">No.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#SRC3">SRC3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s direct rejection of Alice’s conclusion.</span> A denial of botanical fruit status is refuted by <a class="record" href="#SRC2">SRC2</a>. A culinary label does not contradict that status.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">A tomato is a vegetable in ordinary culinary usage.<span class="q">“A tomato is a vegetable.”</span></td>
+      <td data-label="Claim and excerpt">A tomato is a vegetable in ordinary culinary usage.<span class="q">“<a href="#CLAIM3-quote">A tomato is a vegetable.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC3">SRC3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s alternative classification.</span> This supports the vegetable label in cooking, not the denial of botanical fruit status.</td>

@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1168,28 +1176,28 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is usually full at lunch.<span class="q">“This cafe is usually full at lunch.”</span></td>
+      <td data-label="Claim and excerpt">The cafe is usually full at lunch.<span class="q">“<a href="#CLAIM1-quote">This cafe is usually full at lunch.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of ARG1.</span> One reported full visit does not establish frequency, and one reported non-full visit does not refute “usually.”</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">No table was free at the cafe at 1 p.m. on the Tuesday Alice refers to.<span class="q">“Last Tuesday at one o&#39;clock there was not a single free table.”</span></td>
+      <td data-label="Claim and excerpt">No table was free at the cafe at 1 p.m. on the Tuesday Alice refers to.<span class="q">“<a href="#CLAIM2-quote">Last Tuesday at one o&#39;clock there was not a single free table.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reported observation and sole premise of ARG1.</span> The transcript establishes the report; no independent record or calendar date was supplied.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is usually half empty at lunch.<span class="q">“No, at lunch it is usually half empty.”</span></td>
+      <td data-label="Claim and excerpt">The cafe is usually half empty at lunch.<span class="q">“<a href="#CLAIM3-quote">No, at lunch it is usually half empty.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of ARG2 and direct rejection of Alice&#39;s usual-occupancy claim.</span> The reported count establishes neither the fraction vacant on Thursday nor the usual vacancy fraction.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob reports counting ten free tables at 1 p.m. on the Thursday he refers to.<span class="q">“Last Thursday at one o&#39;clock I counted ten free tables.”</span></td>
+      <td data-label="Claim and excerpt">Bob reports counting ten free tables at 1 p.m. on the Thursday he refers to.<span class="q">“<a href="#CLAIM4-quote">Last Thursday at one o&#39;clock I counted ten free tables.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">First-person observation and sole premise of ARG2.</span> The transcript establishes that Bob made the report. The underlying count was not independently checked, and the total table count is unknown.</td>

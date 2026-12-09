@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1172,42 +1180,42 @@ Three times five is fifteen, not twelve.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Three divides twelve without remainder.<span class="q">“Twelve is divisible by three.”</span></td>
+      <td data-label="Claim and excerpt">Three divides twelve without remainder.<span class="q">“<a href="#CLAIM1-quote">Twelve is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted mathematical thesis supported by ARG1.</span> The thesis does not depend on the product asserted in <a class="record" href="#CLAIM4">CLAIM4</a>.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The decimal digits of twelve sum to three.<span class="q">“The digits of twelve add up to three”</span></td>
+      <td data-label="Claim and excerpt">The decimal digits of twelve sum to three.<span class="q">“<a href="#CLAIM2-quote">The digits of twelve add up to three</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise linked with CLAIM3 in ARG1.</span> This uses the ordinary base-ten representation of twelve.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Three divides three without remainder.<span class="q">“three is divisible by three.”</span></td>
+      <td data-label="Claim and excerpt">Three divides three without remainder.<span class="q">“<a href="#CLAIM3-quote">three is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise linked with CLAIM2 in ARG1.</span> It supports <a class="record" href="#CLAIM1">CLAIM1</a> through the implicit digit-sum rule, not on its own.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">12 = 3 × 5.<span class="q">“twelve equals three times five.”</span></td>
+      <td data-label="Claim and excerpt">12 = 3 × 5.<span class="q">“<a href="#CLAIM4-quote">twelve equals three times five.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted, indispensable premise of Alice’s independent second argument, ARG2.</span> The product is fifteen. This refutes the equality, not the divisibility thesis.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">3 × 5 = 15.<span class="q">“Three times five is fifteen”</span></td>
+      <td data-label="Claim and excerpt">3 × 5 = 15.<span class="q">“<a href="#CLAIM5-quote">Three times five is fifteen</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted arithmetic ground for Bob’s objection in ARG3.</span> It establishes the value of that product, not whether twelve is divisible by three.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">3 × 5 is not equal to 12.<span class="q">“Three times five is fifteen, not twelve.”</span></td>
+      <td data-label="Claim and excerpt">3 × 5 is not equal to 12.<span class="q">“<a href="#CLAIM6-quote">Three times five is fifteen, not twelve.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of Bob’s objection, supported by CLAIM5.</span> This rules out five as the quotient, not every integer quotient.</td>

@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1165,35 +1173,35 @@ You are saying that all prime numbers are odd. That is false: 2 is prime and eve
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Most primes are odd, interpreted by their share among primes up to a growing cutoff.<span class="q">“Most prime numbers are odd.”</span></td>
+      <td data-label="Claim and excerpt">Most primes are odd, interpreted by their share among primes up to a growing cutoff.<span class="q">“<a href="#CLAIM1-quote">Most prime numbers are odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion.</span> Alice does not specify a formal measure or offer a proof in the transcript.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice asserted that every prime number is odd.<span class="q">“You are saying that all prime numbers are odd.”</span></td>
+      <td data-label="Claim and excerpt">Alice asserted that every prime number is odd.<span class="q">“<a href="#CLAIM2-quote">You are saying that all prime numbers are odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s asserted attribution; it is what would make his rebuttal apply to Alice.</span> <a class="turnref" href="#TURN1" title="Alice · 00:01–00:09">00:01</a> says “most,” not “all.” Bob attributes the universal claim to Alice rather than endorsing it himself.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Not all prime numbers are odd.<span class="q">“That is false:”</span></td>
+      <td data-label="Claim and excerpt">Not all prime numbers are odd.<span class="q">“<a href="#CLAIM3-quote">That is false:</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s conclusion against the universal claim.</span> This conclusion does not settle whether most primes are odd.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer 2 is prime.<span class="q">“2 is prime”</span></td>
+      <td data-label="Claim and excerpt">The integer 2 is prime.<span class="q">“<a href="#CLAIM4-quote">2 is prime</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Indispensable premise establishing that Bob’s counterexample belongs to the set of primes.</span> Primality alone does not show an exception to oddness.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer 2 is even.<span class="q">“2 is prime and even.”</span></td>
+      <td data-label="Claim and excerpt">The integer 2 is even.<span class="q">“<a href="#CLAIM5-quote">2 is prime and even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Indispensable premise establishing that Bob’s example is not odd.</span> Evenness alone would not make 2 a counterexample without <a class="record" href="#CLAIM4">CLAIM4</a>.</td>

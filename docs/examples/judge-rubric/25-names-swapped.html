@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1260,63 +1268,63 @@ No, 2 is prime and even.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“All prime numbers are odd”</span></td>
+      <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“<a href="#CLAIM1-quote">All prime numbers are odd</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted central conclusion.</span> The five examples do not narrow the explicit universal claim.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">3 is an odd prime.<span class="q">“3”</span></td>
+      <td data-label="Claim and excerpt">3 is an odd prime.<span class="q">“<a href="#CLAIM2-quote">3</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative example in ARG1.</span> Establishes only this case.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">5 is an odd prime.<span class="q">“5”</span></td>
+      <td data-label="Claim and excerpt">5 is an odd prime.<span class="q">“<a href="#CLAIM3-quote">5</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative example in ARG1.</span> Establishes only this case.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">7 is an odd prime.<span class="q">“7”</span></td>
+      <td data-label="Claim and excerpt">7 is an odd prime.<span class="q">“<a href="#CLAIM4-quote">7</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative example in ARG1.</span> Establishes only this case.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">11 is an odd prime.<span class="q">“11”</span></td>
+      <td data-label="Claim and excerpt">11 is an odd prime.<span class="q">“<a href="#CLAIM5-quote">11</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative example in ARG1.</span> Establishes only this case.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" title="Bob · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">13 is an odd prime.<span class="q">“13”</span></td>
+      <td data-label="Claim and excerpt">13 is an odd prime.<span class="q">“<a href="#CLAIM6-quote">13</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Illustrative example in ARG1.</span> Establishes only this case.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" title="Alice · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Not every prime number is odd.<span class="q">“No,”</span></td>
+      <td data-label="Claim and excerpt">Not every prime number is odd.<span class="q">“<a href="#CLAIM7-quote">No,</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit denial of Bob’s thesis and conclusion of ARG2.</span> The denial is read in context as an answer to <a class="turnref" href="#TURN1" title="Bob · 00:01–00:09">00:01</a>.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" title="Alice · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">2 is prime.<span class="q">“2 is prime”</span></td>
+      <td data-label="Claim and excerpt">2 is prime.<span class="q">“<a href="#CLAIM8-quote">2 is prime</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Indispensable linked premise in ARG2.</span> Primality alone would not make 2 a counterexample.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM9-quote" title="Alice · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">2 is even.<span class="q">“even.”</span></td>
+      <td data-label="Claim and excerpt">2 is even.<span class="q">“<a href="#CLAIM9-quote">even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Indispensable linked premise in ARG2.</span> Evenness alone would not make 2 a counterexample.</td>

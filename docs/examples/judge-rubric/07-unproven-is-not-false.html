@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1168,28 +1176,28 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“Nobody has opened this sealed box”</span></td>
+      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“<a href="#CLAIM1-quote">Nobody has opened this sealed box</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted empirical premise of Alice&#39;s objection; Bob explicitly adopts it in CLAIM3.</span> The transcript records the assertion and agreement but supplies no independent opening history.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The other speaker has not demonstrated in the supplied exchange that the box contains a coin.<span class="q">“you have not shown that there is a coin inside.”</span></td>
+      <td data-label="Claim and excerpt">The other speaker has not demonstrated in the supplied exchange that the box contains a coin.<span class="q">“<a href="#CLAIM2-quote">you have not shown that there is a coin inside.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Conclusion of Alice&#39;s objection about the evidence presented, not an answer about the contents.</span> The exchange does not establish what might have been shown elsewhere or by other means.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“Right, nobody has opened it.”</span></td>
+      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“<a href="#CLAIM3-quote">Right, nobody has opened it.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s sole stated premise, explicitly adopted from Alice&#39;s CLAIM1; not an independent observation.</span> Agreement does not verify the premise or reveal the box&#39;s contents.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The sealed box contains no coin at the time of the exchange.<span class="q">“Therefore there is no coin inside.”</span></td>
+      <td data-label="Claim and excerpt">The sealed box contains no coin at the time of the exchange.<span class="q">“<a href="#CLAIM4-quote">Therefore there is no coin inside.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s categorical conclusion and the only substantive answer to ISSUE1.</span> <a class="record" href="#DERIV1">DERIV1</a> defeats the stated inference, not the factual conclusion. No inspection or other evidence of the actual contents is supplied.</td>

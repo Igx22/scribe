@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1165,14 +1173,14 @@ Two is even.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Either every prime number greater than two is odd, or every prime number is odd, depending on whether the qualifier was spoken.<span class="q">“Every prime number [low-confidence speech: greater than two] is odd.”</span></td>
+      <td data-label="Claim and excerpt">Either every prime number greater than two is odd, or every prime number is odd, depending on whether the qualifier was spoken.<span class="q">“<a href="#CLAIM1-quote">Every prime number [low-confidence speech: greater than two] is odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s central mathematical assertion.</span> The ambiguity is in the transcript, not the mathematics. The restricted reading is supported and the unrestricted reading is refuted; neither can be selected as Alice&#39;s actual assertion on this record.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer two is even.<span class="q">“Two is even.”</span></td>
+      <td data-label="Claim and excerpt">The integer two is even.<span class="q">“<a href="#CLAIM2-quote">Two is even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Explicit mathematical assertion and the stated ground for a possible counterexample.</span> Bob did not explicitly state that two is prime. Its primality is verified by the judge; its inclusion in Alice&#39;s range is unresolved.</td>

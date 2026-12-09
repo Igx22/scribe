@@ -171,7 +171,10 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(turns[0]["quotes"], [{"claim": "CLAIM3", "start": 10, "end": 19}])
         html = render.render(judge, sections)
         self.assertIn('<div class="turn" id="TURN4">', html)
-        self.assertIn('href="#CLAIM3-quote"', html.split('<tr id="CLAIM3">')[1].split("</tr>")[0])
+        row = html.split('<tr id="CLAIM3">')[1].split("</tr>")[0]
+        # Both the timestamp and the quotation itself lead to the quoted words.
+        self.assertEqual(row.count('href="#CLAIM3-quote"'), 2)
+        self.assertIn('<a href="#CLAIM3-quote">make four</a>', row)
         # A quotation that crosses a recognition marker is highlighted in pieces behind one anchor.
         self.assertIn('Two pairs <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
                       '<mark class="quoted" data-claims="CLAIM3"><span class="asr"', html)

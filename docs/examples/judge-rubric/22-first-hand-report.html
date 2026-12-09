@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1168,21 +1176,21 @@ No, you did not. You never run.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice ran five kilometres before breakfast on the morning of the discussion.<span class="q">“I ran five kilometres this morning before breakfast.”</span></td>
+      <td data-label="Claim and excerpt">Alice ran five kilometres before breakfast on the morning of the discussion.<span class="q">“<a href="#CLAIM1-quote">I ran five kilometres this morning before breakfast.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central affirmative claim, presented as firsthand testimony.</span> There is no independent check of the activity, distance or timing. The testimony establishes that Alice reported the run, not that it occurred as described.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice did not run five kilometres before breakfast on the morning of the discussion.<span class="q">“No, you did not.”</span></td>
+      <td data-label="Claim and excerpt">Alice did not run five kilometres before breakfast on the morning of the discussion.<span class="q">“<a href="#CLAIM2-quote">No, you did not.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central denial; the conclusion supported by CLAIM3 in ARG2.</span> Bob supplies no event-specific observation or record. Alice&#39;s contrary account is relevant but not decisive.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice never runs, which would include the morning at issue.<span class="q">“You never run.”</span></td>
+      <td data-label="Claim and excerpt">Alice never runs, which would include the morning at issue.<span class="q">“<a href="#CLAIM3-quote">You never run.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Indispensable factual premise of ARG2, not a separate scored issue.</span> Bob offers no factual basis for the universal claim. A verified instance would refute it, but the reported instance remains unverified.</td>

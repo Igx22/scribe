@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1497,77 +1505,77 @@ One neighbour is not a comparison. How often does he go to other places? You hav
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The calculation includes three pizzas priced at €12 each.<span class="q">“Three pizzas at 12 euros”</span></td>
+      <td data-label="Claim and excerpt">The calculation includes three pizzas priced at €12 each.<span class="q">“<a href="#CLAIM1-quote">Three pizzas at 12 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Stated, indispensable input for the pizza subtotal.</span> Established as an input to the stated calculation, not independently verified against a receipt.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The calculation includes two drinks priced at €4 each.<span class="q">“two drinks at 4 euros”</span></td>
+      <td data-label="Claim and excerpt">The calculation includes two drinks priced at €4 each.<span class="q">“<a href="#CLAIM2-quote">two drinks at 4 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Stated, indispensable input for the drinks subtotal.</span> Established as an input to the stated calculation, not independently verified against a receipt.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">For the stated quantities and prices, the listed items total €44.<span class="q">“make 44 euros: 36 plus 8.”</span></td>
+      <td data-label="Claim and excerpt">For the stated quantities and prices, the listed items total €44.<span class="q">“<a href="#CLAIM3-quote">make 44 euros: 36 plus 8.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Central arithmetic conclusion, using both subtotals.</span> Applies to the listed items and prices only.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The same listed items total €48.<span class="q">“No, it comes to 48 euros.”</span></td>
+      <td data-label="Claim and excerpt">The same listed items total €48.<span class="q">“<a href="#CLAIM4-quote">No, it comes to 48 euros.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Competing arithmetic conclusion, asserted without grounds.</span> Bob does not state any different inputs.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Adding the two stated subtotals gives €44.<span class="q">“36 plus 8 is 44.”</span></td>
+      <td data-label="Claim and excerpt">Adding the two stated subtotals gives €44.<span class="q">“<a href="#CLAIM5-quote">36 plus 8 is 44.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reaffirmation of the addition in CLAIM3, not a separate line of evidence.</span> Repeats the addition without changing the calculation.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM6-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">This pizzeria has no free table on any relevant weekday occasion.<span class="q">“this pizzeria is always full on weekdays”</span></td>
+      <td data-label="Claim and excerpt">This pizzeria has no free table on any relevant weekday occasion.<span class="q">“<a href="#CLAIM6-quote">this pizzeria is always full on weekdays</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Universal empirical conclusion.</span> The relevant hours and period are unspecified, and one reported occasion cannot establish the universal.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM7-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that there was no free table when she visited the previous Tuesday.<span class="q">“I was here last Tuesday and there was no free table.”</span></td>
+      <td data-label="Claim and excerpt">Alice reports that there was no free table when she visited the previous Tuesday.<span class="q">“<a href="#CLAIM7-quote">I was here last Tuesday and there was no free table.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Sole firsthand observation offered for CLAIM6.</span> The transcript verifies that Alice made the report, not that the visit or occupancy occurred as described. No independent records were available.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM8-quote" title="Bob · 03:01–03:09">03:01</a></td>
-      <td data-label="Claim and excerpt">The single reported Tuesday is insufficient to establish the universal claim.<span class="q">“One Tuesday does not show &#39;always&#39;.”</span></td>
+      <td data-label="Claim and excerpt">The single reported Tuesday is insufficient to establish the universal claim.<span class="q">“<a href="#CLAIM8-quote">One Tuesday does not show &#39;always&#39;.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Objection to the scope of the inference from CLAIM7 to CLAIM6.</span> Does not establish the existence of a weekday with a free table.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM9-quote" title="Alice · 04:01–04:09">04:01</a></td>
-      <td data-label="Claim and excerpt">Customers of this pizzeria return ten times more often than they do to other places.<span class="q">“people who eat here come back ten times more often than to other places.”</span></td>
+      <td data-label="Claim and excerpt">Customers of this pizzeria return ten times more often than they do to other places.<span class="q">“<a href="#CLAIM9-quote">people who eat here come back ten times more often than to other places.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV3">DERIV3</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Numerical empirical conclusion about comparative behavior.</span> The comparison group and measurement basis are undefined, and no comparative data are supplied.</td>
     </tr><tr id="CLAIM10">
       <td data-label="Claim / issue"><span class="record">CLAIM10</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS5">POS5</a><br><a class="turnref" href="#CLAIM10-quote" title="Alice · 04:01–04:09">04:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that her neighbour visits this pizzeria every week.<span class="q">“My neighbour comes every week.”</span></td>
+      <td data-label="Claim and excerpt">Alice reports that her neighbour visits this pizzeria every week.<span class="q">“<a href="#CLAIM10-quote">My neighbour comes every week.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Sole example offered for CLAIM9.</span> The weekly visits are not independently verified; the report says nothing about the neighbour’s visits elsewhere.</td>
     </tr><tr id="CLAIM11">
       <td data-label="Claim / issue"><span class="record">CLAIM11</span><br><a class="record" href="#ISSUE3">ISSUE3</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS6">POS6</a><br><a class="turnref" href="#CLAIM11-quote" title="Bob · 05:01–05:09">05:01</a></td>
-      <td data-label="Claim and excerpt">Alice has supplied no numerical visit frequency for other venues in this discussion.<span class="q">“You have no number for those.”</span></td>
+      <td data-label="Claim and excerpt">Alice has supplied no numerical visit frequency for other venues in this discussion.<span class="q">“<a href="#CLAIM11-quote">You have no number for those.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Transcript-based premise for the objection to CLAIM9.</span> The finding concerns what Alice presented, not whether she or someone else has data outside the discussion.</td>

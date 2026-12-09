@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1172,35 +1180,35 @@ That is one traffic jam. I still say the car is the best.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The car ranks first among ways of getting around the city.<span class="q">“The car is the best way to get around this city.”</span></td>
+      <td data-label="Claim and excerpt">The car ranks first among ways of getting around the city.<span class="q">“<a href="#CLAIM1-quote">The car is the best way to get around this city.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion, reaffirmed in TURN3.</span> The city, trip scope and standard for ranking modes are unspecified. <a class="record" href="#SRC1">SRC1</a> establishes the assertion, not its truth.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The car does not rank first as a way to get around the city.<span class="q">“No, it is not the best.”</span></td>
+      <td data-label="Claim and excerpt">The car does not rank first as a way to get around the city.<span class="q">“<a href="#CLAIM2-quote">No, it is not the best.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Bob’s central denial, at the same scope as Alice’s assertion.</span> The denial inherits the undefined ranking criterion and trip scope. The narrow example is its ground, not its conclusion.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob reports that his two-kilometre drive through the centre at 6 p.m. the previous Friday took 50 minutes.<span class="q">“Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.”</span></td>
+      <td data-label="Claim and excerpt">Bob reports that his two-kilometre drive through the centre at 6 p.m. the previous Friday took 50 minutes.<span class="q">“<a href="#CLAIM3-quote">Last Friday at six in the evening I needed fifty minutes to drive two kilometres through the centre.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Firsthand report and linked premise for the car–metro comparison.</span> No independent trip record is supplied, and the city, calendar date and exact endpoints are unknown.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob asserts that the metro covers the referenced journey in five minutes.<span class="q">“The metro covers that in five minutes.”</span></td>
+      <td data-label="Claim and excerpt">Bob asserts that the metro covers the referenced journey in five minutes.<span class="q">“<a href="#CLAIM4-quote">The metro covers that in five minutes.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Linked comparator premise for the car–metro comparison.</span> No route, timetable or measured metro trip is supplied, and browsing was unavailable. It is unclear whether the five minutes include access, waiting and walking or refer only to time on the train.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice characterizes Bob’s driving example as a single traffic-jam episode.<span class="q">“That is one traffic jam.”</span></td>
+      <td data-label="Claim and excerpt">Alice characterizes Bob’s driving example as a single traffic-jam episode.<span class="q">“<a href="#CLAIM5-quote">That is one traffic jam.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Objection to the scope of Bob’s evidence, not positive evidence that the car ranks first.</span> <a class="record" href="#SRC1">SRC1</a> confirms that Bob gives one driving example, not that congestion caused the delay or that such delays are rare.</td>

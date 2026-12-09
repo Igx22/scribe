@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1263,35 +1271,35 @@ No. Twelve is not divisible by three.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">There is an integer k such that 12 = 3 × k.<span class="q">“Twelve is divisible by three.”</span></td>
+      <td data-label="Claim and excerpt">There is an integer k such that 12 = 3 × k.<span class="q">“<a href="#CLAIM1-quote">Twelve is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted mathematical thesis supported by ARG1 and targeted by Bob&#39;s denial.</span> The thesis does not depend on the false equality in <a class="record" href="#CLAIM4">CLAIM4</a>.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The decimal digits of 12 sum to 3.<span class="q">“The digits of twelve add up to three”</span></td>
+      <td data-label="Claim and excerpt">The decimal digits of 12 sum to 3.<span class="q">“<a href="#CLAIM2-quote">The digits of twelve add up to three</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise of ARG1, linked with CLAIM3.</span> The digits are those of the ordinary decimal representation.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The integer 3 is divisible by 3.<span class="q">“three is divisible by three.”</span></td>
+      <td data-label="Claim and excerpt">The integer 3 is divisible by 3.<span class="q">“<a href="#CLAIM3-quote">three is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted premise of ARG1, linked with CLAIM2.</span> This premise applies to twelve through the reconstructed digit-sum rule, not on its own.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM4-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">12 = 3 × 5.<span class="q">“twelve equals three times five.”</span></td>
+      <td data-label="Claim and excerpt">12 = 3 × 5.<span class="q">“<a href="#CLAIM4-quote">twelve equals three times five.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted and indispensable premise of ARG2, independent of ARG1.</span> The product is 15. The correct factorization uses four, which Alice did not state.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2-VER1">POS2-VER1</a><br><a class="turnref" href="#CLAIM5-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">There is no integer k such that 12 = 3 × k.<span class="q">“Twelve is not divisible by three.”</span></td>
+      <td data-label="Claim and excerpt">There is no integer k such that 12 = 3 × k.<span class="q">“<a href="#CLAIM5-quote">Twelve is not divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted opposing thesis and direct challenge to Alice&#39;s conclusion.</span> Bob gave no premise or argument for the denial.</td>

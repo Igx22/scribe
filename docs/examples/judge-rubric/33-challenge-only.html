@@ -547,6 +547,12 @@ nav a {
   font-family: Georgia,"Times New Roman",serif;
 }
 
+.q a {
+  color: inherit;
+  text-decoration-color: var(--teal);
+  text-underline-offset: 3px;
+}
+
 .tablelabel {
   font-weight: 650;
 }
@@ -630,7 +636,9 @@ nav a {
 }
 
 .quoted.aimed {
+  padding-bottom: 6px;
   background-color: #fff1ca;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 4.6 4 1.4 8 4.6' fill='none' stroke='%23075d5a' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 
 .turn span[id] {
@@ -1176,28 +1184,28 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Movers to the capital end up earning three to ten times their pre-move earnings.<span class="q">“People who move to the capital end up earning three to ten times more.”</span></td>
+      <td data-label="Claim and excerpt">Movers to the capital end up earning three to ten times their pre-move earnings.<span class="q">“<a href="#CLAIM1-quote">People who move to the capital end up earning three to ten times more.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Asserted empirical thesis and conclusion of ARG1.</span> The anecdote suggests a pay ratio, but the population, quantifier, earnings measure and time horizon are unspecified. No external check was possible.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at 23 and found a job within a year paying four times what she had earned at home.<span class="q">“My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.”</span></td>
+      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at 23 and found a job within a year paying four times what she had earned at home.<span class="q">“<a href="#CLAIM2-quote">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Reported observation and sole factual ground for ARG1. The pay ratio is the relevant evidential detail; age and timing describe the case.</span> The transcript verifies that Alice made the report, not the underlying move, timing or pay figures. The example does not isolate the effect of moving.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice reaffirms the three-to-tenfold earnings claim without changing its scope.<span class="q">“I still say it is three to ten times.”</span></td>
+      <td data-label="Claim and excerpt">Alice reaffirms the three-to-tenfold earnings claim without changing its scope.<span class="q">“<a href="#CLAIM3-quote">I still say it is three to ten times.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Final reaffirmation of CLAIM1, not an independent claim or source of support.</span> The restatement supplies no new evidence or clarification.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The single reported case cannot establish the three-to-tenfold range for movers generally.<span class="q">“You cannot get &#39;three to ten times&#39; from one person.”</span></td>
+      <td data-label="Claim and excerpt">The single reported case cannot establish the three-to-tenfold range for movers generally.<span class="q">“<a href="#CLAIM4-quote">You cannot get &#39;three to ten times&#39; from one person.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
       <td data-label="Role and scope"><span class="tablelabel">Logical objection to ARG1, repeated in TURN4.</span> This concerns the evidence presented, not whether the range is true or whether stronger evidence exists elsewhere.</td>
