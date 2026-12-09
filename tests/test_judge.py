@@ -144,8 +144,8 @@ class JudgeTests(unittest.TestCase):
 
     def test_excerpt_header_and_turn_numbering_in_both_languages(self):
         for lang, count, duration, numbering in (
-                ("en", "Selected turns — 3", "Full recording — 0 min 15 s", "order in the excerpt"),
-                ("ru", "Реплик в выборке — 3", "Вся запись — 0 мин 15 с", "порядку реплик в выборке")):
+                ("en", "Selected turns — 3", "Full recording — 0 min 15 s", "refer to the original recording"),
+                ("ru", "Реплик в выборке — 3", "Вся запись — 0 мин 15 с", "указывают на исходную запись")):
             for is_excerpt in (False, True):
                 with self.subTest(lang=lang, is_excerpt=is_excerpt):
                     case = report()
@@ -176,8 +176,14 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(row.count('href="#CLAIM3-quote"'), 2)
         self.assertIn('<a href="#CLAIM3-quote">make four</a>', row)
         # A quotation that crosses a recognition marker is highlighted in pieces behind one anchor.
-        self.assertIn('Two pairs <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
+        self.assertIn('Two pairs <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" '
+                      'title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
                       '<mark class="quoted" data-claims="CLAIM3"><span class="asr"', html)
+        # A turn names the places that refer to it; its own number is internal and stays out of sight.
+        self.assertEqual(turns[0]["referrers"], ["ISSUE7", "CLAIM3"])
+        self.assertEqual(turns[2]["referrers"], [])
+        self.assertIn('<a class="backlink" href="#ISSUE7" title="ISSUE7">Issue 7</a>', html)
+        self.assertNotIn(">TURN1<", html)
         page = Markup(html)
         self.assertEqual(len(page.ids), len(set(page.ids)))
         self.assertLessEqual(set(page.links), set(page.ids))

@@ -65,6 +65,26 @@ def scoreboard(judge):
             "coverage_note": data["score_notes"]["coverage"]}
 
 
+def referrers(judge):
+    """For each turn, the records and sections of the report whose text refers to it, in report order."""
+    sections = {"verdict": "verdict", "score_notes": "scores", "source_note": "sources", "limits": "limits"}
+    found = defaultdict(list)
+
+    def note(place, value):
+        for text in model.prose_values(value):
+            for match in model.REFERENCE.finditer(text):
+                if match["id"] in judge.turns and place not in found[match["id"]]:
+                    found[match["id"]].append(place)
+    for key, value in judge.data.items():
+        if key in model.COLLECTIONS:
+            for record in value:
+                # A position is shown inside the card of its issue.
+                note(record.get("issue_id", record["id"]), record)
+        elif key in sections:
+            note(sections[key], value)
+    return found
+
+
 def section_data(judge):
     data = judge.data
     report = judge.report
@@ -113,10 +133,12 @@ def section_data(judge):
         claim["quote_target"] = claim["id"] + "-quote" if span else claim["turn_id"]
         if span:
             quoted[claim["turn_id"]].append({"claim": claim["id"], "start": span[0], "end": span[1]})
+    places = referrers(judge)
     spans = defaultdict(list)
     for key, turn in judge.turns.items():
         bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
-        spans[bucket].append({**turn, "cited": key in judge.cited_turns, "quotes": quoted[key]})
+        spans[bucket].append({**turn, "cited": key in judge.cited_turns, "referrers": places[key],
+                              "quotes": quoted[key]})
     return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge),
             "questions": {"issues": issues}, "claims": {"rows": claims},
             "arguments": {"rows": arguments, "groups": data["groups"]},
@@ -161,6 +183,13 @@ def render(judge, sections):
         timing = turn["end" if at_end else "start"] or labels["untimed"]
         title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
         return Markup('<a class="turnref" href="#{}" title="{}">{}</a>').format(target or key, title, timing)
+
+    def backlink(place, arrow="↩ "):
+        """A link from the transcript back to a record or a section that refers to it."""
+        record = re.fullmatch(r"([A-Z]+)(\d+)", place)
+        name = f"{labels['record_names'][record[1]]} {record[2]}" if record else labels["nav"][place]
+        return Markup('<a class="backlink" href="#{}"{}>{}{}</a>').format(
+            place, Markup(' title="{}"').format(place) if record else "", arrow, name)
 
     def rich(text, source_id=None):
         before, separator, tail = text.rpartition(" (")
@@ -216,7 +245,7 @@ def render(judge, sections):
                     piece = Markup('<span class="asr" title="{}">{}</span>').format(" · ".join(titles), piece)
                 owners = [q["claim"] for q in quotes if q["start"] < stop and q["end"] > start]
                 # An unheard run is one piece, so a quotation that starts inside it is anchored before it.
-                parts.extend(Markup('<span id="{}-quote"></span>').format(q["claim"])
+                parts.extend(Markup('<span class="quotestart" id="{}-quote">{}</span>').format(q["claim"], backlink(q["claim"]))
                              for q in quotes if start <= q["start"] < stop)
                 if owners:
                     piece = Markup('<mark class="quoted" data-claims="{}">{}</mark>').format(" ".join(owners), piece)
@@ -225,7 +254,7 @@ def render(judge, sections):
         return Markup("").join(parts)
 
     confidence = {**labels["confidence"], **{v.casefold(): v for v in labels["confidence"].values()}}
-    env.filters.update(rich=rich, speech=speech, passages=passages,
+    env.filters.update(rich=rich, speech=speech, passages=passages, backlink=backlink,
                        quoteref=lambda claim: turn_link(claim["turn_id"], target=claim["quote_target"]),
                        grade=lambda v: "—" if v is None else str(v),
                        sentence=lambda v: v.rstrip() if v.rstrip().endswith((".", "?", "!", "…")) else v.rstrip() + ".",

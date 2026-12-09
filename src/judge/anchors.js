@@ -18,3 +18,27 @@ function revealTarget() {
 }
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
+
+// Pointing at quoted words shows the link back to their claim, which stays up long enough to be reached.
+let closing;
+function quoteStarts(node) {
+  const piece = node.closest ? node.closest("mark.quoted, .quotestart") : null;
+  if (!piece) return [];
+  if (piece.matches(".quotestart")) return [piece];
+  return piece.dataset.claims.split(" ").map(claim => document.getElementById(claim + "-quote"));
+}
+function closeBacklinks() {
+  for (const start of document.querySelectorAll(".quotestart.open")) start.classList.remove("open");
+}
+function pointAt(event) {
+  const starts = quoteStarts(event.target);
+  if (!starts.length) return;
+  clearTimeout(closing);
+  closeBacklinks();
+  for (const start of starts) start.classList.add("open");
+}
+addEventListener("mouseover", pointAt);
+addEventListener("click", pointAt);
+addEventListener("mouseout", event => {
+  if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
+});

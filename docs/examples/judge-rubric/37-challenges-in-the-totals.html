@@ -646,7 +646,7 @@ nav a {
 }
 
 .turn:last-child {
-  border: 0;
+  border-bottom: 0;
 }
 
 .turn p {
@@ -660,6 +660,69 @@ nav a {
 
 .unheard {
   color: #7d4b1f;
+}
+
+/* Links back to the places that refer to a turn or to quoted words stay hidden until pointed at. */
+.back {
+  margin-left: 10px;
+  color: var(--teal);
+  font-size: .8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.turn:hover .back,.turn:focus-within .back,.turn:target .back {
+  opacity: 1;
+}
+
+.backlink {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 7px;
+  border: 1px solid #b9d0ca;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--teal);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.backlink:hover {
+  background: var(--pale);
+}
+
+.quotestart {
+  position: relative;
+  user-select: none;
+}
+
+.quotestart .backlink {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 1.2em;
+  z-index: 2;
+  margin: 0;
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--paper);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.quotestart + .quotestart .backlink {
+  bottom: 2.9em;
+}
+
+.quotestart.open .backlink,.quotestart .backlink:focus {
+  display: block;
+}
+
+@media (hover: none) {
+  .back {
+    opacity: 1;
+  }
 }
 .resolves {
   padding-left: 1.25rem;
@@ -1663,26 +1726,20 @@ One neighbour is not a comparison. How often does he go to other places? You hav
     <td data-label="Claims"><a class="record" href="#CLAIM9">CLAIM9</a></td>
     <td data-label="Scope">Both comparison rates are hypothetical. The transcript supplies neither rate and does not define a population-level metric.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–05:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p>Let us settle the bill. <span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">Three pizzas at 12 euros</mark> and <span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">two drinks at 4 euros</mark> <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">make 44 euros: 36 plus 8.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p>Let us settle the bill. <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Three pizzas at 12 euros</mark> and <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">two drinks at 4 euros</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make 44 euros: 36 plus 8.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p><span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM4">No, it comes to 48 euros.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">No, it comes to 48 euros.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong> &nbsp; <span class="record">TURN3</span>
-      <p><span id="CLAIM5-quote"></span><mark class="quoted" data-claims="CLAIM5">36 plus 8 is 44.</mark> By the way, <span id="CLAIM6-quote"></span><mark class="quoted" data-claims="CLAIM6">this pizzeria is always full on weekdays</mark>: <span id="CLAIM7-quote"></span><mark class="quoted" data-claims="CLAIM7">I was here last Tuesday and there was no free table.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">36 plus 8 is 44.</mark> By the way, <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">this pizzeria is always full on weekdays</mark>: <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">I was here last Tuesday and there was no free table.</mark></p>
     </div><div class="turn cited" id="TURN4">
-      <strong>03:01–03:09 · Bob</strong> &nbsp; <span class="record">TURN4</span>
-      <p><span id="CLAIM8-quote"></span><mark class="quoted" data-claims="CLAIM8">One Tuesday does not show &#39;always&#39;.</mark> You would have to count on several days.</p>
+      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a></span>      <p><span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">One Tuesday does not show &#39;always&#39;.</mark> You would have to count on several days.</p>
     </div><div class="turn cited" id="TURN5">
-      <strong>04:01–04:09 · Alice</strong> &nbsp; <span class="record">TURN5</span>
-      <p>And <span id="CLAIM9-quote"></span><mark class="quoted" data-claims="CLAIM9">people who eat here come back ten times more often than to other places.</mark> <span id="CLAIM10-quote"></span><mark class="quoted" data-claims="CLAIM10">My neighbour comes every week.</mark></p>
+      <strong>04:01–04:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a></span>      <p>And <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">people who eat here come back ten times more often than to other places.</mark> <span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">My neighbour comes every week.</mark></p>
     </div><div class="turn cited" id="TURN6">
-      <strong>05:01–05:09 · Bob</strong> &nbsp; <span class="record">TURN6</span>
-      <p>One neighbour is not a comparison. How often does he go to other places? <span id="CLAIM11-quote"></span><mark class="quoted" data-claims="CLAIM11">You have no number for those.</mark></p>
+      <strong>05:01–05:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE3" title="ISSUE3">Issue 3</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One neighbour is not a comparison. How often does he go to other places? <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">You have no number for those.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1713,6 +1770,30 @@ One neighbour is not a comparison. How often does he go to other places? You hav
 }
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
+
+// Pointing at quoted words shows the link back to their claim, which stays up long enough to be reached.
+let closing;
+function quoteStarts(node) {
+  const piece = node.closest ? node.closest("mark.quoted, .quotestart") : null;
+  if (!piece) return [];
+  if (piece.matches(".quotestart")) return [piece];
+  return piece.dataset.claims.split(" ").map(claim => document.getElementById(claim + "-quote"));
+}
+function closeBacklinks() {
+  for (const start of document.querySelectorAll(".quotestart.open")) start.classList.remove("open");
+}
+function pointAt(event) {
+  const starts = quoteStarts(event.target);
+  if (!starts.length) return;
+  clearTimeout(closing);
+  closeBacklinks();
+  for (const start of starts) start.classList.add("open");
+}
+addEventListener("mouseover", pointAt);
+addEventListener("click", pointAt);
+addEventListener("mouseout", event => {
+  if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
+});
 </script>
 </body>
 </html>

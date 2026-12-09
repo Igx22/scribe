@@ -646,7 +646,7 @@ nav a {
 }
 
 .turn:last-child {
-  border: 0;
+  border-bottom: 0;
 }
 
 .turn p {
@@ -660,6 +660,69 @@ nav a {
 
 .unheard {
   color: #7d4b1f;
+}
+
+/* Links back to the places that refer to a turn or to quoted words stay hidden until pointed at. */
+.back {
+  margin-left: 10px;
+  color: var(--teal);
+  font-size: .8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.turn:hover .back,.turn:focus-within .back,.turn:target .back {
+  opacity: 1;
+}
+
+.backlink {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 7px;
+  border: 1px solid #b9d0ca;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--teal);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.backlink:hover {
+  background: var(--pale);
+}
+
+.quotestart {
+  position: relative;
+  user-select: none;
+}
+
+.quotestart .backlink {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 1.2em;
+  z-index: 2;
+  margin: 0;
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--paper);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.quotestart + .quotestart .backlink {
+  bottom: 2.9em;
+}
+
+.quotestart.open .backlink,.quotestart .backlink:focus {
+  display: block;
+}
+
+@media (hover: none) {
+  .back {
+    opacity: 1;
+  }
 }
 .resolves {
   padding-left: 1.25rem;
@@ -1622,58 +1685,42 @@ And my claims about 3 and 11 were wrong. The right reason is that 7 times 13 is 
     <td data-label="Claims"><a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a></td>
     <td data-label="Scope">These remainder calculations are judge checks, not additional calculations Alice presented. Neither excludes 7.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–09:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">91 is a prime number.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">91 is a prime number.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p>No. <span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">91 is divisible by 3.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p>No. <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">91 is divisible by 3.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong> &nbsp; <span class="record">TURN3</span>
-      <p><span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">The digits of 91 add up to 10</mark>, and <span id="CLAIM4-quote"></span><mark class="quoted" data-claims="CLAIM4">10 is not divisible by 3.</mark> So <span id="CLAIM5-quote"></span><mark class="quoted" data-claims="CLAIM5">91 is not divisible by 3.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">The digits of 91 add up to 10</mark>, and <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">10 is not divisible by 3.</mark> So <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">91 is not divisible by 3.</mark></p>
     </div><div class="turn cited" id="TURN4">
-      <strong>03:01–03:09 · Bob</strong> &nbsp; <span class="record">TURN4</span>
-      <p>You are right, I take back what I said about 3. But I still say that <span id="CLAIM6-quote"></span><mark class="quoted" data-claims="CLAIM6">91 is not prime.</mark></p>
+      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a></span>      <p>You are right, I take back what I said about 3. But I still say that <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">91 is not prime.</mark></p>
     </div><div class="turn cited" id="TURN5">
-      <strong>04:01–04:09 · Alice</strong> &nbsp; <span class="record">TURN5</span>
-      <p>Then name a divisor. <span id="CLAIM7-quote"></span><mark class="quoted" data-claims="CLAIM7">91 is not even</mark>, <span id="CLAIM8-quote"></span><mark class="quoted" data-claims="CLAIM8">it does not end in 0 or 5</mark>, and we have just ruled out 3.</p>
+      <strong>04:01–04:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#ARG3" title="ARG3">Argument 3</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a></span>      <p>Then name a divisor. <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">91 is not even</mark>, <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">it does not end in 0 or 5</mark>, and we have just ruled out 3.</p>
     </div><div class="turn cited" id="TURN6">
-      <strong>05:01–05:09 · Bob</strong> &nbsp; <span class="record">TURN6</span>
-      <p><span id="CLAIM9-quote"></span><mark class="quoted" data-claims="CLAIM9">It is divisible by 11.</mark></p>
+      <strong>05:01–05:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#ARG4" title="ARG4">Argument 4</a></span>      <p><span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">It is divisible by 11.</mark></p>
     </div><div class="turn cited" id="TURN7">
-      <strong>06:01–06:09 · Alice</strong> &nbsp; <span class="record">TURN7</span>
-      <p><span id="CLAIM10-quote"></span><mark class="quoted" data-claims="CLAIM10">11 times 8 is 88</mark> and <span id="CLAIM11-quote"></span><mark class="quoted" data-claims="CLAIM11">11 times 9 is 99.</mark> <span id="CLAIM12-quote"></span><mark class="quoted" data-claims="CLAIM12">91 lies between them</mark>, so <span id="CLAIM13-quote"></span><mark class="quoted" data-claims="CLAIM13">11 does not divide it.</mark></p>
+      <strong>06:01–06:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#CLAIM12" title="CLAIM12">Claim 12</a><a class="backlink" href="#CLAIM13" title="CLAIM13">Claim 13</a><a class="backlink" href="#ARG5" title="ARG5">Argument 5</a></span>      <p><span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">11 times 8 is 88</mark> and <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">11 times 9 is 99.</mark> <span class="quotestart" id="CLAIM12-quote"><a class="backlink" href="#CLAIM12" title="CLAIM12">↩ Claim 12</a></span><mark class="quoted" data-claims="CLAIM12">91 lies between them</mark>, so <span class="quotestart" id="CLAIM13-quote"><a class="backlink" href="#CLAIM13" title="CLAIM13">↩ Claim 13</a></span><mark class="quoted" data-claims="CLAIM13">11 does not divide it.</mark></p>
     </div><div class="turn cited" id="TURN8">
-      <strong>07:01–07:09 · Bob</strong> &nbsp; <span class="record">TURN8</span>
-      <p>Correct again, it is not 11. Give me a moment.</p>
+      <strong>07:01–07:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#ARG4" title="ARG4">Argument 4</a><a class="backlink" href="#ARG5" title="ARG5">Argument 5</a></span>      <p>Correct again, it is not 11. Give me a moment.</p>
     </div><div class="turn cited" id="TURN9">
-      <strong>08:01–08:09 · Alice</strong> &nbsp; <span class="record">TURN9</span>
-      <p>Two wrong divisors in a row. Now I am even more sure that 91 is prime.</p>
+      <strong>08:01–08:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ARG6" title="ARG6">Argument 6</a></span>      <p>Two wrong divisors in a row. Now I am even more sure that 91 is prime.</p>
     </div><div class="turn cited" id="TURN10">
-      <strong>09:01–09:09 · Bob</strong> &nbsp; <span class="record">TURN10</span>
-      <p>My two failed guesses do not make it prime. Try 7: <span id="CLAIM14-quote"></span><mark class="quoted" data-claims="CLAIM14">7 times 13 is 91.</mark></p>
+      <strong>09:01–09:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM14" title="CLAIM14">Claim 14</a><a class="backlink" href="#ARG3" title="ARG3">Argument 3</a><a class="backlink" href="#ARG7" title="ARG7">Argument 7</a><a class="backlink" href="#ARG8" title="ARG8">Argument 8</a></span>      <p>My two failed guesses do not make it prime. Try 7: <span class="quotestart" id="CLAIM14-quote"><a class="backlink" href="#CLAIM14" title="CLAIM14">↩ Claim 14</a></span><mark class="quoted" data-claims="CLAIM14">7 times 13 is 91.</mark></p>
     </div>  </details>
   <details class="turngroup turns"><summary>10:01–15:09 · transcript turns</summary>
 <div class="turn cited" id="TURN11">
-      <strong>10:01–10:09 · Alice</strong> &nbsp; <span class="record">TURN11</span>
-      <p>No. <span id="CLAIM15-quote"></span><mark class="quoted" data-claims="CLAIM15">7 times 13 is 81, not 91.</mark></p>
+      <strong>10:01–10:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM15" title="CLAIM15">Claim 15</a><a class="backlink" href="#ARG9" title="ARG9">Argument 9</a></span>      <p>No. <span class="quotestart" id="CLAIM15-quote"><a class="backlink" href="#CLAIM15" title="CLAIM15">↩ Claim 15</a></span><mark class="quoted" data-claims="CLAIM15">7 times 13 is 81, not 91.</mark></p>
     </div><div class="turn cited" id="TURN12">
-      <strong>11:01–11:09 · Bob</strong> &nbsp; <span class="record">TURN12</span>
-      <p><span id="CLAIM16-quote"></span><mark class="quoted" data-claims="CLAIM16">7 times 10 is 70</mark> and <span id="CLAIM17-quote"></span><mark class="quoted" data-claims="CLAIM17">7 times 3 is 21.</mark> <span id="CLAIM18-quote"></span><mark class="quoted" data-claims="CLAIM18">70 plus 21 is 91.</mark></p>
+      <strong>11:01–11:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM14" title="CLAIM14">Claim 14</a><a class="backlink" href="#CLAIM16" title="CLAIM16">Claim 16</a><a class="backlink" href="#CLAIM17" title="CLAIM17">Claim 17</a><a class="backlink" href="#CLAIM18" title="CLAIM18">Claim 18</a><a class="backlink" href="#ARG8" title="ARG8">Argument 8</a><a class="backlink" href="#ARG9" title="ARG9">Argument 9</a></span>      <p><span class="quotestart" id="CLAIM16-quote"><a class="backlink" href="#CLAIM16" title="CLAIM16">↩ Claim 16</a></span><mark class="quoted" data-claims="CLAIM16">7 times 10 is 70</mark> and <span class="quotestart" id="CLAIM17-quote"><a class="backlink" href="#CLAIM17" title="CLAIM17">↩ Claim 17</a></span><mark class="quoted" data-claims="CLAIM17">7 times 3 is 21.</mark> <span class="quotestart" id="CLAIM18-quote"><a class="backlink" href="#CLAIM18" title="CLAIM18">↩ Claim 18</a></span><mark class="quoted" data-claims="CLAIM18">70 plus 21 is 91.</mark></p>
     </div><div class="turn cited" id="TURN13">
-      <strong>12:01–12:09 · Alice</strong> &nbsp; <span class="record">TURN13</span>
-      <p>Let me check. <span id="CLAIM23-quote"></span><mark class="quoted" data-claims="CLAIM23">70 plus 21 is 91.</mark> <span id="CLAIM21-quote"></span><mark class="quoted" data-claims="CLAIM21">Yes, 7 times 13 is 91.</mark> I was wrong about 81.</p>
+      <strong>12:01–12:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM15" title="CLAIM15">Claim 15</a><a class="backlink" href="#CLAIM21" title="CLAIM21">Claim 21</a><a class="backlink" href="#CLAIM23" title="CLAIM23">Claim 23</a><a class="backlink" href="#ARG8" title="ARG8">Argument 8</a><a class="backlink" href="#ARG9" title="ARG9">Argument 9</a><a class="backlink" href="#ARG10" title="ARG10">Argument 10</a></span>      <p>Let me check. <span class="quotestart" id="CLAIM23-quote"><a class="backlink" href="#CLAIM23" title="CLAIM23">↩ Claim 23</a></span><mark class="quoted" data-claims="CLAIM23">70 plus 21 is 91.</mark> <span class="quotestart" id="CLAIM21-quote"><a class="backlink" href="#CLAIM21" title="CLAIM21">↩ Claim 21</a></span><mark class="quoted" data-claims="CLAIM21">Yes, 7 times 13 is 91.</mark> I was wrong about 81.</p>
     </div><div class="turn cited" id="TURN14">
-      <strong>13:01–13:09 · Bob</strong> &nbsp; <span class="record">TURN14</span>
-      <p>So <span id="CLAIM20-quote"></span><mark class="quoted" data-claims="CLAIM20">91 has the divisors 7 and 13</mark>, and <span id="CLAIM19-quote"></span><mark class="quoted" data-claims="CLAIM19">it is not prime.</mark></p>
+      <strong>13:01–13:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM19" title="CLAIM19">Claim 19</a><a class="backlink" href="#CLAIM20" title="CLAIM20">Claim 20</a><a class="backlink" href="#ARG8" title="ARG8">Argument 8</a></span>      <p>So <span class="quotestart" id="CLAIM20-quote"><a class="backlink" href="#CLAIM20" title="CLAIM20">↩ Claim 20</a></span><mark class="quoted" data-claims="CLAIM20">91 has the divisors 7 and 13</mark>, and <span class="quotestart" id="CLAIM19-quote"><a class="backlink" href="#CLAIM19" title="CLAIM19">↩ Claim 19</a></span><mark class="quoted" data-claims="CLAIM19">it is not prime.</mark></p>
     </div><div class="turn cited" id="TURN15">
-      <strong>14:01–14:09 · Alice</strong> &nbsp; <span class="record">TURN15</span>
-      <p>Agreed. I withdraw my claim: <span id="CLAIM22-quote"></span><mark class="quoted" data-claims="CLAIM22">91 is not a prime number.</mark></p>
+      <strong>14:01–14:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM22" title="CLAIM22">Claim 22</a><a class="backlink" href="#ARG10" title="ARG10">Argument 10</a></span>      <p>Agreed. I withdraw my claim: <span class="quotestart" id="CLAIM22-quote"><a class="backlink" href="#CLAIM22" title="CLAIM22">↩ Claim 22</a></span><mark class="quoted" data-claims="CLAIM22">91 is not a prime number.</mark></p>
     </div><div class="turn cited" id="TURN16">
-      <strong>15:01–15:09 · Bob</strong> &nbsp; <span class="record">TURN16</span>
-      <p>And my claims about 3 and 11 were wrong. The right reason is that 7 times 13 is 91.</p>
+      <strong>15:01–15:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ARG8" title="ARG8">Argument 8</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>And my claims about 3 and 11 were wrong. The right reason is that 7 times 13 is 91.</p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1704,6 +1751,30 @@ And my claims about 3 and 11 were wrong. The right reason is that 7 times 13 is 
 }
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
+
+// Pointing at quoted words shows the link back to their claim, which stays up long enough to be reached.
+let closing;
+function quoteStarts(node) {
+  const piece = node.closest ? node.closest("mark.quoted, .quotestart") : null;
+  if (!piece) return [];
+  if (piece.matches(".quotestart")) return [piece];
+  return piece.dataset.claims.split(" ").map(claim => document.getElementById(claim + "-quote"));
+}
+function closeBacklinks() {
+  for (const start of document.querySelectorAll(".quotestart.open")) start.classList.remove("open");
+}
+function pointAt(event) {
+  const starts = quoteStarts(event.target);
+  if (!starts.length) return;
+  clearTimeout(closing);
+  closeBacklinks();
+  for (const start of starts) start.classList.add("open");
+}
+addEventListener("mouseover", pointAt);
+addEventListener("click", pointAt);
+addEventListener("mouseout", event => {
+  if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
+});
 </script>
 </body>
 </html>

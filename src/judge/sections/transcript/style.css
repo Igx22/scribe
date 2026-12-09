@@ -29,7 +29,7 @@
 }
 
 .turn:last-child {
-  border: 0;
+  border-bottom: 0;
 }
 
 .turn p {
@@ -43,4 +43,67 @@
 
 .unheard {
   color: #7d4b1f;
+}
+
+/* Links back to the places that refer to a turn or to quoted words stay hidden until pointed at. */
+.back {
+  margin-left: 10px;
+  color: var(--teal);
+  font-size: .8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.turn:hover .back,.turn:focus-within .back,.turn:target .back {
+  opacity: 1;
+}
+
+.backlink {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 7px;
+  border: 1px solid #b9d0ca;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--teal);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.backlink:hover {
+  background: var(--pale);
+}
+
+.quotestart {
+  position: relative;
+  user-select: none;
+}
+
+.quotestart .backlink {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 1.2em;
+  z-index: 2;
+  margin: 0;
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--paper);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.quotestart + .quotestart .backlink {
+  bottom: 2.9em;
+}
+
+.quotestart.open .backlink,.quotestart .backlink:focus {
+  display: block;
+}
+
+@media (hover: none) {
+  .back {
+    opacity: 1;
+  }
 }

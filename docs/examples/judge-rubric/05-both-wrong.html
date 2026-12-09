@@ -646,7 +646,7 @@ nav a {
 }
 
 .turn:last-child {
-  border: 0;
+  border-bottom: 0;
 }
 
 .turn p {
@@ -660,6 +660,69 @@ nav a {
 
 .unheard {
   color: #7d4b1f;
+}
+
+/* Links back to the places that refer to a turn or to quoted words stay hidden until pointed at. */
+.back {
+  margin-left: 10px;
+  color: var(--teal);
+  font-size: .8rem;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .12s;
+}
+
+.turn:hover .back,.turn:focus-within .back,.turn:target .back {
+  opacity: 1;
+}
+
+.backlink {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 7px;
+  border: 1px solid #b9d0ca;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--teal);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.backlink:hover {
+  background: var(--pale);
+}
+
+.quotestart {
+  position: relative;
+  user-select: none;
+}
+
+.quotestart .backlink {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: 1.2em;
+  z-index: 2;
+  margin: 0;
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--paper);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.quotestart + .quotestart .backlink {
+  bottom: 2.9em;
+}
+
+.quotestart.open .backlink,.quotestart .backlink:focus {
+  display: block;
+}
+
+@media (hover: none) {
+  .back {
+    opacity: 1;
+  }
 }
 .resolves {
   padding-left: 1.25rem;
@@ -1237,14 +1300,12 @@ No. Twenty-one is a perfect square.</pre>
     <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a></td>
     <td data-label="Scope">This checks the perfect-square claim over the integers.</td>
   </tr></tbody>
-</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown, in its original numbering. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words.</p>
+</table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a cited turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong> &nbsp; <span class="record">TURN1</span>
-      <p><span id="CLAIM1-quote"></span><mark class="quoted" data-claims="CLAIM1">Twenty-one is a prime number.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Twenty-one is a prime number.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong> &nbsp; <span class="record">TURN2</span>
-      <p><span id="CLAIM2-quote"></span><mark class="quoted" data-claims="CLAIM2">No.</mark> <span id="CLAIM3-quote"></span><mark class="quoted" data-claims="CLAIM3">Twenty-one is a perfect square.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Twenty-one is a perfect square.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
@@ -1275,6 +1336,30 @@ No. Twenty-one is a perfect square.</pre>
 }
 addEventListener("hashchange", revealTarget);
 addEventListener("DOMContentLoaded", revealTarget);
+
+// Pointing at quoted words shows the link back to their claim, which stays up long enough to be reached.
+let closing;
+function quoteStarts(node) {
+  const piece = node.closest ? node.closest("mark.quoted, .quotestart") : null;
+  if (!piece) return [];
+  if (piece.matches(".quotestart")) return [piece];
+  return piece.dataset.claims.split(" ").map(claim => document.getElementById(claim + "-quote"));
+}
+function closeBacklinks() {
+  for (const start of document.querySelectorAll(".quotestart.open")) start.classList.remove("open");
+}
+function pointAt(event) {
+  const starts = quoteStarts(event.target);
+  if (!starts.length) return;
+  clearTimeout(closing);
+  closeBacklinks();
+  for (const start of starts) start.classList.add("open");
+}
+addEventListener("mouseover", pointAt);
+addEventListener("click", pointAt);
+addEventListener("mouseout", event => {
+  if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
+});
 </script>
 </body>
 </html>
