@@ -79,10 +79,17 @@ def example():
             "limits": {"notes": ["TURN3 has no precise time."], "resolution_issue_ids": ["ISSUE7"]}}
 
 
+def research_run(*web_urls):
+    """The run that opens a case; its search opened `web_urls`."""
+    run: model.JudgeRun = {"mode": "research", "request_sha256": "0" * 64, "algorithm_sha256": "0" * 64,
+                           "model": "test", "response_id": None, "effort": "low", "usage": None,
+                           "web_search_calls": len(web_urls), "web_urls": list(web_urls)}
+    return run
+
+
 def report(data=None):
     return model.make_report(example() if data is None else data, model.snapshot("talk.log.md", TRANSCRIPT),
-                             model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02",
-                             cast(list[model.JudgeRun], [{"mode": "import"}]))  # malformed on purpose: an imported case's minimal run
+                             model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [research_run()])
 
 
 def passage_report():
@@ -595,15 +602,22 @@ class JudgeTests(unittest.TestCase):
         data = example()
         data["sources"][0].update(kind="web", url="https://example.org/paper")
 
-        def marked(runs):
+        def marked(*web_urls):
             judge = model.Judgment(model.make_report(data, model.snapshot("talk.log.md", TRANSCRIPT),
-                                                     model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", runs))
+                                                     model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02",
+                                                     [research_run(*web_urls)]))
             return 'class="untraced"' in render.render(judge, render.section_data(judge))
-        self.assertTrue(marked([{"mode": "research", "web_urls": ["https://example.org/other"]}]))
-        self.assertTrue(marked([{"mode": "research", "web_urls": []}]))
-        self.assertFalse(marked([{"mode": "research", "web_urls": ["https://example.org/paper?utm=x"]}]))
-        # An imported case carries no trace, so there is nothing to compare a citation with.
-        self.assertFalse(marked([{"mode": "import"}]))
+        self.assertTrue(marked("https://example.org/other"))
+        self.assertTrue(marked())
+        self.assertFalse(marked("https://example.org/paper?utm=x"))
+
+    def test_a_case_must_open_with_a_research_run_and_its_search_trace(self):
+        for runs in ([{"mode": "import"}], [{"mode": "revise", "web_urls": []}], [{"mode": "research"}],
+                     [{"mode": "research", "web_urls": [None]}]):
+            saved = report()
+            saved["runs"] = cast(list[model.JudgeRun], runs)  # malformed on purpose
+            with self.subTest(runs=runs), self.assertRaisesRegex(ValueError, "Invalid run history"):
+                model.Judgment(saved)
 
     def test_stream_uses_only_final_json_and_preserves_hosted_search_receipt(self):
         data = example()

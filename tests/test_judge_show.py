@@ -67,7 +67,7 @@ class ShowTests(unittest.TestCase):
 
     def test_usage_sums_the_runs(self):
         report = copy.deepcopy(self.report)
-        report["runs"] = [{"mode": "research", "model": "m", "effort": "high",
+        report["runs"] = [{"mode": "research", "model": "m", "effort": "high", "web_urls": [],
                            "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15,
                                      "output_tokens_details": {"reasoning_tokens": 3}}},
                           {"mode": "revise", "model": "m", "effort": "low", "usage": None}]

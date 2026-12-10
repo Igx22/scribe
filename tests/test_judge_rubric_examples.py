@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 import sys
 import tempfile
-from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -81,7 +80,7 @@ class PublishTests(unittest.TestCase):
     def test_refuses_judgments_of_another_algorithm(self):
         other = model.make_report(test_judge.example(), model.snapshot("talk.log.md", test_judge.TRANSCRIPT),
                                   model.snapshot("algorithm.md", "**Version:** 1.9"), "2026-01-02",
-                                  cast(list[model.JudgeRun], [{"mode": "import"}]))  # malformed on purpose: an imported case's minimal run
+                                  [test_judge.research_run()])
         self.save("02-differs", other)
         with self.assertRaisesRegex(ValueError, "another algorithm.md than the current one: 02-differs"):
             cases.publish(self.root, self.judged(), self.out, ALGORITHM)

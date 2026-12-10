@@ -334,8 +334,11 @@ class Judgment:
         self.method = report[self.method_key]
         self.research_method = report.get("research_method", self.method)
         require(isinstance(report.get("assessed_on"), str), "Missing assessment date.")
+        # The research run opens the case; the report compares its citations with that run's search trace.
         require(isinstance(report.get("runs"), list) and report["runs"]
-                and all(isinstance(run, dict) for run in report["runs"]), "Invalid run history.")
+                and all(isinstance(run, dict) for run in report["runs"])
+                and report["runs"][0].get("mode") == "research" and isinstance(report["runs"][0].get("web_urls"), list)
+                and all(isinstance(url, str) for url in report["runs"][0]["web_urls"]), "Invalid run history.")
         date.fromisoformat(report["assessed_on"])
         self.preamble, self.turns = read_turns(report["transcript"]["text"])
         self.data = report["analysis"]

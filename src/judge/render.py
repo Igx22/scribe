@@ -320,9 +320,8 @@ def section_data(judge: model.Judgment) -> SectionData:
                 positions.append({"id": None, "speaker_id": speaker["id"], "speaker": speaker["name"],
                                   "arguments": []})
         issues.append({**issue, "positions": positions})
-    # The research run opens the case and holds its search trace; an imported case has none to compare with.
-    trace = report["runs"][0].get("web_urls")
-    untraced: set[str] = {s["id"] for s in model.untraced_sources(judge, trace)} if trace is not None else set()
+    # The research run opens the case and holds its search trace.
+    untraced = {s["id"] for s in model.untraced_sources(judge, report["runs"][0]["web_urls"])}
     # Every supplied turn is shown. A claim's quotation is located in its turn so that the claim can
     # link to the quoted words; any other reference names the whole turn.
     quoted: defaultdict[str, list[QuoteSpan]] = defaultdict(list)
