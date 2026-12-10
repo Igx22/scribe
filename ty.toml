@@ -19,6 +19,7 @@ include = [
     "src/media_input.py",
     "src/model_setup.py",
     "src/openai_api.py",
+    "src/recognition.py",
     "src/report_usage.py",
     "src/stage_progress.py",
 ]

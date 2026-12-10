@@ -26,7 +26,6 @@ select = [
 # Tests are type-checked by ty but need no annotations.
 "tests/**" = ["ANN"]
 # Migration ratchet: a module leaves this list once it is fully annotated.
-"src/recognition.py" = ["ANN"]
 "src/reconciliation.py" = ["ANN"]
 "src/recording_monitor.py" = ["ANN"]
 "src/recording_pipeline.py" = ["ANN"]

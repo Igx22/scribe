@@ -13,23 +13,322 @@ import urllib.error
 import urllib.request
 import uuid
 import wave
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextvars import ContextVar
 from numbers import Real
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict, cast
 
 import core
 import media_input
 import stage_progress
 
+if TYPE_CHECKING:
+    import numpy as np
+    import numpy.typing as npt
+    import pandas
+    from whisperx.asr import FasterWhisperPipeline
+
+    import scribe
+
 AUDIO_API_URL = "https://api.openai.com/v1/audio/transcriptions"
 
 AUDIO_CHUNK_SECONDS = 600
 
-CURRENT_LOCAL = ContextVar("scribe_local", default=None)
+
+type Recognizer = Literal["whisperx", "mlx"]
+"""A local speech recognizer backend."""
+
+type Audio = npt.NDArray[np.floating]
+"""16 kHz mono samples scaled to [-1, 1): float32 at runtime; NumPy's stubs widen the scaling to float64."""
+
+type SpeechProbe = tuple[npt.NDArray[np.float32], list[list[float]]]
+"""Up to 30 seconds of speech for language detection, and the [start, end] seconds it was cut from."""
 
 
-def word_stage_settings(cache, settings):
-    words = {k: v for k, v in settings.items() if k not in ("diarization", "additional_recognizers")}
+class RecognitionSettings(TypedDict):
+    """Settings of one recognition plan (recording_pipeline.recognition_settings); stage cache keys derive from them.
+
+    The local stages need `recognizer`; word stages drop `diarization` and `additional_recognizers`.
+    """
+    version: int
+    source: core.SourceSignature
+    language: str
+    vocabulary: str
+    models: str
+    diarization: NotRequired[dict[str, object]]
+    recognizer: NotRequired[dict[str, object]]
+    additional_recognizers: NotRequired[dict[str, dict[str, object]]]
+
+
+class AlignerIdentity(TypedDict):
+    """The pinned WhisperX alignment models: per-language paths and revisions."""
+    paths: dict[str, str]
+    revisions: object
+
+
+class WhisperxWordSettings(TypedDict):
+    """Cache key of the WhisperX alignment stages: ASR settings, the raw ASR checkpoint and the aligners."""
+    recognition: RecognitionSettings
+    asr: str | None  # payload SHA-256 of the raw ASR checkpoint, None while it is not saved
+    aligners: AlignerIdentity
+    normalizer: int
+
+
+type WordStageSettings = WhisperxWordSettings | RecognitionSettings
+"""Cache key of a word checkpoint: WhisperX alignment settings, or the MLX word settings themselves."""
+
+
+class VoiceInterval(TypedDict):
+    """A stretch of time one diarized voice speaks; voices are numbered from 1 by first appearance."""
+    start: float
+    end: float
+    speaker: int
+
+
+class CommunityInterval(TypedDict):
+    """A Community-1 interval while `speaker` changes from the pipeline's label to the voice number."""
+    start: float
+    end: float
+    speaker: str | int
+
+
+class VoicePayload(TypedDict):
+    """Payload of a `diarization.<backend>` checkpoint."""
+    intervals: list[VoiceInterval]
+    raw: object  # the diarizer's own output; None in a checkpoint migrated from legacy JSON
+
+
+class WhisperxWord(TypedDict):
+    """A word recognized and timed by WhisperX, as the `alignment.whisperx-turbo` checkpoint saves it."""
+    start: float
+    end: float
+    text: str
+    unclear: bool
+    timing_uncertain: bool
+    alignment_score: float | None
+    repetition_suspected: bool
+
+
+class MlxWord(TypedDict):
+    """A word recognized by MLX Whisper, as the `recognition.mlx-turbo` checkpoint saves it."""
+    start: float
+    end: float
+    text: str
+    probability: float
+    unclear: bool
+    repetition_suspected: bool
+
+
+type Word = WhisperxWord | MlxWord
+"""A recognized word and its time in the recording, from either local recognizer."""
+
+type RecognizedWords = list[WhisperxWord] | list[MlxWord]
+"""The words of one local recognizer, all from the same backend."""
+
+
+class LanguageProbe(TypedDict):
+    """A speech probe WhisperX language detection heard, with its five likeliest languages."""
+    spans: list[list[float]]  # [start, end] seconds of the speech the probe was cut from
+    seconds: float
+    top_languages: list[tuple[str, float]]  # (language code, probability)
+
+
+class SavedLanguageProbe(TypedDict):
+    """A LanguageProbe read back from JSON, where each (language, probability) pair is a list."""
+    spans: list[list[float]]
+    seconds: float
+    top_languages: list[list[str | float]]
+
+
+class LanguageEvidence(TypedDict):
+    """How WhisperX chose the speech language: a duration-weighted vote over the probes."""
+    language: str
+    weak_or_mixed: bool
+    probes: list[LanguageProbe]
+
+
+class LanguageEvidenceRecord(TypedDict, total=False):
+    """`language_evidence` of a raw ASR or word checkpoint: LanguageEvidence, or empty when no detection ran."""
+    language: str
+    weak_or_mixed: bool
+    probes: list[LanguageProbe] | list[SavedLanguageProbe]  # saved probes when the raw ASR was reused
+
+
+class WordPayload(TypedDict):
+    """Payload of an `alignment.whisperx-turbo` or `recognition.mlx-turbo` word checkpoint."""
+    duration: float | None  # None when legacy JSON recorded no duration
+    words: RecognizedWords
+    language_evidence: LanguageEvidenceRecord
+    raw: object  # the backend's raw alignment or recognition windows; None when migrated from legacy JSON
+
+
+class WhisperxSegment(TypedDict):
+    """A segment of WhisperX's raw recognition."""
+    start: float
+    end: float
+    text: str
+    avg_logprob: NotRequired[float]
+
+
+class WhisperxTranscription(TypedDict):
+    """WhisperX's raw recognition: `result` of the `recognition.whisperx-turbo` checkpoint."""
+    segments: list[WhisperxSegment]
+    language: str
+
+
+class WhisperxRecognitionPayload(TypedDict):
+    """Payload of the `recognition.whisperx-turbo` checkpoint: raw ASR before word alignment."""
+    result: WhisperxTranscription
+    language_evidence: LanguageEvidenceRecord
+
+
+class WhisperxAlignedWord(TypedDict):
+    """A word of WhisperX's raw alignment; a word it could not time lacks `start`, `end` and `score`."""
+    word: str
+    start: NotRequired[float]
+    end: NotRequired[float]
+    score: NotRequired[float]
+
+
+class WhisperxAlignedSegment(TypedDict):
+    """A segment of WhisperX's raw alignment, with its words."""
+    start: float
+    end: float
+    text: str
+    words: list[WhisperxAlignedWord]
+
+
+class WhisperxAlignment(TypedDict):
+    """WhisperX's raw word alignment: `result` of the `alignment.whisperx-turbo.raw` checkpoint."""
+    segments: list[WhisperxAlignedSegment]
+
+
+class MlxWhisperWord(TypedDict):
+    """A word of MLX Whisper's raw result, timed from the start of its window."""
+    word: str
+    start: float
+    end: float
+    probability: float
+
+
+class MlxSegment(TypedDict):
+    """A segment of MLX Whisper's raw result, with the signals Scribe uses to drop hallucinations."""
+    compression_ratio: float
+    no_speech_prob: float
+    avg_logprob: float
+    words: list[MlxWhisperWord]
+
+
+class MlxTranscription(TypedDict):
+    """MLX Whisper's raw result for one recognition window."""
+    segments: list[MlxSegment]
+
+
+class MlxWindow(TypedDict):
+    """One overlapping MLX recognition window, in seconds, and its raw result; `raw` of the MLX word checkpoint."""
+    start: float
+    end: float
+    result: MlxTranscription
+
+
+class LocalContext(TypedDict):
+    """What one `local_recognition` call shares with its recognizers through CURRENT_LOCAL."""
+    cache: Path
+    word_settings: RecognitionSettings
+    force: bool
+    inference: NotRequired[bool]  # set once a backend model actually ran
+    raw_diarization: NotRequired[object]
+    raw_alignment: NotRequired[WhisperxAlignment]
+    raw_recognition: NotRequired[list[MlxWindow]]
+
+
+class TurnFragment(TypedDict):
+    """A run of a turn's words that share speaker certainty and speech confidence."""
+    start: float
+    end: float
+    text: str
+    uncertain: bool  # the voice attribution is uncertain
+    unclear: bool  # the recognizer had low confidence in the speech
+
+
+class Turn(TypedDict):
+    """A stretch of recognized words by one voice; `speaker` is None when no voice interval overlaps them."""
+    start: float
+    end: float
+    speaker: int | None
+    uncertain: bool
+    text: str
+    fragments: list[TurnFragment]
+    speaker_name: NotRequired[str]  # added by text reconciliation
+
+
+class UnintelligibleTurn(TypedDict):
+    """A voice interval without recognized words, kept as `[unintelligible]` speech."""
+    start: float
+    end: float
+    speaker: int
+    uncertain: bool
+    text: str
+    speaker_name: NotRequired[str]  # added by text reconciliation
+
+
+type AnyTurn = Turn | UnintelligibleTurn
+"""A speaker-labelled turn of a local transcript."""
+
+
+class LocalRecognition(TypedDict):
+    """One local recognizer's result; the payload of a `materialization.<backend>-anchors` checkpoint."""
+    duration: float
+    words: RecognizedWords
+    voices: list[VoiceInterval]
+    turns: list[AnyTurn]
+
+
+class Supplement(TypedDict):
+    """Speech text reconciliation could not place in a turn (reconciliation owns this shape)."""
+    start: float
+    end: float
+    text: str
+
+
+class GptTranscription(TypedDict):
+    """GPT-Transcribe's JSON response, limited to the fields Scribe reads."""
+    text: str
+    languages: NotRequired[list[object]]
+    usage: NotRequired[dict[str, object] | None]
+
+
+class GptChunk(TypedDict):
+    """GPT-Transcribe text for one fixed audio chunk, in seconds of the recording."""
+    index: int
+    start: float
+    end: float
+    text: str
+    languages: list[object]
+    usage: dict[str, object] | None
+
+
+class GptChunkPayload(TypedDict):
+    """Payload of a `recognition.gpt-transcribe.part-NNNN` checkpoint."""
+    chunk: GptChunk
+    raw: GptTranscription | None  # None when migrated from legacy JSON
+
+
+class SourceReport(TypedDict):
+    """The frozen text of one source view: a recognizer's or the diarizer's result before reconciliation."""
+    id: Literal["gpt", "whisperx", "mlx", "diarization"]
+    label: str
+    description: str
+    text: str
+
+
+CURRENT_LOCAL: ContextVar[LocalContext | None] = ContextVar("scribe_local", default=None)
+
+
+def word_stage_settings(cache: Path, settings: RecognitionSettings) -> WordStageSettings:
+    # The plan's own keys without the two optional ones.
+    words = cast(RecognitionSettings, {k: v for k, v in settings.items() if k not in ("diarization", "additional_recognizers")})
     backend = settings["recognizer"]["backend"]
     if backend == "whisperx":
         words = asr_stage_settings(words)
@@ -40,16 +339,16 @@ def word_stage_settings(cache, settings):
     return words
 
 
-def asr_stage_settings(settings):
+def asr_stage_settings(settings: RecognitionSettings) -> RecognitionSettings:
     return {**settings, "recognizer": {k: v for k, v in settings["recognizer"].items()
                                       if k != "alignment_revisions"}}
 
 
-def backend_stage(backend):
+def backend_stage(backend: Recognizer) -> str:
     return "alignment.whisperx-turbo" if backend == "whisperx" else "recognition.mlx-turbo"
 
 
-def extract_audio(source, wav_path):
+def extract_audio(source: Path, wav_path: Path) -> None:
     command = [media_input.ffmpeg_executable(), "-nostdin", "-hide_banner", "-loglevel", "error",
                "-abort_on", "empty_output_stream", "-y", "-i", str(source), "-map", "0:a:0", "-vn",
                "-ac", "1", "-ar", "16000",
@@ -59,7 +358,7 @@ def extract_audio(source, wav_path):
         raise core.AppError("FFmpeg could not read the first audio track:\n" + result.stderr[-2500:])
 
 
-def diarize(wav_path, models_dir, backend="nemotron"):
+def diarize(wav_path: Path, models_dir: Path, backend: str = "nemotron") -> list[VoiceInterval]:
     if backend == "community-1":
         return diarize_community(wav_path, models_dir)
     """Run pinned native Nemotron 3 locally, with automatic count and bounded memory."""
@@ -92,9 +391,9 @@ def diarize(wav_path, models_dir, backend="nemotron"):
             payload = core.read_json(result_path)
         if not isinstance(payload, dict) or not isinstance(payload.get("segments"), list):
             raise core.AppError("Nemotron 3 returned invalid diarization JSON.")
-        if CURRENT_LOCAL.get() is not None:
-            CURRENT_LOCAL.get()["raw_diarization"] = payload
-        intervals = []
+        if (context := CURRENT_LOCAL.get()) is not None:
+            context["raw_diarization"] = payload
+        intervals: list[VoiceInterval] = []
         for row in payload["segments"]:
             if not isinstance(row, dict):
                 raise core.AppError("Nemotron 3 returned an invalid speaker interval.")
@@ -107,7 +406,7 @@ def diarize(wav_path, models_dir, backend="nemotron"):
             intervals.append({"start": float(start), "end": float(end), "speaker": speaker})
         intervals.sort(key=lambda s: (s["start"], s["end"], s["speaker"]))
         # Stable numbers are ordered by first appearance, not the cluster's arbitrary ID.
-        mapping = {}
+        mapping: dict[int, int] = {}
         for interval in intervals:
             mapping.setdefault(interval["speaker"], len(mapping) + 1)
         for interval in intervals:
@@ -118,11 +417,11 @@ def diarize(wav_path, models_dir, backend="nemotron"):
         return intervals
 
 
-def diarization_spec(backend):
+def diarization_spec(backend: str) -> core.DiarizationModels:
     return core.model_manifest()["diarization" if backend == "nemotron" else "community_diarization"]
 
 
-def diarize_community(wav_path, models_dir):
+def diarize_community(wav_path: Path, models_dir: Path) -> list[VoiceInterval]:
     import numpy as np
     import torch
     from whisperx.diarize import DiarizationPipeline
@@ -133,12 +432,13 @@ def diarize_community(wav_path, models_dir):
     core.say("  Speaker diarization: Community-1, automatic count, CPU...")
     started = time.monotonic()
     pipeline = DiarizationPipeline(model_name=str(models_dir / spec["model"]), device="cpu")
-    frame = pipeline(audio)  # No exact, minimum, or maximum count hint.
-    if CURRENT_LOCAL.get() is not None:
-        CURRENT_LOCAL.get()["raw_diarization"] = frame.to_dict(orient="records")
-    rows = sorted(({"start": float(r.start), "end": float(r.end), "speaker": str(r.speaker)}
+    # Without return_embeddings the pipeline returns the frame alone.
+    frame = cast("pandas.DataFrame", pipeline(audio))  # No exact, minimum, or maximum count hint.
+    if (context := CURRENT_LOCAL.get()) is not None:
+        context["raw_diarization"] = frame.to_dict(orient="records")
+    rows: list[CommunityInterval] = sorted(({"start": float(r.start), "end": float(r.end), "speaker": str(r.speaker)}  # ty: ignore[missing-attribute]  # pandas types itertuples rows as plain tuples
                    for r in frame.itertuples()), key=lambda r: (r["start"], r["end"], r["speaker"]))
-    mapping = {}
+    mapping: dict[str | int, int] = {}
     for row in rows:
         if not (math.isfinite(row["start"]) and math.isfinite(row["end"])
                 and 0 <= row["start"] < row["end"] <= len(audio) / 16000 + .05):
@@ -147,13 +447,13 @@ def diarize_community(wav_path, models_dir):
         row["speaker"] = mapping[row["speaker"]]
     core.say(f"  Community-1 detected {len(mapping)} voice(s), {len(rows)} speech interval(s) "
         f"in {time.monotonic() - started:.2f}s.")
-    return rows
+    return cast(list[VoiceInterval], rows)  # every speaker label was renumbered above
 
 
-def speech_probes(audio, intervals):
+def speech_probes(audio: Audio, intervals: Iterable[VoiceInterval]) -> list[SpeechProbe]:
     """Up to three disjoint 30-second speech probes, with original span provenance."""
     import numpy as np
-    spans = []
+    spans: list[list[int]] = []
     for row in sorted(intervals, key=lambda row: row["start"]):
         start, end = max(0, int(row["start"] * 16000)), min(len(audio), int(row["end"] * 16000))
         if end <= start:
@@ -162,7 +462,10 @@ def speech_probes(audio, intervals):
             spans[-1][1] = max(spans[-1][1], end)
         else:
             spans.append([start, end])
-    samples, provenance, size, probes = [], [], 0, []
+    samples: list[npt.NDArray[np.float32]] = []
+    provenance: list[list[float]] = []
+    size = 0
+    probes: list[SpeechProbe] = []
     for start, end in spans:
         while start < end and len(probes) < 3:
             stop = min(end, start + 480000 - size)
@@ -174,7 +477,9 @@ def speech_probes(audio, intervals):
             start = stop
             if size == 480000:
                 probes.append((np.concatenate(samples), provenance))
-                samples, provenance, size = [], [], 0
+                samples = []
+                provenance = []
+                size = 0
         if len(probes) == 3:
             break
     if samples and len(probes) < 3:
@@ -182,26 +487,27 @@ def speech_probes(audio, intervals):
     return probes
 
 
-def detect_speech_language(pipeline, probes):
+def detect_speech_language(pipeline: FasterWhisperPipeline, probes: Sequence[SpeechProbe]) -> LanguageEvidence:
     from whisperx.audio import log_mel_spectrogram
-    evidence = []
+    evidence: list[LanguageProbe] = []
     for audio, spans in probes:
-        features = log_mel_spectrogram(audio, n_mels=pipeline.model.feat_kwargs.get("feature_size", 80),
+        # WhisperX's pipeline inherits transformers' `model` annotation; its model is faster-whisper's WhisperModel.
+        features = log_mel_spectrogram(audio, n_mels=pipeline.model.feat_kwargs.get("feature_size", 80),  # ty: ignore[missing-union-attribute, not-callable]  # see above
                                       padding=480000 - len(audio))
-        probabilities = pipeline.model.model.detect_language(pipeline.model.encode(features))[0]
-        top = [(token[2:-2], float(probability)) for token, probability in probabilities[:5]]
+        probabilities = pipeline.model.model.detect_language(pipeline.model.encode(features))[0]  # ty: ignore[missing-union-attribute, not-callable]  # see above
+        top: list[tuple[str, float]] = [(token[2:-2], float(probability)) for token, probability in probabilities[:5]]
         evidence.append({"spans": spans, "seconds": len(audio) / 16000, "top_languages": top})
         # Operational thresholds, not calibrated correctness probabilities.
         if len(evidence) == 1 and len(audio) >= 160000 and top[0][1] >= .8 and top[0][1] - top[1][1] >= .2:
             break
-    totals = {}
+    totals: dict[str, float] = {}
     for row in evidence:
         for language, probability in row["top_languages"]:
             totals[language] = totals.get(language, 0) + probability * row["seconds"]
-    language = max(totals, key=totals.get)
+    language = max(totals, key=cast("Callable[[str], float]", totals.get))  # every key is present
     disagreement = len({row["top_languages"][0][0] for row in evidence}) > 1
     weak = disagreement or max(row["top_languages"][0][1] for row in evidence) < .8
-    result = {"language": language, "weak_or_mixed": weak, "probes": evidence}
+    result: LanguageEvidence = {"language": language, "weak_or_mixed": weak, "probes": evidence}
     core.say("  WhisperX speech language: " + json.dumps(result, ensure_ascii=False))
     if weak:
         core.diagnostic("language detection", "Weak or conflicting speech-language evidence; using weighted language vote.",
@@ -209,7 +515,9 @@ def detect_speech_language(pipeline, probes):
     return result
 
 
-def recognize(audio, models_dir, language, vocabulary, backend="whisperx", *, voice_intervals=None, evidence=None):
+def recognize(audio: Audio, models_dir: Path, language: str, vocabulary: str, backend: Recognizer = "whisperx", *,
+              voice_intervals: Sequence[VoiceInterval] | None = None,
+              evidence: LanguageEvidenceRecord | None = None) -> RecognizedWords:
     started = time.monotonic()
     if backend == "mlx":
         with stage_progress.StageProgress("MLX", len(audio) / 16000,
@@ -219,13 +527,15 @@ def recognize(audio, models_dir, language, vocabulary, backend="whisperx", *, vo
             progress.complete(record=bool(words))
         return words
     words = recognize_whisperx(audio, models_dir, language, vocabulary, voice_intervals=voice_intervals, evidence=evidence)
-    if words and stage_progress.CURRENT_TIMING.get() and (CURRENT_LOCAL.get() is None or CURRENT_LOCAL.get().get("inference")):
-        stage_progress.CURRENT_TIMING.get().record(stage_progress.recognition_timing_key("whisperx.total", backend, language, vocabulary),
-                                    len(audio) / 16000, time.monotonic() - started)
+    if words and (timing := stage_progress.CURRENT_TIMING.get()) and ((context := CURRENT_LOCAL.get()) is None or context.get("inference")):
+        timing.record(stage_progress.recognition_timing_key("whisperx.total", backend, language, vocabulary),
+                      len(audio) / 16000, time.monotonic() - started)
     return words
 
 
-def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_intervals=None, evidence=None):
+def recognize_whisperx(audio: Audio, models_dir: Path, language: str, vocabulary: str, *,
+                       voice_intervals: Sequence[VoiceInterval] | None = None,
+                       evidence: LanguageEvidenceRecord | None = None) -> list[WhisperxWord]:
     spec = core.model_manifest()["whisperx"]
     context = CURRENT_LOCAL.get()
     asr_settings = asr_stage_settings(context["word_settings"]) if context else None
@@ -256,13 +566,13 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
             threads=4, vad_method="pyannote", asr_options={"initial_prompt": vocabulary or None})
         if saved:
             core.say("  Reusing raw WhisperX recognition before alignment.")
-            result = saved["result"]
+            result = cast(WhisperxTranscription, saved["result"])  # checked above: a dict with a segments list
             if evidence is not None:
                 evidence.update(saved.get("language_evidence", {}))
         elif language == "auto":
             progress.phase("Detecting speech language")
             core.processing_stage("language detection", model="WhisperX Turbo")
-            detection = detect_speech_language(model, probes)
+            detection = detect_speech_language(model, probes)  # ty: ignore[invalid-argument-type]  # model is None only when saved
             language = detection["language"]
             if evidence is not None:
                 evidence.update(detection)
@@ -271,17 +581,17 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
         if not saved:
             if context:
                 context["inference"] = True
-            result = model.transcribe(audio, batch_size=4, language=language, task="transcribe", progress_callback=progress.callback)
+            result = model.transcribe(audio, batch_size=4, language=language, task="transcribe", progress_callback=progress.callback)  # ty: ignore[missing-union-attribute]  # model is None only when saved
             if context:
                 core.save_artifact(context["cache"], "recognition.whisperx-turbo", asr_settings,
                               {"result": result, "language_evidence": evidence or {}})
         progress.phase("Finalizing recognition")
         del model
         gc.collect()
-        progress.complete(record=bool(result["segments"]) and not saved)
-    if not result["segments"]:
+        progress.complete(record=bool(result["segments"]) and not saved)  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
+    if not result["segments"]:  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
         return []
-    detected = result["language"]
+    detected = result["language"]  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
     if detected not in spec["alignment"]:
         raise core.AppError(f"WhisperX word alignment is prepared for English and Russian, not '{detected}'. "
                        "Use --transcription-model mlx or gpt-transcribe-online.")
@@ -294,12 +604,12 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
         core.processing_stage("word alignment", language=detected, model="WhisperX Turbo")
         core.say(f"  Aligning WhisperX words: {detected}...")
         progress.phase("Loading alignment model")
-        alignment_settings = word_stage_settings(context["cache"], asr_settings) if context else None
+        alignment_settings = word_stage_settings(context["cache"], asr_settings) if context and asr_settings is not None else None
         raw_alignment = core.artifact_payload(context["cache"], "alignment.whisperx-turbo.raw", alignment_settings,
                                          context["force"]) if context else None
         model = None
         if isinstance(raw_alignment, dict) and isinstance(raw_alignment.get("result", {}).get("segments"), list):
-            aligned = raw_alignment["result"]
+            aligned = cast(WhisperxAlignment, raw_alignment["result"])  # checked above: a dict with a segments list
             core.say("  Reusing raw WhisperX alignment.")
         else:
             if context:
@@ -307,13 +617,16 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
             model, metadata = load_align_model(detected, "cpu",
                 model_name=str(models_dir / spec["alignment"][detected]), model_cache_only=True)
             progress.phase("Aligning words")
-            aligned = align(result["segments"], model, metadata, audio, "cpu", return_char_alignments=False, progress_callback=progress.callback)
+            # WhisperX's schema claims every word is timed; a word it could not time lacks start, end and score.
+            aligned = cast(WhisperxAlignment, align(
+                result["segments"], model, metadata, audio, "cpu",  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
+                return_char_alignments=False, progress_callback=progress.callback))
             if context:
                 core.save_artifact(context["cache"], "alignment.whisperx-turbo.raw", alignment_settings, {"result": aligned})
         if context:
             context["raw_alignment"] = aligned
         progress.phase("Finalizing word timestamps")
-        words = []
+        words: list[WhisperxWord] = []
         duration = len(audio) / 16000
         for segment in aligned["segments"]:
             segment_words = segment.get("words", [])
@@ -339,7 +652,7 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
                 previous_end = end
                 uncertain = uncertain or start == end
                 midpoint = (start + end) / 2
-                source = next((s for s in result["segments"] if s["start"] <= midpoint <= s["end"]), {})
+                source = next((s for s in result["segments"] if s["start"] <= midpoint <= s["end"]), {})  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
                 # Alignment score is not ASR confidence. Only the source segment's
                 # recognition log probability can flag low-confidence speech here.
                 words.append({"start": start, "end": end, "text": " " + text,
@@ -353,9 +666,9 @@ def recognize_whisperx(audio, models_dir, language, vocabulary, *, voice_interva
         return words
 
 
-def recognize_mlx(audio, models_dir, language, vocabulary):
+def recognize_mlx(audio: Audio, models_dir: Path, language: str, vocabulary: str) -> list[MlxWord]:
     import mlx_whisper
-    words = []
+    words: list[MlxWord] = []
     duration = len(audio) / 16000
     step = 26
     # Two seconds on each side protect words at chunk boundaries. Midpoint selection
@@ -363,15 +676,16 @@ def recognize_mlx(audio, models_dir, language, vocabulary):
     for central in range(0, max(1, int(duration + 0.999)), step):
         lo, hi = max(0, central - 2), min(duration, central + step + 2)
         core.say(f"  Transcription: {core.clock(central)} / {core.clock(duration)}")
-        result = mlx_whisper.transcribe(
+        # mlx_whisper does not annotate its result.
+        result = cast(MlxTranscription, mlx_whisper.transcribe(
             audio[int(lo * 16000):int(hi * 16000)],
             path_or_hf_repo=str(models_dir / "whisper"),
             language=None if language == "auto" else language,
             verbose=None, word_timestamps=True, condition_on_previous_text=False,
             initial_prompt=vocabulary or None, temperature=(0.0, 0.2, 0.4),
-            hallucination_silence_threshold=2.0)
-        if CURRENT_LOCAL.get() is not None:
-            CURRENT_LOCAL.get().setdefault("raw_recognition", []).append({"start": lo, "end": hi, "result": result})
+            hallucination_silence_threshold=2.0))
+        if (context := CURRENT_LOCAL.get()) is not None:
+            context.setdefault("raw_recognition", []).append({"start": lo, "end": hi, "result": result})
         for segment in result["segments"]:
             suspicious = segment.get("compression_ratio", 0) > 2.8
             if segment.get("no_speech_prob", 0) > 0.8 and segment.get("avg_logprob", 0) < -0.7:
@@ -398,17 +712,18 @@ def recognize_mlx(audio, models_dir, language, vocabulary):
     return words
 
 
-def assign_speakers(words, intervals):
+def assign_speakers(words: Sequence[Word], intervals: Sequence[VoiceInterval]) -> list[AnyTurn]:
     """Use actual voice intervals; never infer a speaker from the meaning of a reply."""
     labels = sorted({i["speaker"] for i in intervals})
-    turns, previous = [], None
+    turns: list[AnyTurn] = []
+    previous: int | None = None
     # Ordered intervals avoid a quadratic scan on long meetings.
     position = 0
     for word in sorted(words, key=lambda w: w["start"]):
         start, end = word["start"], max(word["end"], word["start"] + .02)
         while position < len(intervals) and intervals[position]["end"] < start - 1:
             position += 1
-        candidates = []
+        candidates: list[VoiceInterval] = []
         for interval in intervals[position:]:
             if interval["start"] > end + 1:
                 break
@@ -417,7 +732,7 @@ def assign_speakers(words, intervals):
         scores = {label: 0.0 for label in labels}
         for interval in candidates:
             scores[interval["speaker"]] += max(0, min(end, interval["end"]) - max(start, interval["start"]))
-        ordered = sorted(scores, key=scores.get, reverse=True)
+        ordered = sorted(scores, key=cast("Callable[[int], float]", scores.get), reverse=True)  # every key is present
         if not ordered or scores[ordered[0]] <= 0:
             label, uncertain = None, True
         else:
@@ -428,15 +743,15 @@ def assign_speakers(words, intervals):
             uncertain = bool(overlap or scores[label] < .45 * (end - start) or word.get("timing_uncertain"))
         previous = label
         text = word["text"]
-        fragment = {"start": start, "end": end, "text": text,
-                    "uncertain": uncertain, "unclear": bool(word.get("unclear"))}
+        fragment: TurnFragment = {"start": start, "end": end, "text": text,
+                                  "uncertain": uncertain, "unclear": bool(word.get("unclear"))}
         if (turns and turns[-1]["speaker"] == label
                 and start - turns[-1]["end"] < 2.5 and end - turns[-1]["start"] < 35):
             turns[-1]["text"] += text
             turns[-1]["end"] = end
             # A mixed-confidence turn must not inherit a whole-turn warning.
             turns[-1]["uncertain"] = turns[-1]["uncertain"] and uncertain
-            fragments = turns[-1]["fragments"]
+            fragments = cast(Turn, turns[-1])["fragments"]  # unintelligible turns join only after this loop
             previous_fragment = fragments[-1]
             if (previous_fragment["uncertain"] == uncertain
                     and previous_fragment["unclear"] == fragment["unclear"]
@@ -457,9 +772,9 @@ def assign_speakers(words, intervals):
     turns.sort(key=lambda t: (t["start"], t["end"]))
     for turn in turns:
         if turn.get("fragments"):
-            pieces = []
-            for fragment in turn["fragments"]:
-                warnings = []
+            pieces: list[str] = []
+            for fragment in cast(Turn, turn)["fragments"]:  # only word turns have fragments
+                warnings: list[str] = []
                 if fragment["uncertain"] and turn["speaker"] is not None:
                     warnings.append("speaker uncertain")
                 if fragment["unclear"]:
@@ -476,7 +791,7 @@ def assign_speakers(words, intervals):
     return turns
 
 
-def speaker_label(number):
+def speaker_label(number: int) -> str:
     """Convert a one-based internal voice ID to A..Z, AA..AZ, and so on."""
     label = ""
     while number > 0:
@@ -485,10 +800,11 @@ def speaker_label(number):
     return label
 
 
-def transcript_text(source, duration, turns, provenance=None, supplements=None):
+def transcript_text(source: Path, duration: float, turns: Sequence[AnyTurn], provenance: str | None = None,
+                    supplements: Sequence[Supplement] | None = None) -> str:
     names = {speaker_label(t["speaker"]): t["speaker_name"] for t in turns
              if t["speaker"] and t.get("speaker_name")}
-    name_counts = {}
+    name_counts: dict[str, int] = {}
     for name in names.values():
         normalized = " ".join(name.casefold().split())
         name_counts[normalized] = name_counts.get(normalized, 0) + 1
@@ -522,7 +838,8 @@ def transcript_text(source, duration, turns, provenance=None, supplements=None):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def gpt_audio_request(wav_path, key, language, vocabulary):
+def gpt_audio_request(wav_path: Path, key: str, language: str,
+                      vocabulary: str) -> GptTranscription:  # ty: ignore[invalid-implicit-return]  # the third attempt returns or raises
     """Transcribe one WAV under the upload limit. Never echo credentials."""
     if not key:
         raise core.AppError("OPENAI_API_KEY is not configured for GPT-Transcribe.")
@@ -540,7 +857,7 @@ def gpt_audio_request(wav_path, key, language, vocabulary):
                 raise core.AppError("Vocabulary keywords must not contain < or >.")
             fields.append(("keywords[]", term))
     boundary = "scribe" + uuid.uuid4().hex
-    parts = []
+    parts: list[bytes] = []
     for name, value in fields:
         parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'
                       f'\r\n\r\n{value}\r\n').encode("utf-8"))
@@ -555,14 +872,14 @@ def gpt_audio_request(wav_path, key, language, vocabulary):
                 result = json.load(response)
             if not isinstance(result, dict):
                 raise core.AppError("GPT-Transcribe returned an invalid transcription response.")
-            if core.CURRENT_RUN.get() is not None:
-                core.CURRENT_RUN.get().run.setdefault("audio_usage", []).append({
-                    **core.CURRENT_RUN.get().details, "usage": result.get("usage")})
+            if (diagnostics := core.CURRENT_RUN.get()) is not None:
+                diagnostics.run.setdefault("audio_usage", []).append({
+                    **diagnostics.details, "usage": result.get("usage")})
             if not isinstance(result.get("text"), str):
                 raise core.AppError("GPT-Transcribe returned an invalid transcription response.")
             usage = result.get("usage") or {}
             core.say(f"  GPT-Transcribe duration usage: {usage.get('seconds', '?')} seconds.")
-            return result
+            return cast(GptTranscription, result)  # checked above: a dict whose text is a string
         except urllib.error.HTTPError as exc:
             core.diagnostic("cloud recognition", f"HTTP {exc.code}", model="gpt-transcribe", attempt=attempt + 1)
             try:
@@ -584,11 +901,13 @@ def gpt_audio_request(wav_path, key, language, vocabulary):
             raise core.AppError("GPT-Transcribe network, timeout, or response error.") from None
 
 
-def transcribe_gpt(wav_path, cache, settings, key, language, vocabulary, force=False,
-                   request_fn=None):
+def transcribe_gpt(wav_path: Path, cache: Path, settings: Mapping[str, object], key: str, language: str,
+                   vocabulary: str, force: bool = False,
+                   request_fn: Callable[[Path, str, str, str], GptTranscription] | None = None) -> list[GptChunk]:
     request_fn = request_fn or gpt_audio_request
     legacy, provenance = core.legacy_stage(cache, ["gpt-stage.json"], settings)
-    cached = {c["index"]: c for c in (legacy or {}).get("chunks", [])
+    # A legacy gpt-stage.json lists its chunks; each row is checked below.
+    cached = {c["index"]: c for c in cast(list[object], (legacy or {}).get("chunks", []))
               if isinstance(c, dict) and type(c.get("index")) is int}
     with wave.open(str(wav_path)) as reader:
         rate, total = reader.getframerate(), reader.getnframes()
@@ -596,7 +915,7 @@ def transcribe_gpt(wav_path, cache, settings, key, language, vocabulary, force=F
             raise core.AppError("GPT input must be mono 16 kHz PCM16 WAV.")
         chunk_frames = rate * AUDIO_CHUNK_SECONDS  # <= 19.2 MB per WAV at the production default.
         count = (total + chunk_frames - 1) // chunk_frames
-        complete = []
+        complete: list[GptChunk] = []
         for index in range(count):
             start_frame = index * chunk_frames
             end_frame = min(total, start_frame + chunk_frames)
@@ -629,15 +948,18 @@ def transcribe_gpt(wav_path, cache, settings, key, language, vocabulary, force=F
                          "text": result["text"], "languages": result.get("languages", []),
                          "usage": result.get("usage", {})}
                 core.save_artifact(cache, stage, part_settings, {"chunk": chunk, "raw": result})
-            complete.append(chunk)
+            complete.append(cast(GptChunk, chunk))  # a reused chunk is checked above; a new one is built here
     return complete
 
 
-def local_checkpoints(cache, settings, args):
+def local_checkpoints(cache: Path, settings: RecognitionSettings, args: scribe.Options
+                      ) -> tuple[Recognizer, Path, VoicePayload, WordPayload, dict[str, object], RecognitionSettings,
+                                 bool, bool]:
     """Independent, deterministic stage variants shared by forecasts and execution."""
-    backend = settings["recognizer"]["backend"]
-    voice_settings = {k: settings[k] for k in ("source", "models", "diarization")}
-    word_settings = {k: v for k, v in settings.items() if k not in ("diarization", "additional_recognizers")}
+    backend = cast(Recognizer, settings["recognizer"]["backend"])  # the pinned manifest identity of whisperx or mlx
+    voice_settings: dict[str, object] = {k: settings[k] for k in ("source", "models", "diarization")}
+    # The plan's own keys without the two optional ones.
+    word_settings = cast(RecognitionSettings, {k: v for k, v in settings.items() if k not in ("diarization", "additional_recognizers")})
     voice_stage = "diarization." + ("nemotron-3" if args.diarization_model == "nemotron" else "community-1")
     voices = core.artifact_payload(cache, voice_stage, voice_settings, args.force)
     words = core.artifact_payload(cache, backend_stage(backend), word_stage_settings(cache, settings), args.force)
@@ -654,11 +976,13 @@ def local_checkpoints(cache, settings, args):
             core.save_artifact(cache, backend_stage(backend), word_stage_settings(cache, settings), words, provenance=provenance)
     voices_ready = not args.force and isinstance(voices, dict) and core.valid_rows(voices.get("intervals"), speaker=True)
     words_ready = not args.force and isinstance(words, dict) and core.valid_rows(words.get("words"), text=True)
+    # voices and words are valid payloads only when voices_ready and words_ready say so; callers read them only then.
     return (backend, core.artifact_path(cache, backend_stage(backend), word_stage_settings(cache, settings)),
-            voices or {}, words or {}, voice_settings, word_settings, voices_ready, words_ready)
+            cast(VoicePayload, voices or {}), cast(WordPayload, words or {}), voice_settings, word_settings,
+            voices_ready, words_ready)
 
 
-def forecast_local(wav_path, cache, settings, args):
+def forecast_local(wav_path: Path, cache: Path, settings: RecognitionSettings, args: scribe.Options) -> None:
     try:
         with wave.open(str(wav_path)) as reader:
             duration = reader.getnframes() / reader.getframerate()
@@ -671,7 +995,7 @@ def forecast_local(wav_path, cache, settings, args):
         return
     plans = [(settings, args.transcription_model)]
     if args.transcription_model == core.ALL_MODE:
-        mlx = {k: v for k, v in settings.items() if k != "additional_recognizers"}
+        mlx = cast(RecognitionSettings, {k: v for k, v in settings.items() if k != "additional_recognizers"})  # the plan's other keys
         mlx["recognizer"] = settings["additional_recognizers"]["mlx"]
         plans.append((mlx, "mlx"))
     jobs, reused, unestimated = [], [], []
@@ -692,9 +1016,9 @@ def forecast_local(wav_path, cache, settings, args):
             jobs.append((name, stage_progress.recognition_timing_key(backend + ".total", backend, args.language, args.vocabulary)))
     core.say("  Local stages to execute: " + (", ".join(name for name, _ in jobs) + (", " if jobs and unestimated else "") + ", ".join(unestimated) or "none"))
     core.say("  Reusing local checkpoints: " + (", ".join(reused) or "none"))
-    estimates = []
+    estimates: list[stage_progress.TimingEstimate] = []
     for name, key in jobs:
-        estimate = stage_progress.CURRENT_TIMING.get().estimate(key, duration) if stage_progress.CURRENT_TIMING.get() else None
+        estimate = timing.estimate(key, duration) if (timing := stage_progress.CURRENT_TIMING.get()) else None
         if estimate:
             estimates.append(estimate)
         else:
@@ -710,10 +1034,11 @@ def forecast_local(wav_path, cache, settings, args):
     core.say("  API/reconciliation/report time and audio extraction are not included in the local estimate.")
 
 
-def local_recognition(wav_path, cache, settings, args, *, voice_intervals=None):
+def local_recognition(wav_path: Path, cache: Path, settings: RecognitionSettings, args: scribe.Options, *,
+                      voice_intervals: list[VoiceInterval] | None = None) -> LocalRecognition:
     """Save successful backend payloads before proceeding to dependent stages."""
     backend, _, voices, words, voice_settings, word_settings, voices_ready, words_ready = local_checkpoints(cache, settings, args)
-    context = {"cache": cache, "word_settings": word_settings, "force": args.force}
+    context: LocalContext = {"cache": cache, "word_settings": word_settings, "force": args.force}
     token = CURRENT_LOCAL.set(context)
     try:
         with wave.open(str(wav_path)) as reader:
@@ -742,8 +1067,8 @@ def local_recognition(wav_path, cache, settings, args, *, voice_intervals=None):
             core.say(f"  Reusing saved {backend} words.")
         else:
             core.processing_stage("local recognition", model=backend)
-            evidence = {}
-            recognized = recognize(audio, args.models_dir, args.language, args.vocabulary,
+            evidence: LanguageEvidenceRecord = {}
+            recognized = recognize(audio, args.models_dir, args.language, args.vocabulary,  # ty: ignore[possibly-unresolved-reference]  # read above when not words_ready
                                    backend, voice_intervals=intervals, evidence=evidence) if intervals else []
             if not core.valid_rows(recognized, text=True):
                 raise core.AppError("Invalid recognized words.")
@@ -751,7 +1076,7 @@ def local_recognition(wav_path, cache, settings, args, *, voice_intervals=None):
                           {"duration": duration, "words": recognized, "language_evidence": evidence,
                            "raw": context.get("raw_alignment" if backend == "whisperx" else "raw_recognition")})
         turns = assign_speakers(recognized, intervals)
-        result = {"duration": duration, "words": recognized, "voices": intervals, "turns": turns}
+        result: LocalRecognition = {"duration": duration, "words": recognized, "voices": intervals, "turns": turns}
         core.save_artifact(cache, "materialization." + backend + "-anchors",
                       {"words": core.json_identity(recognized), "voices": core.json_identity(intervals), "renderer": 1}, result)
         return result
