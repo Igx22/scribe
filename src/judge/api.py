@@ -173,12 +173,7 @@ def call_once(params: openai_api.Request, key: str | None) -> tuple[object, Rece
                 urllib.request.urlopen(request, context=core.ssl_context(), timeout=1800) as response:
             result = openai_api.read_stream(response, progress)
     except urllib.error.HTTPError as exc:
-        try:
-            code = json.loads(exc.read()).get("error", {}).get("code")
-        except (ValueError, AttributeError):
-            code = None
-        finally:
-            exc.close()
+        code = openai_api.http_error_code(exc)
         raise ValueError(f"OpenAI HTTP {exc.code} ({code or 'no code'}).") from None
     except (OSError, http.client.HTTPException, openai_api.StreamError) as exc:
         raise ValueError(f"OpenAI connection or stream failed ({type(exc).__name__}).") from None

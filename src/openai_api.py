@@ -337,6 +337,21 @@ def code_error(code: str | None, model: str) -> core.AppError | None:
     return None
 
 
+def http_error_code(exc: urllib.error.HTTPError) -> str | None:
+    """Read the OpenAI error code from an HTTP error body, then close the body.
+
+    An unreadable or malformed body has no code, so the caller's status-code handling decides."""
+    try:
+        body: object = json.loads(exc.read())
+    except (ValueError, OSError, http.client.HTTPException):
+        return None
+    finally:
+        exc.close()
+    error = body.get("error") if isinstance(body, dict) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    return code if isinstance(code, str) else None
+
+
 def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None) -> None:
     if (run := core.CURRENT_RUN.get()) is not None:
         if isinstance(reasoning := result.get("reasoning"), dict):
@@ -400,13 +415,7 @@ def api_request(key: str | None, model: str, effort: str, instructions: str, tex
                            "The transcript is saved; rerun after resolving the error.") from None
         except urllib.error.HTTPError as exc:
             core.diagnostic("text API", f"HTTP {exc.code}", model=model, effort=effort, attempt=attempt + 1)
-            try:
-                error = json.loads(exc.read()).get("error", {})
-            except (ValueError, OSError):
-                error = {}
-            finally:
-                exc.close()
-            code = error.get("code", "")
+            code = http_error_code(exc)
             if exc.code == 401:
                 raise core.AppError("OpenAI: invalid API key. Check OPENAI_API_KEY in .env.") from None
             if mapped := code_error(code, model):

@@ -2,6 +2,7 @@
 import contextlib
 import copy
 from datetime import date
+import email.message
 from html.parser import HTMLParser
 import io
 import json
@@ -16,6 +17,7 @@ import tempfile
 from typing import cast
 import unittest
 from unittest.mock import patch
+import urllib.error
 
 import core
 import openai_api
@@ -646,6 +648,15 @@ class JudgeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "max_output_tokens"):
                 api.call_once(cast(openai_api.Request, {"model": "test"}), "synthetic-key")
             post.assert_called_once()
+
+    def test_malformed_http_error_body_reports_status_without_code(self):
+        for body in (b"[]", b'{"error": "quota"}'):
+            with self.subTest(body=body):
+                error = urllib.error.HTTPError(openai_api.API_URL, 400, "bad", email.message.Message(),
+                                               io.BytesIO(body))
+                with patch.object(api.urllib.request, "urlopen", side_effect=error):
+                    with self.assertRaisesRegex(ValueError, r"^OpenAI HTTP 400 \(no code\)\.$"):
+                        api.call_once(cast(openai_api.Request, {"model": "test"}), "synthetic-key")
 
     def test_research_accepts_a_transcript_held_by_the_caller(self):
         with tempfile.TemporaryDirectory() as tmp:

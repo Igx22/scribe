@@ -388,6 +388,19 @@ class AppTests(unittest.TestCase):
             request.assert_called_once()
             sleep.assert_not_called()
 
+    def test_malformed_http_error_body_reports_status_without_code(self):
+        bodies = {"list": b"[]", "string": b'"quota"', "error string": b'{"error": "quota"}',
+                  "error list": b'{"error": ["quota"]}', "numeric code": b'{"error": {"code": 5}}',
+                  "not JSON": b"<html>"}
+        for name, body in bodies.items():
+            with self.subTest(name):
+                error = urllib.error.HTTPError(openai_api.API_URL, 400, "bad", cast(email.message.Message, {}),
+                                               io.BytesIO(body))
+                with patch.object(urllib.request, "urlopen", side_effect=error) as request:
+                    with self.assertRaisesRegex(core.AppError, r"^OpenAI HTTP 400, code not provided\. "):
+                        openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+                    request.assert_called_once()
+
     def test_long_recording_sends_entire_transcript_in_one_request(self):
         text = "BEGIN\n\n" + "word " * 40000 + "\n\nEND_OF_RECORDING"
         calls = []
