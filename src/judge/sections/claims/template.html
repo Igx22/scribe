@@ -8,7 +8,7 @@
       <td data-label="{{ h[2] }}">{{ c.statement|rich }}<span class="q">{{ l.quoted[0] }}<a href="#{{ c.quote_target }}" data-turn="{{ c.turn_id }}">{{ c.quote }}</a>{{ l.quoted[1] }}</span></td>
       <td data-label="{{ h[3] }}"><span class="status">{{ l.statuses[c.verification_status] }}</span> <span class="code-status" lang="en">{{ c.verification_status }}</span></td>
       <td data-label="{{ h[4] }}">{{ t.refs(c.evidence_refs, " ") }}</td>
-      <td data-label="{{ h[5] }}">{% set role = c.role|sentence %}<span class="tablelabel">{{ role[0]|upper }}{{ role[1:] }}</span> {{ c.limitation|rich }}</td>
+      <td data-label="{{ h[5] }}">{% set role = c.role|sentence %}<span class="tablelabel">{{ (role[0]|upper ~ role[1:])|rich }}</span> {{ c.limitation|rich }}</td>
     </tr>{% else %}{{ t.empty_row(h) }}{% endfor %}
   {% endcall %}
 </section>

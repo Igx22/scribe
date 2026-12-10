@@ -79,6 +79,17 @@ def report(data=None):
                              model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [{"mode": "import"}])
 
 
+def passage_report():
+    """Five turns; the issue's passage runs from TURN2 to TURN5 and the source's period spans the transcript."""
+    data = example()
+    data["issues"][0]["passages"] = "TURN2–TURN5.end"
+    data["sources"][0]["period"] = "The whole talk, TURN1–TURN5.end."
+    case = report(data)
+    extra = "\n[00:11–00:12] Bob\nFive, I think.\n\n[00:14–00:15] Bob\nNever mind.\n"
+    case["transcript"] = model.snapshot("talk.log.md", TRANSCRIPT.replace("\nADDITIONAL SPEECH", extra + "\nADDITIONAL SPEECH"))
+    return case
+
+
 def grade_lines(html):
     """(" minor" or "", axis, value markup) for each line of raw scores in the issue index, in document order."""
     index = html.split('<table class="issue-index">')[1].split("</table>")[0]
@@ -190,14 +201,18 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(len(page.ids), len(set(page.ids)))
         self.assertLessEqual(set(page.links), set(page.ids))
 
+    @unittest.skipUnless(shutil.which("node"), "Node.js is optional for offline JavaScript checks")
+    def test_a_reader_returns_from_a_turn_to_the_links_that_cite_it(self):
+        for name, case in (("single turns", report()), ("passage", passage_report())):
+            with self.subTest(name):
+                judge = model.Judgment(case)
+                result = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("judge_anchors_check.cjs"))],
+                                        input=render.render(judge, render.section_data(judge)),
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_a_passage_covers_the_turns_between_its_ends(self):
-        data = example()
-        data["issues"][0]["passages"] = "TURN2–TURN5.end"
-        data["sources"][0]["finding"] = "The whole talk, TURN1–TURN5.end."
-        case = report(data)
-        extra = "\n[00:11–00:12] Bob\nFive, I think.\n\n[00:14–00:15] Bob\nNever mind.\n"
-        case["transcript"] = model.snapshot("talk.log.md", TRANSCRIPT.replace("\nADDITIONAL SPEECH", extra + "\nADDITIONAL SPEECH"))
-        judge = model.Judgment(case)
+        judge = model.Judgment(passage_report())
         sections = render.section_data(judge)
         turns = {turn["id"]: turn for group in sections["transcript"]["groups"] for turn in group}
         # TURN4 lies inside the issue's passage; the source's passage spans the transcript and covers nothing.

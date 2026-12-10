@@ -5,7 +5,7 @@
     {% for r in s.sources.rows %}<tr id="{{ r.id }}">
       <td data-label="{{ h[0] }}">{{ t.record(r.id) }}</td>
       <td data-label="{{ h[1] }}">{% if r.kind == "general_knowledge" %}{{ r.title }}<br><span class="note">{{ l.general_knowledge }}</span>{% else %}<a class="external" href="{{ r.url if r.kind == 'web' else '#transcript' }}">{{ r.title }}</a>{% endif %}{% if r.untraced is defined and r.untraced %}<br><span class="untraced">{{ l.untraced_source }}</span>{% endif %}</td>
-      <td data-label="{{ h[2] }}">{{ r.period }}</td>
+      <td data-label="{{ h[2] }}">{{ r.period|rich(r.id) }}</td>
       <td data-label="{{ h[3] }}">{{ r.finding|rich(r.id) }}</td>
       <td data-label="{{ h[4] }}">{{ t.refs(r.claims) }}</td>
       <td data-label="{{ h[5] }}">{{ r.limitation|rich(r.id) }}</td>
