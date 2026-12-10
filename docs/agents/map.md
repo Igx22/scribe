@@ -94,7 +94,12 @@ local data lives. For one module's scope, read the first line of its docstring:
 - A persisted JSON shape is a `TypedDict` in the module that writes it. `core`:
   the artifact envelope `Artifact` and `ArtifactRef`, the cache `Manifest`, the
   `.summary.err` `DiagnosticsDocument`, and `ModelManifest` for
-  `src/resources/models-manifest.json`.
+  `src/resources/models-manifest.json`. `stage_progress.TimingDocument`:
+  `data/.cache/timings.json`. `media_input.YouTubeMetadata`: `.scribe-youtube/*.json`.
+  `report_usage.Pricing`: `src/resources/api-pricing.json`. `openai_api.Request` and
+  `Response`: the Responses API body and result that stages save in `responses`.
+- `scribe.Options` types the parsed `scribe.sh` options; other modules import
+  `scribe` under `TYPE_CHECKING` to annotate `args`.
 - `tests/test_console_log.py` keeps `src/console_log.py` valid for the Python 3.9
   that `scribe.sh` may start it with.
 

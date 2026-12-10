@@ -1,11 +1,14 @@
 """YouTube acquisition and validation for Scribe's ordinary media pipeline."""
+from __future__ import annotations
+
+from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import contextmanager
 from datetime import date
 import errno
 import importlib.metadata
 import io
 import math
-from http.cookiejar import NETSCAPE_MAGIC_RGX
+from http.cookiejar import NETSCAPE_MAGIC_RGX  # ty: ignore[missing-module-member]  # defined at runtime; typeshed omits it
 import os
 from pathlib import Path
 import re
@@ -16,8 +19,12 @@ import sysconfig
 import tempfile
 import threading
 import time
+from typing import TYPE_CHECKING, Literal, NoReturn, NotRequired, Self, TypedDict, cast
 import unicodedata
 from urllib.parse import parse_qs, urlsplit
+
+if TYPE_CHECKING:
+    import argparse
 
 
 MEDIA_EXTENSIONS = {".mkv", ".mp4", ".webm"}
@@ -25,21 +32,115 @@ VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_OFFLINE_ERROR = "--youtube requires online mode. Use -f with the saved video in --offline mode."
 
 
+type ExtractorIssue = Literal["cookie-read", "disk", "403", "expired", "access", "sign-in", "javascript",
+                              "network", "ffmpeg", "unavailable", "unknown"]
+"""What a yt-dlp diagnostic or failure is about, as `DownloadMessages.reason` classifies it."""
+
+type CommentStatus = Literal["complete", "partial", "empty", "disabled", "unavailable"]
+"""How completely YouTube returned a video's comments."""
+
+
+class YouTubeComment(TypedDict):
+    """One comment of a Comment snapshot, normalized from a yt-dlp comment entry."""
+    id: str
+    parent: str  # "root" for a top-level comment, otherwise the parent comment's id
+    author: str
+    text: str
+    published: NotRequired[str]  # YouTube's own time label, e.g. "2 days ago"
+
+
+class YouTubeStream(TypedDict):
+    """One downloaded stream in the YouTube metadata; a field yt-dlp left unknown is absent."""
+    format_id: NotRequired[str]
+    ext: NotRequired[str]
+    vcodec: NotRequired[str]
+    acodec: NotRequired[str]
+    width: NotRequired[int]
+    height: NotRequired[int]
+    fps: NotRequired[float]
+    language: NotRequired[str]
+    abr: NotRequired[float]
+
+
+class YouTubeVideoDetails(TypedDict):
+    """What yt-dlp reported about a verified YouTube download, before Scribe publishes the file."""
+    id: str
+    url: str
+    title: NotRequired[str]
+    channel: NotRequired[str]
+    duration: NotRequired[float]
+    language: NotRequired[str]
+    streams: list[YouTubeStream]
+    publication_date: NotRequired[str]  # ISO calendar day
+
+
+class YouTubeMetadata(YouTubeVideoDetails):
+    """`<output>/.scribe-youtube/<hex video ID>.json`: a published YouTube recording and its details."""
+    filename: str
+    media_path: str
+    sha256: str
+
+
+class YtDlpFormat(TypedDict):
+    """A format yt-dlp selected, or its single-file result; yt-dlp reports an unknown field as None."""
+    format_id: NotRequired[str | None]
+    ext: NotRequired[str | None]
+    vcodec: NotRequired[str | None]
+    acodec: NotRequired[str | None]
+    width: NotRequired[int | None]
+    height: NotRequired[int | None]
+    fps: NotRequired[float | None]
+    language: NotRequired[str | None]
+    abr: NotRequired[float | None]
+
+
+class YtDlpDownload(TypedDict):
+    """One entry of yt-dlp's `requested_downloads`."""
+    filepath: NotRequired[str | None]
+
+
+class YtDlpInfo(YtDlpFormat):
+    """yt-dlp's result for a completed download, limited to the fields Scribe reads."""
+    id: str
+    title: NotRequired[str | None]
+    channel: NotRequired[str | None]
+    duration: NotRequired[float | None]
+    upload_date: NotRequired[str | None]
+    requested_formats: NotRequired[list[YtDlpFormat] | None]
+    requested_downloads: NotRequired[list[YtDlpDownload] | None]
+
+
+class TransferStatus(TypedDict):
+    """A yt-dlp progress-hook update, limited to the fields Scribe reports; an unknown value is None."""
+    status: str
+    downloaded_bytes: NotRequired[int | None]
+    total_bytes: NotRequired[int | None]
+    total_bytes_estimate: NotRequired[float | None]
+    speed: NotRequired[float | None]
+    eta: NotRequired[float | None]
+
+
+class CookieOptions(TypedDict):
+    """yt-dlp options that supply the user's YouTube session: a browser profile or a cookie file."""
+    cookiesfrombrowser: NotRequired[tuple[str, str | None, None, None]]
+    cookiefile: NotRequired[io.StringIO]
+
+
 class MediaError(RuntimeError):
     pass
 
 
-def watch_url(video_id):
+def watch_url(video_id: str) -> str:
     return f"https://www.youtube.com/watch?v={video_id}"
 
 
-def youtube_id(url):
+def youtube_id(url: str) -> str:
     try:
         parts = urlsplit(url)
         host = parts.netloc.lower()
         path = parts.path.rstrip("/").split("/")
         if parts.scheme in ("http", "https"):
-            ids = []
+            ids: list[str] = []
             if host == "youtu.be" and len(path) == 2:
                 ids = path[1:]
             elif host in ("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"):
@@ -55,22 +156,22 @@ def youtube_id(url):
                      "https://www.youtube.com/watch?v=VIDEO_ID.")
 
 
-def ffmpeg_version(executable):
+def ffmpeg_version(executable: str | Path) -> str | None:
     try:
         result = subprocess.run([executable, "-version"], check=True, capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
     match = re.match(r"ffmpeg version n?((\d+)\.[^\s]+)", result.stdout)
     if match and int(match[2]) >= 6:
-        return match[1]
+        return cast(str, match[1])  # group 1 always takes part in a match
     return None
 
 
-def ffmpeg_hint():
+def ffmpeg_hint() -> Path:
     return Path(sys.prefix) / ".scribe-ffmpeg"
 
 
-def system_ffmpeg():
+def system_ffmpeg() -> str | None:
     try:
         remembered = ffmpeg_hint().read_text().strip()
     except OSError:
@@ -83,7 +184,7 @@ def system_ffmpeg():
     return None
 
 
-def bundled_ffmpeg():
+def bundled_ffmpeg() -> str | None:
     try:
         import imageio_ffmpeg
         binaries = Path(imageio_ffmpeg.__file__).with_name("binaries")
@@ -95,7 +196,7 @@ def bundled_ffmpeg():
     return None
 
 
-def prepare_ffmpeg():
+def prepare_ffmpeg() -> bool:
     """Remember a usable system path, or confirm the optional bundle is healthy."""
     executable = system_ffmpeg()
     if executable:
@@ -111,18 +212,18 @@ def prepare_ffmpeg():
     return bundled_ffmpeg() is not None
 
 
-def ffmpeg_executable():
+def ffmpeg_executable() -> str:
     executable = system_ffmpeg() or bundled_ffmpeg()
     if executable is None:
         raise MediaError("FFmpeg 6 or newer is required. Run ./scribe.sh --setup to prepare FFmpeg.")
     return executable
 
 
-def deno_executable():
+def deno_executable() -> Path:
     return Path(sysconfig.get_path("scripts")) / "deno"
 
 
-def ensure_media_tools(say):
+def ensure_media_tools(say: Callable[[str], object]) -> None:
     try:
         import yt_dlp
         import yt_dlp_ejs
@@ -136,7 +237,7 @@ def ensure_media_tools(say):
     say(f"Media tools ready: yt-dlp {versions[0]}, EJS {versions[1]}, {versions[2]}, {versions[3]}.")
 
 
-def verify_video(path, duration=None):
+def verify_video(path: Path, duration: float | None = None) -> bool:
     """Decode both tracks before publication and check for a prematurely ended transfer."""
     if path.suffix.lower() not in MEDIA_EXTENSIONS or path.is_symlink() or not path.is_file():
         return False
@@ -152,66 +253,66 @@ def verify_video(path, duration=None):
 
 
 class DownloadProgress:
-    def __init__(self, say, initial_stage="YouTube download"):
+    def __init__(self, say: Callable[[str], object], initial_stage: str = "YouTube download") -> None:
         self.say = say
         self.initial_stage = initial_stage
         self.finished = threading.Event()
         self.thread = threading.Thread(target=self.heartbeat, daemon=True)
         self.label = ""
-        self.started = 0
+        self.started: float = 0
         self.detail = ""
 
-    def stage(self, label):
+    def stage(self, label: str) -> None:
         self.label, self.started, self.detail = label, time.monotonic(), ""
         self.say(f"  {label}...")
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self.stage(self.initial_stage)
         self.thread.start()
         return self
 
-    def __exit__(self, *_):
+    def __exit__(self, *_: object) -> None:
         self.finished.set()
         self.thread.join()
 
-    def heartbeat(self):
+    def heartbeat(self) -> None:
         while not self.finished.wait(8):
             elapsed = int(time.monotonic() - self.started)
             self.say(f"  {self.label} · elapsed {elapsed}s{self.detail}")
 
-    def transfer(self, status):
+    def transfer(self, status: TransferStatus) -> None:
         if status.get("status") == "downloading":
             done = status.get("downloaded_bytes") or 0
             total = status.get("total_bytes") or status.get("total_bytes_estimate")
             detail = f" · {done / 1_000_000:.1f} MB"
             if total:
                 detail += f" ({min(done / total, 1):.0%})"
-            if status.get("speed"):
-                detail += f" · {status['speed'] / 1_000_000:.1f} MB/s"
-            if status.get("eta") is not None:
-                detail += f" · ETA {int(status['eta'])}s"
+            if speed := status.get("speed"):
+                detail += f" · {speed / 1_000_000:.1f} MB/s"
+            if (eta := status.get("eta")) is not None:
+                detail += f" · ETA {int(eta)}s"
             self.detail = detail
 
-    def postprocess(self, status):
+    def postprocess(self, status: Mapping[str, object]) -> None:
         if status.get("status") == "started" and status.get("postprocessor") == "Merger":
             self.stage("FFmpeg merge")
 
 
 class DownloadMessages:
     """Classify extractor diagnostics without forwarding raw text or cookie data."""
-    def __init__(self):
-        self.warnings = set()
+    def __init__(self) -> None:
+        self.warnings: set[ExtractorIssue] = set()
 
-    def debug(self, _message):
+    def debug(self, _message: str) -> None:
         pass
 
-    def warning(self, message):
+    def warning(self, message: str) -> None:
         self.warnings.add(self.reason(message))
 
     error = warning
 
     @staticmethod
-    def reason(message):
+    def reason(message: str) -> ExtractorIssue:
         message = message.lower()
         if re.search(r"find-generic-password failed|cannot decrypt .*cookies|cookies could not be decrypted", message):
             return "cookie-read"
@@ -237,7 +338,7 @@ class DownloadMessages:
             return "unavailable"
         return "unknown"
 
-    def failure(self, exc, authenticated):
+    def failure(self, exc: Exception, authenticated: bool) -> NoReturn:
         cause = self.reason(str(exc))
         if authenticated and cause in ("unknown", "sign-in", "access") and "cookie-read" in self.warnings:
             raise MediaError("yt-dlp could not read or decrypt the supplied browser session. Check browser and Keychain permissions.") from None
@@ -262,12 +363,12 @@ class SignInRequired(MediaError):
     pass
 
 
-def _reject_live(info, *, incomplete):
+def _reject_live(info: Mapping[str, object], *, incomplete: bool) -> None:
     if info.get("is_live") or info.get("live_status") in ("is_live", "is_upcoming", "post_live"):
         raise MediaError("--youtube accepts completed videos. Wait until YouTube finishes processing the stream.")
 
 
-def read_cookie_file(path):
+def read_cookie_file(path: Path) -> io.StringIO:
     """Reject malformed lines before yt-dlp can echo them in its parser warnings."""
     try:
         contents = path.expanduser().read_text(encoding="utf-8-sig")
@@ -288,7 +389,7 @@ def read_cookie_file(path):
     return io.StringIO(contents)
 
 
-def youtube_credentials(cookie_file, browser):
+def youtube_credentials(cookie_file: Path | None, browser: str | None) -> CookieOptions:
     if browser is not None:
         name, _, profile = browser.partition(":")
         return {"cookiesfrombrowser": (name.lower(), profile or None, None, None)}
@@ -298,7 +399,8 @@ def youtube_credentials(cookie_file, browser):
     return {}
 
 
-def download_attempt(url, scratch, say, *, cookie_file=None, browser=None):
+def download_attempt(url: str, scratch: Path, say: Callable[[str], object], *, cookie_file: Path | None = None,
+                     browser: str | None = None) -> YtDlpInfo:
     try:
         from yt_dlp import YoutubeDL
         from yt_dlp.cookies import CookieLoadError
@@ -311,15 +413,20 @@ def download_attempt(url, scratch, say, *, cookie_file=None, browser=None):
         raise MediaError("YouTube download tools are unavailable. Run ./scribe.sh --setup first.") from None
     logger = DownloadMessages()
     with DownloadProgress(say) as progress:
-        options = {"outtmpl": str(scratch).replace("%", "%%") + "/video.%(ext)s", "noplaylist": True,
-                   "allowed_extractors": ["youtube"], "match_filter": _reject_live,
-                   "ffmpeg_location": ffmpeg, "js_runtimes": {"deno": {"path": str(deno)}},
-                   "cachedir": False, "quiet": True, "logger": logger,
-                   "progress_hooks": [progress.transfer], "postprocessor_hooks": [progress.postprocess]}
+        # types-yt-dlp rejects documented values used in these options (cachedir=False, skip_download=True,
+        # a cookie stream, a browser tuple with None, a keyword-only match_filter, hooks reading a TypedDict) and
+        # demands logger methods yt-dlp never calls. Every YoutubeDL(options) call here therefore carries an ignore.
+        options: dict[str, object] = {
+            "outtmpl": str(scratch).replace("%", "%%") + "/video.%(ext)s", "noplaylist": True,
+            "allowed_extractors": ["youtube"], "match_filter": _reject_live,
+            "ffmpeg_location": ffmpeg, "js_runtimes": {"deno": {"path": str(deno)}},
+            "cachedir": False, "quiet": True, "logger": logger,
+            "progress_hooks": [progress.transfer], "postprocessor_hooks": [progress.postprocess]}
         try:
             options.update(youtube_credentials(cookie_file, browser))
-            with YoutubeDL(options) as downloader:
-                return downloader.extract_info(url, download=True)
+            with YoutubeDL(options) as downloader:  # ty: ignore[invalid-argument-type]  # narrower stub, see above
+                # types-yt-dlp's info dict lacks requested_downloads and several stream fields Scribe reads.
+                return cast(YtDlpInfo, downloader.extract_info(url, download=True))
         except CookieLoadError:
             raise MediaError("yt-dlp could not read the supplied browser session or Netscape cookie file.") from None
         except DownloadError as exc:
@@ -339,8 +446,9 @@ COMMENT_FIELDS = ("id", "parent", "author", "text")
 YOUTUBE_TOP_COMMENT_LIMIT = 100
 
 
-def normalize_youtube_comments(entries):
-    rows, seen, invalid = [], set(), False
+def normalize_youtube_comments(entries: Iterable[object]) -> tuple[list[YouTubeComment], bool]:
+    rows: list[YouTubeComment] = []
+    seen, invalid = set(), False
     for entry in entries:
         if (not isinstance(entry, dict) or any(not isinstance(entry.get(key), str) for key in ("id", "parent", "text"))
                 or not entry["id"] or entry["id"] == "root" or not entry["parent"]):
@@ -355,24 +463,24 @@ def normalize_youtube_comments(entries):
         label = entry.get("published", entry.get("_time_text"))
         if isinstance(label, str) and label.strip():
             row["published"] = label
-        rows.append(row)
+        rows.append(cast(YouTubeComment, row))  # id, parent and text checked above; author normalized
     return rows, invalid
 
 
 class CommentMessages(DownloadMessages):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.incomplete = False
         self.confirmed_empty = False
         self.confirmed_disabled = False
 
-    def debug(self, message):
+    def debug(self, message: str) -> None:  # ty: ignore[lost-keyword-for-regular-parameter]  # yt-dlp passes it positionally
         # yt-dlp's returned comment_count is computed from extracted rows.
         # Its comment-header progress marker reflects the upstream count.
         if re.fullmatch(r"\[youtube\] Downloading ~0 comments", message.strip()):
             self.confirmed_empty = True
 
-    def warning(self, message):
+    def warning(self, message: str) -> None:
         super().warning(message)
         if re.search(r"YouTube said:.*\bcomments?\s+(?:(?:on|for) this video\s+)?"
                      r"(?:(?:are|have been)\s+)?(?:turned off|disabled)\b", message, re.I):
@@ -383,12 +491,13 @@ class CommentMessages(DownloadMessages):
                      r"unable to download comment", message, re.I):
             self.incomplete = True
 
-    def error(self, message):
+    def error(self, message: str) -> None:
         super().warning(message)
         self.incomplete = True
 
 
-def fetch_youtube_comments(video_id, args, say, *, top=False):
+def fetch_youtube_comments(video_id: str, args: argparse.Namespace, say: Callable[[str], object], *,
+                           top: bool = False) -> tuple[CommentStatus, list[YouTubeComment]]:
     """Retrieve the full discussion or YouTube's top threads without downloading media."""
     try:
         from yt_dlp import YoutubeDL
@@ -405,14 +514,16 @@ def fetch_youtube_comments(video_id, args, say, *, top=False):
     stage = "Fetching top YouTube comments" if top else "Fetching YouTube comments"
     for cookie_file, browser in ((None, None), credentials) if any(credentials) else ((None, None),):
         logger = CommentMessages()
-        options = {"getcomments": True, "noplaylist": True, "allowed_extractors": ["youtube"],
-                   "ignore_no_formats_error": True, "ignoreerrors": True,
-                   "cachedir": False, "quiet": True, "logger": logger, "socket_timeout": 20,
-                   "extractor_args": {"youtube": extractor_args},
-                   "js_runtimes": {"deno": {"path": str(deno_executable())}}}
+        options: dict[str, object] = {
+            "getcomments": True, "noplaylist": True, "allowed_extractors": ["youtube"],
+            "ignore_no_formats_error": True, "ignoreerrors": True,
+            "cachedir": False, "quiet": True, "logger": logger, "socket_timeout": 20,
+            "extractor_args": {"youtube": extractor_args},
+            "js_runtimes": {"deno": {"path": str(deno_executable())}}}
         try:
             options.update(youtube_credentials(cookie_file, browser))
-            with DownloadProgress(say, initial_stage=stage), YoutubeDL(options) as downloader:
+            with DownloadProgress(say, initial_stage=stage), \
+                    YoutubeDL(options) as downloader:  # ty: ignore[invalid-argument-type]  # narrower stub, see download_attempt
                 info = downloader.extract_info(watch_url(video_id), download=False)
         except DownloadError as exc:
             logger.error(str(exc))
@@ -443,7 +554,7 @@ def fetch_youtube_comments(video_id, args, say, *, top=False):
     return "unavailable", []
 
 
-def youtube_publication_day(value):
+def youtube_publication_day(value: object) -> date | None:
     """Parse a YouTube calendar day without deriving it from a timestamp."""
     if not isinstance(value, str) or not re.fullmatch(r"(?:[0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})", value):
         return None
@@ -453,7 +564,8 @@ def youtube_publication_day(value):
         return None
 
 
-def lookup_youtube_publication_day(video_id, args, say):
+def lookup_youtube_publication_day(video_id: str, args: argparse.Namespace,
+                                   say: Callable[[str], object]) -> date | None:
     """Try a metadata-only date lookup for a previously verified download."""
     try:
         from yt_dlp import YoutubeDL
@@ -466,13 +578,14 @@ def lookup_youtube_publication_day(video_id, args, say):
     with DownloadProgress(say, initial_stage="Looking up YouTube publication date"):
         for cookie_file, browser in attempts:
             logger = DownloadMessages()
-            options = {"skip_download": True, "noplaylist": True, "allowed_extractors": ["youtube"],
-                       "ignore_no_formats_error": True, "cachedir": False, "quiet": True, "logger": logger,
-                       "socket_timeout": 10, "retries": 0, "extractor_retries": 0,
-                       "js_runtimes": {"deno": {"path": str(deno_executable())}}}
+            options: dict[str, object] = {
+                "skip_download": True, "noplaylist": True, "allowed_extractors": ["youtube"],
+                "ignore_no_formats_error": True, "cachedir": False, "quiet": True, "logger": logger,
+                "socket_timeout": 10, "retries": 0, "extractor_retries": 0,
+                "js_runtimes": {"deno": {"path": str(deno_executable())}}}
             try:
                 options.update(youtube_credentials(cookie_file, browser))
-                with YoutubeDL(options) as downloader:
+                with YoutubeDL(options) as downloader:  # ty: ignore[invalid-argument-type]  # narrower stub, see download_attempt
                     info = downloader.extract_info(watch_url(video_id), download=False)
             except DownloadError as exc:
                 logger.error(str(exc))
@@ -488,19 +601,21 @@ def lookup_youtube_publication_day(video_id, args, say):
     return None
 
 
-def _source_metadata(info, video_id):
+def _source_metadata(info: YtDlpInfo, video_id: str) -> YouTubeVideoDetails:
     fields = ("format_id", "ext", "vcodec", "acodec", "width", "height", "fps", "language", "abr")
     streams = info.get("requested_formats") or [info]
-    metadata = {"id": video_id, "url": watch_url(video_id),
-                **{key: info[key] for key in ("title", "channel", "duration", "language") if info.get(key) is not None},
-                "streams": [{key: stream[key] for key in fields if stream.get(key) is not None} for stream in streams]}
+    # Keys come from the fixed tuples here; the comprehensions leave out None values.
+    metadata = cast(YouTubeVideoDetails, {
+        "id": video_id, "url": watch_url(video_id),
+        **{key: info[key] for key in ("title", "channel", "duration", "language") if info.get(key) is not None},
+        "streams": [{key: stream[key] for key in fields if stream.get(key) is not None} for stream in streams]})
     day = youtube_publication_day(info.get("upload_date"))
     if day is not None:
         metadata["publication_date"] = day.isoformat()
     return metadata
 
 
-def _publish_media(source, target):
+def _publish_media(source: Path, target: Path) -> None:
     if sys.platform != "darwin":
         os.link(source, target)
         return
@@ -524,7 +639,7 @@ def _publish_media(source, target):
         raise OSError(error, os.strerror(error), target)
 
 
-def _published_name(output, title, video_id, extension):
+def _published_name(output: Path, title: str, video_id: str, extension: str) -> Path:
     title = "".join(" " if c in "/\\:" else c for c in title if not unicodedata.category(c).startswith("C"))
     title = " ".join(title.split()).strip(". ")
     # Leave space for collision suffixes and Scribe's report/temporary filenames.
@@ -541,7 +656,7 @@ def _published_name(output, title, video_id, extension):
 
 
 @contextmanager
-def youtube_lock(output, video_id, say):
+def youtube_lock(output: Path, video_id: str, say: Callable[[str], object]) -> Generator[Path]:
     import fcntl
     state = output / ".scribe-youtube"
     state.mkdir(parents=True, exist_ok=True)
@@ -555,7 +670,10 @@ def youtube_lock(output, video_id, say):
         yield state
 
 
-def obtain_youtube(video_id, output, state, args, *, say, read_json, save_json, digest_file):
+def obtain_youtube(video_id: str, output: Path, state: Path, args: argparse.Namespace, *,
+                   say: Callable[[str], object], read_json: Callable[[Path, object], object],
+                   save_json: Callable[[Path, object], object], digest_file: Callable[[Path], str]
+                   ) -> tuple[Path, YouTubeMetadata]:  # ty: ignore[invalid-implicit-return]  # the authenticated attempt returns or raises
     url = watch_url(video_id)
     metadata_path = state / f"{video_id.encode().hex()}.json"
     saved = read_json(metadata_path, {})
@@ -584,7 +702,7 @@ def obtain_youtube(video_id, output, state, args, *, say, read_json, save_json, 
                         save_json(metadata_path, saved)
                     except OSError:
                         say("  Could not save the publication date for future reports.")
-            return path, saved
+            return path, cast(YouTubeMetadata, saved)  # Scribe's own file, matched by id and media digest above
 
     if getattr(args, "summary_only", False):
         raise MediaError("--summary-only needs a verified local YouTube download and its saved transcript.")
@@ -606,7 +724,8 @@ def obtain_youtube(video_id, output, state, args, *, say, read_json, save_json, 
             with DownloadProgress(say, initial_stage="Verifying YouTube media"):
                 if not verify_video(filepath, info.get("duration")):
                     raise MediaError("The completed YouTube download must contain readable video and audio in MKV, MP4 or WebM.")
-            metadata = _source_metadata(info, video_id)
+            # The update below adds filename, media_path and sha256 before the metadata is saved or returned.
+            metadata = cast(YouTubeMetadata, _source_metadata(info, video_id))
             target = _published_name(output, metadata.get("title") or "", video_id, filepath.suffix.lower())
             metadata.update(filename=target.name, media_path=str(target), sha256=digest_file(filepath))
             # Publish without replacing unrelated files. Keep the verified media if processing fails.

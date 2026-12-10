@@ -154,6 +154,10 @@ class ModelFile(TypedDict):
     hf_auth: NotRequired[bool]
     license: NotRequired[str]
     license_url: NotRequired[str]
+    # A file packed in a downloaded archive names its member and the archive's own size and hash.
+    archive_member: NotRequired[str]
+    download_size: NotRequired[int]
+    download_sha256: NotRequired[str]
 
 
 class ArchiveMember(TypedDict):

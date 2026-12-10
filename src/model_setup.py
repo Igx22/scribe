@@ -9,18 +9,20 @@ import urllib.error
 import urllib.request
 import uuid
 import zipfile
+from http.client import HTTPMessage
 from pathlib import Path
+from typing import IO, cast
 
 import core
 
 
-def ensure_diarization_runtime(models_dir, manifest, offline=False):
+def ensure_diarization_runtime(models_dir: Path, manifest: core.ModelManifest, offline: bool = False) -> None:
     """Install only pinned archive members, preserving the vendor's local layout."""
     spec = manifest.get("diarization", {}).get("runtime")
     if not spec:
         return
     target = models_dir / spec["directory"]
-    def ready():
+    def ready() -> bool:
         for item in spec["members"]:
             path = target / item["path"]
             if "symlink" in item:
@@ -64,7 +66,8 @@ def ensure_diarization_runtime(models_dir, manifest, offline=False):
                 else:
                     if not member.isfile() or member.size != item["size"]:
                         raise core.AppError("Unexpected runtime archive contents.")
-                    with archive.extractfile(member) as src, path.open("wb") as out:
+                    # isfile() is checked above; extractfile returns None only for other member types.
+                    with cast(IO[bytes], archive.extractfile(member)) as src, path.open("wb") as out:
                         while block := src.read(4 * 1024 * 1024):
                             out.write(block)
                     if core.digest_file(path) != item["sha256"]:
@@ -86,16 +89,17 @@ def ensure_diarization_runtime(models_dir, manifest, offline=False):
 
 class ModelRedirectHandler(urllib.request.HTTPRedirectHandler):
     """A gated model token belongs to the initial HF request, never its CDN redirect."""
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req: urllib.request.Request, fp: IO[bytes], code: int, msg: str,
+                         headers: HTTPMessage, newurl: str) -> urllib.request.Request | None:
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
         if redirected is not None:
             redirected.remove_header("Authorization")
         return redirected
 
 
-def ensure_whisperx_tokenizers(models_dir, manifest, offline):
+def ensure_whisperx_tokenizers(models_dir: Path, manifest: core.ModelManifest, offline: bool) -> None:
     spec = manifest.get("whisperx", {}).get("nltk")
-    if not spec:
+    if not spec:  # ty: ignore[redundant-condition]  # test manifests omit whisperx.nltk
         return
     target = models_dir / spec["directory"]
     missing = [i for i in spec["members"] if not (target / i["path"]).is_file()
@@ -128,8 +132,8 @@ def ensure_whisperx_tokenizers(models_dir, manifest, offline):
                 Path(temporary).unlink(missing_ok=True)
 
 
-def ensure_models(models_dir, offline=False, verify=False, *,
-                  transcription_model="whisperx", diarization_model="nemotron"):
+def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False, *,
+                  transcription_model: str = "whisperx", diarization_model: str = "nemotron") -> None:
     if transcription_model == core.ONLINE_MODE:
         return
     manifest = core.model_manifest()
@@ -201,7 +205,8 @@ def ensure_models(models_dir, offline=False, verify=False, *,
                         member = archive.getmember(item["archive_member"])
                         if not member.isfile() or member.size != item["size"]:
                             raise core.AppError("Unexpected model archive contents.")
-                        stream = archive.extractfile(member)
+                        # isfile() is checked above; extractfile returns None only for other member types.
+                        stream = cast(IO[bytes], archive.extractfile(member))
                         with stream, unpacked.open("wb") as out:
                             while block := stream.read(4 * 1024 * 1024):
                                 out.write(block)

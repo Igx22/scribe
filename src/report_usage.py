@@ -1,4 +1,5 @@
 """Turn the current report run's API usage into a local price estimate."""
+from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -8,10 +9,28 @@ import json
 import math
 from pathlib import Path
 import re
+from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
+
+if TYPE_CHECKING:
+    import core
 
 
 PRICING_FILE = Path(__file__).resolve().parent / "resources" / "api-pricing.json"
 TIER_FACTOR = {"default": Decimal(1), "fast": Decimal(2), "priority": Decimal(2)}
+
+
+class TextRates(TypedDict):
+    """US dollars per million tokens of one text model, as decimal strings."""
+    input: str
+    cached_input: str
+    output: str
+
+
+class Pricing(TypedDict):
+    """`src/resources/api-pricing.json`; empty when the file cannot be used."""
+    checked: NotRequired[str]
+    text_usd_per_million: NotRequired[dict[str, TextRates]]
+    audio_usd_per_minute: NotRequired[dict[str, str]]
 
 
 @dataclass
@@ -27,32 +46,38 @@ class StageUsage:
     models: set[tuple[str, str]] = field(default_factory=set)
 
     @property
-    def cost(self):
+    def cost(self) -> Decimal:
         return self.input_cost + self.output_cost + self.audio_cost
 
 
-def token_count(value):
+def token_count(value: object) -> int | None:
     return value if type(value) is int and value >= 0 else None
 
 
-def object_fields(value):
-    return value if isinstance(value, dict) else {}
+def object_fields(value: object) -> dict[str, object]:
+    return cast(dict[str, object], value) if isinstance(value, dict) else {}  # JSON objects have string keys
 
 
-def text_cost(row, counts, pricing):
+def text_cost(row: core.TextUsage, counts: tuple[int | None, int | None],
+              pricing: Pricing) -> tuple[Decimal, Decimal] | None:
     model = re.sub(r"-\d{4}-\d{2}-\d{2}$", "", str(row.get("model") or ""))
     tier = TIER_FACTOR.get(str(row.get("service_tier")))
     rates = pricing.get("text_usd_per_million", {}).get(model)
     if tier is None or rates is None or None in counts:
         return None
-    detail = object_fields(row["usage"].get("input_tokens_details"))
+    counts = cast(tuple[int, int], counts)  # neither is None (checked above)
+    # Both counts came from this usage, so it is a dict.
+    detail = object_fields(cast(dict[str, object], row["usage"]).get("input_tokens_details"))
     writes = object_fields(detail.get("cache_write_tokens_details"))
     cached = token_count(detail.get("cached_tokens", 0))
     written = token_count(detail.get("cache_write_tokens", 0))
     short = token_count(writes.get("ttl_30m_tokens", 0))
     long = token_count(writes.get("ttl_12h_tokens", 0))
-    if None in (cached, written, short, long) or written != short + long or cached + written > counts[0]:
+    # ty does not narrow `None in (...)`; the sums after it only run once no count is None.
+    if (None in (cached, written, short, long)
+            or written != short + long or cached + written > counts[0]):  # ty: ignore[unsupported-operator]  # see above
         return None
+    cached, written, short, long = cast(tuple[int, int, int, int], (cached, written, short, long))  # checked above
     input_rate = Decimal(rates["input"]) * tier
     cached_rate = Decimal(rates["cached_input"]) * tier
     output_rate = Decimal(rates["output"]) * tier
@@ -65,7 +90,7 @@ def text_cost(row, counts, pricing):
     return input_cost / 1_000_000, counts[1] * output_rate / 1_000_000
 
 
-def stage_name(stage):
+def stage_name(stage: str) -> str:
     if stage == "summary levels" or stage.startswith("summary level "):
         return "Video summaries"
     if stage.startswith("youtube comment-summary"):
@@ -78,8 +103,8 @@ def stage_name(stage):
             "youtube best-comments": "Smartest comments"}.get(stage, "Other API requests")
 
 
-def summarize_usage(run, pricing):
-    groups = defaultdict(StageUsage)
+def summarize_usage(run: core.DiagnosticRun, pricing: Pricing) -> defaultdict[str, StageUsage]:
+    groups: defaultdict[str, StageUsage] = defaultdict(StageUsage)
     for row in run.get("audio_usage", []):
         group = groups["Cloud transcription"]
         group.requests += 1
@@ -87,7 +112,9 @@ def summarize_usage(run, pricing):
         group.models.add((model, "Reasoning not applicable"))
         seconds = object_fields(row.get("usage")).get("seconds")
         rate = pricing.get("audio_usd_per_minute", {}).get(model)
-        if type(seconds) in (int, float) and math.isfinite(seconds) and seconds >= 0:
+        # The isinstance check only narrows for ty: `type(...) in` already excludes everything else.
+        if (type(seconds) in (int, float) and isinstance(seconds, (int, float))
+                and math.isfinite(seconds) and seconds >= 0):
             duration = Decimal(str(seconds))
             group.audio_seconds += duration
             if rate is not None:
@@ -110,11 +137,12 @@ def summarize_usage(run, pricing):
     return groups
 
 
-def render_usage(run):
+def render_usage(run: core.DiagnosticRun | None) -> str:
     if run is None:
         return ""
     try:
-        pricing = json.loads(PRICING_FILE.read_text(encoding="utf-8"))
+        # A committed resource; a malformed file fails in summarize_usage and falls back to no prices.
+        pricing: Pricing = cast(Pricing, json.loads(PRICING_FILE.read_text(encoding="utf-8")))
         groups = summarize_usage(run, pricing)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
         pricing = {}

@@ -10,13 +10,147 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
+from collections.abc import Iterable, Mapping
 from contextvars import ContextVar
+from typing import Literal, NotRequired, Self, TypedDict, cast
 
 import core
 
 API_URL = "https://api.openai.com/v1/responses"
 
-CURRENT_RESPONSES = ContextVar("scribe_responses", default=None)
+
+class Reasoning(TypedDict):
+    """The reasoning effort a request asks for and a response reports."""
+    effort: NotRequired[str | None]
+
+
+class JsonSchemaFormat(TypedDict):
+    type: Literal["json_schema"]
+    name: str
+    strict: bool
+    schema: Mapping[str, object]
+
+
+class TextSettings(TypedDict):
+    format: JsonSchemaFormat
+
+
+class Tool(TypedDict):
+    type: Literal["web_search"]
+
+
+class Request(TypedDict):
+    """Body of one streamed Responses API request; only the judge sends `tools` and `include`."""
+    model: str
+    reasoning: Reasoning
+    instructions: str
+    input: str
+    max_output_tokens: int
+    store: bool
+    stream: bool
+    service_tier: NotRequired[str]
+    text: NotRequired[TextSettings]
+    tools: NotRequired[list[Tool]]
+    include: NotRequired[list[str]]
+
+
+class CacheWriteTokensDetails(TypedDict):
+    ttl_30m_tokens: NotRequired[int]
+    ttl_12h_tokens: NotRequired[int]
+
+
+class InputTokensDetails(TypedDict):
+    cached_tokens: NotRequired[int]
+    cache_write_tokens: NotRequired[int]
+    cache_write_tokens_details: NotRequired[CacheWriteTokensDetails]
+
+
+class OutputTokensDetails(TypedDict):
+    reasoning_tokens: NotRequired[int]
+
+
+class Usage(TypedDict):
+    """Token counts of one response; a stream snapshot may report only some of them."""
+    input_tokens: NotRequired[int]
+    output_tokens: NotRequired[int]
+    total_tokens: NotRequired[int]
+    input_tokens_details: NotRequired[InputTokensDetails]
+    output_tokens_details: NotRequired[OutputTokensDetails]
+
+
+class TextAnnotation(TypedDict):
+    """A citation inside output text; only URL citations carry `url`."""
+    url: NotRequired[str]
+
+
+class ContentPart(TypedDict):
+    """One part of a message: `output_text` with its text, or a `refusal`."""
+    type: str
+    text: NotRequired[str]
+    annotations: NotRequired[list[TextAnnotation]]
+
+
+class WebSearchSource(TypedDict):
+    url: NotRequired[str]
+
+
+class WebSearchAction(TypedDict):
+    """What a web search call did: `search`, `open_page` or `find_in_page`."""
+    type: str
+    url: NotRequired[str]
+    sources: NotRequired[list[WebSearchSource]]
+
+
+class OutputItem(TypedDict):
+    """One `output` entry. Messages carry `role`, `phase` and `content`; web search calls carry `action`."""
+    type: str
+    id: NotRequired[str]
+    role: NotRequired[str]
+    phase: NotRequired[str]
+    content: NotRequired[list[ContentPart]]
+    action: NotRequired[WebSearchAction]
+
+
+class IncompleteDetails(TypedDict):
+    reason: str
+
+
+class ResponseError(TypedDict):
+    code: str
+
+
+class Response(TypedDict):
+    """A Responses API response object, as the final stream event carries it and stages save it.
+
+    Every key may be missing: stream snapshots, saved legacy results and the judge's replayed
+    receipt carry only some of them.
+    """
+    id: NotRequired[str | None]
+    model: NotRequired[str]
+    status: NotRequired[str]
+    reasoning: NotRequired[Reasoning | None]
+    service_tier: NotRequired[str | None]
+    usage: NotRequired[Usage | None]
+    output: NotRequired[list[OutputItem]]
+    incomplete_details: NotRequired[IncompleteDetails | None]
+    error: NotRequired[ResponseError | None]
+
+
+class StreamEvent(TypedDict):
+    """One server-sent event of a streamed response; its `type` decides which other keys appear."""
+    type: NotRequired[str]
+    delta: NotRequired[str]
+    item: NotRequired[OutputItem]
+    item_id: NotRequired[str]
+    output_index: NotRequired[int]
+    response: NotRequired[Response]
+    usage: NotRequired[Usage | None]
+    code: NotRequired[str | None]
+    error: NotRequired[ResponseError | None]
+
+
+# The responses a stage collects while it runs, saved with its result for report labels.
+CURRENT_RESPONSES: ContextVar[list[Response] | None] = ContextVar("scribe_responses", default=None)
 
 # Seconds between streamed-progress lines; long answers otherwise look hung.
 PROGRESS_INTERVAL = 15
@@ -26,7 +160,7 @@ EFFORTS = ("low", "medium", "high", "xhigh", "max")
 BARE_MODEL_EFFORT = "medium"
 
 
-def parse_model_spec(value):
+def parse_model_spec(value: str) -> tuple[str, str]:
     """Split one MODEL[:EFFORT] selection; a bare model uses BARE_MODEL_EFFORT."""
     model, separator, effort = value.strip().partition(":")
     effort = effort if separator else BARE_MODEL_EFFORT
@@ -38,33 +172,34 @@ def parse_model_spec(value):
 class StreamProgress:
     """Print observed tool activity and distinguish API usage from wire-size estimates."""
 
-    def __init__(self, interval=None, *, request_bytes=None):
+    def __init__(self, interval: float | None = None, *, request_bytes: int | None = None) -> None:
         self.interval = PROGRESS_INTERVAL if interval is None else interval
         self.request_bytes = request_bytes
         self.started = self.last_event = time.monotonic()
-        self.first_delta = None
+        self.first_delta: float | None = None
         self.text_bytes = 0
-        self.tokens = {}
-        self.final_token_fields = set()
-        self.web_calls = {}
-        self.web_indices = {}
+        self.tokens: dict[str, int] = {}
+        self.final_token_fields: set[str] = set()
+        # Web search call ID, or its output index until the ID is known -> its action type.
+        self.web_calls: dict[str | int, str | None] = {}
+        self.web_indices: dict[int, str] = {}
         self.reasoning_seen = False
-        self.status = None
+        self.status: str | None = None
         self.lock = threading.Lock()
         self.stopped = threading.Event()
         self.thread = threading.Thread(target=self.run, daemon=True)
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         self.thread.start()
         return self
 
-    def __exit__(self, *exc):
+    def __exit__(self, *exc: object) -> None:
         self.stopped.set()
         self.thread.join()
         if self.status or exc[0] is not None:
             core.say(self.line(final=True))
 
-    def _web_call(self, index, item_id, action):
+    def _web_call(self, index: int | None, item_id: str | None, action: str | None) -> None:
         # Lifecycle events and output items refer to the same call by ID and output index.
         if index is not None and item_id:
             self.web_indices[index] = item_id
@@ -77,7 +212,7 @@ class StreamProgress:
             if action in ("search", "open_page", "find_in_page"):
                 self.web_calls[key] = action
 
-    def event(self, event):
+    def event(self, event: StreamEvent) -> None:
         kind = event.get("type") or ""
         response = event.get("response") or {}
         with self.lock:
@@ -117,7 +252,7 @@ class StreamProgress:
                 if kind in TERMINAL_EVENTS or kind == "error":
                     self.final_token_fields = set(reported)
 
-    def line(self, now=None, *, final=False):
+    def line(self, now: float | None = None, *, final: bool = False) -> str:
         with self.lock:
             now = time.monotonic() if now is None else now
             state = (self.status or "interrupted") if final else "progress"
@@ -151,16 +286,16 @@ class StreamProgress:
                 fields.append(f"no data for {core.clock(now - self.last_event)}")
             return " · ".join(fields)
 
-    def run(self):
+    def run(self) -> None:
         while not self.stopped.wait(self.interval):
             core.say(self.line())
 
 
-def read_stream(response, progress):
+def read_stream(response: Iterable[bytes | str], progress: StreamProgress) -> object:
     """Return the final response object from a Responses API server-sent event stream."""
     final, data = None, []
 
-    def dispatch():
+    def dispatch() -> None:
         nonlocal final
         event = json.loads("\n".join(data))
         data.clear()
@@ -187,12 +322,12 @@ def read_stream(response, progress):
 
 
 class StreamError(Exception):
-    def __init__(self, code):
+    def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
 
 
-def code_error(code, model):
+def code_error(code: str | None, model: str) -> core.AppError | None:
     """Map OpenAI error codes that must not be retried to user-facing errors."""
     if code in ("insufficient_quota", "credit_balance_exhausted", "billing_hard_limit_reached"):
         return core.AppError("OpenAI: API credits or the spending limit are exhausted. Check API Billing.")
@@ -201,7 +336,7 @@ def code_error(code, model):
     return None
 
 
-def record_text_usage(result, model, effort, service_tier=None):
+def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None) -> None:
     if (run := core.CURRENT_RUN.get()) is not None:
         if isinstance(reasoning := result.get("reasoning"), dict):
             effort = reasoning.get("effort") or effort
@@ -211,14 +346,15 @@ def record_text_usage(result, model, effort, service_tier=None):
             "status": result.get("status"), "service_tier": result.get("service_tier") or service_tier})
 
 
-def record_report_models(models, settings, responses):
+def record_report_models(models: set[str] | None, settings: Mapping[str, object], responses: Iterable[object]) -> None:
     if models is None:
         return
     # Use returned modes where recorded. Legacy results still have validated request settings.
     completed = [item for item in responses if isinstance(item, dict) and item.get("status") == "completed"]
     for result in completed or [{}]:
-        model = result.get("model") or settings["model"]
-        tier = result.get("service_tier") or settings.get("tier")
+        # Every stage's request settings name a model; only the comment filter sets a tier.
+        model = result.get("model") or cast(str, settings["model"])
+        tier = result.get("service_tier") or cast(str | None, settings.get("tier"))
         reasoning = result.get("reasoning") or {}
         effort = reasoning.get("effort") or settings.get("effort")
         label = "GPT-6 Luna" if model == "gpt-6-luna" else re.sub(r"^gpt-", "GPT-", model)
@@ -229,12 +365,14 @@ def record_report_models(models, settings, responses):
         models.add(label)
 
 
-def api_request(key, model, effort, instructions, text, schema=None, max_output_tokens=12000, *, service_tier=None):
+def api_request(key: str | None, model: str, effort: str, instructions: str, text: str,
+                schema: Mapping[str, object] | None = None, max_output_tokens: int = 12000, *,
+                service_tier: str | None = None) -> str:
     if not key:
         raise core.AppError("OPENAI_API_KEY is required for text fusion and summaries; the local log is saved.")
-    payload = {"model": model, "reasoning": {"effort": effort},
-               "instructions": instructions, "input": text, "max_output_tokens": max_output_tokens, "store": False,
-               "stream": True}
+    payload: Request = {"model": model, "reasoning": {"effort": effort},
+                        "instructions": instructions, "input": text, "max_output_tokens": max_output_tokens,
+                        "store": False, "stream": True}
     if service_tier is not None:
         payload["service_tier"] = service_tier
     if schema is not None:
@@ -288,15 +426,19 @@ def api_request(key, model, effort, instructions, text, schema=None, max_output_
                            "Rerun to reuse the transcript without processing the audio again.") from None
         except ValueError:
             raise core.AppError("OpenAI returned an invalid response. The transcript is saved.") from None
+    else:
+        # Unreachable: the last attempt breaks or raises; this only shows ty that `result` is bound.
+        raise core.AppError("OpenAI returned an invalid response. The transcript is saved.")
     if not isinstance(result, dict):
         raise core.AppError("OpenAI returned an invalid response. The transcript is saved.")
+    result = cast(Response, result)  # an object (checked above); its fields follow the Responses API
     record_text_usage(result, model, effort, service_tier)
-    if CURRENT_RESPONSES.get() is not None:
-        CURRENT_RESPONSES.get().append(result)
+    if (responses := CURRENT_RESPONSES.get()) is not None:
+        responses.append(result)
     if result.get("status") != "completed":
         reason = (result.get("incomplete_details") or {}).get("reason", "unknown")
         raise core.AppError(f"OpenAI returned an incomplete response ({reason}); no summary was written.")
-    text_parts = []
+    text_parts: list[str] = []
     for item in result.get("output", []):
         if item.get("type") == "message":
             for content in item.get("content", []):
@@ -310,7 +452,7 @@ def api_request(key, model, effort, instructions, text, schema=None, max_output_
     return answer
 
 
-def split_text(text, limit=60000):
+def split_text(text: str, limit: int = 60000) -> list[str]:
     chunks = []
     while len(text) > limit:
         boundary = text.rfind("\n\n", limit // 2, limit)
@@ -325,7 +467,7 @@ def split_text(text, limit=60000):
     return chunks
 
 
-def model_limits(model):
+def model_limits(model: str) -> tuple[int, int]:
     """Documented API profiles; unknown models use conservative fallback budgets."""
     for name in ("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6.1-terra",
                  "gpt-6-sol", "gpt-6-astra", "gpt-6-luna"):
@@ -334,5 +476,5 @@ def model_limits(model):
     return 128000, 16000
 
 
-def compact_json(value):
+def compact_json(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))

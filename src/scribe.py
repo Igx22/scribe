@@ -30,6 +30,43 @@ import summarization
 VERSION = "0.3"
 
 
+class Options(argparse.Namespace):
+    """Parsed scribe.sh options as the pipeline sees them once `main` has normalized them.
+
+    Until then argparse leaves `monitor_dir` as True for a bare --monitor-dir and
+    `output_dir` as None. Annotations only: a class value would hide the parser default.
+    """
+    file: list[str]
+    youtube: list[str] | None
+    cookies_from_browser: str | None
+    cookies: Path | None
+    input_dir: Path | None
+    monitor_dir: Path | None
+    transcription_model: str
+    diarization_model: str
+    output_dir: Path
+    language: str
+    vocabulary: str
+    models_dir: Path
+    cache_dir: Path
+    text_model_overridden: bool
+    summarize_model: tuple[str, str] | None
+    report_tabs: list[int]
+    judge: bool
+    judge_model: tuple[str, str] | None
+    force: bool
+    transcribe_only: bool
+    summary_only: bool
+    offline: bool
+    setup: bool
+    verify_models: bool
+    show_prompt: bool
+    # Set during processing, never by the parser.
+    youtube_metadata: media_input.YouTubeMetadata | None
+    monitor_expected_snapshot: core.SourceSnapshot
+    _prepared_models: tuple[str, str, str, bool, bool]
+
+
 def collect_files(file_args, cwd, input_dir=None):
     """Scan input_dir or cwd/data; explicit -f selection keeps its own search rules."""
     data_dir = cwd / "data"
@@ -167,7 +204,7 @@ def build_parser():
 def main(argv=None):
     core.load_env()
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(argv, namespace=Options())
     if args.youtube and args.offline:
         parser.error(media_input.YOUTUBE_OFFLINE_ERROR)
     if args.youtube and (len(args.youtube) != 1 or args.setup or args.show_prompt):
