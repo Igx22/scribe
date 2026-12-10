@@ -2,21 +2,22 @@ import json
 from decimal import Decimal
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
+import core
 import report_usage
 import openai_api
 import recording_pipeline
-import scribe as app
 import summarization
-from tests import seed_final
+from tests import parse_options, seed_final
 
 
 class ReportUsageTests(unittest.TestCase):
     def test_prices_recorded_responses_with_cache_and_audio(self):
         pricing = json.loads(report_usage.PRICING_FILE.read_text(encoding="utf-8"))
-        run = {
+        run = cast(core.DiagnosticRun, {
             "text_usage": [
                 {"stage": "summary level 1", "model": "gpt-6.2-astra-2026-11-18",
                  "service_tier": "default", "status": "incomplete",
@@ -27,7 +28,7 @@ class ReportUsageTests(unittest.TestCase):
                  "usage": {"input_tokens": 1_000, "output_tokens": 1_000}},
             ],
             "audio_usage": [{"usage": {"type": "duration", "seconds": 120}}],
-        }
+        })
         groups = report_usage.summarize_usage(run, pricing)
         self.assertEqual(groups["Video summaries"].input_cost, Decimal("2.16"))
         self.assertEqual(groups["Video summaries"].output_cost, Decimal("0.06"))
@@ -41,11 +42,11 @@ class ReportUsageTests(unittest.TestCase):
 
     def test_model_effort_pairs_stay_with_their_stage(self):
         first = {"stage": "summary level 1", "model": "gpt-6.2-sol", "effort": "xhigh"}
-        run = {"text_usage": [
+        run = cast(core.DiagnosticRun, {"text_usage": [
             first, {**first, "stage": "summary level 3"}, {**first, "effort": "medium"},
             {**first, "model": "custom<model>", "effort": "custom<effort>"},
             {"stage": "YouTube comment filter", "model": "gpt-6-luna", "effort": "none"},
-        ]}
+        ]})
         footer = report_usage.render_usage(run)
         summaries = footer.split('Video summaries <small>· 4</small></th>')[1].split('</tr>')[0]
         self.assertEqual(summaries.count("gpt-6.2-sol<small>Reasoning: xhigh"), 1)
@@ -56,27 +57,27 @@ class ReportUsageTests(unittest.TestCase):
         self.assertNotIn("gpt-6-luna", summaries)
 
     def test_missing_prices_and_usage_keep_the_estimate_partial(self):
-        run = {"text_usage": [
+        run = cast(core.DiagnosticRun, {"text_usage": [
             {"stage": "summary level 1", "model": "gpt-6.2-astra", "service_tier": "default",
              "usage": {"input_tokens": 1_000, "output_tokens": 1_000}},
             {"stage": "report header", "model": "custom-model", "service_tier": "default",
              "usage": {"input_tokens": 4_000, "output_tokens": 500}},
             {"stage": "reconciliation", "model": "gpt-6.2-astra", "usage": None},
-        ]}
+        ]})
         footer = report_usage.render_usage(run)
         self.assertIn("5,000", footer)
         self.assertIn("1,500", footer)
         self.assertIn("≈ 0.048", footer)
         self.assertIn("partial est.", footer)
         self.assertIn("Unavailable", footer)
-        self.assertIn("No new API usage recorded", report_usage.render_usage({}))
+        self.assertIn("No new API usage recorded", report_usage.render_usage(cast(core.DiagnosticRun, {})))
 
     def test_process_file_renders_run_usage_and_excludes_reused_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "meeting.mkv"
             source.write_bytes(b"recording")
-            args = app.build_parser().parse_args([
+            args = parse_options([
                 "--summary-only", "--report-tabs", "1", "--output-dir", str(root),
                 "--summarize-model", "gpt-6.2-astra:xhigh"])
             args.cache_dir = root / "cache"

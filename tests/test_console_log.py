@@ -30,12 +30,14 @@ class DailyLogTests(unittest.TestCase):
             before = first.file
             now.return_value = datetime(2026, 11, 9)
             first.write("after midnight\n")
+            assert before is not None and first.path is not None and paths[0] is not None
             self.assertTrue(before.closed)
             self.assertIn(first.run_id, first.path.name)
             self.assertTrue(first.path.name.startswith("2026-11-09_"))
             self.assertEqual(paths[0].read_text(), "before midnight\n")
             self.assertEqual(first.path.read_text(), "after midnight\n")
             collision = console.DailyRunLog(tmp, clock=now, run_id=first.run_id)
+            assert collision.path is not None
             self.assertNotEqual(first.path, collision.path)
             self.assertIn(first.run_id, collision.path.name)
             self.assertEqual(first.path.read_text(), "after midnight\n")
@@ -55,6 +57,7 @@ class DailyLogTests(unittest.TestCase):
             warning.reset_mock()
             log = console.DailyRunLog(Path(tmp) / "valid", warning=warning)
             real = log.file
+            assert real is not None
             log.file = Mock()
             log.file.write.side_effect = OSError("disk full")
             log.file.close.side_effect = OSError("close failed")
@@ -75,6 +78,7 @@ class DailyLogTests(unittest.TestCase):
             for byte in data:
                 stream.feed(bytes([byte]))
             stream.feed(b"", final=True)
+            assert log.path is not None
             text = log.path.read_text()
             self.assertIn("Progress 10%\nProgress 20%\n", text)
             self.assertIn("Привет café\n", text)
@@ -94,6 +98,7 @@ class DailyLogTests(unittest.TestCase):
             stream = console.LogStream(log)
             stream.feed(("x" * 200 + secret[:12]).encode())
             stream.flush_partial()
+            assert log.path is not None
             self.assertEqual(log.path.read_text(), "x" * 200)
             stream.feed((secret[12:] + "\n").encode())
             self.assertEqual(log.path.read_text(), "x" * 200 + "[redacted]\n")
@@ -105,6 +110,7 @@ class DailyLogTests(unittest.TestCase):
             stream = console.LogStream(log)
             stream.feed(b"Live message without newline.")
             stream.flush_partial()
+            assert log.path is not None
             self.assertEqual(log.path.read_text(), "Live message without newline.")
             stream.feed(b"\nsk-" + b"a" * 70000)
             self.assertLess(len(stream.pending), 65536)
@@ -269,6 +275,7 @@ raise SystemExit(api['mirror']([sys.executable, '-c', 'import sys; print("CONTIN
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
             try:
                 selector = selectors.DefaultSelector()
+                assert process.stdout is not None
                 selector.register(process.stdout, selectors.EVENT_READ)
                 self.assertTrue(selector.select(10), "Worker did not start")
                 self.assertEqual(process.stdout.readline(), b"READY\n")

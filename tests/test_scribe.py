@@ -2,6 +2,7 @@
 
 No API key, network, ML models or billable requests are needed for these checks.
 """
+import email.message
 import hashlib
 import io
 import json
@@ -10,6 +11,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import threading
+from typing import cast
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -26,7 +28,7 @@ import scribe as app
 import summarization
 import time
 import urllib.request
-from tests import runtime_paths, seed_final, summary_answers
+from tests import parse_options, runtime_paths, seed_final, summary_answers
 
 
 class AppTests(unittest.TestCase):
@@ -209,9 +211,9 @@ class AppTests(unittest.TestCase):
                 self.assertEqual(args.output_dir, cwd / "data")
 
     def test_voice_numbers_are_used_without_semantic_reassignment(self):
-        intervals = [{"start": 0, "end": 2, "speaker": 1}, {"start": 2, "end": 4, "speaker": 2}]
-        words = [{"start": .2, "end": 1, "text": " Answer.", "unclear": False},
-                 {"start": 2.2, "end": 3, "text": " Question?", "unclear": False}]
+        intervals: list[recognition.VoiceInterval] = [{"start": 0, "end": 2, "speaker": 1}, {"start": 2, "end": 4, "speaker": 2}]
+        words = cast(list[recognition.Word], [{"start": .2, "end": 1, "text": " Answer.", "unclear": False},
+                 {"start": 2.2, "end": 3, "text": " Question?", "unclear": False}])
         turns = recognition.assign_speakers(words, intervals)
         self.assertEqual([t["speaker"] for t in turns], [1, 2])
         text = recognition.transcript_text(Path("example.mkv"), 4, turns)
@@ -223,18 +225,18 @@ class AppTests(unittest.TestCase):
         self.assertNotIn("#", text)
 
     def test_overlap_is_marked_and_unrecognized_turn_not_dropped(self):
-        intervals = [{"start": 0, "end": 2, "speaker": 1}, {"start": .2, "end": 1, "speaker": 2},
+        intervals: list[recognition.VoiceInterval] = [{"start": 0, "end": 2, "speaker": 1}, {"start": .2, "end": 1, "speaker": 2},
                      {"start": 5, "end": 6, "speaker": 2}]
-        turns = recognition.assign_speakers([{"start": .3, "end": .7, "text": "Yes", "unclear": False}], intervals)
+        turns = recognition.assign_speakers(cast(list[recognition.Word], [{"start": .3, "end": .7, "text": "Yes", "unclear": False}]), intervals)
         self.assertTrue(turns[0]["uncertain"])
         self.assertTrue(any(t["start"] == 5 and t["text"] == "[unintelligible]" for t in turns))
 
     def test_one_uncertain_word_does_not_mark_a_whole_turn(self):
-        intervals = [{"start": 0, "end": 3, "speaker": 1},
+        intervals: list[recognition.VoiceInterval] = [{"start": 0, "end": 3, "speaker": 1},
                      {"start": 1, "end": 1.5, "speaker": 2}]
-        words = [{"start": .1, "end": .6, "text": "Clear beginning", "unclear": False},
+        words = cast(list[recognition.Word], [{"start": .1, "end": .6, "text": "Clear beginning", "unclear": False},
                  {"start": 1.1, "end": 1.3, "text": " maybe", "unclear": True},
-                 {"start": 2, "end": 2.5, "text": " clear ending.", "unclear": False}]
+                 {"start": 2, "end": 2.5, "text": " clear ending.", "unclear": False}])
         turns = recognition.assign_speakers(words, intervals)
         self.assertEqual(len(turns), 1)
         self.assertFalse(turns[0]["uncertain"])
@@ -246,8 +248,8 @@ class AppTests(unittest.TestCase):
         self.assertNotIn("[unintelligible]\n", text)
 
     def test_tentative_recognized_words_are_retained(self):
-        words = [{"start": 0, "end": .5, "text": "name", "unclear": True},
-                 {"start": .5, "end": 1, "text": " afterwards", "unclear": False}]
+        words = cast(list[recognition.Word], [{"start": 0, "end": .5, "text": "name", "unclear": True},
+                 {"start": .5, "end": 1, "text": " afterwards", "unclear": False}])
         turns = recognition.assign_speakers(words, [{"start": 0, "end": 2, "speaker": 1}])
         self.assertEqual(turns[0]["text"], "[low-confidence speech: name] afterwards")
 
@@ -310,8 +312,9 @@ class AppTests(unittest.TestCase):
 
     def test_web_call_lifecycle_and_usage_snapshots(self):
         progress = openai_api.StreamProgress()
-        search = {"id": "ws_1", "type": "web_search_call", "action": {"type": "search", "query": "private text"}}
-        opened = {"id": "ws_2", "type": "web_search_call", "action": {"type": "open_page"}}
+        # The search action carries a query the type does not describe: it must stay out of the progress line.
+        search = cast(openai_api.OutputItem, {"id": "ws_1", "type": "web_search_call", "action": {"type": "search", "query": "private text"}})
+        opened: openai_api.OutputItem = {"id": "ws_2", "type": "web_search_call", "action": {"type": "open_page"}}
         progress.event({"type": "response.output_item.added", "output_index": 0, "item": {"type": "reasoning"}})
         self.assertIn("reasoning tokens pending (activity observed)", progress.line())
         progress.event({"type": "response.output_item.added", "output_index": 1, "item": {"type": "web_search_call"}})
@@ -377,7 +380,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len([line for line in lines if "OpenAI completed" in line]), 1)
 
     def test_credit_error_is_not_retried(self):
-        error = urllib.error.HTTPError(openai_api.API_URL, 429, "quota", {},
+        error = urllib.error.HTTPError(openai_api.API_URL, 429, "quota", cast(email.message.Message, {}),
             self.response({"error": {"code": "credit_balance_exhausted"}}))
         with patch.object(urllib.request, "urlopen", side_effect=error) as request, patch.object(time, "sleep") as sleep:
             with self.assertRaisesRegex(core.AppError, "credits"):
@@ -398,9 +401,9 @@ class AppTests(unittest.TestCase):
     def test_resume_api_failure_uses_internal_final(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"input")
-            args = app.build_parser().parse_args(["-f", str(source),
-                                                 "--output-dir", str(root / "data"),
-                                                 "--transcription-model", "mlx", "--report-tabs", "1"])
+            args = parse_options(["-f", str(source),
+                                  "--output-dir", str(root / "data"),
+                                  "--transcription-model", "mlx", "--report-tabs", "1"])
             args.cache_dir = root / "cache"
             log, summary = recording_pipeline.output_paths(source, args.output_dir)
             seed_final(source, args)

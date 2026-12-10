@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 import unittest
 from unittest.mock import Mock, patch
 
@@ -15,27 +16,29 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
-from tests import seed_final, summary_answers
+from tests import parse_options, seed_final, summary_answers
+
+if TYPE_CHECKING:
+    import whisperx.asr
 
 
 class LanguageProbeTests(unittest.TestCase):
     def test_leading_silence_overlaps_and_short_speech_preserve_original_spans(self):
         audio = np.zeros(150 * 16000, dtype=np.float32)
         audio[70 * 16000:74 * 16000] = .2
-        probes = recognition.speech_probes(audio, [dict(start=70, end=73), dict(start=72, end=74)])
+        probes = recognition.speech_probes(audio, cast(list[recognition.VoiceInterval], [dict(start=70, end=73), dict(start=72, end=74)]))
         self.assertEqual(len(probes), 1)
         self.assertEqual(probes[0][1], [[70, 74]])
         self.assertEqual(len(probes[0][0]), 4 * 16000)
         self.assertTrue(np.all(probes[0][0] == .2))
         self.assertFalse(np.any(audio[:70 * 16000]))
         self.assertEqual(recognition.speech_probes(audio, []), [])
-        self.assertEqual(recognition.speech_probes(np.zeros(32000), [dict(start=0, end=2)]), [])
+        self.assertEqual(recognition.speech_probes(np.zeros(32000), cast(list[recognition.VoiceInterval], [dict(start=0, end=2)])), [])
 
     def test_detection_samples_more_speech_on_weak_or_conflicting_evidence(self):
         audio = np.ones(120 * 16000, dtype=np.float32)
-        probes = recognition.speech_probes(audio, [dict(start=0, end=120)])
+        probes = recognition.speech_probes(audio, cast(list[recognition.VoiceInterval], [dict(start=0, end=120)]))
         detect = Mock(side_effect=[[[("<|en|>", .36), ("<|ru|>", .3)]],
                                    [[("<|ru|>", .99), ("<|en|>", .01)]],
                                    [[("<|ru|>", .99), ("<|en|>", .01)]]])
@@ -43,7 +46,7 @@ class LanguageProbeTests(unittest.TestCase):
                                model=SimpleNamespace(detect_language=detect))
         mel = Mock()
         with patch.dict("sys.modules", {"whisperx.audio": SimpleNamespace(log_mel_spectrogram=mel)}):
-            result = recognition.detect_speech_language(SimpleNamespace(model=whisper_core), probes)
+            result = recognition.detect_speech_language(cast("whisperx.asr.FasterWhisperPipeline", SimpleNamespace(model=whisper_core)), probes)
         self.assertEqual(result['language'], 'ru')
         self.assertTrue(result['weak_or_mixed'])
         self.assertEqual(detect.call_count, 3)
@@ -52,7 +55,7 @@ class LanguageProbeTests(unittest.TestCase):
         detect.return_value = [[("<|en|>", .99), ("<|ru|>", .01)]]
         detect.reset_mock()
         with patch.dict("sys.modules", {"whisperx.audio": SimpleNamespace(log_mel_spectrogram=mel)}):
-            self.assertEqual(recognition.detect_speech_language(SimpleNamespace(model=whisper_core), probes)['language'], 'en')
+            self.assertEqual(recognition.detect_speech_language(cast("whisperx.asr.FasterWhisperPipeline", SimpleNamespace(model=whisper_core)), probes)['language'], 'en')
         self.assertEqual(detect.call_count, 1)
 
     def test_corrected_language_is_explicit_without_cropping_recognition_audio(self):
@@ -60,10 +63,10 @@ class LanguageProbeTests(unittest.TestCase):
         modules, loader, alignment, _ = WhisperXTests().fake_whisperx(language='ru')
         audio = np.zeros(100 * 16000, dtype=np.float32)
         audio[67 * 16000:97 * 16000] = .2
-        evidence = {}
+        evidence: recognition.LanguageEvidenceRecord = {}
         with patch.dict('sys.modules', modules):
             recognition.recognize(audio, Path('/models'), 'auto', '',
-                          voice_intervals=[dict(start=67, end=97)], evidence=evidence)
+                          voice_intervals=cast(list[recognition.VoiceInterval], [dict(start=67, end=97)]), evidence=evidence)
         call = loader.return_value.transcribe.call_args
         self.assertIs(call.args[0], audio)
         self.assertEqual(call.kwargs['language'], 'ru')
@@ -110,7 +113,7 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(len(requests), 3, 'Successful parts must use checkpoints')
 
     def test_marker_loss_keeps_corrected_words_without_spending_a_retry(self):
-        turns = [dict(start=0, end=2, speaker=1, text='Known [speaker uncertain: wrong words]')]
+        turns: list[reconciliation.SourceTurn] = [dict(start=0, end=2, speaker=1, text='Known [speaker uncertain: wrong words]')]
         reply = Mock(return_value=json.dumps(dict(turns=[dict(id=0, text='Исправленные слова')],
                                                    unassigned_text='', speaker_names=[])))
         with tempfile.TemporaryDirectory() as tmp:
@@ -142,7 +145,7 @@ class RecoveryTests(unittest.TestCase):
 class ErrorHistoryTests(unittest.TestCase):
     def fixture(self, root, *options):
         source = root / 'meeting.mkv'; source.write_bytes(b'fixture')
-        args = app.build_parser().parse_args(['--output-dir', str(root / 'out'), '--report-tabs', '1,transcript', *options])
+        args = parse_options(['--output-dir', str(root / 'out'), '--report-tabs', '1,transcript', *options])
         args.cache_dir = root / 'cache'
         return source, args, recording_pipeline.output_paths(source, args.output_dir)[1].with_suffix('.err')
 
@@ -158,14 +161,14 @@ class ErrorHistoryTests(unittest.TestCase):
                     recording_pipeline.process_file(source, args, 'private-api-key')
             self.assertEqual(report.read_text(), 'Existing HTML\n')
             self.assertNotIn('private-api-key', err.read_text()); self.assertNotIn('hf_secret', err.read_text())
-            entry = core.read_json(err)['runs'][0]
+            entry = cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]
             self.assertEqual(entry['status'], 'failed')
             self.assertEqual(entry['events'][0]['stage'], 'summary levels')
             self.assertEqual(entry['events'][0]['model'], args.summarize_model[0])
             with patch.object(summarization, 'summarize', side_effect=summary_answers('Summary')), \
                     patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
                 recording_pipeline.process_file(source, args, 'private-api-key')
-            history = core.read_json(err)['runs']
+            history = cast(core.DiagnosticsDocument, core.read_json(err))['runs']
             self.assertEqual([r['status'] for r in history], ['failed', 'complete'])
             before = err.read_bytes(), err.stat().st_mtime_ns
             args.summary_only = False
@@ -195,7 +198,7 @@ class ErrorHistoryTests(unittest.TestCase):
             source, args, err = self.fixture(Path(tmp))
             with patch.object(recognition, 'extract_audio', side_effect=core.AppError('Damaged audio')):
                 with self.assertRaises(core.AppError): recording_pipeline.process_file(source, args, '')
-            run = core.read_json(err)['runs'][0]
+            run = cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]
             self.assertEqual(run['events'][0]['stage'], 'audio extraction')
             self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[1].exists())
 
@@ -205,7 +208,7 @@ class ErrorHistoryTests(unittest.TestCase):
             with patch.object(model_setup, 'ensure_models', side_effect=core.AppError('Missing offline asset')):
                 with self.assertRaises(core.AppError):
                     recording_pipeline.process_file(source, args, '', prepare_models=True)
-            self.assertEqual(core.read_json(err)['runs'][0]['events'][0]['stage'], 'model preparation')
+            self.assertEqual(cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]['events'][0]['stage'], 'model preparation')
             turns = RecoveryTests().turns()[:1]
             good = json.dumps(dict(turns=[dict(id=0, text='Recovered')], unassigned_text='', speaker_names=[]))
             def work(*a, **k):
@@ -213,7 +216,7 @@ class ErrorHistoryTests(unittest.TestCase):
                                             'secret-key', 'm', 'high', call=Mock(side_effect=['secret-key', good]))
             with patch.object(recording_pipeline, '_process_file', side_effect=work):
                 recording_pipeline.process_file(source, args, 'secret-key')
-            history = core.read_json(err)['runs']
+            history = cast(core.DiagnosticsDocument, core.read_json(err))['runs']
             self.assertEqual([r['status'] for r in history], ['failed', 'complete'])
             self.assertEqual(history[1]['events'][0]['response'], '[redacted]')
             self.assertEqual(history[1]['events'][0]['model'], 'm')
@@ -238,7 +241,7 @@ class ErrorHistoryTests(unittest.TestCase):
                 args.summary_only = True
                 recording_pipeline.process_file(source, args, 'key')
             log, report = recording_pipeline.output_paths(source, args.output_dir)
-            state = core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
+            state = cast(recording_pipeline.OutputState, core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json'))))
             self.assertFalse(state['pipeline_complete'])
             self.assertEqual(state['source_mode'], 'partially-reconciled')
             self.assertIn('RECONCILIATION INCOMPLETE', log.read_text())
@@ -246,8 +249,8 @@ class ErrorHistoryTests(unittest.TestCase):
             self.assertIn('Original 1', log.read_text()); self.assertIn('Corrected', log.read_text())
             self.assertIn('class="reconciliation-warning"', report.read_text())
             self.assertEqual(report_html.final_transcript_badge(log.read_text()), 'GPT-6.2-sol')
-            self.assertEqual([run['status'] for run in core.read_json(err)['runs']], ['partial', 'partial'])
-            self.assertEqual(len(core.read_json(err)['runs'][0]['events']), 3)
+            self.assertEqual([run['status'] for run in cast(core.DiagnosticsDocument, core.read_json(err))['runs']], ['partial', 'partial'])
+            self.assertEqual(len(cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]['events']), 3)
             cache = args.cache_dir / core.digest_file(source)
             final = recording_pipeline.final_reference(cache, state['final'], required=True)['payload']
             self.assertTrue(recording_pipeline.final_sources(source, final))
@@ -267,4 +270,4 @@ class ErrorHistoryTests(unittest.TestCase):
             self.assertEqual(report_html.final_transcript_badge(log.read_text()), 'WhisperX Turbo')
             self.assertIn('RECONCILIATION INCOMPLETE', log.read_text())
             self.assertIn('class="reconciliation-warning"', report.read_text())
-            self.assertEqual(core.read_json(err)['runs'][0]['status'], 'partial')
+            self.assertEqual(cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]['status'], 'partial')

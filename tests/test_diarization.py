@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 import wave
@@ -22,6 +23,7 @@ import scribe as app
 import stage_progress
 import urllib.error
 import urllib.request
+from tests import parse_options
 
 
 def wav(path, seconds=4):
@@ -182,7 +184,7 @@ class NemotronTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"source")
             audio = root / "audio.wav"; wav(audio)
-            args = app.build_parser().parse_args(["--offline", "--transcription-model", "mlx"])
+            args = parse_options(["--offline", "--transcription-model", "mlx"])
             recording_pipeline.configure_mode(args)
             settings = recording_pipeline.recognition_settings(source, args)
             legacy = {k:v for k,v in settings.items() if k not in ("diarization", "recognizer")}
@@ -202,7 +204,7 @@ class NemotronTests(unittest.TestCase):
             self.assertEqual(first, second)
             self.assertEqual((cache / "words-stage.json").read_bytes(), before)
             # A voice-engine update needs new voices, but still not new words.
-            changed = copy.deepcopy(settings); changed["diarization"]["adapter_version"] += 1
+            changed = copy.deepcopy(settings); changed["diarization"]["adapter_version"] += 1  # ty: ignore[unsupported-operator]  # an int; diarization settings values are typed object
             with patch.object(recognition, "diarize", return_value=first["voices"]) as voice, \
                     patch.object(recognition, "recognize") as recognize:
                 recognition.local_recognition(audio, cache, changed, args)
@@ -221,7 +223,7 @@ class NemotronTests(unittest.TestCase):
     def test_previous_api_only_log_resumes_despite_irrelevant_legacy_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"source")
-            args = app.build_parser().parse_args(["--transcription-model", "gpt-transcribe-online", "--summarize-model", "none",
+            args = parse_options(["--transcription-model", "gpt-transcribe-online", "--summarize-model", "none",
                  "--output-dir", str(root/"out")])
             args.cache_dir = root/"cache"
             chunks=[{"index":0,"start":0,"end":4,"text":"Saved cloud words"}]
@@ -230,7 +232,7 @@ class NemotronTests(unittest.TestCase):
             log,_=recording_pipeline.output_paths(source,args.output_dir)
             before=log.read_bytes(),log.stat().st_mtime_ns
             state_path=next(args.cache_dir.glob("*/outputs/*/state.json"))
-            state=core.read_json(state_path)
+            state=cast(dict[str, Any], core.read_json(state_path))  # raw JSON; a legacy key is added below
             state['settings']['speakers']=2
             state['selection']['transcription_model']='gpt-transcribe'
             core.save_json(state_path,state)
@@ -243,13 +245,13 @@ class NemotronTests(unittest.TestCase):
     def test_old_partial_local_log_is_protected_after_backend_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"source")
-            args = app.build_parser().parse_args(["--offline",
-                                                 "--output-dir", str(root/"out")])
+            args = parse_options(["--offline",
+                                  "--output-dir", str(root/"out")])
             args.cache_dir = root/"cache"
             recording_pipeline.configure_mode(args)
             log,_ = recording_pipeline.output_paths(source,args.output_dir)
             core.atomic_write(log,"Previously generated or reviewed log")
-            settings = recording_pipeline.recognition_settings(source,args)
+            settings = cast(dict[str, object], recording_pipeline.recognition_settings(source,args))  # made legacy below
             settings.pop('diarization'); settings.pop('recognizer'); settings['speakers']=2
             cache=args.cache_dir/hashlib.sha256(str(source).encode()).hexdigest()[:16]
             core.save_json(recording_pipeline.output_state_path(cache,log),{'settings':settings,

@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 import os
 from pathlib import Path
 import tempfile
-from types import SimpleNamespace
+from typing import cast
 import unittest
 from unittest.mock import Mock, patch
 
@@ -18,7 +18,7 @@ import scribe as app
 import subprocess
 import summarization
 import youtube_comments
-from tests import runtime_paths, seed_final, summary_answers
+from tests import parse_options, partial_options, runtime_paths, seed_final, summary_answers
 
 
 VIDEO = "FLoC0dhY4u4"
@@ -36,7 +36,7 @@ class ExtractionTests(unittest.TestCase):
             downloader = client.return_value.__enter__.return_value
             downloader.extract_info.return_value = {"id": VIDEO, "comments": entries, "comment_count": 3}
             status, comments = media_input.fetch_youtube_comments(
-                VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
+                VIDEO, partial_options(cookies=None, cookies_from_browser=None), Mock())
         downloader.extract_info.assert_called_once_with(media_input.watch_url(VIDEO), download=False)
         self.assertTrue(client.call_args.args[0]["getcomments"])
         self.assertEqual(client.call_args.args[0]["extractor_args"]["youtube"]["comment_sort"], ["new"])
@@ -49,7 +49,7 @@ class ExtractionTests(unittest.TestCase):
             downloader = client.return_value.__enter__.return_value
             downloader.extract_info.return_value = {"id": VIDEO, "comments": entries, "comment_count": len(entries)}
             status, comments = media_input.fetch_youtube_comments(
-                VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock(), top=True)
+                VIDEO, partial_options(cookies=None, cookies_from_browser=None), Mock(), top=True)
         downloader.extract_info.assert_called_once_with(media_input.watch_url(VIDEO), download=False)
         options = client.call_args.args[0]["extractor_args"]["youtube"]
         self.assertEqual(options["comment_sort"], ["top"])
@@ -71,7 +71,7 @@ class ExtractionTests(unittest.TestCase):
                     return {"id": VIDEO, **fields}
                 client.return_value.__enter__.return_value.extract_info.side_effect = info
                 status, _ = media_input.fetch_youtube_comments(
-                    VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
+                    VIDEO, partial_options(cookies=None, cookies_from_browser=None), Mock())
                 self.assertEqual(status, expected)
 
     def test_zero_generated_rows_without_youtube_zero_signal_is_indeterminate(self):
@@ -79,7 +79,7 @@ class ExtractionTests(unittest.TestCase):
             client.return_value.__enter__.return_value.extract_info.return_value = {
                 "id": VIDEO, "comments": [], "comment_count": 0}
             result = media_input.fetch_youtube_comments(
-                VIDEO, SimpleNamespace(cookies=None, cookies_from_browser=None), Mock())
+                VIDEO, partial_options(cookies=None, cookies_from_browser=None), Mock())
         self.assertEqual(result, ("unavailable", []))
 
     def test_missing_author_preserves_original_body(self):
@@ -101,7 +101,7 @@ class ExtractionTests(unittest.TestCase):
 
             downloader.extract_info.side_effect = extract
             result = media_input.fetch_youtube_comments(
-                VIDEO, SimpleNamespace(cookies=None, cookies_from_browser="brave:Profile 1"), Mock())
+                VIDEO, partial_options(cookies=None, cookies_from_browser="brave:Profile 1"), Mock())
         self.assertEqual(result, ("complete", [row("one")]))
         anonymous, authenticated = [call.args[0] for call in client.call_args_list]
         self.assertNotIn("cookiesfrombrowser", anonymous)
@@ -114,7 +114,7 @@ class SnapshotTests(unittest.TestCase):
             cache = Path(tmp)
             pointer = cache / f"youtube.comments.{VIDEO.encode().hex()}.selected.json"
             pointer.mkdir()
-            args = SimpleNamespace(force=False, summary_only=True)
+            args = partial_options(force=False, summary_only=True)
             with patch.object(media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])):
                 snapshot = youtube_comments.youtube_comments_snapshot(cache, VIDEO, args)
             self.assertEqual(snapshot["comments"], [row("one")])
@@ -123,7 +123,7 @@ class SnapshotTests(unittest.TestCase):
     def test_cache_reuse_refresh_and_validation_are_scoped_by_video(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
-            args = SimpleNamespace(force=False, summary_only=False)
+            args = partial_options(force=False, summary_only=False)
             with patch.object(media_input, "fetch_youtube_comments",
                               side_effect=[("complete", [row("one")]), ("complete", [row("other")]),
                                            ("partial", [row("incomplete")]), ("empty", [])]) as fetch:
@@ -146,7 +146,7 @@ class SnapshotTests(unittest.TestCase):
     def test_ranked_snapshot_is_independent_and_cannot_replace_full_discussion(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
-            args = SimpleNamespace(force=False, summary_only=True)
+            args = partial_options(force=False, summary_only=True)
             full_rows = [row("new"), row("reply", "new"), row("popular")]
             top_rows = [row("popular"), row("new")]
             with patch.object(media_input, "fetch_youtube_comments",
@@ -165,12 +165,13 @@ class CommentRenderingTests(unittest.TestCase):
     def test_comments_menu_has_its_own_levels_and_one_escaped_raw_view(self):
         rows = [row("a", text="Top & <markup>\n🙂"), row("b", "a", "Same reply"),
                 row("c", "b", "Same reply"), row("orphan", "missing", "Last reply")]
-        discussion = {"comments": rows, "status": "partial", "top_level": 1, "replies": 3,
-                      "captured_at": "2026-11-21T07:13:00+00:00"}
+        discussion = cast(youtube_comments.CommentSnapshot, {"comments": rows, "status": "partial", "top_level": 1,
+                                                             "replies": 3, "captured_at": "2026-11-21T07:13:00+00:00"})
         report = report_html.summary_html(Path("video.webm"), {1: "Video brief", 5: "Video expanded"},
-                                  transcript="Final words", youtube={"id": VIDEO}, discussion=discussion,
-                                  comment_digests={1: [{"title": "", "text": "Brief discussion"}],
-                                                   5: [{"title": "Theme", "text": "Expanded <discussion>"}]},
+                                  transcript="Final words", youtube=cast(media_input.YouTubeMetadata, {"id": VIDEO}), discussion=discussion,
+                                  comment_digests=cast(dict[int, list[youtube_comments.CommentTheme]],
+                                                       {1: [{"title": "", "text": "Brief discussion"}],
+                                                        5: [{"title": "Theme", "text": "Expanded <discussion>"}]}),
                                   unranked_comment_levels={5},
                                   best_comments=[{"comment_id": "a", "author": "@Alice <viewer>", "title": "Experience & detail",
                                                   "text": "An account of working with <equipment>."}])
@@ -211,7 +212,7 @@ class CommentRenderingTests(unittest.TestCase):
             self.assertEqual(html_tag, record["id"])
 
     def test_youtube_transcript_only_has_full_comments_and_no_ai_levels(self):
-        report = report_html.summary_html(Path("video.webm"), {}, transcript="Final words", youtube={"id": VIDEO})
+        report = report_html.summary_html(Path("video.webm"), {}, transcript="Final words", youtube=cast(media_input.YouTubeMetadata, {"id": VIDEO}))
         self.assertIn('id="comments-choice-description">Full comments</span>', report)
         self.assertIn('id="panel-full-comments"', report)
         self.assertNotIn('id="tab-comments-1"', report)
@@ -221,10 +222,10 @@ class CommentRenderingTests(unittest.TestCase):
 
     def test_ranked_comments_keep_original_text_and_raw_views_have_no_model_labels(self):
         ranked = [row("z", text="A <tag> & line\n" + "🙂 " * 500), row("a", text="Second")]
-        top = {"comments": ranked, "status": "complete", "top_level": 2, "replies": 0,
-               "captured_at": "2026-11-21T07:13:00+00:00"}
+        top = cast(youtube_comments.CommentSnapshot, {"comments": ranked, "status": "complete", "top_level": 2,
+                                                      "replies": 0, "captured_at": "2026-11-21T07:13:00+00:00"})
         report = report_html.summary_html(
-            Path("video.webm"), {1: "Video brief"}, transcript="Final words", youtube={"id": VIDEO},
+            Path("video.webm"), {1: "Video brief"}, transcript="Final words", youtube=cast(media_input.YouTubeMetadata, {"id": VIDEO}),
             top_comments=top, comment_filter_models=["GPT-6 Luna Fast · no reasoning"],
             comment_summary_models=["GPT-6 Luna · medium reasoning"])
         menu = report.split('id="comments-options">')[1].split('</div></div>', 1)[0]
@@ -244,6 +245,8 @@ class CommentRenderingTests(unittest.TestCase):
     @staticmethod
     def comment_elements(report):
         class Elements(HTMLParser):
+            ids: list[str]
+
             def handle_starttag(self, tag, attrs):
                 if tag == "li" and (identifier := dict(attrs).get("data-comment-id")):
                     self.ids.append(identifier)
@@ -264,7 +267,7 @@ class CommentDigestTests(unittest.TestCase):
         return json.dumps(result)
 
     def test_detail_language_and_source_identity_drive_comment_cache(self):
-        snapshot = {"video_id": VIDEO, "comments": [row("a"), row("b", "a")], "status": "complete"}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("a"), row("b", "a")], "status": "complete"})
         with tempfile.TemporaryDirectory() as tmp, patch.object(
                 openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("a", schema=schema)) as api:
             cache = Path(tmp)
@@ -286,7 +289,7 @@ class CommentDigestTests(unittest.TestCase):
 
     def test_oversized_reply_is_covered_and_successful_notes_resume(self):
         text = "first-" + "ё" * 1500 + "-last"
-        snapshot = {"video_id": VIDEO, "comments": [row("a", text="Parent"), row("b", "a", text)]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("a", text="Parent"), row("b", "a", text)]})
         inputs = []
 
         def request(_key, _model, _effort, instructions, prompt_input, **_kwargs):
@@ -310,7 +313,7 @@ class CommentDigestTests(unittest.TestCase):
             self.assertEqual(len(inputs), count)
 
     def test_fabricated_ids_do_not_enter_cache(self):
-        snapshot = {"video_id": VIDEO, "comments": [row("a")]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("a")]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("invented", schema=schema)):
             with self.assertRaisesRegex(core.AppError, "support"):
                 youtube_comments.youtube_comment_digests(Path(tmp), snapshot, "English", [1], "key", "model", "medium")
@@ -319,7 +322,7 @@ class CommentDigestTests(unittest.TestCase):
     def test_request_local_support_ids_round_trip_to_youtube_ids(self):
         parent = "A-comment-id-that-is-too-long-to-repeat"
         reply = "B-comment-id-that-is-too-long-to-repeat"
-        snapshot = {"video_id": VIDEO, "comments": [row(parent), row(reply, parent, "A specific reply.")]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row(parent), row(reply, parent, "A specific reply.")]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 side_effect=lambda *_, schema, **kw: self.answer("c2", schema=schema)) as api:
             cache = Path(tmp)
@@ -334,7 +337,7 @@ class CommentDigestTests(unittest.TestCase):
             api.assert_called_once()
 
     def test_oversize_notes_split_preserves_batch_support_and_resumes_across_levels(self):
-        snapshot = {"video_id": VIDEO, "comments": [row(str(i), text="x" * 300) for i in range(5)]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row(str(i), text="x" * 300) for i in range(5)]})
         seen = []
 
         def request(_key, _model, _effort, instructions, raw, **_kwargs):
@@ -359,8 +362,8 @@ class CommentDigestTests(unittest.TestCase):
             self.assertEqual(len(seen), calls)
 
     def test_empty_reduction_cannot_silently_erase_successful_reviewed_batches(self):
-        snapshot = {"video_id": VIDEO,
-                    "comments": [row(str(i), text="Large comment " + "x" * 550) for i in range(14)]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {
+            "video_id": VIDEO, "comments": [row(str(i), text="Large comment " + "x" * 550) for i in range(14)]})
         seen = []
 
         def answer(_key, _model, _effort, _prompt, raw, **_kwargs):
@@ -389,7 +392,7 @@ class CommentDigestTests(unittest.TestCase):
             parent = "root" if index % 4 == 0 else str(index - index % 4)
             comments.append(row(str(index), parent, "é😀" * (30 + index % 9)))
         comments[-1]["text"] = "Начало " + "ё" * 80_000 + " End."
-        snapshot = {"video_id": VIDEO, "comments": comments}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": comments})
         seen = {}
         syntheses = []
         model = youtube_comments.COMMENT_SUMMARY_MODEL
@@ -420,7 +423,7 @@ class CommentDigestTests(unittest.TestCase):
 
     def test_all_digest_levels_share_values_and_sort_themes_and_sources(self):
         identifiers = ["a-long-original-id-for-comment-a", "b-long-original-id-for-comment-b", "c-long-original-id-for-comment-c"]
-        snapshot = {"video_id": VIDEO, "comments": [row(i) for i in identifiers]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row(i) for i in identifiers]})
         lower = {"title": "Lower", "text": "A useful observation.", "comment_ids": ["c1"]}
         higher = {"title": "Higher", "text": "Concrete experience.", "comment_ids": ["c3", "c2", "c1"]}
         answer = {"level_1": [lower, higher], "level_10": [higher, lower], "comment_values": [
@@ -438,7 +441,7 @@ class CommentDigestTests(unittest.TestCase):
             api.assert_called_once()
 
     def test_missing_scores_retry_without_repeating_summary_and_resume_from_cache(self):
-        snapshot = {"video_id": VIDEO, "comments": [row(i) for i in ("a", "b", "c")]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row(i) for i in ("a", "b", "c")]})
         result = json.loads(self.answer("a", "b", "c", schema={"required": ["level_1", "level_5"]}))
         result["level_5"] = [{"title": "A scored theme", "text": "A supported point.", "comment_ids": ["a"]}]
         result["comment_values"] = [{"comment_id": "a", "value": 80}, {"comment_id": "a", "value": 30},
@@ -462,7 +465,7 @@ class CommentDigestTests(unittest.TestCase):
             self.assertEqual(api.call_count, 3)
 
     def test_score_request_failure_preserves_valid_summary_and_model_order(self):
-        snapshot = {"video_id": VIDEO, "comments": [row("a")]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("a")]})
         response = self.answer("a", schema={"required": ["level_1"]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(
                 openai_api, "api_request", side_effect=[response, core.AppError("Score request failed.")]) as api:
@@ -474,7 +477,7 @@ class CommentDigestTests(unittest.TestCase):
             self.assertEqual(api.call_count, 2)
 
     def test_combined_schema_declares_the_id_enum_only_once(self):
-        snapshot = {"video_id": VIDEO, "comments": [row(str(i)) for i in range(838)]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row(str(i)) for i in range(838)]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(
                 openai_api, "api_request", side_effect=lambda *_, schema, **kw: self.answer("0", schema=schema)) as api:
             youtube_comments.youtube_comment_digests(Path(tmp), snapshot, "English", [1, 3, 5, 10], "key",
@@ -500,7 +503,7 @@ class BestCommentsTests(unittest.TestCase):
                     {**row("b", text=phrase_b + " example" * 65), "author": "@operator"},
                     row("parent", text="This is what the resident replied to.")]
         comments.extend(row(str(i), text="lower ranked " * 16) for i in range(2))
-        snapshot = {"video_id": VIDEO, "comments": comments}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": comments})
         answer = {"themes": [
             {"title": "Field use", "text": "The operator reports working with the equipment for ten years.",
              "comment_ids": ["b"], "experience_evidence": phrase_b, "value": 91},
@@ -545,7 +548,7 @@ class BestCommentsTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, patch.object(youtube_comments, "COMMENT_INPUT_BYTES", 1400), \
                 patch.object(openai_api, "api_request", side_effect=reply) as api:
-            snapshot = {"video_id": VIDEO, "comments": comments}
+            snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": comments})
             result = youtube_comments.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
         self.assertEqual(api.call_count, 3)
         self.assertEqual([entry["comment_id"] for entry in result], ["first", "middle", "last"])
@@ -560,7 +563,7 @@ class BestCommentsTests(unittest.TestCase):
         )
         answer = {"themes": [{"title": "Dock safety", "text": source, "comment_ids": ["dock"],
                              "experience_evidence": "I worked at the dock", "value": 85}]}
-        snapshot = {"video_id": VIDEO, "comments": [row("dock", text=source)]}
+        snapshot = cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("dock", text=source)]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", return_value=json.dumps(answer)) as api:
             result = youtube_comments.youtube_best_comments(Path(tmp), snapshot, "Dock design", "English", "key", "model", "medium")
         self.assertEqual(result[0]["text"], source)
@@ -579,7 +582,7 @@ class BestCommentsTests(unittest.TestCase):
                              {"title": "B", "text": "Unverified", "comment_ids": ["b"],
                               "experience_evidence": "My team worked on docks.", "value": 90}]}
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request", return_value=json.dumps(answer)):
-            result = youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+            result = youtube_comments.youtube_best_comments(Path(tmp), cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": comments}),
                                                "Dock design", "English", "key", "model", "medium")
             self.assertEqual([(entry["comment_id"], entry["text"]) for entry in result], [("a", "Verified")])
 
@@ -592,13 +595,13 @@ class BestCommentsTests(unittest.TestCase):
                                         "comment_ids": ["reply"], "experience_evidence": quote, "value": 80}]}
             with self.subTest(quote=quote), tempfile.TemporaryDirectory() as tmp, \
                     patch.object(openai_api, "api_request", return_value=json.dumps(model_answer)):
-                self.assertEqual(youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": comments},
+                self.assertEqual(youtube_comments.youtube_best_comments(Path(tmp), cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": comments}),
                                                           "context", "English", "key", "model", "medium"), [])
                 self.assertFalse(list(Path(tmp).glob("*.json")))
 
     def test_short_discussion_makes_no_requests(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request") as api:
-            result = youtube_comments.youtube_best_comments(Path(tmp), {"video_id": VIDEO, "comments": [row("short")]},
+            result = youtube_comments.youtube_best_comments(Path(tmp), cast(youtube_comments.FilteredCommentSnapshot, {"video_id": VIDEO, "comments": [row("short")]}),
                                                "context", "English", "key", "model", "medium")
         self.assertEqual(result, [])
         api.assert_not_called()
@@ -607,7 +610,7 @@ class BestCommentsTests(unittest.TestCase):
 class CommentFilterTests(unittest.TestCase):
     def test_serialized_utf8_budget_splits_batches_and_keeps_an_oversized_comment(self):
         original = [row("a", text="é" * 18), row("b", text="ё" * 80), row("c", text="я" * 18)]
-        snapshot = {"video_id": VIDEO, "comments": original}
+        snapshot = cast(youtube_comments.CommentSnapshot, {"video_id": VIDEO, "comments": original})
         sent = []
 
         def request(_key, _model, _effort, _prompt, raw, **_kwargs):
@@ -626,7 +629,7 @@ class CommentFilterTests(unittest.TestCase):
     def test_filter_uses_luna_fast_and_keeps_omitted_parent_context_for_a_reply(self):
         original = [row("a", text="Parent question?"), row("b", "a", "Concrete reply."),
                     row("c", text="Generic praise")]
-        snapshot = {"video_id": VIDEO, "comments": original}
+        snapshot = cast(youtube_comments.CommentSnapshot, {"video_id": VIDEO, "comments": original})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 return_value='{"1":false,"2":true,"3":false}') as api:
             cache = Path(tmp)
@@ -642,7 +645,7 @@ class CommentFilterTests(unittest.TestCase):
             api.assert_called_once()
 
     def test_incomplete_verdict_retains_batch_and_is_retried_instead_of_cached(self):
-        snapshot = {"video_id": VIDEO, "comments": [row("a"), row("b")]}
+        snapshot = cast(youtube_comments.CommentSnapshot, {"video_id": VIDEO, "comments": [row("a"), row("b")]})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, "api_request",
                 side_effect=['{"1":false}', '{"1":false,"2":true}']):
             cache = Path(tmp)
@@ -661,9 +664,9 @@ class CommentPipelineTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "video.webm"
             source.write_bytes(b"media fixture")
-            args = app.build_parser().parse_args(["--output-dir", str(root), "--transcribe-only"])
+            args = parse_options(["--output-dir", str(root), "--transcribe-only"])
             args.cache_dir = root / "cache"
-            args.youtube_metadata = {"id": VIDEO}
+            args.youtube_metadata = cast(media_input.YouTubeMetadata, {"id": VIDEO})
             recording_pipeline.configure_mode(args)
             seed_final(source, args, "Original speech words.")
             with patch.object(media_input, "fetch_youtube_comments", return_value=("complete", [row("one")])) as fetch, \
@@ -679,7 +682,7 @@ class CommentPipelineTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "video.webm"
             source.write_bytes(b"media fixture")
-            args = app.build_parser().parse_args(["--output-dir", str(root)])
+            args = parse_options(["--output-dir", str(root)])
             args.cache_dir = root / "cache"
             seed_final(source, args, "Original speech words.")
             log, report = recording_pipeline.output_paths(source, root)
@@ -693,6 +696,7 @@ class CommentPipelineTests(unittest.TestCase):
                 if kwargs.get("service_tier") == "priority":
                     self.assertEqual((model, effort), ("gpt-6-luna", "none"))
                     self.assertIn("Excluded reaction", raw)
+                    assert responses is not None
                     responses.append({"status": "completed", "model": model, "service_tier": "fast",
                                       "reasoning": {"effort": effort}})
                     return '{"1":true,"2":false}'
@@ -702,6 +706,7 @@ class CommentPipelineTests(unittest.TestCase):
                 self.assertNotIn("Excluded reaction", raw)
                 if len(calls) == 1:
                     raise core.AppError("Temporary failure.")
+                assert responses is not None
                 responses.append({"status": "completed", "model": "gpt-6-luna-snapshot",
                                   "service_tier": "default", "reasoning": {"effort": effort}})
                 return json.dumps({

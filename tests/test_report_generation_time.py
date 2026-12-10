@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from typing import cast
 import unittest
 
 import core
@@ -15,14 +16,14 @@ import report_html
 class GenerationStamp(HTMLParser):
     def __init__(self, content):
         super().__init__()
-        self.attrs = None
+        self.attrs: dict[str, str] | None = None
         self.text = ''
         self.inside = False
         self.feed(content)
 
     def handle_starttag(self, tag, attrs):
         if tag == 'time' and dict(attrs).get('id') == 'generated-at':
-            self.attrs = dict(attrs)
+            self.attrs = cast(dict[str, str], dict(attrs))  # every attribute of the stamp carries a value
             self.inside = True
 
     def handle_endtag(self, tag):
@@ -43,7 +44,9 @@ class GenerationTimeTests(unittest.TestCase):
         before = datetime.now(timezone.utc).replace(microsecond=0)
         stamp = GenerationStamp(self.render())
         after = datetime.now(timezone.utc)
+        assert stamp.attrs is not None
         generated = datetime.fromisoformat(stamp.attrs['datetime'])
+        assert generated.tzinfo is not None
         self.assertLessEqual(before, generated)
         self.assertLessEqual(generated, after)
         self.assertIn('UTC', stamp.text)
@@ -52,18 +55,22 @@ class GenerationTimeTests(unittest.TestCase):
         generated = datetime(2026, 11, 7, 17, 34, 56, tzinfo=timezone(timedelta(hours=7)))
         content = self.render(generated)
         stamp = GenerationStamp(content)
+        assert stamp.attrs is not None
         self.assertEqual(stamp.attrs['datetime'], '2026-11-07T10:34:56+00:00')
         self.assertEqual(stamp.text, '2026-11-07 10:34:56 UTC')
         self.assertEqual(stamp.attrs['title'], stamp.text)
         self.assertIn('25 September 2026', content)
         self.assertNotIn('@@GENERATED_', content)
         later = GenerationStamp(self.render(generated + timedelta(hours=1)))
+        assert later.attrs is not None
         self.assertNotEqual(later.attrs['datetime'], stamp.attrs['datetime'])
         with self.assertRaisesRegex(core.AppError, 'timezone'):
             self.render(generated.replace(tzinfo=None))
 
     def check_browser(self, generated, zone, scenarios):
-        result = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('report_theme_check.cjs')),
+        node = shutil.which('node')
+        assert node is not None
+        result = subprocess.run([node, str(Path(__file__).with_name('report_theme_check.cjs')),
             json.dumps(scenarios)], input=self.render(generated), text=True, capture_output=True,
             env={**os.environ, 'TZ': zone})
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

@@ -89,8 +89,7 @@ local data lives. For one module's scope, read the first line of its docstring:
 ### Static types
 
 - `ty.toml` and `ruff.toml` configure the checks; `requirements-dev.txt` pins the
-  tools and the stub packages. Both configs list the modules already annotated
-  until #22 is done.
+  tools and the stub packages.
 - A persisted JSON shape is a `TypedDict` in the module that writes it. `core`:
   the artifact envelope `Artifact` and `ArtifactRef`, the cache `Manifest`, the
   `.summary.err` `DiagnosticsDocument`, and `ModelManifest` for

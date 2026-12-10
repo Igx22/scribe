@@ -2,15 +2,16 @@
 import json
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
 import core
+import media_input
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
-from tests import seed_final, summary_answers
+from tests import parse_options, seed_final, summary_answers
 
 
 class ReportHeaderTests(unittest.TestCase):
@@ -100,12 +101,14 @@ class ReportHeaderTests(unittest.TestCase):
     def test_youtube_date_uses_only_the_publication_day(self):
         source = Path("Video from 2020-12-31.webm")
         log = "DETAILED TRANSCRIPT\nDate: 2026-01-01 10:30\n\n[00:00–00:01] A\nDate: 2026-01-02"
-        header = report_html.report_header(source, log, {}, youtube={"publication_date": "2026-11-20"})
+        header = report_html.report_header(source, log, {}, youtube=cast(media_input.YouTubeMetadata, {"publication_date": "2026-11-20"}))
         self.assertEqual(header["date"], "20 November 2026")
         self.assertEqual(header["date_note"], "Published on YouTube")
         for invalid in (None, "2026-02-29", "2026-11-20T23:59:59-08:00", 20261120):
             with self.subTest(invalid=invalid):
-                header = report_html.report_header(source, log, {}, youtube={"publication_date": invalid})
+                # malformed on purpose: only the publication date, and an invalid one
+                youtube = cast(media_input.YouTubeMetadata, {"publication_date": invalid})
+                header = report_html.report_header(source, log, {}, youtube=youtube)
                 self.assertEqual(header["date"], "Not recorded")
                 self.assertEqual(header["date_note"], "")
 
@@ -181,7 +184,7 @@ class ReportHeaderTests(unittest.TestCase):
         self.assertGreater(sum("turns" in payload for payload in payloads), 1)
 
     def test_header_values_are_escaped_and_fields_keep_the_approved_order(self):
-        metadata = {"topic": '<script>alert("topic")</script>',
+        metadata: report_html.ReportHeader = {"topic": '<script>alert("topic")</script>',
                     "participants": [{"name": "Alice & Bob", "role": "<img src=x>"}],
                     "duration": "1 hr 24 min", "date": "25 September 2026", "date_note": "Date from recording filename"}
         result = report_html.summary_html(Path("meeting.mkv"), {1: "Brief.", 5: "Expanded."}, metadata, transcript=self.log())
@@ -216,7 +219,7 @@ class ReportHeaderTests(unittest.TestCase):
     def test_metadata_failure_preserves_report_and_reuses_completed_summaries_on_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"fixture")
-            args = app.build_parser().parse_args(["--summary-only", "--report-tabs", "1,5",
+            args = parse_options(["--summary-only", "--report-tabs", "1,5",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
             log, report = recording_pipeline.output_paths(source, args.output_dir)
@@ -238,7 +241,7 @@ class ReportHeaderTests(unittest.TestCase):
     def test_single_level_html_includes_grounded_header(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"fixture")
-            args = app.build_parser().parse_args(["--summary-only", "--report-tabs", "1",
+            args = parse_options(["--summary-only", "--report-tabs", "1",
                 "--summarize-model", "gpt-6.2-astra:xhigh",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
@@ -259,7 +262,7 @@ class ReportHeaderTests(unittest.TestCase):
     def test_single_summary_survives_header_failure_and_is_reused_on_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"fixture")
-            args = app.build_parser().parse_args(["--summary-only", "--report-tabs", "5",
+            args = parse_options(["--summary-only", "--report-tabs", "5",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
             log, report = recording_pipeline.output_paths(source, args.output_dir)

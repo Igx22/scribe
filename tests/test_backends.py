@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 import wave
@@ -16,7 +17,7 @@ import scribe as app
 import summarization
 import urllib.error
 import urllib.request
-from tests import summary_answers
+from tests import parse_options, summary_answers
 
 
 class BackendTests(unittest.TestCase):
@@ -28,7 +29,7 @@ class BackendTests(unittest.TestCase):
     def make_pipeline(self, root):
         source = root / "meeting.mkv"
         source.write_bytes(b"input")
-        args = app.build_parser().parse_args([
+        args = parse_options([
             "-f", str(source),
             "--output-dir", str(root / "data"), "--report-tabs", "1", "--transcription-model", core.COMBINED_MODE])
         args.cache_dir = root / "cache"
@@ -37,8 +38,8 @@ class BackendTests(unittest.TestCase):
         return source, args, local
 
     def test_default_whisperx_and_explicit_mlx(self):
-        self.assertEqual(app.build_parser().parse_args([]).transcription_model, "whisperx")
-        self.assertEqual(app.build_parser().parse_args(["--transcription-model", "mlx"]).transcription_model,
+        self.assertEqual(parse_options([]).transcription_model, "whisperx")
+        self.assertEqual(parse_options(["--transcription-model", "mlx"]).transcription_model,
                          "mlx")
 
     def test_gpt_audio_failure_still_reconciles_local_text(self):
@@ -140,8 +141,8 @@ class BackendTests(unittest.TestCase):
                     self.assertTrue(fuse.call_args.kwargs["single_source"])
 
     def test_fusion_preserves_anchors_and_caches(self):
-        turns = [{"start": 1, "end": 2, "speaker": 2, "uncertain": False, "text": "misheard"}]
-        chunks = [{"index": 0, "start": 0, "end": 3, "text": "Correct term."}]
+        turns: list[recognition.AnyTurn] = [{"start": 1, "end": 2, "speaker": 2, "uncertain": False, "text": "misheard"}]
+        chunks = cast(list[reconciliation.SourceAChunk], [{"index": 0, "start": 0, "end": 3, "text": "Correct term."}])
         calls = []
         def fake(*args, **kwargs):
             calls.append(kwargs)
@@ -158,9 +159,9 @@ class BackendTests(unittest.TestCase):
             self.assertIn("schema", calls[0])
 
     def test_fusion_retains_source_for_missing_ids_and_recovers_speaker_uncertainty(self):
-        turns = [{"start": 0, "end": 2, "speaker": 1, "uncertain": True,
+        turns: list[recognition.AnyTurn] = [{"start": 0, "end": 2, "speaker": 1, "uncertain": True,
                   "text": "[speaker uncertain: words]"}]
-        chunks = [{"index": 0, "start": 0, "end": 3, "text": "Words"}]
+        chunks = cast(list[reconciliation.SourceAChunk], [{"index": 0, "start": 0, "end": 3, "text": "Words"}])
         for result in [{"turns": [], "unassigned_text": "", "speaker_names": []},
                        {"turns": [{"id": 0, "text": "Words"}], "unassigned_text": "", "speaker_names": []}]:
             with self.subTest(result=result), tempfile.TemporaryDirectory() as tmp:

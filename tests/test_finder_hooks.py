@@ -88,6 +88,7 @@ native_open_document() { "$FIXTURE_PYTHON" -c 'import json, sys; open(sys.argv[1
                 os.killpg(proc.pid, signal.SIGKILL)
             proc.communicate()
         self.addCleanup(cleanup)
+        assert proc.stdout is not None
         self.assertTrue(select.select([proc.stdout], [], [], 10)[0], 'fixture did not become ready')
         self.assertEqual(proc.stdout.readline().strip(), 'FIXTURE READY')
         return proc

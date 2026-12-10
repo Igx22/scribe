@@ -10,8 +10,7 @@ python-platform = "darwin"
 root = ["src", "."]
 
 [src]
-# Migration ratchet (#22): tests join in the last phase. The end state is ["src", "tests"].
-include = ["src"]
+include = ["src", "tests"]
 
 [analysis]
 # Only `# ty: ignore[rule]` suppresses a diagnostic.

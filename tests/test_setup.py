@@ -50,7 +50,7 @@ class SetupTests(unittest.TestCase):
             shutil.copy2(core.APP_DIR / "scribe.sh", launcher)
             shutil.copy2(core.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
             environment = root / "data/.venv"
-            subprocess.run([sys._base_executable, "-I", "-B", "-m", "venv", "--without-pip", "--symlinks",
+            subprocess.run([sys._base_executable, "-I", "-B", "-m", "venv", "--without-pip", "--symlinks",  # ty: ignore[missing-attribute]  # CPython private, absent from typeshed
                             str(environment)], check=True, capture_output=True)
             (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
             cwd = root / "elsewhere"

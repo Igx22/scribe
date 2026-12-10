@@ -19,7 +19,7 @@ import scribe as app
 import summarization
 import urllib.error
 import urllib.request
-from tests import runtime_paths, seed_final, summary_answers
+from tests import parse_options, runtime_paths, seed_final, summary_answers
 
 
 class ModeTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class ModeTests(unittest.TestCase):
     def setup_case(self, root, *options):
         source = root / "recording.mkv"
         source.write_bytes(b"fixture")
-        args = app.build_parser().parse_args([
+        args = parse_options([
             "-f", str(source),
             "--output-dir", str(root / "data"), "--report-tabs", "1", *options])
         args.cache_dir = root / "data/.cache"
@@ -149,13 +149,13 @@ class ModeTests(unittest.TestCase):
     def test_model_packaging_and_removed_options(self):
         parser = app.build_parser()
         with patch.dict(os.environ, {}, clear=True):
-            defaults = app.build_parser().parse_args([])
+            defaults = parse_options([])
             self.assertEqual(defaults.summarize_model, ("gpt-6.2-sol", "xhigh"))
             self.assertEqual(reconciliation.reconciliation_model(defaults), ("gpt-6.2-sol", "medium"))
         with patch.dict(os.environ, {"SCRIBE_SUMMARIZE_MODEL": "gpt-6.2-astra:high"}):
             configured = app.build_parser()
-            self.assertEqual(reconciliation.reconciliation_model(configured.parse_args([])), ("gpt-6.2-astra", "high"))
-            explicit = configured.parse_args(["--summarize-model", "gpt-6.2-sol:xhigh"])
+            self.assertEqual(reconciliation.reconciliation_model(configured.parse_args([], namespace=app.Options())), ("gpt-6.2-astra", "high"))
+            explicit = configured.parse_args(["--summarize-model", "gpt-6.2-sol:xhigh"], namespace=app.Options())
             self.assertEqual(explicit.summarize_model, ("gpt-6.2-sol", "xhigh"))
             self.assertEqual(reconciliation.reconciliation_model(explicit), ("gpt-6.2-sol", "xhigh"))
         self.assertEqual(parser.parse_args(["--summarize-model", "gpt-6-luna"]).summarize_model,
@@ -166,7 +166,7 @@ class ModeTests(unittest.TestCase):
             with self.subTest(options=options), contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):
                     parser.parse_args(options)
-        offline = parser.parse_args(["--offline", "--summary-only"])
+        offline = parser.parse_args(["--offline", "--summary-only"], namespace=app.Options())
         with self.assertRaisesRegex(core.AppError, "offline"):
             recording_pipeline.configure_mode(offline)
 

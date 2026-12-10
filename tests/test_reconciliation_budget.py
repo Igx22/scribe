@@ -4,21 +4,23 @@ import io
 import json
 from pathlib import Path
 import tempfile
-from types import SimpleNamespace
+from typing import cast
 import unittest
 from unittest.mock import Mock, patch
 
 import core
 import openai_api
+import recognition
 import reconciliation
 import recording_pipeline
 import urllib.error
 import urllib.request
+from tests import partial_options
 
 
 class ReconciliationBudgetTests(unittest.TestCase):
     def sources(self, count=3, width=10):
-        turns = [dict(start=i * 600, end=i * 600 + 2, speaker=1,
+        turns: list[reconciliation.SourceTurn] = [dict(start=i * 600, end=i * 600 + 2, speaker=1,
                       text=f'Original {i} ' + 'x' * width) for i in range(count)]
         return turns, reconciliation.transcript_chunks(turns)
 
@@ -132,9 +134,9 @@ class ReconciliationBudgetTests(unittest.TestCase):
 
     def test_all_failed_whole_recording_request_has_no_reconciled_badge(self):
         turns, chunks = self.sources(8)
-        local = dict(duration=4800, turns=turns, words=[], voices=[])
-        args = SimpleNamespace(transcription_model='whisperx', diarization_model='nemotron', offline=False, force=False)
-        selection = {'fusion': {'model': reconciliation.DEFAULT_MODEL, 'effort': 'medium'}}
+        local = cast(recognition.LocalRecognition, dict(duration=4800, turns=turns, words=[], voices=[]))
+        args = partial_options(transcription_model='whisperx', diarization_model='nemotron', offline=False, force=False)
+        selection = cast(recording_pipeline.RequestSelection, {'fusion': {'model': reconciliation.DEFAULT_MODEL, 'effort': 'medium'}})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, 'api_request', side_effect=core.AppError('Network unavailable')) as call:
             result = recording_pipeline.reconcile_final(Path('meeting.mkv'), args, '', Path(tmp), selection, local, None)
         self.assertEqual(call.call_count, 1)

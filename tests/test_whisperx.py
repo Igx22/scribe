@@ -1,6 +1,7 @@
 """WhisperX/local mode isolation, selected assets, alignment and independent caches."""
 import contextlib
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -8,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 from types import SimpleNamespace
+from typing import IO, cast
 import unittest
 from unittest.mock import Mock, patch
 import wave
@@ -20,6 +22,7 @@ import recording_pipeline
 import scribe as app
 import urllib.error
 import urllib.request
+from tests import parse_options
 
 
 class WhisperXTests(unittest.TestCase):
@@ -33,8 +36,8 @@ class WhisperXTests(unittest.TestCase):
             member = {'path': 'tokenizers/punkt_tab/english/data',
                       'archive_member': 'punkt_tab/english/data', 'size': len(content),
                       'sha256': hashlib.sha256(content).hexdigest()}
-            manifest = {'files': [{'path': 'punkt.zip', 'sha256': core.digest_file(archive)}],
-                        'whisperx': {'nltk': {'archive': 'punkt.zip', 'directory': 'nltk', 'members': [member]}}}
+            manifest = cast(core.ModelManifest, {'files': [{'path': 'punkt.zip', 'sha256': core.digest_file(archive)}],
+                        'whisperx': {'nltk': {'archive': 'punkt.zip', 'directory': 'nltk', 'members': [member]}}})
             with self.assertRaisesRegex(core.AppError, 'missing or damaged'):
                 model_setup.ensure_whisperx_tokenizers(root, manifest, True)
             model_setup.ensure_whisperx_tokenizers(root, manifest, False)
@@ -60,7 +63,8 @@ class WhisperXTests(unittest.TestCase):
         default = parser.parse_args([])
         self.assertEqual((default.transcription_model, default.diarization_model), ("whisperx", "nemotron"))
         for mode in [core.ONLINE_MODE, "whisperx", "mlx", core.COMBINED_MODE, core.ALL_MODE]:
-            args = parser.parse_args(["--transcription-model", mode, "--offline", "--diarization-model", "community-1"])
+            args = parser.parse_args(["--transcription-model", mode, "--offline", "--diarization-model", "community-1"],
+                                     namespace=app.Options())
             recording_pipeline.configure_mode(args)
             self.assertEqual(args.transcription_model, "mlx" if mode == "mlx" else "whisperx")
             self.assertEqual(args.diarization_model, "community-1")
@@ -74,7 +78,7 @@ class WhisperXTests(unittest.TestCase):
             root = Path(tmp)
             source = root / 'meeting.mkv'
             source.write_bytes(b'recording')
-            args = app.build_parser().parse_args(['--offline', '--transcription-model', 'mlx',
+            args = parse_options(['--offline', '--transcription-model', 'mlx',
                 '--output-dir', str(root / 'out')])
             args.cache_dir = root / 'cache'
             recording_pipeline.configure_mode(args)
@@ -153,7 +157,9 @@ class WhisperXTests(unittest.TestCase):
                 model_setup.ensure_models(models,diarization_model='community-1')
                 req=opener.open.call_args.args[0]
                 self.assertEqual(req.get_header('Authorization'),'Bearer private-fixture')
-                redirected=model_setup.ModelRedirectHandler().redirect_request(req,None,302,'Found',{},'https://cdn.example/model')
+                redirected=model_setup.ModelRedirectHandler().redirect_request(req,cast(IO[bytes],None),302,'Found',
+                                                                               cast(http.client.HTTPMessage,{}),'https://cdn.example/model')
+                assert redirected is not None
                 self.assertIsNone(redirected.get_header('Authorization'))
             with patch.object(core,'RESOURCE_DIR',resources), patch.dict(os.environ,{},clear=True), \
                     patch.object(urllib.request,'urlopen',side_effect=AssertionError('Network forbidden')):
@@ -182,7 +188,7 @@ class WhisperXTests(unittest.TestCase):
         modules,loader,alignment,_=self.fake_whisperx(aligned=aligned)
         models=Path('/models')
         with patch.dict(sys.modules,modules):
-            words=recognition.recognize([.1]*32000,models,'auto','Alice, Bob',voice_intervals=[dict(start=0,end=2)])
+            words=recognition.recognize(cast(recognition.Audio,[.1]*32000),models,'auto','Alice, Bob',voice_intervals=cast(list[recognition.VoiceInterval],[dict(start=0,end=2)]))
         self.assertEqual([w['text'] for w in words],[' Hello',' there'])
         self.assertFalse(any(w['unclear'] for w in words)) # Low alignment score is not low ASR confidence.
         json.dumps(words) # Native numpy scalars must not break checkpoint writes.
@@ -196,7 +202,7 @@ class WhisperXTests(unittest.TestCase):
         aligned={'segments':[{'start':0.,'end':1.,'words':[{'word':'Alice'}]}]}
         modules,*_=self.fake_whisperx(aligned=aligned)
         with patch.dict(sys.modules,modules):
-            words=recognition.recognize([0.]*32000,Path('/models'),'en','')
+            words=cast(list[recognition.WhisperxWord],recognition.recognize(cast(recognition.Audio,[0.]*32000),Path('/models'),'en',''))
         self.assertTrue(words[0]['timing_uncertain'])
         turns=recognition.assign_speakers(words,[{'start':0.,'end':2.,'speaker':1}])
         self.assertIn('[speaker uncertain: Alice]',turns[0]['text'])
@@ -205,29 +211,29 @@ class WhisperXTests(unittest.TestCase):
             {'word':'there','start':1.,'end':1.5}]}]}
         modules,*_=self.fake_whisperx(aligned=aligned)
         with patch.dict(sys.modules,modules):
-            words=recognition.recognize([0.]*32000,Path('/models'),'en','')
+            words=recognition.recognize(cast(recognition.Audio,[0.]*32000),Path('/models'),'en','')
         turns=recognition.assign_speakers(words,[{'start':0.,'end':2.,'speaker':1}])
         self.assertEqual(turns[0]['text'],'Hello [speaker uncertain: Alice] there')
 
     def test_whisperx_rejects_unsupported_language_or_invalid_times_and_handles_silence(self):
         modules,_,alignment,_=self.fake_whisperx(language='de')
         with patch.dict(sys.modules,modules), self.assertRaisesRegex(core.AppError,'English and Russian'):
-            recognition.recognize([.1]*32000,Path('/models'),'auto','',voice_intervals=[dict(start=0,end=2)])
+            recognition.recognize(cast(recognition.Audio,[.1]*32000),Path('/models'),'auto','',voice_intervals=cast(list[recognition.VoiceInterval],[dict(start=0,end=2)]))
         alignment.assert_not_called()
         modules,_,alignment,_=self.fake_whisperx(raw={'language':'en','segments':[]})
         with patch.dict(sys.modules,modules):
-            self.assertEqual(recognition.recognize([.1]*32000,Path('/models'),'auto','',voice_intervals=[dict(start=0,end=2)]),[])
+            self.assertEqual(recognition.recognize(cast(recognition.Audio,[.1]*32000),Path('/models'),'auto','',voice_intervals=cast(list[recognition.VoiceInterval],[dict(start=0,end=2)])),[])
         alignment.assert_not_called()
         modules,*_=self.fake_whisperx(aligned={'segments':[{'start':0.,'end':2.,'words':[{'word':'bad','start':-1,'end':1}]}]})
         with patch.dict(sys.modules,modules), self.assertRaisesRegex(core.AppError,'invalid word timing'):
-            recognition.recognize([0.]*32000,Path('/models'),'en','')
+            recognition.recognize(cast(recognition.Audio,[0.]*32000),Path('/models'),'en','')
 
     def test_model_switch_invalidates_words_but_diarizer_switch_preserves_them(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); source=root/'recording.mkv';source.write_bytes(b'input');audio=root/'audio.wav'
             with wave.open(str(audio),'wb') as out:
                 out.setnchannels(1);out.setsampwidth(2);out.setframerate(16000);out.writeframes(b'\0\0'*32000)
-            args=app.build_parser().parse_args(['--offline']);recording_pipeline.configure_mode(args)
+            args=parse_options(['--offline']);recording_pipeline.configure_mode(args)
             settings=recording_pipeline.recognition_settings(source,args);cache=root/'cache'
             legacy={k:v for k,v in settings.items() if k not in ('recognizer','diarization')};legacy['speakers']=2
             words=[{'start':0.,'end':1.,'text':'Hello','unclear':False}]

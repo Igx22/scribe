@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -11,17 +12,17 @@ import openai_api
 import recognition
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
-from tests import seed_final
+from tests import parse_options, seed_final
 from tests.test_summary_html import Elements
 
 
 class ReportDropdownTests(unittest.TestCase):
     def render(self, transcript='Final text', **options):
-        reports = [dict(id=identifier, label=label, description='Original source', text='Raw & <words>')
-                   for identifier, label in [('gpt', 'GPT-Transcribe'), ('whisperx', 'WhisperX Turbo'),
-                                              ('mlx', 'MLX Turbo'), ('diarization', 'Nemotron 3')]]
+        reports = cast(list[recording_pipeline.SourceReport],
+                       [dict(id=identifier, label=label, description='Original source', text='Raw & <words>')
+                        for identifier, label in [('gpt', 'GPT-Transcribe'), ('whisperx', 'WhisperX Turbo'),
+                                                   ('mlx', 'MLX Turbo'), ('diarization', 'Nemotron 3')]])
         summaries = {level: 'Summary.' for level in summarization.summary_levels(options.get('tabs', [1]))}
         return report_html.summary_html(Path('meeting.mkv'), summaries, transcript=transcript,
                                 source_reports=reports, **options)
@@ -119,15 +120,17 @@ class ReportDropdownTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / 'meeting.mkv'; source.write_bytes(b'fixture')
-            args = app.build_parser().parse_args(['--summary-only', '--report-tabs', '10,transcript,1',
+            args = parse_options(['--summary-only', '--report-tabs', '10,transcript,1',
                 '--summarize-model', 'gpt-6-luna:low', '--output-dir', str(root / 'out')])
             args.cache_dir = root / 'cache'
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             seed_final(source, args, 'Saved final log.')
 
             def summarize(*_args, levels):
-                openai_api.CURRENT_RESPONSES.get().append({'status': 'completed', 'model': 'gpt-6-luna-snapshot',
-                                                     'reasoning': {'effort': 'low'}})
+                responses = openai_api.CURRENT_RESPONSES.get()
+                assert responses is not None
+                responses.append({'status': 'completed', 'model': 'gpt-6-luna-snapshot',
+                                  'reasoning': {'effort': 'low'}})
                 return {level: f'Summary {level}.' for level in levels}
 
             with patch.object(summarization, 'summarize', side_effect=summarize) as generate, \
@@ -150,6 +153,8 @@ class ReportDropdownTests(unittest.TestCase):
                           [10, 'transcript', 1, 3, 7, 5]]:
             with self.subTest(selection=selection):
                 content = self.render(tabs=selection, youtube={"id": "FLoC0dhY4u4"})
-                result = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('report_theme_check.cjs'))],
+                node = shutil.which('node')
+                assert node is not None
+                result = subprocess.run([node, str(Path(__file__).with_name('report_theme_check.cjs'))],
                                         input=content, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

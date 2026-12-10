@@ -4,6 +4,7 @@ import io
 import copy
 from pathlib import Path
 import tempfile
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 import wave
@@ -14,11 +15,10 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
 import urllib.error
 import urllib.request
-from tests import summary_answers
+from tests import parse_options, summary_answers
 from tests.test_source_reports import PanelText
 from tests.test_summary_html import Elements
 
@@ -27,7 +27,7 @@ class AllModeTests(unittest.TestCase):
     def setup_case(self, root, *extra):
         source = root / 'meeting.mkv'
         source.write_bytes(b'recording')
-        args = app.build_parser().parse_args(['--transcription-model', 'all',
+        args = parse_options(['--transcription-model', 'all',
             '--output-dir', str(root / 'out'), '--report-tabs', '1,3,5,10,transcript', *extra])
         args.cache_dir = root / 'cache'
         cache = args.cache_dir / core.digest_file(source)
@@ -78,7 +78,7 @@ class AllModeTests(unittest.TestCase):
             self.assertEqual(len([a for _, a in Elements(report.read_text()).elements if a.get('role') == 'tab']), 9)
             for backend in ('whisperx', 'mlx'):
                 stage = recognition.backend_stage(backend)
-                saved = core.read_json(next(cache.glob(stage + '.*.json')))
+                saved = cast(dict[str, Any], core.read_json(next(cache.glob(stage + '.*.json'))))  # raw JSON of either word stage
                 settings = saved['settings'].get('recognition', saved['settings'])
                 self.assertEqual(settings['recognizer']['backend'], backend)
             before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in (log, report)]
@@ -116,7 +116,7 @@ class AllModeTests(unittest.TestCase):
             self.run_pipeline(source, args)
             args.output_dir = Path(tmp) / 'new-revision'
             manifest = copy.deepcopy(core.model_manifest())
-            manifest['mlx']['identity']['adapter_version'] += 1
+            manifest['mlx']['identity']['adapter_version'] += 1  # ty: ignore[unsupported-operator]  # an int in the manifest; identity values are typed object
             with patch.object(core, 'model_manifest', return_value=manifest):
                 _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
             cloud.assert_not_called(); diarize.assert_not_called()
@@ -167,7 +167,7 @@ class AllModeTests(unittest.TestCase):
             self.run_pipeline(source, args, fail_cloud=True)
             log, _ = recording_pipeline.output_paths(source, args.output_dir)
             state_path = recording_pipeline.output_state_path(cache, log)
-            state = core.read_json(state_path)
+            state = cast(recording_pipeline.OutputState, core.read_json(state_path))
             self.assertFalse(state['pipeline_complete'])
             self.assertEqual(state['source_mode'], 'gpt-reconciled')
             final = recording_pipeline.final_reference(cache, state['final'], required=True)['payload']
@@ -175,7 +175,7 @@ class AllModeTests(unittest.TestCase):
                              ['whisperx', 'mlx', 'diarization'])
             _, cloud, asr, diarize, *_ = self.run_pipeline(source, args)
             cloud.assert_called_once(); asr.assert_not_called(); diarize.assert_not_called()
-            self.assertTrue(core.read_json(state_path)['pipeline_complete'])
+            self.assertTrue(cast(recording_pipeline.OutputState, core.read_json(state_path))['pipeline_complete'])
 
     def test_failed_mlx_resumes_cached_gpt_whisperx_and_voice_stages(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -51,8 +51,8 @@
   is a `TypedDict` in its owning module; keep its keys, value types and literal key
   order, because on-disk formats, cache keys and judge hashes depend on them. JSON
   read from disk is `object` until a validator narrows it. Suppress a diagnostic
-  only with `# ty: ignore[rule]` and the reason. Until #22 is done, `ty.toml` and
-  `ruff.toml` list the modules that are already annotated.
+  only with `# ty: ignore[rule]` and the reason. Tests need no annotations; a partial
+  fixture is a `cast` to its type, and `tests/__init__.py` builds typed options.
 - Preserve the mode boundaries, output protection, and resume behavior documented
   in README and docs/USAGE.md; a change to these contracts comes with documentation
   and tests.

@@ -97,6 +97,7 @@ class WebSearchSource(TypedDict):
 class WebSearchAction(TypedDict):
     """What a web search call did: `search`, `open_page` or `find_in_page`."""
     type: str
+    query: NotRequired[str]
     url: NotRequired[str]
     sources: NotRequired[list[WebSearchSource]]
 

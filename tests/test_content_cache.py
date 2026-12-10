@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from typing import Any, cast
 import unittest
 from unittest.mock import patch
 
@@ -16,11 +17,10 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
 import urllib.error
 import urllib.request
-from tests import test_all_mode, summary_answers
+from tests import parse_options, test_all_mode, summary_answers
 from tests.test_source_reports import PanelText
 
 
@@ -120,7 +120,7 @@ class ContentCacheTests(unittest.TestCase):
                     self.assertEqual(before[3], after[3])
                 self.assertEqual(source.read_bytes(), b'recording')
                 self.assertTrue(recording_pipeline.output_paths(source, args.output_dir)[0].is_file())
-                saved = recording_pipeline.final_reference(cache, core.read_json(cache / 'manifest.json')['selected_final'], required=True)
+                saved = recording_pipeline.final_reference(cache, cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_final'], required=True)
                 self.assertTrue(saved['payload']['pipeline_complete'])
 
     def test_metadata_update_during_report_generation_publishes_html(self):
@@ -225,7 +225,7 @@ class ContentCacheTests(unittest.TestCase):
             log, _ = recording_pipeline.output_paths(source, args.output_dir)
             self.assertIn('Source file: ' + source.name, log.read_text())
             self.assertNotIn('Source file: meeting.mkv', log.read_text())
-            manifest = core.read_json(cache / 'manifest.json')
+            manifest = cast(core.Manifest, core.read_json(cache / 'manifest.json'))
             self.assertEqual(manifest['filenames'], ['meeting.mkv', source.name])
             self.assertEqual(cache.name, core.digest_file(source))
 
@@ -300,14 +300,14 @@ class ContentCacheTests(unittest.TestCase):
             self.run_pipeline(source, args)
             original_output = args.output_dir
             identity = recording_pipeline.output_state_path(cache, recording_pipeline.output_paths(source, original_output)[0]).parent.name
-            original_ref = core.read_json(cache / 'manifest.json')['selected_finals'][identity]
+            original_ref = cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_finals'][identity]
             args.output_dir = root / 'other-final'; args.summarize_model = ('other-model', 'high')
             self.run_pipeline(source, args)
             args.output_dir = original_output; args.summary_only = True; args.force = True
             stages = self.run_pipeline(source, args)
             for stage in stages[:5]: stage.assert_not_called()
             stages[5].assert_called_once()
-            self.assertEqual(core.read_json(cache / 'manifest.json')['selected_finals'][identity], original_ref)
+            self.assertEqual(cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_finals'][identity], original_ref)
             saved = recording_pipeline.final_reference(cache, original_ref, required=True)
             self.assertEqual(saved['settings']['request']['selection']['fusion']['model'], reconciliation.DEFAULT_MODEL)
 
@@ -317,14 +317,14 @@ class ContentCacheTests(unittest.TestCase):
                 source, args, cache = self.fixture(Path(tmp))
                 if problem != 'export-only':
                     self.run_pipeline(source, args)
-                    manifest = core.read_json(cache / 'manifest.json')
+                    manifest = cast(core.Manifest, core.read_json(cache / 'manifest.json'))
                     ref = manifest['selected_final']
                     if problem == 'missing': (cache / ref['file']).unlink()
                     elif problem == 'corrupt':
-                        saved = core.read_json(cache / ref['file']); saved['payload']['turns'][0]['text'] = 'tampered'
+                        saved = cast(recording_pipeline.FinalArtifact, core.read_json(cache / ref['file'])); saved['payload']['turns'][0]['text'] = 'tampered'
                         core.save_json(cache / ref['file'], saved)
                     elif problem == 'ambiguous':
-                        manifest['selected_finals'] = {}; manifest['selected_final'] = [ref, ref]
+                        manifest['selected_finals'] = {}; manifest['selected_final'] = cast(core.ArtifactRef, [ref, ref])  # malformed on purpose
                         core.save_json(cache / 'manifest.json', manifest)
                     else: (cache / 'manifest.json').write_text('{broken')
                 else:
@@ -353,7 +353,7 @@ class ContentCacheTests(unittest.TestCase):
             source, args, cache = self.fixture(root, '--transcribe-only')
             self.run_pipeline(source, args)
             next(cache.glob('alignment.whisperx-turbo.*.json')).write_text('{broken')
-            manifest = core.read_json(cache / 'manifest.json'); manifest['requests'] = {}
+            manifest = cast(core.Manifest, core.read_json(cache / 'manifest.json')); manifest['requests'] = {}
             core.save_json(cache / 'manifest.json', manifest)
             args.output_dir = root / 'repair'
             _, cloud, words, voice, *_ = self.run_pipeline(source, args)
@@ -370,7 +370,7 @@ class ContentCacheTests(unittest.TestCase):
                     recording_pipeline.process_file(source, args, 'fixture-key')
                 extract.assert_not_called()
             self.run_pipeline(source, args)
-            self.assertIsNotNone(core.read_json(cache / 'manifest.json')['selected_final'])
+            self.assertIsNotNone(cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_final'])
 
     def test_interrupted_atomic_artifact_write_preserves_previous_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -410,16 +410,17 @@ class ContentCacheTests(unittest.TestCase):
 
 
 class LegacyCacheTests(unittest.TestCase):
-    def fixture(self, root):
+    def fixture(self: unittest.TestCase, root):  # LegacySummaryCacheTests borrows it
         source = root / 'meeting.mkv'; source.write_bytes(b'legacy-recording')
-        args = app.build_parser().parse_args(['--summary-only', '--report-tabs', '1,transcript', '--output-dir', str(root / 'out')])
+        args = parse_options(['--summary-only', '--report-tabs', '1,transcript', '--output-dir', str(root / 'out')])
         args.cache_dir = root / 'cache'
         old = args.cache_dir / hashlib.sha256(str(source).encode()).hexdigest()[:16]
-        settings = recording_pipeline.recognition_settings(source, args, core.legacy_source_signature(source))
-        words = [dict(start=.2, end=1., text='Original words.', unclear=False)]
-        voices = [dict(start=0., end=2., speaker=1)]
-        local = dict(duration=2., words=words, voices=voices, turns=recognition.assign_speakers(words, voices))
-        selection = {'transcription_model': 'whisperx', 'fusion': {'model': 'gpt-6.2-astra', 'effort': 'xhigh',
+        settings = recording_pipeline.recognition_settings(source, args,
+            cast(core.SourceSignature, core.legacy_source_signature(source)))  # legacy settings on purpose
+        words = cast(list[recognition.Word], [dict(start=.2, end=1., text='Original words.', unclear=False)])
+        voices: list[recognition.VoiceInterval] = [dict(start=0., end=2., speaker=1)]
+        local = cast(recognition.LocalRecognition, dict(duration=2., words=words, voices=voices, turns=recognition.assign_speakers(words, voices)))
+        selection: recording_pipeline.RequestSelection = {'transcription_model': 'whisperx', 'fusion': {'model': 'gpt-6.2-astra', 'effort': 'xhigh',
             'version': 3, 'prompt': hashlib.sha256((reconciliation.FUSION_PROMPT + reconciliation.SINGLE_SOURCE_PROMPT).encode()).hexdigest()}}
         reply = json.dumps(dict(turns=[dict(id=0, text='Corrected words.')], unassigned_text='', speaker_names=[]))
         # Build actual historical requests, rather than labelling the current
@@ -429,13 +430,13 @@ class LegacyCacheTests(unittest.TestCase):
                            'effort': selection['fusion']['effort'], 'prompt': reconciliation.SINGLE_SOURCE_PROMPT}
             identity = hashlib.sha256(json.dumps(old_request, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             core.save_json(old / 'fusion' / (identity + '.json'), json.loads(reply))
-        token = core.CURRENT_LEGACY.set({'directory': old})
+        token = core.CURRENT_LEGACY.set(cast(core.LegacyContext, {'directory': old}))
         try:
             final = recording_pipeline.reconcile_final(source, args, 'key', old, selection, local, None, cache_only=True)
         finally:
             core.CURRENT_LEGACY.reset(token)
         for path in old.glob('reconciliation.part-*.json'):
-            saved = core.read_json(path)
+            saved = cast(dict[str, Any], core.read_json(path))  # raw JSON of a reconciliation part checkpoint
             old_settings = {k: v for k, v in saved['settings'].items() if k != 'validator'}
             signature = hashlib.sha256(json.dumps(old_settings, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
             core.save_json(old / 'fusion' / (signature + '.json'), saved['payload']['result']); path.unlink()
@@ -467,10 +468,10 @@ class LegacyCacheTests(unittest.TestCase):
             self.assertEqual(PanelText(report.read_text()).text['panel-transcript'], expected)
             for path, data in originals.items(): self.assertEqual(path.read_bytes(), data)
             cache = args.cache_dir / core.digest_file(source)
-            saved = core.read_json(next(cache.glob('reconciliation.final-transcript.*.json')))
+            saved = cast(recording_pipeline.FinalArtifact, core.read_json(next(cache.glob('reconciliation.final-transcript.*.json'))))
             self.assertEqual(saved['provenance']['origin'], 'legacy-json')
-            self.assertIn('not a historical full-file hash', saved['provenance']['historical_source_identity'])
-            self.assertTrue(all(core.read_json(p)['provenance']['raw_payload'] == 'unavailable'
+            self.assertIn('not a historical full-file hash', cast(core.LegacyProvenance, saved['provenance'])['historical_source_identity'])
+            self.assertTrue(all(cast(core.LegacyProvenance, cast(core.Artifact, core.read_json(p))['provenance'])['raw_payload'] == 'unavailable'
                                 for p in cache.glob('alignment.*.json')))
             self.assertFalse(list(cache.glob('recognition.whisperx-turbo.*.json')))
 
@@ -482,7 +483,7 @@ class LegacyCacheTests(unittest.TestCase):
                 elif missing == 'words': (old / 'words-stage.json').unlink()
                 else:
                     path = recording_pipeline.output_state_path(old, recording_pipeline.output_paths(source, args.output_dir)[0])
-                    state = core.read_json(path); state['source_reports']['reports'][0]['text'] = 'unrelated source'
+                    state = cast(recording_pipeline.PreviousOutputState, core.read_json(path)); state['source_reports']['reports'][0]['text'] = 'unrelated source'
                     core.save_json(path, state)
                 with patch.object(recognition, 'extract_audio') as extract, patch.object(openai_api, 'api_request') as api, \
                      self.assertRaisesRegex(core.AppError, 'Legacy JSON|Legacy reconciliation'):
@@ -504,7 +505,7 @@ class WhisperXRawCacheTests(unittest.TestCase):
             with wave.open(str(wav), 'wb') as writer:
                 writer.setnchannels(1); writer.setsampwidth(2); writer.setframerate(16000)
                 writer.writeframes(b'\xcc\x0c' * 32000)
-            args = app.build_parser().parse_args(['--offline']); recording_pipeline.configure_mode(args); args.language = 'en'
+            args = parse_options(['--offline']); recording_pipeline.configure_mode(args); args.language = 'en'
             settings = recording_pipeline.recognition_settings(source, args); cache = root / 'cache'
             aligned = {'segments': [{'start': np.float64(0), 'end': np.float64(2), 'words': [
                 {'word': 'Hello', 'start': np.float64(.1), 'end': np.float64(.5), 'score': np.float32(.5)}]}]}
@@ -531,7 +532,7 @@ class WhisperXRawCacheTests(unittest.TestCase):
                 recognition.local_recognition(wav, cache, settings, args)
                 loader.assert_not_called(); align_loader.assert_not_called(); align.assert_not_called()
                 manifest = copy.deepcopy(core.model_manifest())
-                manifest['whisperx']['identity']['alignment_revisions']['en'] = 'new-aligner-revision'
+                manifest['whisperx']['identity']['alignment_revisions']['en'] = 'new-aligner-revision'  # ty: ignore[invalid-assignment]  # a dict in the manifest; identity values are typed object
                 with patch.object(core, 'model_manifest', return_value=manifest):
                     changed = recording_pipeline.recognition_settings(source, args)
                     recognition.local_recognition(wav, cache, changed, args)
@@ -550,8 +551,10 @@ class WhisperXRawCacheTests(unittest.TestCase):
             for stage in stages: stage.assert_not_called()
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             self.assertTrue(log.is_file()); self.assertFalse(report.exists())
-            ref = core.read_json(cache / 'manifest.json')['selected_final']
-            self.assertEqual(recording_pipeline.final_reference(cache, ref)['payload']['status'], 'offline')
+            ref = cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_final']
+            saved = recording_pipeline.final_reference(cache, ref)
+            assert saved is not None
+            self.assertEqual(saved['payload']['status'], 'offline')
 
 
 class LegacySummaryCacheTests(unittest.TestCase):
@@ -574,7 +577,7 @@ class LegacySummaryCacheTests(unittest.TestCase):
             report_html.extract_report_metadata(expected, 'key', report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT, scratch,
                                         call=lambda *a, **k: json.dumps(result))
             for path in scratch.glob('*.json'):
-                saved = core.read_json(path)
+                saved = cast(core.Artifact, core.read_json(path))
                 signature = hashlib.sha256(json.dumps(saved['settings'], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
                 core.save_json(output / 'report-header' / (signature + '.json'), {'signature': signature, 'result': result})
                 path.unlink()

@@ -9,6 +9,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
+from tests import judge_options
 from tests import judge_rubric_cases as cases
 from tests import test_judge
 
@@ -36,7 +37,7 @@ class ShowTests(unittest.TestCase):
     def show(self, *extra):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            self.assertIsNone(cli.execute(cli.parser().parse_args(["show", "--cache", str(self.case), *extra])))
+            self.assertIsNone(cli.execute(judge_options(["show", "--cache", str(self.case), *extra])))
         return out.getvalue()
 
     def test_default_view_prints_grades_with_a_dash_totals_and_usage(self):
@@ -98,7 +99,7 @@ class ShowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "transcript has 3 turns"):
             self.show("--turns", "9")
         with self.assertRaisesRegex(ValueError, "No judgment"):
-            cli.execute(cli.parser().parse_args(["show", "--cache", str(self.root / "none")]))
+            cli.execute(judge_options(["show", "--cache", str(self.root / "none")]))
 
 
 class RunnerTests(unittest.TestCase):

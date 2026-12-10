@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -12,7 +13,7 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
+from tests import parse_options
 
 
 class ReconciliationModeTests(unittest.TestCase):
@@ -24,7 +25,7 @@ class ReconciliationModeTests(unittest.TestCase):
     def run_case(self, root, mode, *, offline=False, api_failure=False):
         source = root / '2026-11-07 14-37-07 (1speaker).mkv'
         source.write_bytes(b'fixture')
-        args = app.build_parser().parse_args(['--transcription-model', mode,
+        args = parse_options(['--transcription-model', mode,
              '--output-dir', str(root / 'out'),
             '--summarize-model', 'none', *(['--offline'] if offline else [])])
         args.cache_dir = root / 'cache'
@@ -67,7 +68,7 @@ class ReconciliationModeTests(unittest.TestCase):
                 self.assertIn('reconciled by gpt-6.2-sol', final)
                 self.assertEqual(report_html.final_transcript_badge(final), 'GPT-6.2-sol')
                 self.assertEqual((first, repeated), (1, 1), 'Resume must not repeat final GPT calls')
-                state = core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
+                state = cast(recording_pipeline.OutputState, core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json'))))
                 self.assertTrue(state['pipeline_complete'])
                 cache = args.cache_dir / core.digest_file(source)
                 final = recording_pipeline.final_reference(cache, state['final'], required=True)['payload']
@@ -105,7 +106,7 @@ class ReconciliationModeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _, first, repeated, _, _ = self.run_case(Path(tmp), 'whisperx', api_failure=True)
             text = recording_pipeline.output_paths(source, args.output_dir)[0].read_text()
-            state = core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json')))
+            state = cast(recording_pipeline.OutputState, core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json'))))
             self.assertIn('] A\n', text)
             self.assertNotIn('reconciled by', text)
             self.assertFalse(state['pipeline_complete'])
@@ -113,7 +114,7 @@ class ReconciliationModeTests(unittest.TestCase):
             self.assertEqual((first, repeated), (1, 2))
 
     def test_single_source_rejects_removed_uncertainty_empty_anchors_and_invented_speech(self):
-        turns = [dict(start=0, end=1, speaker=1, text='[low-confidence speech: Alice]')]
+        turns: list[reconciliation.SourceTurn] = [dict(start=0, end=1, speaker=1, text='[low-confidence speech: Alice]')]
         for replacement, extra in [('', ''), ('Alice', ''), (turns[0]['text'], 'Invented extra speech')]:
             with self.subTest(replacement=replacement, extra=extra), tempfile.TemporaryDirectory() as tmp:
                 result = dict(turns=[dict(id=0, text=replacement)], unassigned_text=extra, speaker_names=[])

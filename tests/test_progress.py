@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import threading
+from typing import cast
 import unittest
 from unittest.mock import Mock, patch
 import wave
@@ -15,14 +16,14 @@ import core
 import platform
 import recognition
 import recording_pipeline
-import scribe as app
 import selectors
 import stage_progress
 import time
+from tests import parse_options
 
 
 class FakeClock:
-    now = 0
+    now: float = 0
     def __call__(self):
         return self.now
 
@@ -41,6 +42,7 @@ class TimingTests(unittest.TestCase):
             for duration in [100, 200, 300]:
                 history.record(key, duration, 20 + duration * 2)
             estimate = history.estimate(key, 200)
+            assert estimate is not None
             self.assertAlmostEqual(estimate['seconds'], 420)
             self.assertAlmostEqual(estimate['loading_overhead'], 20)
             self.assertLess(estimate['low'], 420); self.assertGreater(estimate['high'], 420)
@@ -60,13 +62,13 @@ class TimingTests(unittest.TestCase):
             for text in ('{bad', '[]', '{"version":1,"samples":null}',
                          '{"version":1,"samples":[{"key":{},"audio":1,"elapsed":1e308}]}'):
                 path.write_text(text)
-                self.assertIsNone(history.estimate({}, 100))
+                self.assertIsNone(history.estimate(cast(stage_progress.TimingKey, {}), 100))
             with patch.object(core, 'save_json', side_effect=OSError('read only')):
-                history.record({}, 100, 10)
+                history.record(cast(stage_progress.TimingKey, {}), 100, 10)
             with history.path.with_suffix('.lock').open('a') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 with patch.object(time, 'sleep'):
-                    history.record({}, 100, 10)
+                    history.record(cast(stage_progress.TimingKey, {}), 100, 10)
             self.assertEqual(history.samples(), [])
 
     def test_concurrent_updates_merge_without_overwriting_other_samples(self):
@@ -83,7 +85,7 @@ class ProgressTests(unittest.TestCase):
         clock, output = FakeClock(), io.StringIO()
         history = Mock(); history.estimate.return_value = None
         with patch.object(time, 'monotonic', clock), contextlib.redirect_stdout(output):
-            with stage_progress.StageProgress('WhisperX', 100, {}, history) as progress:
+            with stage_progress.StageProgress('WhisperX', 100, cast(stage_progress.TimingKey, {}), history) as progress:
                 progress.phase('Transcribing')
                 clock.now = 10; progress.callback(10)
                 clock.now = 20; progress.callback(20)
@@ -103,7 +105,7 @@ class ProgressTests(unittest.TestCase):
         history = Mock(); history.estimate.return_value = dict(seconds=10)
         with patch.object(time, 'monotonic', clock), contextlib.redirect_stdout(output), \
                 patch.dict(os.environ, {'HF_TOKEN': 'private-token'}):
-            with stage_progress.StageProgress('Nemotron', 100, {}, history) as progress:
+            with stage_progress.StageProgress('Nemotron', 100, cast(stage_progress.TimingKey, {}), history) as progress:
                 clock.now = 16
                 progress.runtime_message('Loading private-token model')
                 progress.tick(force=True)
@@ -118,7 +120,7 @@ class ProgressTests(unittest.TestCase):
             history = Mock(); history.estimate.return_value = None
             output = io.StringIO()
             with contextlib.redirect_stdout(output), self.assertRaises(type(error)):
-                with stage_progress.StageProgress('Stage', 100, {}, history) as progress:
+                with stage_progress.StageProgress('Stage', 100, cast(stage_progress.TimingKey, {}), history) as progress:
                     progress.callback(100)
                     raise error
             history.record.assert_not_called()
@@ -128,7 +130,7 @@ class ProgressTests(unittest.TestCase):
     def test_percentage_boundaries_and_regression_do_not_imply_completion(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            progress = stage_progress.StageProgress('Stage', 100, {})
+            progress = stage_progress.StageProgress('Stage', 100, cast(stage_progress.TimingKey, {}))
             progress.callback(-10)
             self.assertEqual(progress.percent, 0)
             progress.callback(150)
@@ -143,7 +145,7 @@ class ProgressTests(unittest.TestCase):
     def test_tty_refresh_and_heartbeat_timer_do_not_require_inference_progress(self):
         clock, output = FakeClock(), Terminal()
         with patch.object(time, 'monotonic', clock), contextlib.redirect_stdout(output):
-            progress = stage_progress.StageProgress('Stage', 100, {})
+            progress = stage_progress.StageProgress('Stage', 100, cast(stage_progress.TimingKey, {}))
             progress.tick(force=True)
             initial = output.getvalue()
             clock.now = .5; progress.tick()
@@ -175,12 +177,12 @@ class ProgressTests(unittest.TestCase):
         token = stage_progress.CURRENT_TIMING.set(history)
         try:
             with patch.dict('sys.modules', modules), contextlib.redirect_stdout(io.StringIO()):
-                recognition.recognize([.1] * 32000, Path('/models'), 'en', '')
+                recognition.recognize(cast(recognition.Audio, [.1] * 32000), Path('/models'), 'en', '')
             self.assertEqual(history.record.call_count, 3, 'ASR, alignment and full recognizer')
             history.record.reset_mock()
             aligned['segments'][0]['words'][0]['start'] = -1
             with patch.dict('sys.modules', modules), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(core.AppError):
-                recognition.recognize([.1] * 32000, Path('/models'), 'en', '')
+                recognition.recognize(cast(recognition.Audio, [.1] * 32000), Path('/models'), 'en', '')
             self.assertEqual(history.record.call_count, 1, 'Only successful ASR, not alignment/full recognizer')
         finally:
             stage_progress.CURRENT_TIMING.reset(token)
@@ -194,7 +196,7 @@ class ForecastTests(unittest.TestCase):
             with wave.open(str(wav), 'wb') as writer:
                 writer.setnchannels(1); writer.setsampwidth(2); writer.setframerate(16000)
                 writer.writeframes(b'\0\0' * 16000 * 2)
-            args = app.build_parser().parse_args([]); args.cache_dir = root / 'cache'
+            args = parse_options([]); args.cache_dir = root / 'cache'
             settings = recording_pipeline.recognition_settings(source, args)
             history = stage_progress.TimingHistory(root / 'timings.json')
             token = stage_progress.CURRENT_TIMING.set(history)

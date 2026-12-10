@@ -580,7 +580,7 @@ def run(name, turns, root, model_spec):
     root.mkdir(parents=True, exist_ok=True)
     label = f"{name}.log.md"  # A name for the saved snapshot; no such file is read or written.
     args = cli.parser().parse_args(["research", "--log", label, "--cache", str(root / name),
-                                    "--no-search", "--judge-model", model_spec])
+                                    "--no-search", "--judge-model", model_spec], namespace=cli.Options())
     cli.execute(args, transcript=model.snapshot(label, transcript(turns)))
 
 

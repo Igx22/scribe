@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -19,7 +20,7 @@ import recording_pipeline
 import report_html
 import scribe as app
 import summarization
-from tests import runtime_paths, seed_final, summary_answers
+from tests import parse_options, runtime_paths, seed_final, summary_answers
 
 
 class Elements(HTMLParser):
@@ -47,9 +48,9 @@ class EmbeddedLog(HTMLParser):
         if tag == "div":
             self.in_log = False
 
-    def handle_data(self, text):
+    def handle_data(self, data):
         if self.in_log:
-            self.text.append(text)
+            self.text.append(data)
 
 
 class SummaryHtmlTests(unittest.TestCase):
@@ -64,7 +65,7 @@ class SummaryHtmlTests(unittest.TestCase):
     def setup_case(self, root, *extra):
         source = root / "meeting.mkv"
         source.write_bytes(b"input")
-        args = app.build_parser().parse_args([
+        args = parse_options([
             "--output-dir", str(root / "data"),
             "--report-tabs", "1", "5", "10", "transcript", *extra])
         args.cache_dir = root / "cache"
@@ -116,7 +117,9 @@ class SummaryHtmlTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "Node.js is optional for offline JavaScript checks")
     def test_theme_persistence_and_tab_navigation_with_blocked_storage(self):
         text = report_html.summary_html(Path("meeting.mkv"), {1: "Brief.", 10: "Detailed."}, transcript="Full transcript.")
-        result = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("report_theme_check.cjs"))],
+        node = shutil.which("node")
+        assert node is not None
+        result = subprocess.run([node, str(Path(__file__).with_name("report_theme_check.cjs"))],
                                 input=text, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -323,7 +326,7 @@ class SummaryHtmlTests(unittest.TestCase):
                     backups = list(args.cache_dir.glob(f'*/outputs/*/previous-*.summary{suffix}'))
                     self.assertTrue(any(p.read_bytes() == content for p in backups))
                 if also_legacy:
-                    self.assertFalse(legacy.exists())
+                    self.assertFalse(legacy.exists())  # ty: ignore[possibly-unresolved-reference]  # bound above under the same also_legacy condition
 
     def test_force_summary_only_replaces_existing_html_without_recognizing_audio(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -365,7 +368,7 @@ class SummaryHtmlTests(unittest.TestCase):
             # Retain prior report identity while selecting a new internal final.
             cache = args.cache_dir / core.digest_file(source)
             state_path = recording_pipeline.output_state_path(cache, log)
-            state = core.read_json(state_path); state["summary"] = {"transcript": "previous"}
+            state = cast(dict[str, object], core.read_json(state_path)); state["summary"] = {"transcript": "previous"}
             core.save_json(state_path, state)
             with patch.object(summarization, "summarize", side_effect=core.AppError("timeout")):
                 with self.assertRaises(core.AppError):

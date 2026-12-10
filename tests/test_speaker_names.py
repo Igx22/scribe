@@ -3,6 +3,7 @@ import copy
 import json
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -12,9 +13,8 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
-from tests import summary_answers
+from tests import parse_options, summary_answers
 
 
 class SpeakerNameTests(unittest.TestCase):
@@ -31,8 +31,8 @@ class SpeakerNameTests(unittest.TestCase):
                 "evidence": [{"anchor_id": i, "quote": quote} for i, quote in evidence]}
 
     def fuse(self, turns, names, cloud=None, corrected=None, seen=None):
-        chunks = [{"index": 0, "start": 0, "end": 60,
-                   "text": cloud or " ".join(t["text"] for t in turns)}]
+        chunks = cast(list[reconciliation.SourceAChunk], [{"index": 0, "start": 0, "end": 60,
+                   "text": cloud or " ".join(t["text"] for t in turns)}])
         response = {"turns": [{"id": i, "text": (corrected or {}).get(i, t["text"])}
                               for i, t in enumerate(turns)],
                     "unassigned_text": "Unplaced speech.", "speaker_names": names}
@@ -75,8 +75,8 @@ class SpeakerNameTests(unittest.TestCase):
         turns = [self.turn(0, 1, "Bob, please send the report."),
                  self.turn(2, 2, "Alice, I'll send it now."), self.turn(22, 3, "Can I help?"),
                  self.turn(24, None, "Overlapping speech.")]
-        chunks = [{"index": i, "start": i * 10, "end": (i + 1) * 10, "text": "Dialogue."}
-                  for i in range(3)]
+        chunks = cast(list[reconciliation.SourceAChunk], [{"index": i, "start": i * 10, "end": (i + 1) * 10, "text": "Dialogue."}
+                  for i in range(3)])
         seen = []
         def reply(key, model, effort, prompt, data, **kwargs):
             payload = json.loads(data); seen.append(payload)
@@ -131,8 +131,8 @@ class SpeakerNameTests(unittest.TestCase):
     def test_cross_boundary_address_and_confirmation_reuse_cache(self):
         turns = [self.turn(0, 2, "Hello."), self.turn(8, 1, "Bob, can you introduce yourself?"),
                  self.turn(10, 2, "Yes, I'm Bob."), self.turn(22, 2, "Let's proceed.")]
-        chunks = [{"index": i, "start": i * 10, "end": (i + 1) * 10, "text": "Dialogue."}
-                  for i in range(3)]
+        chunks = cast(list[reconciliation.SourceAChunk], [{"index": i, "start": i * 10, "end": (i + 1) * 10, "text": "Dialogue."}
+                  for i in range(3)])
         calls = []
         def fake(key, model, effort, prompt, data, **kwargs):
             payload = json.loads(data)
@@ -209,8 +209,8 @@ class SpeakerNameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "meeting.mkv"; source.write_bytes(b"input")
-            args = app.build_parser().parse_args(["--transcription-model", core.COMBINED_MODE, "--output-dir", str(root / "data"),
-                                                  "--report-tabs", "1"])
+            args = parse_options(["--transcription-model", core.COMBINED_MODE, "--output-dir", str(root / "data"),
+                                  "--report-tabs", "1"])
             args.cache_dir = root / "cache"
             turns = [self.turn(0, 1, "I'm Alice."), self.turn(2, 2, "I'm Bob.")]
             local = {"duration": 4, "turns": turns, "voices": [

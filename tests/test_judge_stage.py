@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -18,7 +19,7 @@ import recording_pipeline
 import report_html
 import scribe as app
 import summarization
-from tests import seed_final, test_judge  # Skips this module too when the judge's packages are absent.
+from tests import judge_options, parse_options, seed_final, test_judge  # Skips this module too when the judge's packages are absent.
 from judge import api, cli
 
 DEBATE = "[00:00–00:02] Alice\nTwo pairs make four.\n\n[00:02–00:04] Bob\nI counted five."
@@ -45,8 +46,8 @@ class JudgeStageTests(unittest.TestCase):
     def case(self, root, *options):
         source = root / "recording.mkv"
         source.write_bytes(b"fixture")
-        args = app.build_parser().parse_args(["-f", str(source), "--output-dir", str(root / "data"),
-                                              "--report-tabs", "1", "--judge", *options])
+        args = parse_options(["-f", str(source), "--output-dir", str(root / "data"),
+                              "--report-tabs", "1", "--judge", *options])
         args.cache_dir = root / "data/.cache"
         return source, args
 
@@ -79,12 +80,13 @@ class JudgeStageTests(unittest.TestCase):
             page = summary.read_text()
             self.assertIn('<a class="judge-link" href="recording.judge.html">', page)
             self.assertIn("Debate judge <small>· 1</small>", page)  # The paid request joins the run's usage.
-            state = core.read_json(recording_pipeline.output_state_path(args.cache_dir / core.digest_file(source), log))
+            state = cast(recording_pipeline.OutputState,
+                         core.read_json(recording_pipeline.output_state_path(args.cache_dir / core.digest_file(source), log)))
             self.assertEqual((state["judge"]["model"], state["judge"]["effort"]), (api.DEFAULT_MODEL, api.DEFAULT_EFFORT))
             # The saved case is the standalone judge's own: ./judge.sh can render or revise it.
             case = args.cache_dir / core.digest_file(source) / "judge" / state["judge"]["case"]
             with contextlib.redirect_stdout(io.StringIO()):
-                cli.execute(cli.parser().parse_args(["render", "--cache", str(case), "--html", str(report)]))
+                cli.execute(judge_options(["render", "--cache", str(case), "--html", str(report)]))
             self.assertTrue(recording_pipeline.completed_pair(source, args))
             self.run_file(source, args)
             self.assertEqual(self.events, ["summary", "judge"])
@@ -133,7 +135,7 @@ class JudgeStageTests(unittest.TestCase):
             report = recording_pipeline.judge_report_path(source, args.output_dir)
             published = report.read_text()
             state_path = recording_pipeline.output_state_path(args.cache_dir / core.digest_file(source), log)
-            state = core.read_json(state_path)
+            state = cast(recording_pipeline.OutputState, core.read_json(state_path))
             state["judge"]["transcript"] = "0" * 64  # As after a run that replaced the transcript.
             core.save_json(state_path, state)
             args.judge = False
@@ -142,7 +144,7 @@ class JudgeStageTests(unittest.TestCase):
             self.assertEqual(self.events, [])
             self.assertFalse(report.exists())
             self.assertEqual([path.read_text() for path in state_path.parent.glob("previous-*.judge.html")], [published])
-            self.assertNotIn("judge", core.read_json(state_path))
+            self.assertNotIn("judge", cast(recording_pipeline.OutputState, core.read_json(state_path)))
 
     def test_a_foreign_report_is_preserved_until_forced(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -160,12 +162,13 @@ class JudgeStageTests(unittest.TestCase):
             state_path = recording_pipeline.output_state_path(cache, log)
             args.force = True
             with patch.object(api, "call_once", return_value=(analysis(), RECEIPT)), contextlib.redirect_stdout(io.StringIO()):
-                recording_pipeline.publish_judgment(source, {"api_only": False}, transcript,
+                recording_pipeline.publish_judgment(source, cast(recording_pipeline.FinalTranscript, {"api_only": False}), transcript,
                                                     hashlib.sha256(transcript.encode()).hexdigest(), cache, {}, state_path, args)
             self.assertIn("make four", report.read_text())
             self.assertEqual([path.read_text() for path in state_path.parent.glob("previous-*.judge.html")], ["My own notes\n"])
             with self.assertRaisesRegex(core.AppError, "speaker-labelled"):
-                recording_pipeline.publish_judgment(source, {"api_only": True}, transcript, "0" * 64, cache, {}, state_path, args)
+                recording_pipeline.publish_judgment(source, cast(recording_pipeline.FinalTranscript, {"api_only": True}), transcript,
+                                                    "0" * 64, cache, {}, state_path, args)
 
     def test_options_are_checked_before_any_processing(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -14,9 +15,8 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-import scribe as app
 import summarization
-from tests import summary_answers
+from tests import parse_options, summary_answers
 from tests.test_summary_html import Elements
 
 
@@ -40,9 +40,9 @@ class PanelText(HTMLParser):
         if tag == 'div':
             self.in_text = False
 
-    def handle_data(self, text):
+    def handle_data(self, data):
         if self.in_text:
-            self.text[self.panel] += text
+            self.text[self.panel] += data
 
 
 class SourceReportTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class SourceReportTests(unittest.TestCase):
     def pipeline(self, root, mode=core.COMBINED_MODE):
         source = root / 'meeting.mkv'
         source.write_bytes(b'recording')
-        args = app.build_parser().parse_args(['--transcription-model', mode,
+        args = parse_options(['--transcription-model', mode,
             '--output-dir', str(root / 'out'),
             '--report-tabs', '1,3,5,10,transcript'])
         args.cache_dir = root / 'cache'
@@ -153,7 +153,7 @@ class SourceReportTests(unittest.TestCase):
         reports = recording_pipeline.recognition_source_reports(Path('meeting.mkv'), local=self.local())
         snapshot = {'version': 1, 'source': {'size': 1}, 'reports': reports,
                     'transcript_sha256': hashlib.sha256(transcript.encode()).hexdigest()}
-        state = {'settings': {'source': {'size': 1}}, 'source_reports': snapshot}
+        state = cast(recording_pipeline.PreviousOutputState, {'settings': {'source': {'size': 1}}, 'source_reports': snapshot})
         self.assertEqual(recording_pipeline.saved_source_reports(state, transcript), reports)
         self.assertEqual(recording_pipeline.saved_source_reports(state, transcript + ' edited'), [])
         self.assertEqual(recording_pipeline.saved_source_reports({}, transcript), [])
@@ -166,7 +166,7 @@ class SourceReportTests(unittest.TestCase):
 
     def test_sources_are_escaped_complete_and_portable_with_numeric_selection(self):
         text = '\nRAW_BEGIN\n' + '<script>example</script> & @@PANELS@@\n' * 10000 + 'RAW_END\n'
-        reports = [{'id': 'gpt', 'label': '<GPT>', 'description': 'Original & raw', 'text': text}]
+        reports: list[recording_pipeline.SourceReport] = [{'id': 'gpt', 'label': '<GPT>', 'description': 'Original & raw', 'text': text}]
         rendered = report_html.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
         self.assertEqual(PanelText(rendered).text['panel-source-gpt'], text)
         elements = Elements(rendered).elements
@@ -186,6 +186,8 @@ class SourceReportTests(unittest.TestCase):
     def test_all_source_tabs_support_theme_clicks_and_keyboard_navigation(self):
         reports = recording_pipeline.recognition_source_reports(Path('meeting.mkv'), local=self.local(), gpt_chunks=self.chunks())
         content = report_html.summary_html(Path('meeting.mkv'), {1: 'Brief'}, transcript='Final', source_reports=reports)
-        result = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('report_theme_check.cjs'))],
+        node = shutil.which('node')
+        assert node is not None
+        result = subprocess.run([node, str(Path(__file__).with_name('report_theme_check.cjs'))],
                                 input=content, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

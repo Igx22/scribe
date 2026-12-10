@@ -13,10 +13,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import patch
 
 import core
+import openai_api
+from tests import judge_options
 
 try:
     from judge import api, bundle, cli, model, render
@@ -76,7 +79,8 @@ def example():
 
 def report(data=None):
     return model.make_report(example() if data is None else data, model.snapshot("talk.log.md", TRANSCRIPT),
-                             model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [{"mode": "import"}])
+                             model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02",
+                             cast(list[model.JudgeRun], [{"mode": "import"}]))  # malformed on purpose: an imported case's minimal run
 
 
 def passage_report():
@@ -222,7 +226,7 @@ class JudgeTests(unittest.TestCase):
         for name, case in (("single turns", report()), ("passage", passage_report())):
             with self.subTest(name):
                 judge = model.Judgment(case)
-                result = subprocess.run([shutil.which("node"), str(Path(__file__).with_name("judge_anchors_check.cjs"))],
+                result = subprocess.run([cast(str, shutil.which("node")), str(Path(__file__).with_name("judge_anchors_check.cjs"))],
                                         input=render.render(judge, render.section_data(judge)),
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -534,7 +538,7 @@ class JudgeTests(unittest.TestCase):
                 row = row[:row.index("</tr>")]
                 self.assertIn(label, row)
                 self.assertNotIn("<a class=\"external\"", row)
-        self.assertEqual(api.untraced_sources(judge, {"web_urls": []}), [])
+        self.assertEqual(api.untraced_sources(judge, cast(api.Receipt, {"web_urls": []})), [])
         data["sources"][-1]["url"] = "https://example.org/pairs"
         with self.assertRaisesRegex(ValueError, "only a web source has a URL"):
             model.Judgment(report(data))
@@ -559,7 +563,7 @@ class JudgeTests(unittest.TestCase):
         judge = model.Judgment(report(data))
 
         def untraced(*urls):
-            return [source["id"] for source in api.untraced_sources(judge, {"web_urls": list(urls)})]
+            return [source["id"] for source in api.untraced_sources(judge, cast(api.Receipt, {"web_urls": list(urls)}))]
         self.assertEqual(untraced(), ["SRC4"])
         self.assertEqual(untraced("https://example.org/other", "https://example.com/paper"), ["SRC4"])
         # The trace often records a consulted page under a tracking query the model drops from its citation.
@@ -572,7 +576,7 @@ class JudgeTests(unittest.TestCase):
             root = Path(tmp)
             path, dest = root / "talk.log.md", root / "case"
             path.write_text(TRANSCRIPT)
-            args = cli.parser().parse_args(["research", "--log", str(path), "--cache", str(dest), "--language", "en"])
+            args = judge_options(["research", "--log", str(path), "--cache", str(dest), "--language", "en"])
             receipt = {"model": "test", "effort": "low", "web_search_calls": 1,
                        "web_urls": ["https://example.org/other"], "usage": None}
             console = io.StringIO()
@@ -601,7 +605,7 @@ class JudgeTests(unittest.TestCase):
 
     def test_stream_uses_only_final_json_and_preserves_hosted_search_receipt(self):
         data = example()
-        params = api.payload("method", {"web_search_available": True}, "example", "low", 4000)
+        params = api.payload("method", cast(api.RequestInput, {"web_search_available": True}), "example", "low", 4000)
         response = {"status": "completed", "model": "returned-model", "id": "rsp",
                     "reasoning": {"effort": "low"}, "usage": {"input_tokens": 20, "output_tokens": 30},
                     "output": [{"type": "message", "phase": "commentary",
@@ -625,8 +629,8 @@ class JudgeTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "talk.log.md"
             path.write_text(TRANSCRIPT)
-            args = cli.parser().parse_args(["research", "--log", str(path), "--cache", str(root / "case"),
-                                            "--language", "en", "--no-search"])
+            args = judge_options(["research", "--log", str(path), "--cache", str(root / "case"),
+                                  "--language", "en", "--no-search"])
             receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
             with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
                 cli.execute(args)
@@ -640,14 +644,14 @@ class JudgeTests(unittest.TestCase):
         stream = io.BytesIO(("data: " + json.dumps(event) + "\n\n").encode())
         with patch.object(api.urllib.request, "urlopen", return_value=stream) as post:
             with self.assertRaisesRegex(ValueError, "max_output_tokens"):
-                api.call_once({"model": "test"}, "synthetic-key")
+                api.call_once(cast(openai_api.Request, {"model": "test"}), "synthetic-key")
             post.assert_called_once()
 
     def test_research_accepts_a_transcript_held_by_the_caller(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            args = cli.parser().parse_args(["research", "--log", "talk.log.md", "--cache", str(root / "case"),
-                                            "--html", str(root / "talk.judge.html")])
+            args = judge_options(["research", "--log", "talk.log.md", "--cache", str(root / "case"),
+                                  "--html", str(root / "talk.judge.html")])
             receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
             with patch.object(api, "call_once", return_value=(example(), receipt)):
                 cli.execute(args, model.snapshot("talk.log.md", TRANSCRIPT))
@@ -661,8 +665,8 @@ class JudgeTests(unittest.TestCase):
             root = Path(tmp)
             transcript, dest = root / "talk.log.md", root / "case"
             transcript.write_text(TRANSCRIPT)
-            args = cli.parser().parse_args(["research", "--log", str(transcript), "--cache", str(dest),
-                                            "--language", "en"])
+            args = judge_options(["research", "--log", str(transcript), "--cache", str(dest),
+                                  "--language", "en"])
             receipt = {"model": "test", "effort": "high", "web_search_calls": 0, "web_urls": [], "usage": None}
             checkpoint = dest / ".response.json"
             with patch.object(api, "call_once", return_value=(example(), receipt)) as post, patch.object(cli, "date") as day:
@@ -708,7 +712,7 @@ class JudgeTests(unittest.TestCase):
             api.apply_edits(judge, candidate, paths)
 
     def test_normal_commands_research_revise_in_place_and_offline_render(self):
-        parse = cli.parser().parse_args
+        parse = judge_options
         algorithm = (model.ROOT / "prompts" / "algorithm.md").read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
@@ -815,7 +819,8 @@ class JudgeTests(unittest.TestCase):
                 with self.subTest(options=options, command=command[0]), self.assertRaises(SystemExit), \
                         patch.object(sys, "stderr", io.StringIO()) as errors:
                     parse(command + options)
-                self.assertIn("Use MODEL[:EFFORT]" if len(options) == 2 else "arguments: --effort", errors.getvalue())
+                self.assertIn("Use MODEL[:EFFORT]" if len(options) == 2 else "arguments: --effort",
+                              errors.getvalue())  # ty: ignore[possibly-unresolved-reference]  # bound before the body runs
         # One configured selection replaces the built-in default of both commands; the option overrides it.
         with patch.dict(os.environ, {cli.MODEL_ENV: "gpt-6-luna:high"}):
             configured = cli.parser().parse_args
@@ -828,7 +833,7 @@ class JudgeTests(unittest.TestCase):
             self.assertEqual(broken(["render", "--cache", "case"]).mode, "render")
             with self.assertRaises(SystemExit), patch.object(sys, "stderr", io.StringIO()) as errors:
                 broken(research)
-            self.assertIn("Use MODEL[:EFFORT]", errors.getvalue())
+            self.assertIn("Use MODEL[:EFFORT]", errors.getvalue())  # ty: ignore[possibly-unresolved-reference]  # bound before the body runs
 
     def test_env_file_selects_the_model_below_the_process_environment_and_the_option(self):
         receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
@@ -866,7 +871,7 @@ class JudgeTests(unittest.TestCase):
         for text in ("д" * 50 + " " + "a" * 50, "αβγ " * 9 + "да no", "12:30 — 45%"):
             with self.subTest(text=text[:8]), self.assertRaisesRegex(ValueError, "Pass --language en or --language ru"):
                 model.detect_language(turn + text)
-        parse = cli.parser().parse_args
+        parse = judge_options
         with self.assertRaises(SystemExit), patch.object(sys, "stderr", io.StringIO()):
             parse(["research", "--log", "talk.log.md", "--cache", "case", "--language", "de"])
         receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
@@ -894,7 +899,7 @@ class JudgeTests(unittest.TestCase):
                     cli.execute(parse(["research", "--log", str(log), "--cache", str(root / "mixed")]))
 
     def test_commands_refuse_directories_without_their_own_case(self):
-        parse = cli.parser().parse_args
+        parse = judge_options
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             transcript, foreign, absent = root / "talk.log.md", root / "notes", root / "absent"
@@ -930,8 +935,8 @@ class JudgeTests(unittest.TestCase):
                     original.update(algorithm=obsolete, research_method=historical)
                 cache = Path(tmp) / "case"
                 bundle.commit(model.Judgment(original), cache)
-                args = cli.parser().parse_args(["revise", "--cache", str(cache), "--edit", "verdict.lead",
-                                                "--instructions", "shorten"])
+                args = judge_options(["revise", "--cache", str(cache), "--edit", "verdict.lead",
+                                      "--instructions", "shorten"])
                 receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
                 with patch.object(api, "call_once", return_value=(example(), receipt)) as post:
                     cli.execute(args)
@@ -955,8 +960,8 @@ class JudgeTests(unittest.TestCase):
             cache = Path(directory) / "case"
             bundle.commit(model.Judgment(report()), cache)
             old = (cache / "report.json").read_bytes()
-            args = cli.parser().parse_args(["revise", "--cache", str(cache), "--edit", "verdict",
-                                            "--instructions", "revise"])
+            args = judge_options(["revise", "--cache", str(cache), "--edit", "verdict",
+                                  "--instructions", "revise"])
             invalid = example()
             invalid["verdict"]["lead"] = "See CLAIM999."
             with patch.object(api, "call_once", return_value=(invalid, {"usage": None})) as post:

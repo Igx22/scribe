@@ -3,6 +3,7 @@ from contextlib import redirect_stderr
 import io
 from pathlib import Path
 import tempfile
+from typing import cast
 import unittest
 from unittest.mock import Mock, patch
 
@@ -14,6 +15,7 @@ import recording_pipeline
 import report_html
 import scribe as app
 import subprocess
+from tests import parse_options, partial_options
 
 
 ID = "FLoC0dhY4u4"
@@ -47,7 +49,7 @@ class MediaCLITests(unittest.TestCase):
     def test_download_source_title_and_link_are_escaped(self):
         transcript = "DETAILED TRANSCRIPT\n\n[00:00] SPEAKER A: Test."
         rendered = report_html.summary_html(Path("video.webm"), {1: "Summary"}, transcript=transcript,
-                                    youtube={"id": ID, "title": 'A <video> & "title"'})
+                                    youtube=cast(media_input.YouTubeMetadata, {"id": ID, "title": 'A <video> & "title"'}))
         self.assertIn(f'href="{URL}"', rendered)
         self.assertIn("A &lt;video&gt; &amp; &quot;title&quot;", rendered)
         self.assertNotIn("A <video>", rendered)
@@ -55,8 +57,7 @@ class MediaCLITests(unittest.TestCase):
 
 class DownloadTests(unittest.TestCase):
     def setUp(self):
-        from types import SimpleNamespace
-        self.args = SimpleNamespace(cookies=None, cookies_from_browser=None)
+        self.args = partial_options(cookies=None, cookies_from_browser=None)
         self.media = media_input
         self.say = Mock()
         temporary = tempfile.TemporaryDirectory()
@@ -103,7 +104,8 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual(metadata["streams"], [{"vcodec": "av1"}, {"acodec": "opus"}])
             self.assertEqual(metadata["url"], URL)
             self.assertEqual(metadata["publication_date"], "2026-11-20")
-            self.assertEqual(core.read_json(self.state / f"{ID.encode().hex()}.json")["publication_date"],
+            self.assertEqual(cast(media_input.YouTubeMetadata,
+                                  core.read_json(self.state / f"{ID.encode().hex()}.json"))["publication_date"],
                              "2026-11-20")
             self.assertEqual(download.call_args.kwargs, {"cookie_file": None, "browser": None})
             renamed = source.with_name(f"New title [{ID}].webm")
@@ -239,15 +241,17 @@ class DownloadTests(unittest.TestCase):
         from tests import seed_final
         source = self.output / f"A talk [{ID}].webm"
         source.write_bytes(b"verified media fixture")
-        args = app.build_parser().parse_args(["--summary-only", "--force", "--report-tabs", "transcript"])
+        args = parse_options(["--summary-only", "--force", "--report-tabs", "transcript"])
         args.output_dir = self.output
         args.cache_dir = self.root / "cache"
-        args.youtube_metadata = {"id": ID, "title": "Title from YouTube", "publication_date": "2026-11-20"}
+        args.youtube_metadata = cast(media_input.YouTubeMetadata,
+                                     {"id": ID, "title": "Title from YouTube", "publication_date": "2026-11-20"})
         seed_final(source, args, "[00:00–00:02] A\nThe final words are still here.")
         with patch.object(report_html, "extract_report_metadata") as header, \
                 patch.object(openai_api, "api_request") as api, \
                 patch.object(self.media, "fetch_youtube_comments", return_value=("empty", [])):
             recording_pipeline.process_file(source, args, "example-key")
+            assert args.youtube_metadata is not None
             del args.youtube_metadata["title"]
             recording_pipeline.process_file(source, args, "example-key")
         header.assert_not_called()
@@ -282,7 +286,7 @@ class DownloadTests(unittest.TestCase):
         self.assertNotIn("cookiefile", extractor.call_args.args[0])
         self.assertFalse(extractor.call_args.args[0].get("getcomments", False))
         download.assert_not_called()
-        self.assertEqual(core.read_json(manifest)["publication_date"], "2026-11-20")
+        self.assertEqual(cast(media_input.YouTubeMetadata, core.read_json(manifest))["publication_date"], "2026-11-20")
 
     def test_failed_date_lookup_leaves_verified_media_available(self):
         source = self.output / f"{ID}.webm"

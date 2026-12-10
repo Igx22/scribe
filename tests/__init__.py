@@ -1,11 +1,37 @@
 """Load this portable application's sources without installing the project."""
+from __future__ import annotations
+
 from contextlib import contextmanager
 from pathlib import Path
 import sys
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+if TYPE_CHECKING:
+    from judge import cli as judge_cli
+    import recording_pipeline
+    import scribe
+
+
+def parse_options(argv) -> scribe.Options:
+    """scribe.sh options parsed as scribe.main parses them."""
+    import scribe
+    return scribe.build_parser().parse_args(argv, namespace=scribe.Options())
+
+
+def partial_options(**attrs) -> scribe.Options:
+    """Only the options a test exercises; the code under test reads no others."""
+    return cast("scribe.Options", SimpleNamespace(**attrs))
+
+
+def judge_options(argv) -> judge_cli.Options:
+    """judge.sh options parsed as the judge's main parses them."""
+    from judge import cli
+    return cli.parser().parse_args(argv, namespace=cli.Options())
 
 
 def summary_answers(text):
@@ -50,12 +76,13 @@ def seed_final(source, args, text="Reviewed conversation."):
         if turn["speaker"] != "UNKNOWN SPEAKER":
             row["speaker_name"] = turn["speaker"]
         turns.append(row)
-    final = {"source_name": source.name, "turns": turns, "supplements": [], "duration": len(turns) * 2,
+    # A minimal final: no recognition sources, only the turns the report renders.
+    final = cast("recording_pipeline.FinalTranscript", {"source_name": source.name, "turns": turns, "supplements": [], "duration": len(turns) * 2,
              "provenance": "",
              "api_only": False, "recognizer": "whisperx", "diarizer": "nemotron",
              "status": "complete", "pipeline_complete": True, "source_mode": "gpt-reconciled",
-             "sources": {}, "source_reports": []}
-    request = {"settings": recording_pipeline.recognition_settings(source, args, signature),
+             "sources": {}, "source_reports": []})
+    request: recording_pipeline.FinalRequest = {"settings": recording_pipeline.recognition_settings(source, args, signature),
                "selection": {"transcription_model": args.transcription_model}}
     if not args.offline:
         model, effort = reconciliation.reconciliation_model(args)
