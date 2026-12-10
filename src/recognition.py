@@ -52,7 +52,7 @@ class RecognitionSettings(TypedDict):
 
     The local stages need `recognizer`; word stages drop `diarization` and `additional_recognizers`.
     """
-    version: int
+    version: str
     source: core.SourceSignature
     language: str
     vocabulary: str
@@ -307,14 +307,6 @@ class GptChunkPayload(TypedDict):
     """Payload of a `recognition.gpt-transcribe.part-NNNN` checkpoint."""
     chunk: GptChunk
     raw: GptTranscription | None  # None when migrated from legacy JSON
-
-
-class SourceReport(TypedDict):
-    """The frozen text of one source view: a recognizer's or the diarizer's result before reconciliation."""
-    id: Literal["gpt", "whisperx", "mlx", "diarization"]
-    label: str
-    description: str
-    text: str
 
 
 CURRENT_LOCAL: ContextVar[LocalContext | None] = ContextVar("scribe_local", default=None)

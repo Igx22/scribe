@@ -9,6 +9,7 @@ Offline mode uses only local recognition and never creates a summary.
 from __future__ import annotations
 
 import argparse
+from collections.abc import Sequence
 import os
 import sys
 from pathlib import Path
@@ -67,7 +68,7 @@ class Options(argparse.Namespace):
     _prepared_models: tuple[str, str, str, bool, bool]
 
 
-def collect_files(file_args, cwd, input_dir=None):
+def collect_files(file_args: Sequence[str], cwd: Path, input_dir: str | Path | None = None) -> list[Path]:
     """Scan input_dir or cwd/data; explicit -f selection keeps its own search rules."""
     data_dir = cwd / "data"
     if file_args:
@@ -109,7 +110,7 @@ def collect_files(file_args, cwd, input_dir=None):
     return unique
 
 
-def parse_model_spec(value):
+def parse_model_spec(value: str) -> tuple[str, str] | None:
     """Pack a text model and reasoning effort into one CLI value."""
     if value.strip().lower() == "none":
         return None
@@ -119,7 +120,7 @@ def parse_model_spec(value):
         raise argparse.ArgumentTypeError("Use none or MODEL:EFFORT, e.g. gpt-6.2-sol:xhigh.") from None
 
 
-def parse_judge_model(value):
+def parse_judge_model(value: str) -> tuple[str, str]:
     """Check the form only: the judge owns its default and reads SCRIBE_JUDGE_MODEL itself."""
     try:
         if value.strip().lower() == "none":
@@ -130,12 +131,13 @@ def parse_judge_model(value):
 
 
 class TextModelOverride(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace,
+                 values: str | Sequence[object] | None, option_string: str | None = None) -> None:
         setattr(namespace, self.dest, values)
         namespace.text_model_overridden = True
 
 
-def build_parser():
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="scribe.py",
         allow_abbrev=False,
@@ -201,7 +203,7 @@ def build_parser():
     return p
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     core.load_env()
     parser = build_parser()
     args = parser.parse_args(argv, namespace=Options())
@@ -211,6 +213,7 @@ def main(argv=None):
         parser.error("--youtube takes exactly one URL and cannot be combined with --setup or --show-prompt.")
     if not args.youtube and (args.cookies is not None or args.cookies_from_browser is not None):
         parser.error("--cookies and --cookies-from-browser require --youtube.")
+    video_id = ""  # set below whenever --youtube is given
     if args.youtube:
         try:
             video_id = media_input.youtube_id(args.youtube[0])

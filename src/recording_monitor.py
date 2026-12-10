@@ -6,16 +6,37 @@ import os
 import platform
 import struct
 import time
+from collections.abc import Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING, BinaryIO, NoReturn, TypedDict, cast
 
 import core
 import recording_pipeline
+
+if TYPE_CHECKING:
+    import scribe
 
 MONITOR_SETTLE_SECONDS = 30
 MONITOR_POLL_SECONDS = 5
 
 
-def _ebml_vint(reader, *, element_id=False):
+class MkvFinalization(TypedDict):
+    """What `inspect_obs_mkv` established about a finalized OBS recording."""
+    segment_end: int
+    audio_codec: str
+    size: int
+
+
+class MonitorEntry(TypedDict):
+    """The monitor's observation of one MKV between polls."""
+    snapshot: core.SourceSnapshot
+    since: float
+    grew: bool
+    handled: bool
+    message: str | None
+
+
+def _ebml_vint(reader: BinaryIO, *, element_id: bool = False) -> int | None:
     """Read an EBML ID or size without scanning media payloads."""
     first = reader.read(1)
     if not first or first[0] == 0:
@@ -33,7 +54,7 @@ def _ebml_vint(reader, *, element_id=False):
     return None if value == (1 << (7 * width)) - 1 else value
 
 
-def _ebml_element(reader, boundary):
+def _ebml_element(reader: BinaryIO, boundary: int) -> tuple[int | None, int, int | None]:
     element_id = _ebml_vint(reader, element_id=True)
     length = _ebml_vint(reader)
     start = reader.tell()
@@ -43,7 +64,7 @@ def _ebml_element(reader, boundary):
     return element_id, start, end
 
 
-def _ebml_children(reader, end):
+def _ebml_children(reader: BinaryIO, end: int) -> Iterator[tuple[int | None, int, int]]:
     # Bound work on malformed inputs; Cluster payloads are skipped with seek().
     count = 0
     while reader.tell() < end:
@@ -57,7 +78,7 @@ def _ebml_children(reader, end):
         reader.seek(child_end)
 
 
-def _ebml_value(reader, start, end, limit):
+def _ebml_value(reader: BinaryIO, start: int, end: int, limit: int) -> bytes:
     if not 0 < end - start <= limit:
         raise ValueError("Invalid EBML metadata length")
     reader.seek(start)
@@ -67,7 +88,7 @@ def _ebml_value(reader, start, end, limit):
     return value
 
 
-def inspect_obs_mkv(source):
+def inspect_obs_mkv(source: Path) -> MkvFinalization:
     """Inspect OBS-style finalization metadata, not media integrity or writer state."""
     with source.open("rb") as reader:
         size = os.fstat(reader.fileno()).st_size
@@ -126,12 +147,13 @@ def inspect_obs_mkv(source):
     return {"segment_end": segment_end, "audio_codec": audio_codec, "size": size}
 
 
-def monitor_snapshot(source):
+def monitor_snapshot(source: Path) -> core.SourceSnapshot:
     stat = source.stat()
     return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
 
 
-def obs_mkv_readiness(source, stable_seconds, expected_snapshot):
+def obs_mkv_readiness(source: Path, stable_seconds: float,
+                      expected_snapshot: core.SourceSnapshot) -> tuple[bool, str]:
     """Require observed stability plus finite, bounded OBS-style MKV metadata."""
     if stable_seconds < MONITOR_SETTLE_SECONDS:
         return False, f"Waiting for stability: {stable_seconds:.0f}/{MONITOR_SETTLE_SECONDS} seconds"
@@ -148,7 +170,7 @@ def obs_mkv_readiness(source, stable_seconds, expected_snapshot):
                   f"and first audio track ({details['audio_codec']}) checked")
 
 
-def default_monitor_directory():
+def default_monitor_directory() -> Path:
     """Conventional video-folder presets, not redirected/localized folder discovery."""
     system = platform.system()
     if system == "Darwin":
@@ -158,12 +180,13 @@ def default_monitor_directory():
     raise core.AppError(f"No video-folder preset for {system}. Specify --monitor-dir DIR explicitly.")
 
 
-def monitor_directory(args):
+def monitor_directory(args: scribe.Options) -> NoReturn:
     """Watch size growth, then process a stable finalized candidate once per version."""
-    directory = args.monitor_dir.expanduser().resolve()
+    # scribe.main calls this only when --monitor-dir is set.
+    directory = cast(Path, args.monitor_dir).expanduser().resolve()
     if not directory.is_dir():
         raise core.AppError(f"Input directory not found or not a directory: {directory}")
-    observed = {}
+    observed: dict[Path, MonitorEntry] = {}
     try:
         for path in directory.iterdir():
             if path.is_file() and path.suffix.lower() == ".mkv":
@@ -182,7 +205,7 @@ def monitor_directory(args):
     core.say("Files already being recorded can qualify. New files also require observed growth between polls.")
     core.say("Completed output pairs are skipped. Stop with Ctrl+C.")
     core.say("Readiness is an OBS finalization heuristic, not a full media-integrity check.")
-    folder_error = None
+    folder_error: str | None = None
     while True:
         try:
             sources = list(dict.fromkeys(path.resolve() for path in sorted(directory.iterdir())
@@ -199,7 +222,7 @@ def monitor_directory(args):
                 entry["since"] = time.monotonic()
             time.sleep(MONITOR_POLL_SECONDS)
             continue
-        destinations = {}
+        destinations: dict[Path, list[Path]] = {}
         for source in sources:
             destinations.setdefault(recording_pipeline.output_paths(source, args.output_dir)[0], []).append(source)
         observed = {path: entry for path, entry in observed.items() if path in sources}
@@ -207,7 +230,7 @@ def monitor_directory(args):
             try:
                 snapshot = monitor_snapshot(source)
                 now = time.monotonic()
-                entry = observed.get(source)
+                entry: MonitorEntry | None = observed.get(source)
                 if entry is None or entry["snapshot"][:2] != snapshot[:2] or snapshot[2] < entry["snapshot"][2]:
                     entry = {"snapshot": snapshot, "since": now, "grew": False, "handled": False, "message": None}
                     observed[source] = entry

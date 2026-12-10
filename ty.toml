@@ -10,23 +10,8 @@ python-platform = "darwin"
 root = ["src", "."]
 
 [src]
-# Migration ratchet (#22): a module joins this list once it is fully annotated;
-# ruff.toml keeps the matching ANN ratchet. The end state is ["src", "tests"].
-include = [
-    "src/console_log.py",
-    "src/core.py",
-    "src/judge",
-    "src/media_input.py",
-    "src/model_setup.py",
-    "src/openai_api.py",
-    "src/recognition.py",
-    "src/reconciliation.py",
-    "src/report_html.py",
-    "src/report_usage.py",
-    "src/stage_progress.py",
-    "src/summarization.py",
-    "src/youtube_comments.py",
-]
+# Migration ratchet (#22): tests join in the last phase. The end state is ["src", "tests"].
+include = ["src"]
 
 [analysis]
 # Only `# ty: ignore[rule]` suppresses a diagnostic.

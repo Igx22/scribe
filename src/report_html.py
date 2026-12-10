@@ -10,7 +10,7 @@ import urllib.parse
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict, TypeGuard, cast
+from typing import TYPE_CHECKING, NotRequired, TypedDict, TypeGuard, cast
 
 import core
 import media_input
@@ -21,6 +21,8 @@ import youtube_comments
 
 if TYPE_CHECKING:
     from typing_extensions import ReadOnly
+
+    import recording_pipeline
 
 
 class ReportTurn(TypedDict):
@@ -105,17 +107,6 @@ class ReportHeader(TypedDict):
     duration: str
     date: str
     date_note: str
-
-
-class SourceView(TypedDict):
-    """One Source view of the Final report: a recognizer's text or the voice intervals before reconciliation.
-
-    recording_pipeline produces these; only the fields the report renders are listed.
-    """
-    id: Literal["gpt", "whisperx", "mlx", "diarization"]
-    label: str
-    description: str
-    text: str
 
 
 REPORT_HEADER_MODEL = "gpt-6.2-sol"
@@ -499,7 +490,7 @@ def best_comments_html(entries: Sequence[youtube_comments.SmartestComment] | Non
 
 
 def summary_html(source: Path, summaries: Mapping[int, str], metadata: ReportHeader | None = None, *, transcript: str,
-                 tabs: Iterable[object] | None = None, source_reports: Sequence[SourceView] = (),
+                 tabs: Iterable[object] | None = None, source_reports: Sequence[recording_pipeline.SourceReport] = (),
                  generated_at: datetime | None = None, summary_models: Iterable[str] = (),
                  youtube: media_input.YouTubeMetadata | None = None,
                  discussion: youtube_comments.CommentSnapshot | None = None,

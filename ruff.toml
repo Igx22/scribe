@@ -25,7 +25,3 @@ select = [
 [lint.per-file-ignores]
 # Tests are type-checked by ty but need no annotations.
 "tests/**" = ["ANN"]
-# Migration ratchet: a module leaves this list once it is fully annotated.
-"src/recording_monitor.py" = ["ANN"]
-"src/recording_pipeline.py" = ["ANN"]
-"src/scribe.py" = ["ANN"]
