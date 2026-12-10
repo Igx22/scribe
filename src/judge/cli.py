@@ -11,7 +11,7 @@ import sys
 import core
 import openai_api
 
-from . import api, bundle, model
+from . import api, bundle, model, show
 
 MODEL_ENV = "SCRIBE_JUDGE_MODEL"
 
@@ -61,12 +61,24 @@ def parser():
                              help="Case directory: the saved judgment, its views and the judgments it superseded.")
         command.add_argument("--html", type=Path, metavar="FILE",
                              help="Also write the standalone report to this file.")
+    show_cmd = modes.add_parser("show", help="Print grades, totals, turns or usage of a saved judgment. Writes nothing.")
+    show_cmd.add_argument("--cache", type=Path, required=True, metavar="DIR", help="Case directory holding report.json.")
+    show_cmd.add_argument("--grades", action="store_true", help="Grades per issue and speaker; a dash is no grade.")
+    show_cmd.add_argument("--totals", action="store_true", help="Weighted points per axis, as the report counts them.")
+    show_cmd.add_argument("--usage", action="store_true", help="Returned token usage per run and in total.")
+    show_cmd.add_argument("--turns", type=show.turn_range, metavar="N|FIRST-LAST", help="Transcript turns, e.g. 430-445.")
+    show_cmd.add_argument("--compare", type=Path, metavar="DIR",
+                          help="Another case directory: list the grades and totals that differ.")
     return app
 
 
 def execute(args, transcript=None):
     """Run one command. A caller that holds the transcript passes its snapshot; research otherwise reads --log."""
     cache = args.cache
+    if args.mode == "show":
+        # Read only: no lock, no refresh, nothing written into either case directory.
+        print(show.text(args))
+        return None
     if args.mode == "research":
         if transcript is None:
             model.require(args.log.is_file(), f"Transcript not found: {args.log}")
@@ -220,5 +232,6 @@ def main():
     except (ValueError, KeyError, OSError, core.AppError) as exc:
         print(f"judge: {exc}", file=sys.stderr)
         return 1
-    print(path.resolve())
+    if path is not None:
+        print(path.resolve())
     return 0

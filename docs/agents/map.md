@@ -47,7 +47,11 @@ local data lives. For one module's scope, read the first line of its docstring:
   disputes with known answers:
   `./data/.venv/bin/python3 -I -B tests/judge_rubric_cases.py --run data/comparison/judge-rubric/<label>`.
   This sends one paid request per case, without web search. `--check DIR` re-checks
-  judgments already saved there at no cost. When a grade differs from the
+  judgments already saved there at no cost. `--only 03,23,29` (or a repeated
+  `--only`) limits either mode to cases with those name prefixes; `--jobs N` judges
+  up to N cases at once and prints each case's output as one block.
+  To read a saved judgment, use `./judge.sh show --cache DIR` (grades, totals,
+  turns, usage, `--compare DIR`) instead of parsing `report.json`. When a grade differs from the
   expectation, decide whether the method or the expectation is wrong before changing
   either.
 - `docs/examples/judge-rubric/` is generated: one HTML report per rubric case and a

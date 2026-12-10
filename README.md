@@ -320,7 +320,7 @@ See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 ## Documentation
 
 - [Usage guide](docs/USAGE.md): installation alternatives, paths, monitoring, retries and configuration.
-- [Debate judge](docs/USAGE.md#debate-judge-in-the-pipeline): `./scribe.sh --judge` adds an evidence-linked debate report to a recording; [`./judge.sh`](docs/USAGE.md#standalone-debate-judge) does the same for an existing transcript and revises saved judgments. Its design is in the [specification](docs/specs/ai-debate-judge.md).
+- [Debate judge](docs/USAGE.md#debate-judge-in-the-pipeline): `./scribe.sh --judge` adds an evidence-linked debate report to a recording; [`./judge.sh`](docs/USAGE.md#standalone-debate-judge) does the same for an existing transcript, revises saved judgments and prints their grades, totals and turns in the console. Its design is in the [specification](docs/specs/ai-debate-judge.md).
 - [Glossary](GLOSSARY.md): the terms Scribe uses.
 - [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.
 - [Debate judge design decisions](docs/adr/0002-debate-judge-decisions.md): why the judge works the way it does.

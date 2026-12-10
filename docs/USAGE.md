@@ -520,6 +520,21 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 | `research` | Judges the `--log` transcript and saves a complete case in `--cache`. | One Responses API request; the hosted search tool can consult several sources inside it. `--no-search` confines the investigation to the supplied evidence and to settled common knowledge, which the report labels as facts no source was consulted for. |
 | `revise` | Rewrites the selected fields of the case in `--cache`. Keeps the original evidence cutoff and the judgment it replaced. | One request with search disabled. |
 | `render` | Regenerates the section files and `report.html` from the case in `--cache`. | None. Works with the transcript file removed and the API key unset. |
+| `show` | Prints parts of the case in `--cache` as plain text and writes nothing. | None. |
+
+**Reading a judgment in the console.** `show` prints grades, weighted totals and token usage by default. Selectors limit or extend the output:
+
+- `--grades`: grades per issue and speaker; a dash is a grade that cannot be given, as in the report.
+- `--totals`: weighted points per axis, counted by the same code as the report's scoreboard.
+- `--usage`: the returned token usage of each run and of all runs together.
+- `--turns 430-445` (or `--turns 12`): those transcript turns with their timestamps and speakers.
+- `--compare DIR`: the grades and totals that differ from another case. Issues pair by ID and speakers by name, so the command also names an issue ID that asks different questions in the two cases.
+
+```bash
+./judge.sh show --cache data/judgments/talk --turns 430-445
+./judge.sh show --cache data/comparison/judge-rubric/new/03-valid-from-false-premise \
+  --compare data/comparison/judge-rubric/old/03-valid-from-false-premise
+```
 
 **Input.** The judge accepts Scribe's timestamped, speaker-labelled transcript export. To judge an excerpt, select complete turns, keep their original timestamps and put an `Excerpt:` line describing the selection in the transcript header. The report then numbers citations within the excerpt and labels the recording's duration separately.
 

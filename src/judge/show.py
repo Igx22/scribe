@@ -1,0 +1,139 @@
+"""Plain-text views of a saved judgment for the console. Reading only: nothing is written into the cache."""
+from __future__ import annotations
+
+from . import bundle, model, render
+
+DASH = "—"
+SECTIONS = ("grades", "totals", "usage")
+
+
+def grade(value):
+    """A grade that cannot be given is shown as a dash, as in the report."""
+    return DASH if value is None else str(value)
+
+
+def turn_range(value):
+    """N or FIRST-LAST, with or without the TURN prefix."""
+    parts = value.upper().replace("TURN", "").split("-")
+    try:
+        first, last = int(parts[0]), int(parts[-1])
+    except ValueError:
+        raise ValueError(f"Use --turns N or FIRST-LAST, e.g. 430-445: {value!r}") from None
+    model.require(len(parts) <= 2 and 1 <= first <= last, f"Invalid turn range: {value!r}")
+    return first, last
+
+
+def grade_rows(judge):
+    """(issue, weight, question, speaker name, grades by axis) in report order, a speaker without a position included."""
+    board = render.scoreboard(judge)
+    for issue in board["issues"]:
+        for speaker, grades in zip(board["speakers"], issue["grades"]):
+            yield issue["id"], issue["weight"], issue["question"], speaker["name"], dict(zip(model.AXES, grades))
+
+
+def grades_text(judge):
+    lines, current = [], None
+    width = max((len(s["name"]) for s in judge.data["speakers"]), default=0)
+    for issue, weight, question, name, grades in grade_rows(judge):
+        if issue != current:
+            lines.append(f"{issue} (weight {weight}): {question}")
+            current = issue
+        lines.append(f"  {name:<{width}}  " + "  ".join(f"{axis} {grade(grades[axis])}" for axis in model.AXES))
+    return lines
+
+
+def totals(judge):
+    """{axis: {"eligible": [...], "maximum": n, "points": {name: points or None}}} as the report's scoreboard counts them."""
+    return {axis["axis"]: {"eligible": axis["eligible"], "maximum": axis["maximum"],
+                           "points": {r["name"]: r["points"] for r in axis["results"]}}
+            for axis in render.scoreboard(judge)["axes"]}
+
+
+def totals_text(judge):
+    lines = []
+    for axis, total in totals(judge).items():
+        points = "  ".join(f"{name} {grade(value)}/{total['maximum']}" for name, value in total["points"].items())
+        issues = ", ".join(total["eligible"]) or "none"
+        lines.append(f"{axis}  {points}  (issues counted: {issues})")
+    return lines
+
+
+def turns_text(judge, first, last):
+    model.require(first <= len(judge.turns), f"The transcript has {len(judge.turns)} turns.")
+    lines = []
+    for n in range(first, min(last, len(judge.turns)) + 1):
+        turn = judge.turns[f"TURN{n}"]
+        stamp = f" [{turn['start']}–{turn['end']}]" if turn["start"] else ""
+        lines += [f"TURN{n}{stamp} {turn['speaker']}", *("  " + line for line in turn["text"].splitlines())]
+    return lines
+
+
+USAGE_FIELDS = (("input", ("input_tokens",)), ("cached", ("input_tokens_details", "cached_tokens")),
+                ("output", ("output_tokens",)), ("reasoning", ("output_tokens_details", "reasoning_tokens")),
+                ("total", ("total_tokens",)))
+
+
+def usage_counts(usage):
+    counts = {}
+    for label, path in USAGE_FIELDS:
+        value = usage or {}
+        for key in path:
+            value = value.get(key) if isinstance(value, dict) else None
+        counts[label] = value if isinstance(value, int) else None
+    return counts
+
+
+def usage_text(judge):
+    lines, total = [], dict.fromkeys((label for label, _ in USAGE_FIELDS), 0)
+    for n, run in enumerate(judge.report["runs"], 1):
+        counts = usage_counts(run.get("usage"))
+        for label, value in counts.items():
+            total[label] += value or 0
+        figures = ", ".join(f"{label} {grade(value)}" for label, value in counts.items())
+        lines.append(f"run {n} {run.get('mode')}: {run.get('model')} / {run.get('effort')}, {figures}")
+    lines.append("all runs: " + ", ".join(f"{label} {value}" for label, value in total.items()))
+    return lines
+
+
+def compare_text(judge, other, label, other_label):
+    """Grades and totals that differ between two judgments. Issues pair by ID and speakers by name."""
+    mine = {(issue, name): (question, grades) for issue, _, question, name, grades in grade_rows(judge)}
+    theirs = {(issue, name): (question, grades) for issue, _, question, name, grades in grade_rows(other)}
+    lines = [f"A = {label}", f"B = {other_label}"]
+    for key in [*mine, *(k for k in theirs if k not in mine)]:
+        a, b = mine.get(key), theirs.get(key)
+        if a and b and a[1] == b[1]:
+            continue
+        issue, name = key
+        side = lambda found: "absent" if not found else " ".join(f"{x} {grade(found[1][x])}" for x in model.AXES)
+        lines.append(f"{issue} {name}: A {side(a)} | B {side(b)}")
+    questions = {i["id"]: i["question"] for i in judge.data["issues"]}
+    for i in other.data["issues"]:
+        if i["id"] in questions and questions[i["id"]] != i["question"]:
+            lines.append(f"{i['id']} asks different questions: A {questions[i['id']]!r} | B {i['question']!r}")
+    a_totals, b_totals = totals(judge), totals(other)
+    for axis in model.AXES:
+        a, b = a_totals[axis], b_totals[axis]
+        for name in [*a["points"], *(n for n in b["points"] if n not in a["points"])]:
+            pa, pb = a["points"].get(name), b["points"].get(name)
+            if (pa, a["maximum"]) != (pb, b["maximum"]):
+                lines.append(f"{axis} {name}: A {grade(pa)}/{a['maximum']} | B {grade(pb)}/{b['maximum']}")
+    if len(lines) == 2:
+        lines.append("Grades and totals are the same.")
+    return lines
+
+
+def text(args):
+    """The requested views of the case in args.cache; without a selector, grades, totals and usage."""
+    judge = bundle.load(args.cache)
+    chosen = [name for name in SECTIONS if getattr(args, name)]
+    if not chosen and args.turns is None and args.compare is None:
+        chosen = list(SECTIONS)
+    blocks = []
+    for name in chosen:
+        blocks.append([f"== {name}", *globals()[f"{name}_text"](judge)])
+    if args.turns is not None:
+        blocks.append(["== turns", *turns_text(judge, *args.turns)])
+    if args.compare is not None:
+        blocks.append(["== compare", *compare_text(judge, bundle.load(args.compare), args.cache, args.compare)])
+    return "\n\n".join("\n".join(block) for block in blocks)

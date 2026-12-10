@@ -4,9 +4,13 @@ Not part of the mocked unit suite: --run sends one paid research request per cas
 complete saved set into docs/examples/judge-rubric/ for readers of the repository.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import contextlib
+import io
 import json
 from pathlib import Path
 import sys
+import threading
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "src"))
@@ -702,35 +706,96 @@ def publish(root, judged, out, algorithm_sha256):
     (out / "README.md").write_text(index(loaded), encoding="utf-8")
 
 
-def main():
+class CaseOutput(io.TextIOBase):
+    """Standard output that a worker thread can hold back: each case then prints as one block, not interleaved."""
+
+    def __init__(self, target):
+        self.target, self.local = target, threading.local()
+
+    def write(self, text):
+        buffer = getattr(self.local, "buffer", None)
+        return (buffer or self.target).write(text)
+
+    def flush(self):
+        self.target.flush()
+
+    @contextlib.contextmanager
+    def held(self):
+        self.local.buffer = io.StringIO()
+        try:
+            yield self.local.buffer
+        finally:
+            self.local.buffer = None
+
+
+def judge_case(name, turns, root, model_spec, output):
+    """Run one case and return its console lines and whether it failed. Nothing it raises stops the other cases."""
+    with output.held() as held:
+        try:
+            run(name, turns, root, model_spec)
+            failed = False
+        except Exception as exc:  # One answer the judge's own validation rejects must not stop the remaining cases.
+            print(f"the judgment was rejected: {type(exc).__name__}: {exc}")
+            failed = True
+    return [f"{name}: {line}" for line in held.getvalue().splitlines()], failed
+
+
+def judge_all(selected, root, model_spec, jobs):
+    """Judge the selected cases, at most `jobs` at a time; each case's output appears as one block when it ends.
+    Every case saves its own judgment as it completes, so a failed case loses only itself. Returns the failed names."""
+    output = CaseOutput(sys.stdout)
+    rejected = set()
+    with contextlib.redirect_stdout(output), ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [(name, pool.submit(judge_case, name, turns, root, model_spec, output))
+                   for name, turns, _ in selected]
+        for name, future in futures:
+            lines, failed = future.result()
+            print("\n".join(lines or [f"{name}: judged"]), file=output.target, flush=True)
+            if failed:
+                rejected.add(name)
+    return rejected
+
+
+def prefixes(values):
+    """--only values: each may hold several comma-separated prefixes."""
+    return tuple(part.strip() for value in values for part in value.split(",") if part.strip())
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("needs at least 1")
+    return number
+
+
+def main(argv=None):
     options = argparse.ArgumentParser(description=__doc__)
     mode = options.add_mutually_exclusive_group(required=True)
     mode.add_argument("--run", type=Path, metavar="DIR", help="Judge every case into DIR, then check. Paid.")
     mode.add_argument("--check", type=Path, metavar="DIR", help="Check the judgments already saved in DIR.")
     options.add_argument("--judge-model", default="gpt-6.2-sol:medium", metavar="MODEL[:EFFORT]")
-    options.add_argument("--only", metavar="PREFIX", default="",
-                         help="Limit the run to cases whose name starts with PREFIX, e.g. to repeat one case "
-                              "in several directories and compare the grades.")
+    options.add_argument("--only", metavar="PREFIX[,PREFIX...]", action="append", default=[],
+                         help="Limit to cases whose name starts with one of the prefixes. Repeat the option or "
+                              "separate prefixes with commas, e.g. --only 03,23,29.")
+    options.add_argument("--jobs", type=positive, default=1, metavar="N",
+                         help="With --run, judge up to N cases at once. Default 1: one case after another.")
     options.add_argument("--publish", action="store_true",
                          help=f"After the check, render every case into {EXAMPLES.relative_to(REPO)}/ with an index. "
                               "Needs a judgment of the current algorithm.md for every case; no API request.")
-    args = options.parse_args()
-    if args.publish and args.only:
+    args = options.parse_args(argv)
+    only = prefixes(args.only)
+    if args.publish and only:
         options.error("--publish needs every case: drop --only")
     root = args.run or args.check
-    failed = False
+    selected = [case for case in CASES if not only or case[0].startswith(only)]
+    if only and not selected:
+        options.error(f"no case starts with {', '.join(only)}")
+    rejected = judge_all(selected, root, args.judge_model, args.jobs) if args.run else set()
+    failed = bool(rejected)
     judged = []
-    for name, turns, check in CASES:
-        if not name.startswith(args.only):
+    for name, turns, check in selected:
+        if name in rejected:
             continue
-        if args.run:
-            try:
-                run(name, turns, root, args.judge_model)
-            except (ValueError, KeyError, OSError) as exc:
-                # One answer the judge's own validation rejects must not stop the remaining cases.
-                print(f"{name}: the judgment was rejected: {exc}")
-                failed = True
-                continue
         saved = root / name / "report.json"
         if not saved.is_file():
             print(f"{name}: not judged yet")
