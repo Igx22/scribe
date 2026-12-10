@@ -7,8 +7,10 @@ import json
 import re
 import unicodedata
 import urllib.parse
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict, TypeGuard, cast
 
 import core
 import media_input
@@ -16,6 +18,105 @@ import openai_api
 import report_usage
 import summarization
 import youtube_comments
+
+if TYPE_CHECKING:
+    from typing_extensions import ReadOnly
+
+
+class ReportTurn(TypedDict):
+    """One turn of a transcript log as the report header reads it: its position, supplied speaker label and text."""
+    id: int
+    speaker: str
+    text: str
+
+
+class ReportHeaderPartInput(TypedDict):
+    """JSON input of one report-header request: the roster, one part's turns and neighbouring context turns."""
+    participant_roster: list[str]
+    part: int
+    parts: int
+    turns: list[ReportTurn]
+    context_turns: list[ReportTurn]
+
+
+class ReportTopicInput(TypedDict):
+    """JSON input of a combined-topic request: up to 100 topics of sequential parts."""
+    topics: list[str]
+
+
+class ReportHeaderSettings(TypedDict):
+    """Cache key settings of a `summary.header` artifact: one report-header or combined-topic request."""
+    prompt: str
+    payload: ReportHeaderPartInput | ReportTopicInput
+    schema: Mapping[str, object]
+    model: str
+    effort: str
+
+
+class ReportHeaderArtifact(TypedDict):
+    """Payload of a `summary.header` artifact: the request's unvalidated JSON result and its responses.
+
+    `signature` is the `core.json_identity` of the artifact's settings.
+    """
+    signature: str
+    result: object
+    responses: list[openai_api.Response]
+
+
+class HeaderCitation(TypedDict):
+    """A topic or role quote found in its cited turn, with that turn's speaker label."""
+    speaker: str
+    quote: str
+
+
+class SupportedRole(TypedDict):
+    """A participant role that the speaker's own cited turn supports."""
+    speaker: str
+    role: str
+
+
+class PartReportMetadata(TypedDict):
+    """One part's validated report header: its topic and supported role rows, which may repeat a speaker."""
+    topic: str
+    roles: list[SupportedRole]
+
+
+class ReportMetadata(TypedDict):
+    """The report header extracted from a whole log: one combined topic and each speaker's single consistent role."""
+    topic: str
+    roles: dict[str, str]
+
+
+class ReportHeaderInput(TypedDict):
+    """What `report_header` reads: a `ReportMetadata`, or `{}` when none was extracted (a YouTube video, a fallback header)."""
+    topic: ReadOnly[NotRequired[str]]
+    roles: ReadOnly[NotRequired[Mapping[str, str]]]
+
+
+class HeaderParticipant(TypedDict):
+    name: str
+    role: str
+
+
+class ReportHeader(TypedDict):
+    """Header fields of the Final report: topic, participants, duration and recording date."""
+    topic: str
+    participants: list[HeaderParticipant]
+    duration: str
+    date: str
+    date_note: str
+
+
+class SourceView(TypedDict):
+    """One Source view of the Final report: a recognizer's text or the voice intervals before reconciliation.
+
+    recording_pipeline produces these; only the fields the report renders are listed.
+    """
+    id: Literal["gpt", "whisperx", "mlx", "diarization"]
+    label: str
+    description: str
+    text: str
+
 
 REPORT_HEADER_MODEL = "gpt-6.2-sol"
 REPORT_HEADER_EFFORT = "medium"
@@ -57,7 +158,7 @@ Return only the requested JSON with topic. Return an empty topic if none is supp
 """
 
 
-def report_turns(transcript):
+def report_turns(transcript: str) -> list[ReportTurn]:
     """Read supplied turn labels; never discover identities from spoken text."""
     stamp = r"\d{2,}:\d{2}(?::\d{2})?"
     pattern = (rf"^\[{stamp}[–-]{stamp}\][ \t]*([^\r\n]*)\r?\n"
@@ -70,16 +171,16 @@ def report_turns(transcript):
             for i, match in enumerate(matches)]
 
 
-def report_roster(turns):
+def report_roster(turns: Iterable[ReportTurn]) -> list[str]:
     return list(dict.fromkeys(turn["speaker"] for turn in turns if turn["speaker"] != "UNKNOWN SPEAKER"))
 
 
-def header_text(value, limit):
+def header_text(value: object, limit: int) -> TypeGuard[str]:
     return (isinstance(value, str) and len(value) <= limit
             and not any(unicodedata.category(c).startswith("C") for c in value))
 
 
-def report_header_schema():
+def report_header_schema() -> dict[str, object]:
     citation = {"type": "array", "items": {"type": "object", "additionalProperties": False,
                 "properties": {"turn_id": {"type": "integer"}, "quote": {"type": "string"}},
                 "required": ["turn_id", "quote"]}}
@@ -91,17 +192,17 @@ def report_header_schema():
             "required": ["topic", "topic_evidence", "participant_roles"]}
 
 
-def validate_report_metadata(result, turns, roster):
+def validate_report_metadata(result: object, turns: Iterable[ReportTurn], roster: Collection[str]) -> PartReportMetadata:
     """Check source citations; semantic interpretation still depends on the model."""
     if not isinstance(result, dict) or set(result) != {"topic", "topic_evidence", "participant_roles"}:
         raise core.AppError("Report header returned invalid metadata; existing summaries are preserved.")
     by_id = {turn["id"]: turn for turn in turns}
-    def normalized(text):
+    def normalized(text: str) -> str:
         return " ".join(unicodedata.normalize("NFC", text).casefold().split())
-    def citations(evidence):
+    def citations(evidence: object) -> list[HeaderCitation]:
         if not isinstance(evidence, list) or not evidence:
             return []
-        supported = []
+        supported: list[HeaderCitation] = []
         for item in evidence:
             if not isinstance(item, dict) or set(item) != {"turn_id", "quote"}:
                 return []
@@ -119,7 +220,7 @@ def validate_report_metadata(result, turns, roster):
     rows = result["participant_roles"]
     if not isinstance(rows, list):
         raise core.AppError("Report header returned an invalid role list.")
-    roles = []
+    roles: list[SupportedRole] = []
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"speaker", "role", "evidence"}:
             continue
@@ -136,7 +237,8 @@ def validate_report_metadata(result, turns, roster):
     return {"topic": topic.strip(), "roles": roles}
 
 
-def extract_report_metadata(transcript, key, model, effort, cache, force=False, call=None):
+def extract_report_metadata(transcript: str, key: str | None, model: str, effort: str, cache: Path,
+                            force: bool = False, call: Callable[..., str] | None = None) -> ReportMetadata:
     """Extract one header from every part of the log, with independently reusable checkpoints."""
     call = call or openai_api.api_request
     turns = report_turns(transcript)
@@ -146,24 +248,27 @@ def extract_report_metadata(transcript, key, model, effort, cache, force=False, 
     parts, current, size = [], [], 0
     for turn in turns:
         for fragment in openai_api.split_text(turn["text"]):
-            entry = {**turn, "text": fragment}
+            entry: ReportTurn = {**turn, "text": fragment}
             length = len(json.dumps(entry, ensure_ascii=False))
             if current and size + length > 60000:
                 parts.append(current); current, size = [], 0
             current.append(entry); size += length
     if current:
         parts.append(current)
-    responses_by_path = {}
-    provenance_by_path = {}
-    def request(prompt, payload, schema):
+    responses_by_path: dict[str, list[openai_api.Response]] = {}
+    provenance_by_path: dict[str, core.Provenance | None] = {}
+    def request(prompt: str, payload: ReportHeaderPartInput | ReportTopicInput,
+                schema: Mapping[str, object]) -> tuple[object, Path, ReportHeaderSettings]:
         signature = hashlib.sha256(json.dumps({"prompt": prompt, "payload": payload,
             "schema": schema, "model": model, "effort": effort}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        settings = {"prompt": prompt, "payload": payload, "schema": schema, "model": model, "effort": effort}
+        settings: ReportHeaderSettings = {"prompt": prompt, "payload": payload, "schema": schema, "model": model, "effort": effort}
         path = core.artifact_path(cache, "summary.header", settings)
         saved = core.artifact_payload(cache, "summary.header", settings, force)
         if isinstance(saved, dict) and saved.get("signature") == core.json_identity(settings):
             responses_by_path[path.name] = saved.get("responses", [])
-            provenance_by_path[path.name] = core.load_artifact(path).get("provenance")
+            # artifact_payload has just loaded this envelope; only a concurrent replacement leaves None.
+            artifact = core.load_artifact(path)
+            provenance_by_path[path.name] = artifact.get("provenance") if artifact is not None else None
             return saved.get("result"), path, settings
         legacy = core.CURRENT_LEGACY.get()
         if legacy and not force:
@@ -172,7 +277,7 @@ def extract_report_metadata(transcript, key, model, effort, cache, force=False, 
             if isinstance(old, dict) and old.get("signature") == signature:
                 provenance_by_path[path.name] = core.legacy_provenance(old_path)
                 return old.get("result"), path, settings
-        responses = []
+        responses: list[openai_api.Response] = []
         token = openai_api.CURRENT_RESPONSES.set(responses)
         try:
             text = call(key, model, effort, prompt, json.dumps(payload, ensure_ascii=False),
@@ -189,7 +294,7 @@ def extract_report_metadata(transcript, key, model, effort, cache, force=False, 
     for index, part in enumerate(parts, 1):
         core.say(f"  Preparing report topic and supported roles: part {index}/{len(parts)}...")
         context = (parts[index - 2][-2:] if index > 1 else []) + (parts[index][:2] if index < len(parts) else [])
-        payload = {"participant_roster": roster, "part": index, "parts": len(parts), "turns": part,
+        payload: ReportHeaderPartInput = {"participant_roster": roster, "part": index, "parts": len(parts), "turns": part,
                    "context_turns": context}
         raw, path, signature = request(REPORT_HEADER_PROMPT, payload, report_header_schema())
         supplied_ids = {turn["id"] for turn in part + context}
@@ -213,7 +318,7 @@ def extract_report_metadata(transcript, key, model, effort, cache, force=False, 
             if raw["topic"].strip():
                 combined.append(raw["topic"].strip())
         topics = combined
-    roles = {}
+    roles: dict[str, str] = {}
     for speaker in roster:
         choices = {row["role"].casefold(): row["role"] for row in candidates if row["speaker"] == speaker}
         if len(choices) == 1:
@@ -221,10 +326,11 @@ def extract_report_metadata(transcript, key, model, effort, cache, force=False, 
     return {"topic": topics[0] if topics else "", "roles": roles}
 
 
-def report_header(source, transcript, metadata, *, youtube=None):
+def report_header(source: Path, transcript: str, metadata: ReportHeaderInput, *,
+                  youtube: media_input.YouTubeMetadata | None = None) -> ReportHeader:
     turns = report_turns(transcript)
     roster = report_roster(turns)
-    participants = [{"name": label, "role": metadata.get("roles", {}).get(label, "")} for label in roster]
+    participants: list[HeaderParticipant] = [{"name": label, "role": metadata.get("roles", {}).get(label, "")} for label in roster]
     # Only the metadata block before the first blank line is trusted as log metadata.
     block = transcript.split("\n\n", 1)[0]
     duration = "Not recorded"
@@ -275,7 +381,7 @@ def report_header(source, transcript, metadata, *, youtube=None):
             "duration": duration, "date": date, "date_note": date_note}
 
 
-def final_transcript_badge(transcript):
+def final_transcript_badge(transcript: str) -> str:
     """Read only the known saved-log provenance slot, never dialogue or current CLI choices."""
     lines = transcript.splitlines()[:6]
     if not lines or lines[0] != "DETAILED TRANSCRIPT":
@@ -294,10 +400,10 @@ def final_transcript_badge(transcript):
         return "GPT-Transcribe"
     match = re.fullmatch(r"Sources: (WhisperX|MLX) large-v3-turbo \+ "
                          r"(?:nemotron|community-1) voice/time anchors", provenance)
-    return match[1] + " Turbo" if match else ""
+    return cast(str, match[1]) + " Turbo" if match else ""  # group 1 always takes part in a match
 
 
-def discussion_header(discussion, *, top=False):
+def discussion_header(discussion: youtube_comments.CommentSnapshotHeader | None, *, top: bool = False) -> tuple[str, str]:
     if not discussion or discussion["status"] == "unavailable":
         return "", "YouTube comments unavailable."
     date = datetime.fromisoformat(discussion["captured_at"]).strftime("%Y-%m-%d %H:%M UTC")
@@ -311,13 +417,13 @@ def discussion_header(discussion, *, top=False):
                   "empty": "No comments were present when this discussion was retrieved."}.get(discussion["status"], "")
 
 
-def original_comments_html(discussion, fallback):
+def original_comments_html(discussion: youtube_comments.CommentSnapshot | None, fallback: str) -> str:
     rows = discussion.get("comments", []) if discussion else []
     if not rows:
         return f'<p class="comment-status">{html.escape(fallback)}</p>'
     opening = '<ul class="comment-thread-list" role="list">'
     parts = [opening]
-    last_depth = None
+    last_depth: int | None = None
     for row, depth in youtube_comments.ordered_comments(rows):
         if last_depth is not None:
             if depth > last_depth:
@@ -336,11 +442,12 @@ def original_comments_html(discussion, fallback):
                      f'<strong dir="auto">{html.escape(author)}</strong>{time_label}{orphan}</header>'
                      f'<div class="comment-body" dir="auto">{html.escape(row["text"])}</div></div></article>')
         last_depth = depth
-    parts.append("</li>" + "</ul></li>" * last_depth + "</ul>")
+    # rows is not empty, and ordered_comments yields every row, so the loop set last_depth.
+    parts.append("</li>" + "</ul></li>" * cast(int, last_depth) + "</ul>")
     return "".join(parts)
 
 
-def comment_digest_html(themes, fallback):
+def comment_digest_html(themes: Sequence[youtube_comments.CommentTheme] | None, fallback: str) -> str:
     if themes is None:
         return f'<p>{html.escape(fallback or "Comment summary unavailable.")}</p>'
     if not themes:
@@ -354,7 +461,8 @@ def comment_digest_html(themes, fallback):
     return "<ul>" + "".join(items) + "</ul>"
 
 
-def best_comments_html(entries, fallback, originals):
+def best_comments_html(entries: Sequence[youtube_comments.SmartestComment] | None, fallback: str,
+                       originals: Collection[str]) -> str:
     if entries is None:
         return f'<p>{html.escape(fallback or "Smartest comments unavailable.")}</p>'
     if not entries:
@@ -390,10 +498,18 @@ def best_comments_html(entries, fallback, originals):
     return '<div class="prose best-comments"><ul>' + "".join(items) + '</ul></div>' + dialog
 
 
-def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, source_reports=(), generated_at=None,
-                 summary_models=(), youtube=None, discussion=None, top_comments=None, comment_digests=None,
-                 best_comments=None, comment_filter=None, comment_filter_models=(), comment_summary_models=(),
-                 unranked_comment_levels=(), run_usage=None, judge_report=None):
+def summary_html(source: Path, summaries: Mapping[int, str], metadata: ReportHeader | None = None, *, transcript: str,
+                 tabs: Iterable[object] | None = None, source_reports: Sequence[SourceView] = (),
+                 generated_at: datetime | None = None, summary_models: Iterable[str] = (),
+                 youtube: media_input.YouTubeMetadata | None = None,
+                 discussion: youtube_comments.CommentSnapshot | None = None,
+                 top_comments: youtube_comments.CommentSnapshot | None = None,
+                 comment_digests: Mapping[int, Sequence[youtube_comments.CommentTheme]] | None = None,
+                 best_comments: Sequence[youtube_comments.SmartestComment] | None = None,
+                 comment_filter: youtube_comments.CommentFilterCounts | None = None,
+                 comment_filter_models: Iterable[str] = (), comment_summary_models: Iterable[str] = (),
+                 unranked_comment_levels: Collection[int] = (), run_usage: core.DiagnosticRun | None = None,
+                 judge_report: str | None = None) -> str:
     """Render model text as escaped data in a self-contained, offline report.
 
     judge_report names the debate judge's report in the same folder; the summary links to it.
@@ -407,7 +523,7 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
     }
     buttons, panels = [], []
 
-    def model_footer(*groups):
+    def model_footer(*groups: tuple[str, Iterable[str]]) -> str:
         rows = []
         for label, models in groups:
             badges = "".join(f'<span class="processing-badge">{html.escape(model)}</span>' for model in sorted(models))
@@ -415,7 +531,7 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
                 rows.append(f'<div class="model-row"><span>{label}</span>{badges}</div>' if label else badges)
         return '<div class="menu-footer">' + "".join(rows) + '</div>' if rows else ""
 
-    def picker(identifier, title, description, items, icon):
+    def picker(identifier: str, title: str, description: str, items: Iterable[str], icon: str) -> str:
         return (f'<div class="report-picker" id="{identifier}-picker">'
             f'<button class="picker-toggle" type="button" id="{identifier}-toggle" aria-expanded="false" '
             f'aria-controls="{identifier}-options" hidden>{icon}<span class="picker-copy">'
@@ -424,10 +540,10 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
             '<span class="picker-arrow" aria-hidden="true">⌄</span></button>'
             f'<div class="picker-options" id="{identifier}-options">' + "\n".join(items) + '</div></div>')
 
-    def level_label(level):
+    def level_label(level: int) -> str:
         return labels.get(level, ("Summary", f"Detail level {level} of 10"))[0]
 
-    def level_item(detail, identifier, *, active=False, description=""):
+    def level_item(detail: int, identifier: int | str, *, active: bool = False, description: str = "") -> str:
         label = level_label(detail)
         subtitle = f'<span class="tab-description">{description}</span>' if description else ""
         return (f'<button type="button" role="tab" class="detail-option" id="tab-{identifier}" '
@@ -436,7 +552,7 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
                 f'<span class="tab-title">{label}</span>{subtitle}'
                 f'<span class="detail-level">{detail}/10</span></button>')
 
-    def comment_item(identifier, label, icon):
+    def comment_item(identifier: str, label: str, icon: str) -> str:
         return (f'<button type="button" role="tab" id="tab-{identifier}" data-choice-label="{label}" '
                 f'aria-controls="panel-{identifier}" aria-selected="false" tabindex="-1">'
                 '<span class="tab-title comment-option-title">'
@@ -444,7 +560,7 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
                 'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" '
                 f'aria-hidden="true" focusable="false">{icon}</svg><span>{label}</span></span></button>')
 
-    def panel(identifier, heading, body, *, meta="", active=False):
+    def panel(identifier: int | str, heading: str, body: str, *, meta: str = "", active: bool = False) -> None:
         panels.append(f'<section role="tabpanel" id="panel-{identifier}" aria-labelledby="tab-{identifier}" '
                       f'tabindex="0"{"" if active else " hidden"}>'
                       f'<div class="panel-heading"><h2>{heading}</h2>{meta}</div>{body}</section>')
@@ -471,7 +587,8 @@ def summary_html(source, summaries, metadata=None, *, transcript, tabs=None, sou
     if youtube is not None:
         comment_info, comment_fallback = discussion_header(discussion)
         selection_info = ""
-        if comment_filter is not None:
+        # The pipeline counts a comment filter only for a retrieved discussion; the second check only shows ty that it is set.
+        if comment_filter is not None and discussion is not None:
             selection_info = f'{comment_filter["kept"]:,} of {len(discussion["comments"]):,} comments retained for review'
             if comment_filter["unfiltered"]:
                 selection_info += f' · {comment_filter["unfiltered"]:,} unfiltered'

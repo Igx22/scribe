@@ -7,10 +7,19 @@ import math
 import re
 import time
 import unicodedata
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from typing import TYPE_CHECKING, Literal, NotRequired, TypedDict, cast
 
 import core
 import openai_api
 import recognition
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from typing_extensions import ReadOnly
+
+    import scribe
 
 DEFAULT_MODEL = "gpt-6.2-sol"
 DEFAULT_EFFORT = "medium"
@@ -152,7 +161,189 @@ The original fixed voice IDs, times and uncertainty rules still apply.
 """
 
 
-def fusion_schema():
+type NameType = Literal["human_name", "nickname"]
+"""Whether a speaker name is a person's name or a nickname or handle."""
+
+type EvidenceKind = Literal["self_introduction", "address_response", "confirmed_introduction", "self_correction"]
+"""How the conversation establishes a speaker name; FUSION_PROMPT defines each kind."""
+
+
+class SourceTurn(TypedDict):
+    """The parts of a local turn that reconciliation reads and returns; callers own the full shapes.
+
+    Local recognition supplies `recognition.AnyTurn`s, GPT-only runs GPT-Transcribe chunks as turns
+    without a voice. A read-only `speaker` accepts both.
+    """
+    start: float
+    end: float
+    speaker: ReadOnly[int | None]
+    text: str
+    speaker_name: NotRequired[str]  # set from the supported speaker names
+
+
+class Anchor(TypedDict):
+    """A fixed voice/time anchor as reconciliation requests show it: a local turn's index, times, voice letter and text."""
+    id: int  # the turn's index in the local turns
+    start: float
+    end: float
+    speaker: str  # the voice letter, or "UNKNOWN SPEAKER"
+    text: str
+
+
+class SpeakerContext(TypedDict):
+    """The observed voice roster of the whole recording, sent with every reconciliation request."""
+    speaker_ids: list[str]
+    observed_speaker_count: int
+    has_unattributed_speech: bool
+
+
+class SourceAChunk(TypedDict):
+    """SOURCE A text of one audio-chunk window: a `recognition.GptChunk`, or local turns grouped by `transcript_chunks`."""
+    start: float
+    end: float
+    text: str
+
+
+class ContextChunk(SourceAChunk):
+    """A SOURCE A chunk in a reconciliation request; the answer accounts for the speech of `primary` chunks only."""
+    primary: bool
+
+
+class OutputScope(TypedDict):
+    """The source interval, in seconds, one reconciliation output part is assigned."""
+    start: float
+    end: float
+
+
+class WindowInput(TypedDict):
+    """Request input of one audio-chunk window before full-context reconciliation; legacy `fusion/` results are keyed by its hash."""
+    source_a_chunks: list[ContextChunk]
+    source_b_fixed_anchors: list[Anchor]
+    source_b_context_anchors: list[Anchor]
+    speaker_context: SpeakerContext
+    established_speaker_names: dict[str, str]  # voice letter -> name
+    additional_local_source: NotRequired[Sequence[SourceTurn]]  # the MLX comparison turns
+    additional_source_note: NotRequired[str]
+
+
+class PartInput(WindowInput):
+    """Request input of one full-context reconciliation output part; its cache key hashes it."""
+    output_scope: OutputScope
+
+
+type ReconciliationWindow = tuple[int, SourceAChunk, list[Anchor], list[Anchor], list[ContextChunk], WindowInput]
+"""Position, SOURCE A chunk, primary anchors, context anchors, neighboring chunks and request input of one window."""
+
+
+class ReconciliationPolicy(TypedDict):
+    """Budget rules of reconciliation planning; part of every `reconciliation.part-NNNN` cache key."""
+    version: int
+    context_tokens: int
+    output_tokens: int
+    input_estimator: str
+    output_expansion: float
+    reasoning_reserve: int
+    context_reserve: int
+
+
+class PlanPart(TypedDict):
+    """One output part of a reconciliation plan: the chunks before `stop`, from the previous part's stop."""
+    chunk: OutputScope
+    primary: list[Anchor]
+    context_anchors: list[Anchor]
+    context: list[ContextChunk]
+    payload: PartInput
+    max_output_tokens: int  # visible answer and reasoning
+    input_tokens: int  # UTF-8 upper-bound estimate
+    stop: int
+    policy: ReconciliationPolicy
+
+
+class PartSettings(TypedDict):
+    """Cache key settings of a `reconciliation.part-NNNN` artifact."""
+    payload: PartInput
+    model: str
+    effort: str
+    prompt: str
+    validator: int
+    planning: ReconciliationPolicy
+    max_output_tokens: int
+
+
+class LegacyPartSettings(TypedDict):
+    """Settings whose SHA-256 names a pre-content-cache `fusion/<sha256>.json` reconciliation result."""
+    payload: WindowInput
+    model: str
+    effort: str
+    prompt: str
+
+
+class ReconciledTurn(TypedDict):
+    id: int
+    text: str
+
+
+class ReconciliationResult(TypedDict):
+    """A reconciliation answer that passed `validate_reconciliation`; the name claims are validated separately."""
+    turns: list[ReconciledTurn]
+    unassigned_text: str
+    speaker_names: list[object]
+
+
+class ReconciliationPartPayload(TypedDict):
+    """Payload of a `reconciliation.part-NNNN` artifact."""
+    result: ReconciliationResult
+    responses: list[openai_api.Response]
+
+
+class NameEvidence(TypedDict):
+    anchor_id: int
+    quote: str
+
+
+class SpeakerNameClaim(TypedDict):
+    """A display name a reconciliation answer proposes for a fixed voice, with the anchors it cites."""
+    speaker_id: str
+    name: str
+    name_type: NameType
+    evidence_kind: EvidenceKind
+    evidence: list[NameEvidence]
+
+
+class SpeakerNameCandidate(SpeakerNameClaim):
+    """A claim whose citations passed validation; `last_anchor` is the latest anchor ID it cites."""
+    last_anchor: int
+
+
+class RejectedAnswer(TypedDict):
+    """A failed reconciliation attempt; saved with its `responses` as a `reconciliation.rejected` artifact."""
+    part: int
+    start: float
+    end: float
+    attempt: int
+    model: str
+    effort: str
+    error: str
+    response: object  # the answer text, or the reused result that failed validation; None if the request failed
+
+
+class ReconciliationIssue(TypedDict):
+    """An output part that stayed unresolved; the final transcript lists these as `reconciliation_issues`."""
+    part: int
+    total_parts: int
+    start: float
+    end: float
+    error: str
+
+
+class Supplement(TypedDict):
+    """Speech reconciliation could not assign to a fixed anchor, with the interval of the request that returned it."""
+    start: float
+    end: float
+    text: str
+
+
+def fusion_schema() -> dict[str, object]:
     return {"type": "object", "additionalProperties": False,
             "properties": {
                 "turns": {"type": "array", "items": {
@@ -175,18 +366,19 @@ def fusion_schema():
             "required": ["turns", "unassigned_text", "speaker_names"]}
 
 
-def supported_speaker_names(rows, anchors, corrected, cloud_text):
+def supported_speaker_names(rows: object, anchors: Sequence[Anchor], corrected: Mapping[int, str],
+                            cloud_text: str) -> list[SpeakerNameCandidate]:
     """Validate citations, not the model's semantic interpretation of introductions."""
     if not isinstance(rows, list):
         raise core.AppError("Fusion returned an invalid speaker-name list.")
     by_id = {a["id"]: a for a in anchors}
     labels = {a["speaker"] for a in anchors} - {"UNKNOWN SPEAKER"}
-    def normalized(text):
+    def normalized(text: str) -> str:
         return " ".join(unicodedata.normalize("NFC", text).casefold().split())
-    def certain_text(text):
+    def certain_text(text: str) -> str:
         # Evidence must not borrow words inside a voice/speech uncertainty span.
         return re.sub(r"\[[^\]\n]*\]", " ", text)
-    supported = []
+    supported: list[SpeakerNameCandidate] = []
     cloud = normalized(cloud_text)
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"speaker_id", "name", "name_type", "evidence_kind", "evidence"}:
@@ -225,16 +417,18 @@ def supported_speaker_names(rows, anchors, corrected, cloud_text):
             continue
         if kind in ("address_response", "confirmed_introduction") and not any(a["speaker"] != label for a in citations):
             continue
-        supported.append({**row, "name": name, "last_anchor": max(a["id"] for a in citations)})
+        supported.append(cast(SpeakerNameCandidate,  # every key and citation validated above
+                              {**row, "name": name, "last_anchor": max(a["id"] for a in citations)}))
     if len(supported) != len(rows):
         core.diagnostic("speaker names", "Unsupported speaker-name evidence ignored; fixed voice IDs retained.", evidence=rows)
         core.say("  Ignoring unsupported speaker-name evidence; fixed voice IDs are retained.")
     return supported
 
 
-def resolve_speaker_names(candidates):
+def resolve_speaker_names(candidates: Iterable[SpeakerNameCandidate]) -> dict[str, str]:
     """Apply one mapping globally; unresolved conflicts retain the anonymous ID."""
-    grouped, resolved = {}, {}
+    grouped: dict[str, list[SpeakerNameCandidate]] = {}
+    resolved: dict[str, str] = {}
     for row in candidates:
         grouped.setdefault(row["speaker_id"], []).append(row)
     for label, rows in grouped.items():
@@ -249,7 +443,8 @@ def resolve_speaker_names(candidates):
     return resolved
 
 
-def validate_reconciliation(result, primary, single_source):
+def validate_reconciliation(result: object, primary: Sequence[Anchor],
+                            single_source: bool) -> tuple[dict[int, str], list[int]]:
     """Reject structural/speech loss; recover speaker-only annotation loss locally."""
     if not isinstance(result, dict) or not isinstance(result.get("turns"), list):
         raise core.AppError("Fusion returned an invalid anchor list.")
@@ -258,8 +453,8 @@ def validate_reconciliation(result, primary, single_source):
     expected = [a["id"] for a in primary]
     if len(rows) != len(primary) or ids != expected:
         raise core.AppError(f"Fusion changed, duplicated, or omitted fixed anchor IDs: expected {expected}, received {ids}.")
-    recovered = []
-    texts = {}
+    recovered: list[int] = []
+    texts: dict[int, str] = {}
     for anchor, row in zip(primary, rows):
         if set(row) != {"id", "text"} or type(row["id"]) is not int or not isinstance(row["text"], str):
             raise core.AppError("Fusion returned unexpected anchor fields or non-text content.")
@@ -284,25 +479,27 @@ def validate_reconciliation(result, primary, single_source):
     return texts, recovered
 
 
-def reconciliation_inputs(chunks, local_turns, additional_turns, name_candidates):
+def reconciliation_inputs(chunks: Sequence[SourceAChunk], local_turns: Sequence[SourceTurn],
+                          additional_turns: Sequence[SourceTurn] | None,
+                          name_candidates: Sequence[SpeakerNameCandidate]) -> Iterator[ReconciliationWindow]:
     """Describe fixed anchors and context identically for inference and JSON adapters."""
-    anchors = [{"id": i, "start": t["start"], "end": t["end"],
+    anchors: list[Anchor] = [{"id": i, "start": t["start"], "end": t["end"],
                 "speaker": recognition.speaker_label(t["speaker"]) if t["speaker"] else "UNKNOWN SPEAKER",
                 "text": t["text"]} for i, t in enumerate(local_turns)]
     speaker_ids = list(dict.fromkeys(a["speaker"] for a in anchors if a["speaker"] != "UNKNOWN SPEAKER"))
-    speaker_context = {"speaker_ids": speaker_ids, "observed_speaker_count": len(speaker_ids),
+    speaker_context: SpeakerContext = {"speaker_ids": speaker_ids, "observed_speaker_count": len(speaker_ids),
                        "has_unattributed_speech": any(a["speaker"] == "UNKNOWN SPEAKER" for a in anchors)}
     for position, chunk in enumerate(chunks):
         primary = [a for a in anchors if chunk["start"] <= (a["start"] + a["end"]) / 2 < chunk["end"]]
         # A padded diarization anchor can extend a few milliseconds past the WAV end.
         if position == len(chunks) - 1:
             primary += [a for a in anchors if (a["start"] + a["end"]) / 2 >= chunk["end"]]
-        context = [{**c, "primary": i == position} for i, c in enumerate(chunks)
+        context: list[ContextChunk] = [{**c, "primary": i == position} for i, c in enumerate(chunks)
                    if abs(i - position) <= 1]
         primary_ids = {a["id"] for a in primary}
         context_anchors = [a for a in anchors if a["id"] not in primary_ids
                            and context[0]["start"] <= (a["start"] + a["end"]) / 2 < context[-1]["end"]]
-        payload = {"source_a_chunks": context, "source_b_fixed_anchors": primary,
+        payload: WindowInput = {"source_a_chunks": context, "source_b_fixed_anchors": primary,
                    "source_b_context_anchors": context_anchors, "speaker_context": speaker_context,
                    "established_speaker_names": resolve_speaker_names(name_candidates)}
         if additional_turns is not None:
@@ -312,21 +509,22 @@ def reconciliation_inputs(chunks, local_turns, additional_turns, name_candidates
         yield position, chunk, primary, context_anchors, context, payload
 
 
-def reconciliation_policy(model):
+def reconciliation_policy(model: str) -> ReconciliationPolicy:
     context, output = openai_api.model_limits(model)
     return {"version": 1, "context_tokens": context, "output_tokens": output,
             "input_estimator": "utf8-upper-bound", "output_expansion": 1.35,
             "reasoning_reserve": min(25000, output // 4), "context_reserve": min(8192, context // 8)}
 
 
-def reconciliation_input_tokens(payload, prompt):
+def reconciliation_input_tokens(payload: Mapping[str, object], prompt: str) -> int:
     # A UTF-8 byte is a conservative token upper bound for text BPEs. Counting
     # locally avoids tokenizer downloads, extra API calls and model-name guesses.
     return sum(len(value.encode("utf-8")) for value in
                (openai_api.compact_json(payload), prompt, openai_api.compact_json(fusion_schema()))) + 1024
 
 
-def reconciliation_output_tokens(primary, source_chunks, policy):
+def reconciliation_output_tokens(primary: Sequence[Anchor], source_chunks: Iterable[ContextChunk],
+                                 policy: ReconciliationPolicy) -> int:
     sample = {"turns": [{"id": a["id"], "text": a["text"]} for a in primary],
               "unassigned_text": "", "speaker_names": []}
     visible = len(openai_api.compact_json(sample).encode("utf-8"))
@@ -335,24 +533,25 @@ def reconciliation_output_tokens(primary, source_chunks, policy):
     return math.ceil((visible + max(0, source_text - anchor_text)) * policy["output_expansion"]) + policy["reasoning_reserve"]
 
 
-def plan_reconciliation(chunks, local_turns, additional_turns, model, prompt):
+def plan_reconciliation(chunks: Sequence[SourceAChunk], local_turns: Sequence[SourceTurn],
+                        additional_turns: Sequence[SourceTurn] | None, model: str, prompt: str) -> list[PlanPart]:
     """Merge time windows to fit output budgets; every request sees every source."""
     if not chunks:
         return []
     policy = reconciliation_policy(model)
     units = list(reconciliation_inputs(chunks, local_turns, additional_turns, []))
-    anchors = [{"id": i, "start": t["start"], "end": t["end"],
+    anchors: list[Anchor] = [{"id": i, "start": t["start"], "end": t["end"],
                 "speaker": recognition.speaker_label(t["speaker"]) if t["speaker"] else "UNKNOWN SPEAKER",
                 "text": t["text"]} for i, t in enumerate(local_turns)]
     roster = units[0][-1]["speaker_context"]
 
-    def group(start, stop):
+    def group(start: int, stop: int) -> PlanPart:
         primary = [a for unit in units[start:stop] for a in unit[2]]
         primary_ids = {a["id"] for a in primary}
         context_anchors = [a for a in anchors if a["id"] not in primary_ids]
-        sources = [{**c, "primary": start <= i < stop} for i, c in enumerate(chunks)]
-        scope = {"start": chunks[start]["start"], "end": chunks[stop - 1]["end"]}
-        payload = {"source_a_chunks": sources, "source_b_fixed_anchors": primary,
+        sources: list[ContextChunk] = [{**c, "primary": start <= i < stop} for i, c in enumerate(chunks)]
+        scope: OutputScope = {"start": chunks[start]["start"], "end": chunks[stop - 1]["end"]}
+        payload: PartInput = {"source_a_chunks": sources, "source_b_fixed_anchors": primary,
                    "source_b_context_anchors": context_anchors, "speaker_context": roster,
                    "established_speaker_names": {}, "output_scope": scope}
         if additional_turns is not None:
@@ -364,7 +563,7 @@ def plan_reconciliation(chunks, local_turns, additional_turns, model, prompt):
                 "context": sources, "payload": payload, "max_output_tokens": budget,
                 "input_tokens": size, "stop": stop, "policy": policy}
 
-    def fits(part):
+    def fits(part: PlanPart) -> bool:
         return (part["max_output_tokens"] <= policy["output_tokens"]
                 and part["input_tokens"] + part["max_output_tokens"] + policy["context_reserve"] <= policy["context_tokens"])
 
@@ -375,7 +574,8 @@ def plan_reconciliation(chunks, local_turns, additional_turns, model, prompt):
         raise core.AppError(f"Full-recording reconciliation context is too large for {model}: "
                        f"input estimate {whole['input_tokens']} tokens (UTF-8 upper bound), "
                        f"context limit {policy['context_tokens']}. Source text retained; no context was truncated.")
-    parts, start = [], 0
+    parts: list[PlanPart] = []
+    start = 0
     while start < len(chunks):
         low, high, best = start + 1, len(chunks), None
         while low <= high:
@@ -393,8 +593,10 @@ def plan_reconciliation(chunks, local_turns, additional_turns, model, prompt):
     return parts
 
 
-def fuse_transcripts(chunks, local_turns, cache, key, model, effort, force=False, call=None,
-                     *, single_source=False, additional_turns=None, issues=None):
+def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns: Sequence[T], cache: Path, key: str,
+                                    model: str, effort: str, force: bool = False, call: Callable[..., str] | None = None,
+                                    *, single_source: bool = False, additional_turns: Sequence[SourceTurn] | None = None,
+                                    issues: list[ReconciliationIssue] | None = None) -> tuple[list[T], list[Supplement]]:
     """Edit text and propose display names; never change voice IDs or timestamps."""
     call = call or openai_api.api_request
     prompt = (SINGLE_SOURCE_PROMPT if single_source else FUSION_PROMPT) + FULL_CONTEXT_PROMPT
@@ -403,22 +605,26 @@ def fuse_transcripts(chunks, local_turns, cache, key, model, effort, force=False
         core.say(f"  Reconciliation plan: full recording context, {len(parts)} output part(s); "
             f"input estimate <= {max(p['input_tokens'] for p in parts)} tokens (UTF-8 upper bound), "
             f"output budget up to {max(p['max_output_tokens'] for p in parts)} tokens including reasoning.")
-    corrected, supplements, name_candidates = {}, [], []
+    corrected: dict[int, str] = {}
+    supplements: list[Supplement] = []
+    name_candidates: list[SpeakerNameCandidate] = []
     for position, part in enumerate(parts):
-        chunk, primary, context_anchors, context = (part[k] for k in ("chunk", "primary", "context_anchors", "context"))
-        payload = {**part["payload"], "established_speaker_names": resolve_speaker_names(name_candidates)}
+        # The values of these keys, in this order.
+        chunk, primary, context_anchors, context = cast(tuple[OutputScope, list[Anchor], list[Anchor], list[ContextChunk]],
+            (part[k] for k in ("chunk", "primary", "context_anchors", "context")))
+        payload: PartInput = {**part["payload"], "established_speaker_names": resolve_speaker_names(name_candidates)}
         signature = hashlib.sha256(json.dumps(
             {"payload": payload, "model": model, "effort": effort, "prompt": prompt},
             ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        settings = {"payload": payload, "model": model, "effort": effort, "prompt": prompt, "validator": 3,
+        settings: PartSettings = {"payload": payload, "model": model, "effort": effort, "prompt": prompt, "validator": 3,
                     "planning": part["policy"], "max_output_tokens": part["max_output_tokens"]}
         stage = f"reconciliation.part-{position + 1:04d}"
         envelope = None if force else core.load_artifact(core.artifact_path(cache, stage, settings), stage, settings)
         stored = envelope["payload"] if envelope else None
         result = stored.get("result") if isinstance(stored, dict) else None
         provenance = envelope.get("provenance") if envelope else None
-        if result is None and not force and core.CURRENT_LEGACY.get():
-            path = core.CURRENT_LEGACY.get()["directory"] / "fusion" / (signature + ".json")
+        if result is None and not force and (legacy := core.CURRENT_LEGACY.get()):
+            path = legacy["directory"] / "fusion" / (signature + ".json")
             result = core.read_json(path)
             if result is not None:
                 provenance = core.legacy_provenance(path)
@@ -448,11 +654,12 @@ def fuse_transcripts(chunks, local_turns, cache, key, model, effort, force=False
                     except (ValueError, TypeError):
                         raise core.AppError("Fusion returned invalid JSON.") from None
                 texts, recovered = validate_reconciliation(result, primary, single_source)
+                result = cast(ReconciliationResult, result)  # validated above
                 candidates = supported_speaker_names(result["speaker_names"], primary + context_anchors,
                     texts, "\n\n".join(c["text"] for c in context))
             except (core.AppError, OSError, ValueError) as exc:
                 failure = str(exc)
-                rejected = {"part": position + 1, "start": chunk["start"], "end": chunk["end"],
+                rejected: RejectedAnswer = {"part": position + 1, "start": chunk["start"], "end": chunk["end"],
                             "attempt": attempt + 1, "model": model, "effort": effort,
                             "error": failure, "response": answer if answer is not None else result}
                 core.save_artifact(cache, "reconciliation.rejected", {"signature": signature, "attempt": time.time_ns()},
@@ -476,21 +683,23 @@ def fuse_transcripts(chunks, local_turns, cache, key, model, effort, force=False
             failure = None
             break
         if failure:
-            issue = {"part": position + 1, "total_parts": len(parts), "start": chunk["start"],
+            issue: ReconciliationIssue = {"part": position + 1, "total_parts": len(parts), "start": chunk["start"],
                      "end": chunk["end"], "error": core.redacted(failure, key)}
             if issues is not None:
                 issues.append(issue)
             corrected.update({a["id"]: a["text"] for a in primary})
-            if core.CURRENT_RUN.get() is not None:
-                core.CURRENT_RUN.get().partial = True
+            if (run := core.CURRENT_RUN.get()) is not None:
+                run.partial = True
             core.say(f"  WARNING: Reconciliation part {position + 1} unresolved; source text retained for this part.")
     return restored_turns(local_turns, corrected, name_candidates), supplements
 
 
-def restored_turns(local_turns, corrected, name_candidates):
+def restored_turns[T: SourceTurn](local_turns: Sequence[T], corrected: Mapping[int, str],
+                                  name_candidates: Iterable[SpeakerNameCandidate]) -> list[T]:
     if set(corrected) != set(range(len(local_turns))):
         raise core.AppError("Fusion did not cover all local anchors.")
-    turns = [{**turn, "text": corrected[i]} for i, turn in enumerate(local_turns) if corrected[i]]
+    # A copy of each turn with only its text replaced.
+    turns = [cast(T, {**turn, "text": corrected[i]}) for i, turn in enumerate(local_turns) if corrected[i]]
     names = resolve_speaker_names(name_candidates)
     for turn in turns:
         # Never preserve a stale display name supplied by another recognition stage.
@@ -501,20 +710,28 @@ def restored_turns(local_turns, corrected, name_candidates):
     return turns
 
 
-def restore_legacy_turns(chunks, local_turns, cache, key, model, effort, force=False,
-                         *, single_source=False, additional_turns=None, issues=None):
+def restore_legacy_turns[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns: Sequence[T], cache: Path,
+                                        key: str, model: str, effort: str, force: bool = False, *,
+                                        single_source: bool = False,
+                                        additional_turns: Sequence[SourceTurn] | None = None,
+                                        issues: list[ReconciliationIssue] | None = None
+                                        ) -> tuple[list[T], list[Supplement]]:
     """Pure JSON adapter: no extraction, recognition or reconciliation invocation."""
     prompt = SINGLE_SOURCE_PROMPT if single_source else FUSION_PROMPT
-    corrected, supplements, candidates = {}, [], []
+    corrected: dict[int, str] = {}
+    supplements: list[Supplement] = []
+    candidates: list[SpeakerNameCandidate] = []
     for position, chunk, primary, context_anchors, context, payload in reconciliation_inputs(
             chunks, local_turns, additional_turns, candidates):
-        original_settings = {"payload": payload, "model": model, "effort": effort, "prompt": prompt}
+        original_settings: LegacyPartSettings = {"payload": payload, "model": model, "effort": effort, "prompt": prompt}
         signature = hashlib.sha256(json.dumps(original_settings, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-        path = core.CURRENT_LEGACY.get()["directory"] / "fusion" / (signature + ".json")
+        # Only the legacy migration calls this adapter, after it checked that a legacy context is set.
+        path = cast(core.LegacyContext, core.CURRENT_LEGACY.get())["directory"] / "fusion" / (signature + ".json")
         result = core.read_json(path)
         if result is None:
             raise core.AppError("Legacy JSON is missing a compatible reconciliation part; final JSON cannot be reconstructed.")
         texts, _ = validate_reconciliation(result, primary, single_source)
+        result = cast(ReconciliationResult, result)  # validated above
         candidates.extend(supported_speaker_names(result["speaker_names"], primary + context_anchors,
             texts, "\n\n".join(c["text"] for c in context)))
         corrected.update(texts)
@@ -525,7 +742,7 @@ def restore_legacy_turns(chunks, local_turns, cache, key, model, effort, force=F
     return restored_turns(local_turns, corrected, candidates), supplements
 
 
-def transcript_chunks(turns):
+def transcript_chunks(turns: Iterable[SourceTurn]) -> list[SourceAChunk]:
     """Bound single-source text requests by the existing audio-chunk time windows."""
     groups = {}
     for turn in turns:
@@ -535,7 +752,7 @@ def transcript_chunks(turns):
              "text": "\n\n".join(texts)} for i, texts in sorted(groups.items())]
 
 
-def reconciliation_model(args):
+def reconciliation_model(args: scribe.Options) -> tuple[str, str]:
     if getattr(args, "text_model_overridden", True) and args.summarize_model is not None:
         return args.summarize_model
     return DEFAULT_MODEL, DEFAULT_EFFORT

@@ -97,6 +97,10 @@ local data lives. For one module's scope, read the first line of its docstring:
   `src/resources/models-manifest.json`. `stage_progress.TimingDocument`:
   `data/.cache/timings.json`. `media_input.YouTubeMetadata`: `.scribe-youtube/*.json`.
   `recognition`: the word, voice and GPT chunk payloads and the speaker-assigned `Turn`.
+  `reconciliation`: the plan part, its cache key and payload, and `Supplement`.
+  `summarization.SummaryBatch`: `summary.combined`. `youtube_comments`: the comment
+  snapshot, filter batches, themes and digests. `report_html`: the `summary.header`
+  artifact and the two header metadata shapes.
   `report_usage.Pricing`: `src/resources/api-pricing.json`. `openai_api.Request` and
   `Response`: the Responses API body and result that stages save in `responses`.
 - The judge's `report.json` is `judge.model.JudgeReport`; its `analysis` mirrors

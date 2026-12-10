@@ -20,8 +20,12 @@ include = [
     "src/model_setup.py",
     "src/openai_api.py",
     "src/recognition.py",
+    "src/reconciliation.py",
+    "src/report_html.py",
     "src/report_usage.py",
     "src/stage_progress.py",
+    "src/summarization.py",
+    "src/youtube_comments.py",
 ]
 
 [analysis]

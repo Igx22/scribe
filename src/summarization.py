@@ -5,9 +5,49 @@ import argparse
 import hashlib
 import json
 import re
+from collections.abc import Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, TypedDict, cast
 
 import core
 import openai_api
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import scribe
+
+
+class SummarySettings(TypedDict):
+    """Request settings shared by every summary artifact's cache key."""
+    final: core.ArtifactRef
+    transcript: str
+    model: str
+    effort: str
+
+
+class CombinedSummarySettings(SummarySettings):
+    """Cache key settings of the `summary.combined` artifact."""
+    prompt: str
+    version: int
+
+
+class LegacySummarySettings(SummarySettings):
+    """Cache key settings of a pre-batch `summary.level-N` artifact, read for reuse only."""
+    detail: int
+    prompt: str
+    notes_prompt: str
+
+
+class SummaryBatch(TypedDict):
+    """One summarization request in the `summary.combined` artifact.
+
+    `levels` are the levels that request produced; `answers`, keyed by str(level), keeps only
+    those no later request replaced.
+    """
+    levels: list[int]
+    answers: dict[str, str]
+    responses: list[openai_api.Response]
+
 
 DEFAULT_SUMMARY_MODEL = "gpt-6.2-sol"
 DEFAULT_SUMMARY_EFFORT = "xhigh"
@@ -97,7 +137,7 @@ Return plain text without Markdown formatting.
 """
 
 
-def plain_text(text):
+def plain_text(text: str) -> str:
     # Defensive cleanup; the prompt already requests plain text.
     text = re.sub(r"^```[^\n]*\n?|^```\s*$", "", text.strip(), flags=re.M)
     text = re.sub(r"^\s{0,3}#{1,6}\s+", "", text, flags=re.M)
@@ -105,18 +145,18 @@ def plain_text(text):
     return text.strip()
 
 
-def summary_limits(detail):
+def summary_limits(detail: int) -> tuple[int, int]:
     if not isinstance(detail, int) or not 1 <= detail <= 10:
         raise core.AppError("Summary detail must be an integer from 1 to 10.")
     return (200 if detail == 1 else 240 * detail), 450 * detail
 
 
-def summary_levels(tabs):
+def summary_levels(tabs: Iterable[object]) -> list[int]:
     """Only numeric tabs need summarization requests."""
     return [tab for tab in tabs if isinstance(tab, int)]
 
 
-def parse_report_tabs(value):
+def parse_report_tabs(value: str) -> list[int]:
     try:
         parts = value.split(",")
         if any(not part.strip() for part in parts):
@@ -131,23 +171,25 @@ def parse_report_tabs(value):
 
 
 class ReportTabsAction(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        setattr(namespace, self.dest, list(dict.fromkeys(tab for group in values for tab in group)))
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace,
+                 values: str | Sequence[object] | None, option_string: str | None = None) -> None:
+        # nargs="+" with type=parse_report_tabs: one list of levels per argument.
+        setattr(namespace, self.dest, list(dict.fromkeys(tab for group in cast(list[list[int]], values) for tab in group)))
 
 
-def summary_prompt(detail):
+def summary_prompt(detail: int) -> str:
     minimum, maximum = summary_limits(detail)
     return SUMMARIZATION_PROMPT.format(summary_detail=detail,
         summary_min_words=minimum, summary_max_words=maximum)
 
 
-def notes_prompt(detail):
+def notes_prompt(detail: int) -> str:
     summary_limits(detail)
     return PART_NOTES_PROMPT.format(summary_detail=detail, notes_word_limit=600 + 200 * (detail - 1))
 
 
-def summary_batch_prompt(levels):
-    guides = []
+def summary_batch_prompt(levels: Iterable[int]) -> str:
+    guides: list[str] = []
     for level in levels:
         minimum, maximum = summary_limits(level)
         guides.append(f"Summary detail level: {level}/10 (summary_{level}). "
@@ -166,7 +208,8 @@ def summary_batch_prompt(levels):
     )
 
 
-def summarize(transcript, key, model, effort, call=None, *, levels):
+def summarize(transcript: str, key: str | None, model: str, effort: str, call: Callable[..., str] | None = None, *,
+              levels: Sequence[int]) -> dict[int, str]:
     fields = {f"summary_{level}": {"type": "string"} for level in levels}
     schema = {"type": "object", "additionalProperties": False, "properties": fields, "required": list(fields)}
     word_budget = sum(summary_limits(level)[1] for level in levels)
@@ -180,7 +223,7 @@ def summarize(transcript, key, model, effort, call=None, *, levels):
         raise core.AppError("The summary response was not valid JSON; existing summaries are preserved.") from None
     if not isinstance(result, dict) or set(result) != set(fields):
         raise core.AppError("The summary response did not contain exactly the requested levels; existing summaries are preserved.")
-    summaries = {}
+    summaries: dict[int, str] = {}
     for level in levels:
         value = result[f"summary_{level}"]
         answer = plain_text(value) if isinstance(value, str) else ""
@@ -190,26 +233,31 @@ def summarize(transcript, key, model, effort, call=None, *, levels):
     return summaries
 
 
-def recording_summaries(transcript, transcript_hash, reference, cache, args, key):
+def recording_summaries(transcript: str, transcript_hash: str, reference: core.ArtifactRef, cache: Path,
+                        args: scribe.Options, key: str | None) -> tuple[dict[int, str], set[str]]:
     levels = summary_levels(args.report_tabs)
     if not levels:
         return {}, set()
-    model, effort = args.summarize_model
-    settings = {"final": reference, "transcript": transcript_hash, "model": model, "effort": effort}
-    combined_settings = {**settings, "prompt": summary_batch_prompt(range(1, 11)), "version": 1}
+    # The caller summarizes only when a summary model is selected.
+    model, effort = cast(tuple[str, str], args.summarize_model)
+    settings: SummarySettings = {"final": reference, "transcript": transcript_hash, "model": model, "effort": effort}
+    combined_settings: CombinedSummarySettings = {**settings, "prompt": summary_batch_prompt(range(1, 11)), "version": 1}
     payload = core.artifact_payload(cache, "summary.combined", combined_settings)
     batches = payload.get("batches") if isinstance(payload, dict) else None
-    batches = [batch for batch in batches if isinstance(batch, dict)
+    # Scribe's own artifact; answers and responses are checked here, their entries where they are used.
+    batches = cast(list[SummaryBatch], [batch for batch in batches if isinstance(batch, dict)
                and isinstance(batch.get("answers"), dict) and isinstance(batch.get("responses"), list)
-               ] if isinstance(batches, list) else []
+               ]) if isinstance(batches, list) else []
     cached = {level: (answer, batch["responses"]) for batch in batches
               for level, answer in batch["answers"].items()} if not args.force else {}
     context = core.CURRENT_LEGACY.get()
-    summaries, models, missing = {}, set(), []
+    summaries: dict[int, str] = {}
+    models: set[str] = set()
+    missing: list[int] = []
     for level in levels:
         answer, responses = cached.get(str(level), (None, []))
         if answer is None and not args.force:
-            legacy = {**settings, "detail": level, "prompt": summary_prompt(level), "notes_prompt": notes_prompt(level)}
+            legacy: LegacySummarySettings = {**settings, "detail": level, "prompt": summary_prompt(level), "notes_prompt": notes_prompt(level)}
             stage = f"summary.level-{level}"
             artifact = core.artifact_payload(cache, stage, legacy)
             if isinstance(artifact, dict):
@@ -244,7 +292,7 @@ def recording_summaries(transcript, transcript_hash, reference, cache, args, key
         finally:
             openai_api.CURRENT_RESPONSES.reset(token)
         updated = {str(level): text for level, text in answers.items()}
-        kept = []
+        kept: list[SummaryBatch] = []
         for batch in batches:
             remaining = {level: text for level, text in batch["answers"].items() if level not in updated}
             if remaining:

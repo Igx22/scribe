@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     import pandas
     from whisperx.asr import FasterWhisperPipeline
 
+    import reconciliation
     import scribe
 
 AUDIO_API_URL = "https://api.openai.com/v1/audio/transcriptions"
@@ -283,13 +284,6 @@ class LocalRecognition(TypedDict):
     words: RecognizedWords
     voices: list[VoiceInterval]
     turns: list[AnyTurn]
-
-
-class Supplement(TypedDict):
-    """Speech text reconciliation could not place in a turn (reconciliation owns this shape)."""
-    start: float
-    end: float
-    text: str
 
 
 class GptTranscription(TypedDict):
@@ -801,7 +795,7 @@ def speaker_label(number: int) -> str:
 
 
 def transcript_text(source: Path, duration: float, turns: Sequence[AnyTurn], provenance: str | None = None,
-                    supplements: Sequence[Supplement] | None = None) -> str:
+                    supplements: Sequence[reconciliation.Supplement] | None = None) -> str:
     names = {speaker_label(t["speaker"]): t["speaker_name"] for t in turns
              if t["speaker"] and t.get("speaker_name")}
     name_counts: dict[str, int] = {}
