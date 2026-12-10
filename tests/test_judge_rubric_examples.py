@@ -1,4 +1,4 @@
-"""Publication of the judged rubric cases as examples for readers of the repository."""
+"""Publication of the judged rubric cases as examples for readers of the repository, and the confidence check."""
 import contextlib
 import io
 import json
@@ -91,6 +91,25 @@ class PublishTests(unittest.TestCase):
         with patch.object(sys, "argv", argv), contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
                 cases.main()
+
+
+class ConfidenceTests(unittest.TestCase):
+    @staticmethod
+    def problems(*confidences):
+        scores = {f"AX{i}": {"confidence": text} for i, text in enumerate(confidences)}
+        return cases.confidence_words({"analysis": {"positions": [{"id": "POS1", "scores": scores}]}})
+
+    def test_accepts_a_level_alone_or_followed_by_its_reason(self):
+        self.assertEqual(self.problems("high", "Medium.", " low ", "высокая",
+                                       "high because TURN1 supplies only one instance",
+                                       "high that the available record is insufficient",
+                                       "Низкая: источник один", "medium because the low-quality source"), [])
+
+    def test_rejects_text_that_does_not_open_with_a_level(self):
+        self.assertEqual(self.problems("", "certain", "follows from TURN2", "The confidence is high"),
+                         ["POS1.AX0: confidence is ''", "POS1.AX1: confidence is 'certain'",
+                          "POS1.AX2: confidence is 'follows from TURN2'",
+                          "POS1.AX3: confidence is 'The confidence is high'"])
 
 
 if __name__ == "__main__":

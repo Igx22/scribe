@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import threading
 
@@ -222,11 +223,15 @@ def induction_is_not_rejected_for_not_being_a_proof(report):
 
 
 def confidence_words(report):
-    """Confidence must be one of three words so that it can be compared across grades."""
+    """Confidence must open with one of three levels so that it can be compared across grades.
+
+    A reason may follow the level, as in "high because TURN1 supplies only one instance". Only the first word
+    is read, so "low" inside "follows" or a level named later in the reason does not count.
+    """
     words = {"high", "medium", "low", "высокая", "средняя", "низкая"}
     return [f"{p['id']}.{axis}: confidence is {score['confidence']!r}"
             for p in report["analysis"]["positions"] for axis, score in p["scores"].items()
-            if score["confidence"].strip().rstrip(".").casefold() not in words]
+            if (first := re.match(r"\W*(\w+)", score["confidence"])) is None or first[1].casefold() not in words]
 
 
 def changes_of_mind_end_in_agreement(report):
