@@ -1,18 +1,34 @@
 """Plain-text views of a saved judgment for the console. Reading only: nothing is written into the cache."""
 from __future__ import annotations
 
+import argparse
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import TypedDict, cast
+
 from . import bundle, model, render
 
 DASH = "—"
 SECTIONS = ("grades", "totals", "usage")
 
+type Grades = dict[model.Criterion, model.Grade | None]
+type GradeRow = tuple[str, model.Weight, str, str, Grades]
+"""Issue ID, weight, question, speaker name and grades by criterion."""
 
-def grade(value):
+
+class CriterionPoints(TypedDict):
+    """One criterion's weighted totals as `--totals` shows and `--compare` compares them."""
+    eligible: list[str]
+    maximum: int
+    points: dict[str, int | None]  # by speaker name
+
+
+def grade(value: int | None) -> str:
     """A grade that cannot be given is shown as a dash, as in the report."""
     return DASH if value is None else str(value)
 
 
-def turn_range(value):
+def turn_range(value: str) -> tuple[int, int]:
     """N or FIRST-LAST, with or without the TURN prefix."""
     parts = value.upper().replace("TURN", "").split("-")
     try:
@@ -23,7 +39,7 @@ def turn_range(value):
     return first, last
 
 
-def grade_rows(judge):
+def grade_rows(judge: model.Judgment) -> Iterator[GradeRow]:
     """(issue, weight, question, speaker name, grades by axis) in report order, a speaker without a position included."""
     board = render.scoreboard(judge)
     for issue in board["issues"]:
@@ -31,8 +47,9 @@ def grade_rows(judge):
             yield issue["id"], issue["weight"], issue["question"], speaker["name"], dict(zip(model.AXES, grades))
 
 
-def grades_text(judge):
-    lines, current = [], None
+def grades_text(judge: model.Judgment) -> list[str]:
+    lines: list[str] = []
+    current = None
     width = max((len(s["name"]) for s in judge.data["speakers"]), default=0)
     for issue, weight, question, name, grades in grade_rows(judge):
         if issue != current:
@@ -42,15 +59,15 @@ def grades_text(judge):
     return lines
 
 
-def totals(judge):
+def totals(judge: model.Judgment) -> dict[model.Criterion, CriterionPoints]:
     """{axis: {"eligible": [...], "maximum": n, "points": {name: points or None}}} as the report's scoreboard counts them."""
     return {axis["axis"]: {"eligible": axis["eligible"], "maximum": axis["maximum"],
                            "points": {r["name"]: r["points"] for r in axis["results"]}}
             for axis in render.scoreboard(judge)["axes"]}
 
 
-def totals_text(judge):
-    lines = []
+def totals_text(judge: model.Judgment) -> list[str]:
+    lines: list[str] = []
     for axis, total in totals(judge).items():
         points = "  ".join(f"{name} {grade(value)}/{total['maximum']}" for name, value in total["points"].items())
         issues = ", ".join(total["eligible"]) or "none"
@@ -58,9 +75,9 @@ def totals_text(judge):
     return lines
 
 
-def turns_text(judge, first, last):
+def turns_text(judge: model.Judgment, first: int, last: int) -> list[str]:
     model.require(first <= len(judge.turns), f"The transcript has {len(judge.turns)} turns.")
-    lines = []
+    lines: list[str] = []
     for n in range(first, min(last, len(judge.turns)) + 1):
         turn = judge.turns[f"TURN{n}"]
         stamp = f" [{turn['start']}–{turn['end']}]" if turn["start"] else ""
@@ -73,8 +90,8 @@ USAGE_FIELDS = (("input", ("input_tokens",)), ("cached", ("input_tokens_details"
                 ("total", ("total_tokens",)))
 
 
-def usage_counts(usage):
-    counts = {}
+def usage_counts(usage: object) -> dict[str, int | None]:
+    counts: dict[str, int | None] = {}
     for label, path in USAGE_FIELDS:
         value = usage or {}
         for key in path:
@@ -83,8 +100,9 @@ def usage_counts(usage):
     return counts
 
 
-def usage_text(judge):
-    lines, total = [], dict.fromkeys((label for label, _ in USAGE_FIELDS), 0)
+def usage_text(judge: model.Judgment) -> list[str]:
+    lines: list[str] = []
+    total = dict.fromkeys((label for label, _ in USAGE_FIELDS), 0)
     for n, run in enumerate(judge.report["runs"], 1):
         counts = usage_counts(run.get("usage"))
         for label, value in counts.items():
@@ -95,7 +113,7 @@ def usage_text(judge):
     return lines
 
 
-def compare_text(judge, other, label, other_label):
+def compare_text(judge: model.Judgment, other: model.Judgment, label: str | Path, other_label: str | Path) -> list[str]:
     """Grades and totals that differ between two judgments. Issues pair by ID and speakers by name."""
     mine = {(issue, name): (question, grades) for issue, _, question, name, grades in grade_rows(judge)}
     theirs = {(issue, name): (question, grades) for issue, _, question, name, grades in grade_rows(other)}
@@ -105,7 +123,7 @@ def compare_text(judge, other, label, other_label):
         if a and b and a[1] == b[1]:
             continue
         issue, name = key
-        side = lambda found: "absent" if not found else " ".join(f"{x} {grade(found[1][x])}" for x in model.AXES)
+        side: Callable[[tuple[str, Grades] | None], str] = lambda found: "absent" if not found else " ".join(f"{x} {grade(found[1][x])}" for x in model.AXES)
         lines.append(f"{issue} {name}: A {side(a)} | B {side(b)}")
     questions = {i["id"]: i["question"] for i in judge.data["issues"]}
     for i in other.data["issues"]:
@@ -123,15 +141,17 @@ def compare_text(judge, other, label, other_label):
     return lines
 
 
-def text(args):
+def text(args: argparse.Namespace) -> str:
     """The requested views of the case in args.cache; without a selector, grades, totals and usage."""
     judge = bundle.load(args.cache)
     chosen = [name for name in SECTIONS if getattr(args, name)]
     if not chosen and args.turns is None and args.compare is None:
         chosen = list(SECTIONS)
-    blocks = []
+    blocks: list[list[str]] = []
     for name in chosen:
-        blocks.append([f"== {name}", *globals()[f"{name}_text"](judge)])
+        # Each name in SECTIONS has its `<name>_text` view in this module.
+        view = cast(Callable[[model.Judgment], list[str]], globals()[f"{name}_text"])
+        blocks.append([f"== {name}", *view(judge)])
     if args.turns is not None:
         blocks.append(["== turns", *turns_text(judge, *args.turns)])
     if args.compare is not None:

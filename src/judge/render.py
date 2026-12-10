@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import date
 import json
 import re
+from typing import Literal, NotRequired, TypedDict, cast
 from urllib.parse import urldefrag
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -22,12 +24,187 @@ TURN_RANGE = re.compile(r"\bTURN([1-9]\d*)[–-]TURN([1-9]\d*)(?:\.end)?\b")
 CITATION = re.compile(r"\[(?P<label>[^\]\n]+)\]\((?P<url>https?://(?:[^\s()]|\([^\s()]*\))+)\)")
 LINKABLE = re.compile(f"{CITATION.pattern}|{model.REFERENCE.pattern}")
 
+type Piece = Literal["king", "queen", "rook", "bishop", "knight", "pawn"]
+
+
+# The section data below is what `sections/<name>.json` holds and the templates read.
+class Heading(model.ReportHeader):
+    assessed_on: str
+    method: str
+    duration_seconds: int | None
+    transcript_sha256: str
+    excerpt_turn_count: NotRequired[int]  # only for an excerpt
+
+
+class ScoreboardIssue(TypedDict):
+    id: str
+    question: str
+    weight: model.Weight
+    weight_reason: str
+    grades: list[list[model.Grade | None]]  # by speaker, then by criterion
+
+
+class SpeakerTotal(TypedDict):
+    name: str
+    points: int | None  # None when no issue counts on this criterion
+    formula: str
+    piece: Piece | None  # correctness only
+
+
+class CriterionTotal(TypedDict):
+    axis: model.Criterion
+    eligible: list[str]  # the issues every speaker was graded on
+    weight: int
+    maximum: int
+    results: list[SpeakerTotal]
+    interpretation: str
+
+
+class Scoreboard(TypedDict):
+    speakers: list[model.Speaker]
+    issues: list[ScoreboardIssue]
+    axes: list[CriterionTotal]
+    budget: int
+    coverage_note: str
+
+
+class ClaimSummary(TypedDict):
+    id: str
+    role: str
+    statement: str
+
+
+class ArgumentSummary(TypedDict):
+    id: str
+    statement: str
+    claims: list[ClaimSummary]
+
+
+class PositionCard(model.Position):
+    speaker: str
+    arguments: list[ArgumentSummary]
+
+
+class AbsentPosition(TypedDict):
+    """A speaker who holds no position on the issue."""
+    id: None
+    speaker_id: str
+    speaker: str
+    arguments: list[ArgumentSummary]
+
+
+class IssueCard(model.Issue):
+    positions: list[PositionCard | AbsentPosition]  # in speaker order
+
+
+class QuestionsSection(TypedDict):
+    issues: list[IssueCard]
+
+
+class ClaimRow(model.Claim):
+    issue_id: str
+    speaker: str
+    quote_target: NotRequired[str]  # set on every row once its quotation is located
+
+
+class ClaimsSection(TypedDict):
+    rows: list[ClaimRow]
+
+
+class ArgumentRow(model.Argument):
+    issue_id: str
+    speaker: str
+
+
+class ArgumentsSection(TypedDict):
+    rows: list[ArgumentRow]
+    groups: list[model.EvidenceGroup]
+
+
+class SourceRow(model.JudgeSource):
+    claims: list[str]  # the claims citing it
+    untraced: bool
+
+
+class SourcesSection(TypedDict):
+    note: str
+    rows: list[SourceRow]
+
+
+class DerivationRow(model.Derivation):
+    claims: list[str]  # the claims citing it
+
+
+class DerivationsSection(TypedDict):
+    rows: list[DerivationRow]
+
+
+class QuoteSpan(TypedDict):
+    """Where a claim's quotation lies in `model.spoken` of its turn's text."""
+    claim: str
+    start: int
+    end: int
+
+
+class TranscriptTurn(model.Turn):
+    cited: bool
+    referrers: list[str]
+    quotes: list[QuoteSpan]
+
+
+class TranscriptSection(TypedDict):
+    groups: list[list[TranscriptTurn]]  # by ten-minute span
+
+
+class LimitsSection(TypedDict):
+    notes: list[str]
+
+
+class ResolutionRow(TypedDict):
+    issue_id: str
+    test: str
+
+
+class ResolutionSection(TypedDict):
+    rows: list[ResolutionRow]
+
+
+class SectionData(TypedDict):
+    """Everything the report shows, by section; each section is also saved as `sections/<name>.json`."""
+    heading: Heading
+    verdict: model.Verdict
+    scores: Scoreboard
+    questions: QuestionsSection
+    claims: ClaimsSection
+    arguments: ArgumentsSection
+    sources: SourcesSection
+    derivations: DerivationsSection
+    transcript: TranscriptSection
+    limits: LimitsSection
+    resolution: ResolutionSection
+    # "method" and "<method key>_sha256": the key follows the report's schema version.
+    footer: dict[str, str]
+
+
+class Labels(TypedDict):
+    """The keys of `locales/<language>.json` read here; the templates read the rest."""
+    months: list[str]
+    undated: str
+    untimed: str
+    unheard: str
+    uncertain_voice: str
+    uncertain_text: str
+    confidence: dict[str, str]
+    nav: dict[str, str]
+    record_names: dict[str, str]
+    backlink_parts: dict[str, str]
+
 
 # The lowest share, in percent of the leader's CORR points, that earns each piece below the king.
-PIECES = ((90, "queen"), (70, "rook"), (50, "bishop"), (25, "knight"), (0, "pawn"))
+PIECES: tuple[tuple[int, Piece], ...] = ((90, "queen"), (70, "rook"), (50, "bishop"), (25, "knight"), (0, "pawn"))
 
 
-def piece(points, leader):
+def piece(points: int | None, leader: int | None) -> Piece | None:
     """The chess piece of a CORR total: a king for the top total, otherwise by its share of the leader's."""
     if points is None or not leader:
         return None
@@ -36,25 +213,28 @@ def piece(points, leader):
     return next(name for floor, name in PIECES if 100 * points >= floor * leader)
 
 
-def scoreboard(judge):
+def scoreboard(judge: model.Judgment) -> Scoreboard:
     data = judge.data
     issues, speakers = data["issues"], data["speakers"]
     budget = sum(i["weight"] for i in issues)
-    rows = []
+    rows: list[ScoreboardIssue] = []
     for issue in issues:
         positions = judge.by_issue[issue["id"]]
         grades = []
         for speaker in speakers:
             pos = positions.get(speaker["id"])
             grades.append([pos["scores"][axis]["value"] if pos else None for axis in model.AXES])
-        rows.append({**{k: issue[k] for k in ("id", "question", "weight", "weight_reason")}, "grades": grades})
-    axes = []
+        # The issue's fields named here and its grades.
+        rows.append(cast(ScoreboardIssue, {**{k: issue[k] for k in ("id", "question", "weight", "weight_reason")},
+                                           "grades": grades}))
+    axes: list[CriterionTotal] = []
     for index, axis in enumerate(model.AXES):
         eligible = [r for r in rows if len(speakers) >= 2 and all(g[index] is not None for g in r["grades"])]
         weight = sum(r["weight"] for r in eligible)
-        results = []
+        results: list[SpeakerTotal] = []
         for n, speaker in enumerate(speakers):
-            terms = [(r["weight"], r["grades"][n][index]) for r in eligible]
+            # An eligible issue has a grade from every speaker on this criterion.
+            terms = cast(list[tuple[model.Weight, model.Grade]], [(r["weight"], r["grades"][n][index]) for r in eligible])
             results.append({"name": speaker["name"], "points": sum(w * g for w, g in terms) if terms else None,
                             "formula": " + ".join(f"{w}×{g}" for w, g in terms), "piece": None})
         if axis == "CORR":
@@ -67,12 +247,12 @@ def scoreboard(judge):
             "coverage_note": data["score_notes"]["coverage"]}
 
 
-def referrers(judge):
+def referrers(judge: model.Judgment) -> defaultdict[str, list[str]]:
     """For each turn, the records and sections of the report whose text refers to it, in report order."""
     sections = {"verdict": "verdict", "score_notes": "scores", "source_note": "sources", "limits": "limits"}
-    found = defaultdict(list)
+    found: defaultdict[str, list[str]] = defaultdict(list)
 
-    def note(place, value):
+    def note(place: str, value: object) -> None:
         for text in model.prose_values(value):
             keys = [match["id"] for match in model.REFERENCE.finditer(text)]
             for first, last in TURN_RANGE.findall(text):
@@ -85,49 +265,53 @@ def referrers(judge):
     for key, value in judge.data.items():
         if key == "positions":
             # An issue card shows a position in three places: its statement, its score reasons and its versions.
-            for pos in value:
+            for pos in cast(list[model.Position], value):
                 later = {"scores": pos["scores"], "history_note": pos["history_note"]}
                 note(pos["id"], {k: v for k, v in pos.items() if k not in later and k != "versions"})
                 note(pos["id"] + "-reasons", later)
                 for version in pos["versions"]:
                     note(version["id"], version)
         elif key in model.COLLECTIONS:
-            for record in value:
+            for record in cast(list[model.AnalysisRecord], value):
                 note(record["id"], record)
         elif key in sections:
             note(sections[key], value)
     return found
 
 
-def section_data(judge):
+def section_data(judge: model.Judgment) -> SectionData:
     data = judge.data
     report = judge.report
     header = data["header"]
     duration = re.search(rf"^Duration: ({model.STAMP})\s*$", judge.preamble, re.M)
     version = re.search(r"^\*\*Version:\*\* ([\w.-]+)", judge.method["text"], re.M)
     method = "AI Debate Judge" + (" " + version[1] if version else "")
-    heading = {**header, "assessed_on": report["assessed_on"], "method": method,
-               "duration_seconds": model.seconds(duration[1]) if duration else None,
-               "transcript_sha256": report["transcript"]["sha256"]}
+    heading: Heading = {**header, "assessed_on": report["assessed_on"], "method": method,
+                        "duration_seconds": model.seconds(duration[1]) if duration else None,
+                        "transcript_sha256": report["transcript"]["sha256"]}
     if re.search(r"^Excerpt:[ \t]*\S", judge.preamble, re.M):
         heading["excerpt_turn_count"] = len(judge.turns)
     claims, arguments = [], []
-    citing_claims = defaultdict(list)
+    citing_claims: defaultdict[str, list[str]] = defaultdict(list)
     for claim in data["claims"]:
         pos = judge.owners[claim["position_ref"]]
-        claims.append({**claim, "issue_id": pos["issue_id"], "speaker": judge.by_id[pos["speaker_id"]]["name"]})
+        # An SPK ID names a speaker, a CLAIM ID a claim and an ISSUE ID an issue.
+        claims.append({**claim, "issue_id": pos["issue_id"],
+                       "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"]})
         for key in claim["evidence_refs"]:
             citing_claims[key].append(claim["id"])
-    pos_args = defaultdict(list)
+    pos_args: defaultdict[str, list[ArgumentSummary]] = defaultdict(list)
     for argument in data["arguments"]:
         pos = judge.owners[argument["position_ref"]]
-        arguments.append({**argument, "issue_id": pos["issue_id"], "speaker": judge.by_id[pos["speaker_id"]]["name"]})
+        arguments.append({**argument, "issue_id": pos["issue_id"],
+                          "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"]})
         pos_args[pos["id"]].append({"id": argument["id"], "statement": argument["statement"],
-                                    "claims": [{k: judge.by_id[c][k] for k in ("id", "role", "statement")}
+                                    "claims": [cast(ClaimSummary, {k: cast(model.Claim, judge.by_id[c])[k]
+                                                                   for k in ("id", "role", "statement")})
                                                for c in argument["claim_ids"]]})
-    issues = []
+    issues: list[IssueCard] = []
     for issue in data["issues"]:
-        positions = []
+        positions: list[PositionCard | AbsentPosition] = []
         for speaker in data["speakers"]:
             pos = judge.by_issue[issue["id"]].get(speaker["id"])
             if pos:
@@ -138,17 +322,17 @@ def section_data(judge):
         issues.append({**issue, "positions": positions})
     # The research run opens the case and holds its search trace; an imported case has none to compare with.
     trace = report["runs"][0].get("web_urls")
-    untraced = {s["id"] for s in model.untraced_sources(judge, trace)} if trace is not None else set()
+    untraced: set[str] = {s["id"] for s in model.untraced_sources(judge, trace)} if trace is not None else set()
     # Every supplied turn is shown. A claim's quotation is located in its turn so that the claim can
     # link to the quoted words; any other reference names the whole turn.
-    quoted = defaultdict(list)
+    quoted: defaultdict[str, list[QuoteSpan]] = defaultdict(list)
     for claim in claims:
         span = model.quote_span(judge.turns[claim["turn_id"]]["text"], claim["quote"])
         claim["quote_target"] = claim["id"] + "-quote" if span else claim["turn_id"]
         if span:
             quoted[claim["turn_id"]].append({"claim": claim["id"], "start": span[0], "end": span[1]})
     places = referrers(judge)
-    spans = defaultdict(list)
+    spans: defaultdict[int | None, list[TranscriptTurn]] = defaultdict(list)
     for key, turn in judge.turns.items():
         bucket = model.seconds(turn["start"]) // 600 if turn["start"] else None
         # A turn that has referrers without being cited lies inside a passage and is not named itself.
@@ -162,12 +346,12 @@ def section_data(judge):
                                  for s in data["sources"]]},
             "derivations": {"rows": [{**d, "claims": citing_claims[d["id"]]} for d in data["derivations"]]},
             "transcript": {"groups": list(spans.values())}, "limits": {"notes": data["limits"]["notes"]},
-            "resolution": {"rows": [{"issue_id": key, "test": judge.by_id[key]["would_resolve"]}
+            "resolution": {"rows": [{"issue_id": key, "test": cast(model.Issue, judge.by_id[key])["would_resolve"]}
                                     for key in data["limits"]["resolution_issue_ids"]]},
             "footer": {"method": method, judge.method_key + "_sha256": judge.method["sha256"]}}
 
 
-def format_date(value, lang, labels):
+def format_date(value: str | None, lang: model.Language, labels: Labels) -> str:
     if not value:
         return labels["undated"]
     day = date.fromisoformat(value)
@@ -175,9 +359,10 @@ def format_date(value, lang, labels):
     return f"{day.day} {month} {day.year}" if lang == "ru" else f"{month} {day.day}, {day.year}"
 
 
-def render(judge, sections):
+def render(judge: model.Judgment, sections: SectionData) -> str:
     lang = sections["heading"]["language"]
-    labels = json.loads((model.ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8"))
+    # A committed locale file.
+    labels = cast(Labels, json.loads((model.ROOT / "locales" / f"{lang}.json").read_text(encoding="utf-8")))
     env = Environment(loader=FileSystemLoader(model.ROOT), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
     # Hosted search can append Markdown citations even to plain-text JSON fields. A citation names a
@@ -185,15 +370,17 @@ def render(judge, sections):
     # one document. A query string can identify the page, so any other citation links to its own URL.
     web = [s for s in judge.data["sources"] if s["kind"] == "web"]
     source_ids = {s["url"]: s["id"] for s in web}
-    documents = defaultdict(set)
+    documents: defaultdict[str, set[str]] = defaultdict(set)
     for source in web:
-        documents[urldefrag(source["url"]).url].add(source["id"])
+        # Judgment requires an HTTP(S) URL of a web source.
+        documents[urldefrag(cast(str, source["url"])).url].add(source["id"])
 
-    def cited_source(url):
+    def cited_source(url: str) -> str | None:
         owners = documents.get(urldefrag(url).url, ())
         return source_ids.get(url) or (next(iter(owners)) if len(owners) == 1 else None)
 
-    def turn_link(key, at_end=False, target=None, passage=None):
+    def turn_link(key: str, at_end: bool | str | None = False, target: str | None = None,
+                  passage: tuple[str, str] | None = None) -> Markup:
         turn = judge.turns[key]
         timing = turn["end" if at_end else "start"] or labels["untimed"]
         title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
@@ -203,7 +390,7 @@ def render(judge, sections):
         return Markup('<a class="turnref" href="#{}" data-turn="{}"{} title="{}">{}</a>').format(
             target or key, key, covers, title, timing)
 
-    def backlink(place, arrow="↩ "):
+    def backlink(place: str, arrow: str = "↩ ") -> Markup:
         """A link from the transcript back to a record or a section that refers to it."""
         record = re.fullmatch(r"([A-Z]+)(\d+)(?:-VER(\d+)|-(reasons))?", place)
         name = labels["nav"][place] if not record else f"{labels['record_names'][record[1]]} {record[2]}"
@@ -214,7 +401,7 @@ def render(judge, sections):
         return Markup('<a class="backlink" href="#{}"{}>{}{}</a>').format(
             place, Markup(' title="{}"').format(place) if record else "", arrow, name)
 
-    def rich(text, source_id=None):
+    def rich(text: str, source_id: str | None = None) -> Markup:
         before, separator, tail = text.rpartition(" (")
         last = CITATION.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
         cited = cited_source(last["url"]) if last else None
@@ -223,11 +410,11 @@ def render(judge, sections):
             if cited == source_id or any(m["id"] == cited for m in model.REFERENCE.finditer(last_sentence)):
                 text = before
 
-        covered = {}
+        covered: dict[int, tuple[str, str]] = {}
         for found in TURN_RANGE.finditer(text):
             covered[found.start()] = covered[found.start(2) - len("TURN")] = (found[1], found[2])
 
-        def link(match):
+        def link(match: re.Match[str]) -> Markup:
             key = match["id"]
             if match["url"]:
                 key = cited_source(match["url"])
@@ -238,19 +425,19 @@ def render(judge, sections):
             return Markup('<a class="record" href="#{}">{}</a>').format(key, key)
         return marked_text(text, LINKABLE, link)
 
-    def passages(text):
-        def linked_range(match):
+    def passages(text: str) -> Markup:
+        def linked_range(match: re.Match[str]) -> str:
             turn = judge.turns[match[1]]
             if (turn["start"], turn["end"]) == (match[2], match[3]):
                 return f"{turn['id']}–{turn['id']}.end"
             return match[0]
         return rich(TURN_WITH_TIMES.sub(linked_range, text))
 
-    def speech(turn):
+    def speech(turn: TranscriptTurn) -> Markup:
         """The turn's words in pieces cut where a recognition marker or a quotation starts or ends."""
         quotes = turn["quotes"]
         parts, offset, last = [], 0, 0
-        runs = []
+        runs: list[tuple[str, re.Match[str] | None]] = []
         for match in model.UNCERTAIN.finditer(turn["text"]):
             runs.extend(((turn["text"][last:match.start()], None), (match[2] or match[0], match)))
             last = match.end()
@@ -294,7 +481,7 @@ def render(judge, sections):
                                                   format_version=FORMAT_VERSION)
 
 
-def marked_text(text, pattern, replacement):
+def marked_text(text: str, pattern: re.Pattern[str], replacement: Callable[[re.Match[str]], Markup]) -> Markup:
     parts = []
     last = 0
     for match in pattern.finditer(text):

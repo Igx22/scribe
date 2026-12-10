@@ -98,6 +98,9 @@ local data lives. For one module's scope, read the first line of its docstring:
   `data/.cache/timings.json`. `media_input.YouTubeMetadata`: `.scribe-youtube/*.json`.
   `report_usage.Pricing`: `src/resources/api-pricing.json`. `openai_api.Request` and
   `Response`: the Responses API body and result that stages save in `responses`.
+- The judge's `report.json` is `judge.model.JudgeReport`; its `analysis` mirrors
+  `src/judge/report.schema.json`, and a test in `tests/test_judge.py` keeps the two
+  aligned. `judge.cli.Options` types the judge's parsed options.
 - `scribe.Options` types the parsed `scribe.sh` options; other modules import
   `scribe` under `TYPE_CHECKING` to annotate `args`.
 - `tests/test_console_log.py` keeps `src/console_log.py` valid for the Python 3.9

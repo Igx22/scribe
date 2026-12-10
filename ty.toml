@@ -15,6 +15,7 @@ root = ["src", "."]
 include = [
     "src/console_log.py",
     "src/core.py",
+    "src/judge",
     "src/media_input.py",
     "src/model_setup.py",
     "src/openai_api.py",

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from typing import Literal, TypedDict, cast
 
 import core
 import openai_api
@@ -16,7 +17,40 @@ from . import api, bundle, model, show
 MODEL_ENV = "SCRIBE_JUDGE_MODEL"
 
 
-def parse_model_spec(value):
+class Options(argparse.Namespace):
+    """The parsed judge.sh command line. A subcommand sets only its own options; the code reads them in that mode."""
+    mode: Literal["research", "revise", "render", "show"]
+    cache: Path
+    # research
+    log: Path
+    language: model.Language | None
+    assessed_on: date | None
+    no_search: bool
+    # revise
+    edit: list[str]
+    instructions: str
+    # research and revise
+    judge_model: tuple[str, str]
+    max_output_tokens: int | None
+    # research, revise and render
+    html: Path | None
+    # show
+    grades: bool
+    totals: bool
+    usage: bool
+    turns: tuple[int, int] | None
+    compare: Path | None
+
+
+class ResponseCheckpoint(TypedDict):
+    """`.response.json` in a case directory: a paid response kept until its judgment is committed."""
+    request_sha256: str
+    assessed_on: str
+    analysis: object
+    receipt: api.Receipt
+
+
+def parse_model_spec(value: str) -> tuple[str, str]:
     """One MODEL[:EFFORT] value, in the form scribe.sh takes for --summarize-model."""
     try:
         # Scribe's "none" switches reports off; a judgment always needs a model.
@@ -27,13 +61,13 @@ def parse_model_spec(value):
             f"Use MODEL[:EFFORT], e.g. {api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}.") from None
 
 
-def default_model_spec():
+def default_model_spec() -> str:
     """The selection used without --judge-model: SCRIBE_JUDGE_MODEL from the environment or .env, else the built-in."""
     configured = os.getenv(MODEL_ENV)
     return configured if configured is not None else f"{api.DEFAULT_MODEL}:{api.DEFAULT_EFFORT}"
 
 
-def parser():
+def parser() -> argparse.ArgumentParser:
     app = argparse.ArgumentParser(prog="judge.sh", description="Research once and render a standalone debate report.")
     modes = app.add_subparsers(dest="mode", required=True)
     research_cmd = modes.add_parser("research", help="Assess a timestamped transcript in one API request.")
@@ -72,7 +106,7 @@ def parser():
     return app
 
 
-def execute(args, transcript=None):
+def execute(args: Options, transcript: model.TextSnapshot | None = None) -> Path | None:
     """Run one command. A caller that holds the transcript passes its snapshot; research otherwise reads --log."""
     cache = args.cache
     if args.mode == "show":
@@ -91,7 +125,7 @@ def execute(args, transcript=None):
             judge = bundle.load(cache)
             bundle.refresh(judge, cache)
         elif args.mode == "research":
-            judge = research(args, transcript)
+            judge = research(args, cast(model.TextSnapshot, transcript))  # research mode set it above
         else:
             judge = revise(args)
         if args.html:
@@ -99,22 +133,22 @@ def execute(args, transcript=None):
     return args.html or cache / "report.html"
 
 
-def read_checkpoint(path):
+def read_checkpoint(path: Path) -> ResponseCheckpoint | None:
     if not os.path.lexists(path):
         return None
     model.require(path.is_file() and not path.is_symlink(), f"Invalid response checkpoint: {path}")
     saved = json.loads(path.read_bytes())
     model.require(isinstance(saved, dict) and {"request_sha256", "assessed_on", "analysis", "receipt"} <= saved.keys(),
                   f"Invalid response checkpoint: {path}")
-    return saved
+    return cast(ResponseCheckpoint, saved)  # an object with these keys (required above), as respond saved it
 
 
-def current_algorithm():
+def current_algorithm() -> model.TextSnapshot:
     path = model.ROOT / "prompts" / "algorithm.md"
     return model.snapshot(path.name, path.read_text(encoding="utf-8"))
 
 
-def request(args, algorithm, content):
+def request(args: Options, algorithm: model.TextSnapshot, content: api.RequestInput) -> tuple[openai_api.Request, str]:
     engine, effort = args.judge_model
     limit = args.max_output_tokens if args.max_output_tokens is not None else openai_api.model_limits(engine)[1]
     model.require(limit > 0, "The output token limit must be positive.")
@@ -122,7 +156,8 @@ def request(args, algorithm, content):
     return params, model.digest(openai_api.compact_json(params))
 
 
-def respond(args, params, request_hash, when, pending):
+def respond(args: Options, params: openai_api.Request, request_hash: str, when: str,
+            pending: ResponseCheckpoint | None) -> tuple[object, api.Receipt]:
     """One submission per request: a response that completed earlier is replayed instead of bought again."""
     checkpoint = args.cache / bundle.CHECKPOINT
     if pending:
@@ -140,18 +175,18 @@ def respond(args, params, request_hash, when, pending):
     return candidate, receipt
 
 
-def reuse(args, judge):
+def reuse(args: Options, judge: model.Judgment) -> model.Judgment:
     bundle.refresh(judge, args.cache)
     print("Reused saved judgment. API requests: 0.")
     return judge
 
 
-def report_usage(receipt):
+def report_usage(receipt: api.Receipt) -> None:
     print(f"{receipt['model']} / {receipt['effort']}, web calls: {receipt['web_search_calls']}, "
           f"returned usage: {json.dumps(receipt['usage'])}")
 
 
-def report_untraced(sources):
+def report_untraced(sources: list[model.JudgeSource]) -> None:
     """Name the citations the search trace does not confirm; the report is published either way."""
     if sources:
         print(f"WARNING: {len(sources)} web source(s) absent from this request's search trace, compared by host "
@@ -160,7 +195,7 @@ def report_untraced(sources):
             print(f"  {source['id']} {source['url']}")
 
 
-def research(args, source):
+def research(args: Options, source: model.TextSnapshot) -> model.Judgment:
     cache, algorithm = args.cache, current_algorithm()
     if args.html:
         bundle.check_html_target(args.html, source["sha256"])
@@ -181,8 +216,10 @@ def research(args, source):
         return reuse(args, existing)
 
     analysis, receipt = respond(args, params, request_hash, when, pending)
-    run = {"mode": "research", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt}
-    judge = model.Judgment(model.make_report(analysis, source, algorithm, when, [run]))
+    run: model.JudgeRun = {"mode": "research", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"],
+                           **receipt}
+    # Judgment validates the analysis against the report schema.
+    judge = model.Judgment(model.make_report(cast(model.Analysis, analysis), source, algorithm, when, [run]))
     model.require(judge.data["header"]["language"] == language, "Report language differs from the request.")
     bundle.commit(judge, cache)
     report_usage(receipt)
@@ -190,13 +227,14 @@ def research(args, source):
     return judge
 
 
-def revision_request(args, algorithm, prior):
+def revision_request(args: Options, algorithm: model.TextSnapshot,
+                     prior: model.Judgment) -> tuple[list[str], openai_api.Request, str]:
     paths = api.edit_paths(prior, args.edit)
     params, request_hash = request(args, algorithm, api.revise_input(prior, paths, args.instructions))
     return paths, params, request_hash
 
 
-def revise(args):
+def revise(args: Options) -> model.Judgment:
     cache, algorithm = args.cache, current_algorithm()
     current = bundle.load(cache)
     model.require(args.instructions.strip(), "A revision needs an instruction.")
@@ -215,8 +253,9 @@ def revise(args):
     when = current.report["assessed_on"]
     candidate, receipt = respond(args, params, request_hash, when, read_checkpoint(cache / bundle.CHECKPOINT))
     analysis = api.apply_edits(current, candidate, paths)
-    run = {"mode": "revise", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"], **receipt,
-           "allowed_paths": paths, "instructions": args.instructions, "parent_sha256": bundle.fingerprint(current)}
+    run: model.JudgeRun = {"mode": "revise", "request_sha256": request_hash, "algorithm_sha256": algorithm["sha256"],
+                           **receipt, "allowed_paths": paths, "instructions": args.instructions,
+                           "parent_sha256": bundle.fingerprint(current)}
     judge = model.Judgment(model.make_report(analysis, current.report["transcript"], algorithm, when, [*runs, run],
                                              research_method=current.research_method))
     bundle.commit(judge, cache, parent=current)
@@ -224,9 +263,9 @@ def revise(args):
     return judge
 
 
-def main():
+def main() -> int:
     core.load_env()  # Before the parser: .env supplies the model default as well as the API key.
-    args = parser().parse_args()
+    args = parser().parse_args(namespace=Options())
     try:
         path = execute(args)
     except (ValueError, KeyError, OSError, core.AppError) as exc:

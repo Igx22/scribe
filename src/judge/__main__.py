@@ -1,4 +1,6 @@
 """Run with the project's Python and the src/judge directory as the entry point."""
+from __future__ import annotations
+
 from pathlib import Path
 import sys
 

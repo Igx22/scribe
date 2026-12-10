@@ -6,6 +6,8 @@ import http.client
 import json
 import urllib.error
 import urllib.request
+from collections.abc import Iterable
+from typing import Literal, TypedDict, cast
 from urllib.parse import urlsplit
 
 import core
@@ -17,21 +19,60 @@ DEFAULT_MODEL = "gpt-6.2-astra"
 DEFAULT_EFFORT = "xhigh"
 
 
-def research_input(transcript, language, assessed_on, search):
+class ResearchInput(TypedDict):
+    """The `input` of a research request: the transcript's turns and what the judge may consult."""
+    mode: Literal["research"]
+    language: model.Language
+    assessed_on: str
+    web_search_available: bool
+    filename: str
+    transcript_header: str
+    turns: list[model.Turn]
+
+
+class RevisionInput(TypedDict):
+    """The `input` of a revision request: the prior analysis, the paths it may change and the turns it cites."""
+    mode: Literal["revise"]
+    assessed_on: str
+    web_search_available: Literal[False]
+    language: model.Language
+    requested_change: str
+    allowed_paths: list[str]
+    prior_analysis: model.Analysis
+    cited_turns: list[model.Turn]
+
+
+type RequestInput = ResearchInput | RevisionInput
+
+
+class Receipt(TypedDict):
+    """What a completed response reports besides the analysis; a run in report.json repeats these keys."""
+    model: str
+    response_id: str | None
+    effort: str
+    usage: openai_api.Usage | None
+    service_tier: str | None
+    web_search_calls: int
+    web_urls: list[str]
+
+
+def research_input(transcript: model.TextSnapshot, language: model.Language, assessed_on: str,
+                   search: bool) -> ResearchInput:
     header, turns = model.read_turns(transcript["text"])
     return {"mode": "research", "language": language, "assessed_on": assessed_on, "web_search_available": search,
             "filename": transcript["name"], "transcript_header": header, "turns": list(turns.values())}
 
 
 # Research findings, evidence links, transcript quotations and entity identity stay frozen.
-EDITORIAL_FIELDS = {"questions": ("issues", ("ruling", "ruling_refs", "would_resolve")),
-                    "claims": ("claims", ("role", "limitation")),
-                    "arguments": ("arguments", ("premise_check", "reply")),
-                    "sources": ("sources", ("limitation",)),
-                    "derivations": ("derivations", ("title", "limitation"))}
+EDITORIAL_FIELDS: dict[str, tuple[model.RecordCollection, tuple[str, ...]]] = {
+    "questions": ("issues", ("ruling", "ruling_refs", "would_resolve")),
+    "claims": ("claims", ("role", "limitation")),
+    "arguments": ("arguments", ("premise_check", "reply")),
+    "sources": ("sources", ("limitation",)),
+    "derivations": ("derivations", ("title", "limitation"))}
 
 
-def edit_paths(judge, selectors):
+def edit_paths(judge: model.Judgment, selectors: Iterable[str]) -> list[str]:
     """Resolve user selections to stable, named paths and their dependent interpretations."""
     data = judge.data
     top = {"header": {"title"}, "verdict": set(data["verdict"]), "score_notes": set(data["score_notes"]),
@@ -44,7 +85,7 @@ def edit_paths(judge, selectors):
         options.update(by_section[key])
     by_section["scores"] = by_section["score_notes"]
     for section, (collection, fields) in EDITORIAL_FIELDS.items():
-        paths = set()
+        paths: set[str] = set()
         for record in data[collection]:
             by_section[record["id"]] = {record["id"] + "." + f for f in fields}
             paths.update(by_section[record["id"]])
@@ -54,7 +95,7 @@ def edit_paths(judge, selectors):
     by_section["resolution"] = {"limits.resolution_issue_ids"} | {i["id"] + ".would_resolve" for i in data["issues"]}
     score_owners = {p["id"] + ".scores." + a: (p["issue_id"], a) for p in data["positions"] for a in model.AXES}
     options.update(score_owners)
-    allowed = set()
+    allowed: set[str] = set()
     for key in selectors:
         if key in by_section:
             allowed.update(by_section[key])
@@ -74,56 +115,61 @@ def edit_paths(judge, selectors):
     return sorted(allowed)
 
 
-def revise_input(judge, allowed, instruction):
+def revise_input(judge: model.Judgment, allowed: list[str], instruction: str) -> RevisionInput:
     return {"mode": "revise", "assessed_on": judge.report["assessed_on"], "web_search_available": False,
             "language": judge.data["header"]["language"], "requested_change": instruction, "allowed_paths": allowed,
             "prior_analysis": judge.data, "cited_turns": judge.cited_rows()}
 
 
-def apply_edits(judge, candidate, paths):
+def apply_edits(judge: model.Judgment, candidate: object, paths: Iterable[str]) -> model.Analysis:
     """Accept only selected values. A long echoed JSON response cannot silently replace evidence."""
     model.validate_shape(candidate)
+    candidate = cast(model.Analysis, candidate)  # validated above
     merged = copy.deepcopy(judge.data)
-    originals = {}
-    returned = {}
+    originals: dict[str, model.AnalysisRecord] = {}
+    returned: dict[str, model.AnalysisRecord] = {}
     for collection in model.COLLECTIONS:
         before, after = merged[collection], candidate[collection]
         model.require([r["id"] for r in before] == [r["id"] for r in after],
                       f"The revision changed the {collection} identifiers or order.")
         originals.update((r["id"], r) for r in before)
         returned.update((r["id"], r) for r in after)
+    # A path names analysis keys and record fields at run time, which ty cannot match to TypedDict keys;
+    # edit_paths builds every path from the analysis that validate_shape checked.
     for path in paths:
         root, *fields = path.split(".")
         if not fields:
-            merged[root] = candidate[root]
+            merged[root] = candidate[root]  # ty: ignore[non-literal-typed-dict-key]  # see above
             continue
         if root in merged:
-            dest, src = merged[root], candidate[root]
+            dest, src = merged[root], candidate[root]  # ty: ignore[non-literal-typed-dict-key]  # see above
         else:
             dest, src = originals[root], returned[root]
         for part in fields[:-1]:
-            dest, src = dest[part], src[part]
-        dest[fields[-1]] = src[fields[-1]]
+            dest, src = dest[part], src[part]  # ty: ignore[non-literal-typed-dict-key]  # see above
+        dest[fields[-1]] = src[fields[-1]]  # ty: ignore[non-literal-typed-dict-key]  # see above
     return merged
 
 
-def payload(algorithm, content, engine, effort, output_limit):
-    params = {"model": engine, "reasoning": {"effort": effort}, "input": openai_api.compact_json(content),
-              "instructions": algorithm, "store": False, "stream": True, "max_output_tokens": output_limit,
-              "text": {"format": {"name": "debate_judgment", "type": "json_schema", "strict": True,
-                                  "schema": model.SCHEMA}}}
+def payload(algorithm: str, content: RequestInput, engine: str, effort: str, output_limit: int) -> openai_api.Request:
+    params: openai_api.Request = {
+        "model": engine, "reasoning": {"effort": effort}, "input": openai_api.compact_json(content),
+        "instructions": algorithm, "store": False, "stream": True, "max_output_tokens": output_limit,
+        "text": {"format": {"name": "debate_judgment", "type": "json_schema", "strict": True,
+                            "schema": model.SCHEMA}}}
     if content["web_search_available"]:
         params.update(tools=[{"type": "web_search"}], include=["web_search_call.action.sources"])
     return params
 
 
-def call_once(params, key):
+def call_once(params: openai_api.Request, key: str | None) -> tuple[object, Receipt]:
     if not key:
         raise ValueError("Set OPENAI_API_KEY in the environment or in the project's .env.")
-    request = urllib.request.Request(openai_api.API_URL, data=openai_api.compact_json(params).encode("utf-8"),
+    body = openai_api.compact_json(params).encode("utf-8")
+    request = urllib.request.Request(openai_api.API_URL, data=body,
                                      headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
     try:
-        with openai_api.StreamProgress(request_bytes=len(request.data)) as progress, \
+        with openai_api.StreamProgress(request_bytes=len(body)) as progress, \
                 urllib.request.urlopen(request, context=core.ssl_context(), timeout=1800) as response:
             result = openai_api.read_stream(response, progress)
     except urllib.error.HTTPError as exc:
@@ -137,11 +183,12 @@ def call_once(params, key):
     except (OSError, http.client.HTTPException, openai_api.StreamError) as exc:
         raise ValueError(f"OpenAI connection or stream failed ({type(exc).__name__}).") from None
     model.require(isinstance(result, dict), "The API returned no response object.")
+    result = cast(openai_api.Response, result)  # an object (required above); its fields follow the Responses API
     if result.get("status") != "completed":
         detail = result.get("incomplete_details") or result.get("error") or {}
         raise ValueError(f"OpenAI response {result.get('status')}: {detail.get('reason') or detail.get('code')}.")
-    final_message = []
-    urls = set()
+    final_message: list[openai_api.ContentPart] = []
+    urls: set[str] = set()
     searches = 0
     for item in result.get("output", []):
         if item["type"] == "web_search_call":
@@ -158,14 +205,16 @@ def call_once(params, key):
     if any(part["type"] == "refusal" for part in final_message):
         raise ValueError("The model declined the assessment.")
     answer = "".join(part["text"] for part in final_message if part["type"] == "output_text")
-    receipt = {"model": result.get("model") or params["model"], "response_id": result.get("id"),
-               "effort": (result.get("reasoning") or {}).get("effort") or params["reasoning"]["effort"], "usage": result.get("usage"),
-               "service_tier": result.get("service_tier"), "web_search_calls": searches, "web_urls": sorted(urls)}
+    receipt: Receipt = {"model": result.get("model") or params["model"], "response_id": result.get("id"),
+                        # payload always sets the requested effort; only a response may leave it out.
+                        "effort": (result.get("reasoning") or {}).get("effort") or cast(str, params["reasoning"]["effort"]),
+                        "usage": result.get("usage"), "service_tier": result.get("service_tier"),
+                        "web_search_calls": searches, "web_urls": sorted(urls)}
     try:
         return json.loads(answer), receipt
     except ValueError:
         raise ValueError("The complete API response did not contain one JSON object.") from None
 
 
-def untraced_sources(judge, receipt):
+def untraced_sources(judge: model.Judgment, receipt: Receipt) -> list[model.JudgeSource]:
     return model.untraced_sources(judge, receipt["web_urls"])

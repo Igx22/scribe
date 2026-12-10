@@ -153,6 +153,22 @@ class JudgeTests(unittest.TestCase):
                 self.assertNotIn("data:text/plain", html)
                 self.assertEqual([t["id"] for t in judge.cited_rows()], ["TURN1", "TURN2", "TURN3"])
 
+    def test_analysis_types_name_the_fields_of_the_response_schema(self):
+        top, defs = model.SCHEMA["properties"], model.SCHEMA["$defs"]
+        objects = {model.Analysis: model.SCHEMA, model.ReportHeader: top["header"], model.Verdict: top["verdict"],
+                   model.ScoreNotes: top["score_notes"], model.Limits: top["limits"], model.Speaker: defs["speaker"],
+                   model.IssueCheck: defs["check"], model.Issue: defs["issue"], model.Score: defs["score"],
+                   model.PositionVersion: defs["version"], model.Position: defs["position"], model.Claim: defs["claim"],
+                   model.Argument: defs["argument"], model.EvidenceGroup: defs["group"],
+                   model.JudgeSource: defs["source"], model.Derivation: defs["derivation"]}
+        for typed, schema in objects.items():
+            with self.subTest(typed.__name__):
+                self.assertEqual(typed.__required_keys__ | typed.__optional_keys__, set(schema["properties"]))
+                # At runtime a NotRequired key counts as required under `from __future__ import annotations`.
+                self.assertEqual(typed.__required_keys__, set(schema["required"]))
+        # A position's scores are a mapping by criterion.
+        self.assertEqual(set(model.AXES), set(defs["position"]["properties"]["scores"]["properties"]))
+
     def test_excerpt_header_and_turn_numbering_in_both_languages(self):
         for lang, count, duration, numbering in (
                 ("en", "Selected turns — 3", "Full recording — 0 min 15 s", "refer to the original recording"),
