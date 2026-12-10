@@ -61,8 +61,9 @@
   no paid API calls:
   `./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t . -v`.
   Keep `-t .`: under `-I` the `tests` package loads only through the explicit
-  top-level directory. Documentation-only work does not require model downloads or
-  a transcription run.
+  top-level directory. For one test file, add `-p 'test_judge.py'` to the same
+  command. Documentation-only work does not require model downloads or a
+  transcription run.
 - After changing the judging method in `src/judge/prompts/`, run the live rubric
   cases: see "Debate judge method" in [docs/agents/map.md](docs/agents/map.md).
 - For summary/model experiments, reuse an existing log or cached sources whenever
@@ -75,10 +76,13 @@
 ## Keep future chats informed
 
 - Track each requested feature, fix, investigation task as a
-  GitHub issue (see `docs/agents/issue-tracker.md`). Post GitHub issue comments
+  GitHub issue (see `docs/agents/issue-tracker.md`). A series of related tweaks
+  in one chat is one issue with one comment at the end. Post GitHub issue comments
   only after committing the work for that issue. Include clarifications in the
   existing issue's comments. Close the issue with a verification note once the
-  work is done, and leave unfinished work open. An open issue is not authorization
+  work is done, and leave unfinished work open. The session that pushes commits
+  closes the issues those commits finish, including another session's commits.
+  An open issue is not authorization
   to start unrelated work. The repository is public: never put secrets or private
   recording contents in issues.
 - Update README when installation, public options, or observable behavior changes;
@@ -90,8 +94,12 @@
     named under "Where to look", replacing the entry it supersedes;
   - a file chain or local data location you had to search for in
     `docs/agents/map.md`;
-  - findings, experiment results, verification notes and unresolved limitations
-    on the GitHub issue, with measured results distinguished from assumptions.
+  - research, meaning the reading, experiments and observations behind a rule, in a
+    Markdown file beside the documents it informs and linked from them; for the
+    judge, `src/judge/prompts/research-<topic>.md`;
+  - verification notes and unresolved limitations on the GitHub issue, in a short
+    comment that links the research file when there is one. Everywhere, measured
+    results stay distinguished from assumptions.
 - Keep chat transcripts, routine command logs, test counts and full prompts out
   of repository documentation. The prompt constants remain in the source.
 

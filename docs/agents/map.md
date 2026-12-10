@@ -29,8 +29,18 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Wording: `src/judge/locales/{en,ru}.json`.
 - One report section: `src/judge/sections/<name>/template.html` and `style.css`.
 - Shared layout: `src/judge/report.html`, `macros.html`, `base.css`, `responsive.css`.
-- The data each section receives: `src/judge/render.py`.
-- Tests: `tests/test_judge.py`.
+- The data each section receives: `src/judge/render.py`. The transcript is
+  `sections/transcript/`, included from `sections/sources/template.html`.
+- A prose field reaches the reader through the `rich` filter, which turns record and
+  turn IDs into links. `render.referrers` reads every prose field, so a field shown
+  without `rich` prints a raw `TURN` ID and leaves that turn's link back with nowhere
+  to land.
+- `src/judge/anchors.js` is the report's only script: it opens folded groups, leads a
+  link back from the transcript to the links that cite the turn, and shows a
+  quotation's link back to its claim.
+- Tests: `tests/test_judge.py`. With Node.js installed it runs
+  `tests/judge_anchors_check.cjs`, which follows a reader's clicks through a rendered
+  report; extend it when `anchors.js` or a link's markup changes.
 
 ### Debate judge method
 
@@ -56,10 +66,11 @@ local data lives. For one module's scope, read the first line of its docstring:
   either.
 - `docs/examples/judge-rubric/` is generated: one HTML report per rubric case and a
   `README.md` index, served as a site by GitHub Pages from `docs/` of `main`.
-  Republish after the owner accepts a full run of a new method version, or after a
-  change to the report layout, with `--check DIR --publish`. It makes no API request
-  and refuses `--only`, a case without a judgment, and judgments of another
-  `algorithm.md`. Do not edit the folder by hand.
+  Republish after the owner accepts a full run of a new method version, or once at
+  the end of a series of report layout changes, with `--check DIR --publish`, where
+  DIR is the latest full run listed by `ls -t data/comparison/judge-rubric`. It takes
+  about 3 s, makes no API request and refuses `--only`, a case without a judgment,
+  and judgments of another `algorithm.md`. The script is the folder's only editor.
 
 ### Debate judge inside the pipeline
 
@@ -85,7 +96,10 @@ local data lives. For one module's scope, read the first line of its docstring:
 ## Local data
 
 Everything under `data/` and `.local/` is ignored by git and belongs to the user:
-read it, add experiments under `data/comparison/`, and leave the rest in place.
+read it, add experiments under `data/comparison/`, and keep every existing file.
+Deleting or tidying waits for the user's instruction about that item. Rebuilding
+derived files is fine: `./judge.sh render` on a cache case rewrites that case's
+`report.html` and `sections/` from its `report.json`.
 
 - `data/.venv/`, `data/models/`: the Python environment and model weights.
 - `data/.cache/<recording sha256>/`: checkpoints for one recording.
@@ -115,5 +129,17 @@ Check a rendered report yourself before showing it:
    The screenshot covers one window height. To see one section, screenshot a scratch
    copy with injected CSS that hides the others, for example
    `main>section:not(#scores){display:none}`.
-3. Show the user with `open -a Firefox "<absolute path>.html"`; a `#section`
+3. Links, folded groups and hover show in no screenshot. Check them along the
+   reader's path: start from the page, click the link, then click the link back. A
+   URL fragment typed by hand skips the click and proves nothing about it. Serve the
+   scratch directory with `python3 -m http.server <port> --directory <scratch>` and
+   drive `http://localhost:<port>/<report>.html` in the Browser pane, which opens no
+   `file://` path outside the session's folders. After re-rendering, add `?v=<n>`
+   to the URL: the pane keeps the earlier copy.
+4. Show the user with `open -a Firefox "<absolute path>.html"`; a `#section`
    fragment on a `file://` URL lands on that section.
+
+During a series of layout tweaks, keep each round light: run the judge tests alone
+(`./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t . -p 'test_judge.py'`,
+about 4 s) and show the change on the one report the user is looking at. Run the full
+suite and republish the rubric examples once, when the series ends.

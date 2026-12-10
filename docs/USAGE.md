@@ -489,7 +489,7 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 
 **Failure and retry.** A failed judgment does not cancel the other results. Scribe saves the log and the summary without the link, records the error in `meeting.summary.err` and reports the recording as failed. Repeat the same command to retry: only the judge runs.
 
-**Completed recordings.** On a recording that already has its log and summary, `--judge` adds `meeting.judge.html` and changes neither file. Run `--summary-only` afterwards to add the link to the summary, or pass `--summary-only --judge` to do both in one run. A recording with all three files is skipped.
+**Completed recordings.** On a recording that already has its log and summary, `--judge` adds `meeting.judge.html` and changes neither file. Run `--summary-only` afterwards to add the link to the summary, or pass `--summary-only --judge` to do both in one run. A recording with all three files is skipped, even when the judging method has changed since that report was written.
 
 **Protection.** If `meeting.judge.html` exists and is not this recording's judge report, the judge stops and leaves it in place; `--force` replaces it and keeps a backup. When the transcript is replaced, the report on the previous transcript is backed up and removed, so a stale judgment never sits beside a new log. `--force` on an unchanged transcript reuses the saved judgment.
 
