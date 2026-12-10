@@ -12,6 +12,14 @@ environment, models and caches live under the application's `data/` folder and a
 never installed globally, so a copy of the folder is a working installation once
 the disposable environment is recreated. Docker integration is deferred.
 
+## Static types describe the existing data
+
+ty and ruff's annotation rules check the code as development-only tools from
+`requirements-dev.txt`; nothing joins the runtime requirements. Data shapes are
+`TypedDict`s over the existing dicts, so on-disk formats, cache keys and judge hashes
+stay byte-identical; dataclasses and pydantic were rejected because they change
+serialization, and pydantic would add a runtime dependency.
+
 ## Recognition and diarization are independent; anchors are fixed
 
 Recognition supplies words and a separate diarization pass supplies voice/time

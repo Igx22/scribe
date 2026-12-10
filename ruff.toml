@@ -1,0 +1,49 @@
+# Typing rules only (#22); formatting and general linting are out of scope.
+# Run before every commit that changes Python code:
+#   ./data/.venv/bin/ruff check
+# Development tools are pinned in requirements-dev.txt.
+
+# The oldest runtime scribe.sh accepts.
+target-version = "py312"
+
+[per-file-target-version]
+# scribe.sh starts the console logger with any Python 3.9+ before the venv exists.
+"src/console_log.py" = "py39"
+
+[lint]
+select = [
+    "ANN",    # every function annotated; no Any in signatures
+    "UP006",  # list[int], not List[int]
+    "UP007",  # X | Y, not Union[X, Y]
+    "UP035",  # import from collections.abc, not deprecated typing aliases
+    "UP037",  # no quoted annotations under `from __future__ import annotations`
+    "UP040",  # `type X = ...` aliases
+    "UP045",  # X | None, not Optional[X]
+    "RUF100", # no stale noqa comments
+]
+
+[lint.per-file-ignores]
+# Tests are type-checked by ty but need no annotations.
+"tests/**" = ["ANN"]
+# Migration ratchet: a module leaves this list once it is fully annotated.
+"src/media_input.py" = ["ANN"]
+"src/model_setup.py" = ["ANN"]
+"src/openai_api.py" = ["ANN"]
+"src/recognition.py" = ["ANN"]
+"src/reconciliation.py" = ["ANN"]
+"src/recording_monitor.py" = ["ANN"]
+"src/recording_pipeline.py" = ["ANN"]
+"src/report_html.py" = ["ANN"]
+"src/report_usage.py" = ["ANN"]
+"src/scribe.py" = ["ANN"]
+"src/stage_progress.py" = ["ANN"]
+"src/summarization.py" = ["ANN"]
+"src/youtube_comments.py" = ["ANN"]
+"src/judge/__init__.py" = ["ANN"]
+"src/judge/__main__.py" = ["ANN"]
+"src/judge/api.py" = ["ANN"]
+"src/judge/bundle.py" = ["ANN"]
+"src/judge/cli.py" = ["ANN"]
+"src/judge/model.py" = ["ANN"]
+"src/judge/render.py" = ["ANN"]
+"src/judge/show.py" = ["ANN"]

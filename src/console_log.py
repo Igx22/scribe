@@ -17,17 +17,24 @@ import signal
 import subprocess
 import sys
 import time
+from typing import TYPE_CHECKING
 import uuid
+
+if TYPE_CHECKING:
+    # Type-only imports: this module also runs on Python 3.9 (see scribe.sh).
+    from collections.abc import Callable, Mapping, Sequence
+    from types import FrameType
+    from typing import NoReturn, TextIO
 
 MARKER = "_SCRIBE_CONSOLE_PARENT"
 
 
-def supervised():
+def supervised() -> bool:
     """The marker survives launcher execs, but not an independent invocation."""
     return os.environ.get(MARKER) == str(os.getppid())
 
 
-def credential_values(env, env_file):
+def credential_values(env: Mapping[str, str], env_file: str | Path) -> list[str]:
     values = dict(env)
     try:
         for line in Path(env_file).read_text(encoding="utf-8-sig").splitlines():
@@ -48,15 +55,17 @@ def credential_values(env, env_file):
 
 class DailyRunLog:
     """Exclusive per-invocation files; a local date change opens a new part."""
-    def __init__(self, directory, *, clock=datetime.now, run_id=None, secrets=(), warning=None):
+    def __init__(self, directory: str | Path, *, clock: Callable[[], datetime] = datetime.now,
+                 run_id: str | None = None, secrets: Sequence[str] = (),
+                 warning: Callable[[str], object] | None = None) -> None:
         self.directory = Path(directory)
         self.clock = clock
         self.run_id = run_id or f"{clock():%H%M%S-%f}_{os.getpid()}_{uuid.uuid4().hex[:8]}"
         self.secrets = secrets
         self.warning = warning or (lambda message: os.write(2, (message + "\n").encode("utf-8", "replace")))
-        self.file = None
-        self.day = None
-        self.path = None
+        self.file: TextIO | None = None
+        self.day: str | None = None
+        self.path: Path | None = None
         self.failed = False
         try:
             self.directory.mkdir(parents=True, exist_ok=True)
@@ -64,12 +73,12 @@ class DailyRunLog:
         except (OSError, ValueError) as exc:
             self.fail(exc)
 
-    def redact(self, text):
+    def redact(self, text: str) -> str:
         for secret in self.secrets:
             text = text.replace(secret, "[redacted]")
         return re.sub(r"(?:sk-|hf_)[A-Za-z0-9_-]{8,}", "[redacted]", text)
 
-    def fail(self, exc):
+    def fail(self, exc: BaseException) -> None:
         self.failed = True
         try:
             self.close()
@@ -80,10 +89,11 @@ class DailyRunLog:
         except OSError:
             pass
 
-    def rotate(self):
+    def rotate(self) -> TextIO:
+        """Return the open file for the current local date."""
         day = self.clock().date().isoformat()
         if self.file is not None and day == self.day:
-            return
+            return self.file
         self.close()
         suffix = ""
         index = 1
@@ -96,28 +106,29 @@ class DailyRunLog:
                 index += 1
                 suffix = f"_{index}"
         try:
-            self.file = os.fdopen(fd, "w", encoding="utf-8", errors="replace", newline="\n")
+            self.file = file = os.fdopen(fd, "w", encoding="utf-8", errors="replace", newline="\n")
         except BaseException:
             os.close(fd)
             raise
         self.day, self.path = day, path
+        return file
 
-    def write(self, text):
+    def write(self, text: str) -> None:
         if self.failed or not text:
             return
         try:
-            self.rotate()
-            self.file.write(self.redact(text))
-            self.file.flush()
+            file = self.rotate()
+            file.write(self.redact(text))
+            file.flush()
         except (OSError, ValueError, UnicodeError) as exc:
             self.fail(exc)
 
-    def close(self):
+    def close(self) -> None:
         if self.file is not None:
             file, self.file = self.file, None
             file.close()
 
-    def finish(self):
+    def finish(self) -> None:
         try:
             self.close()
         except (OSError, ValueError) as exc:
@@ -126,7 +137,7 @@ class DailyRunLog:
 
 class LogStream:
     """Incremental UTF-8/control cleanup; keep credentials across read boundaries."""
-    def __init__(self, log):
+    def __init__(self, log: DailyRunLog) -> None:
         self.log = log
         self.decoder = codecs.getincrementaldecoder("utf-8")("replace")
         self.pending = ""
@@ -135,7 +146,7 @@ class LogStream:
         self.redacting_token = False
         self.reserve = max([64, *(len(secret) for secret in log.secrets)])
 
-    def feed(self, data, final=False):
+    def feed(self, data: bytes, final: bool = False) -> None:
         for char in self.decoder.decode(data, final=final):
             if self.redacting_token:
                 if char.isascii() and (char.isalnum() or char in "_-"):
@@ -169,7 +180,7 @@ class LogStream:
             self.log.write(self.pending + "\n" if self.pending else "")
             self.pending = ""
 
-    def flush_partial(self):
+    def flush_partial(self) -> None:
         # Flush ordinary unterminated output too, holding only possible secret
         # prefixes. This keeps live diagnostics on disk without leaking a key
         # whose bytes arrive in multiple reads (or timer intervals).
@@ -196,7 +207,7 @@ class LogStream:
             self.redacting_token = True
 
 
-def terminal_size(original, slave):
+def terminal_size(original: int, slave: int) -> None:
     import fcntl
     import termios
     try:
@@ -205,7 +216,7 @@ def terminal_size(original, slave):
         pass
 
 
-def capture_output(original):
+def capture_output(original: int) -> tuple[int, int, bool]:
     if os.isatty(original):
         import termios
         reader, writer = os.openpty()
@@ -222,10 +233,10 @@ def capture_output(original):
     return reader, writer, False
 
 
-def mirror(command, log):
+def mirror(command: list[str], log: DailyRunLog) -> int:
     """Run one worker and drain both console descriptors until shutdown."""
     env = {**os.environ, MARKER: str(os.getpid()), "PYTHONUNBUFFERED": "1"}
-    def without_capture():
+    def without_capture() -> NoReturn:
         # exec preserves this PID and parent, so the replacement must recognize
         # the parent's PID rather than look for a supervisor that no longer exists.
         env[MARKER] = str(os.getppid())
@@ -233,7 +244,7 @@ def mirror(command, log):
         os.execvpe(command[0], command, env)
     if log.failed:
         without_capture()
-    endpoints = []
+    endpoints: list[tuple[int, int, int, bool]] = []
     try:
         for original in (1, 2):
             reader, writer, tty = capture_output(original)
@@ -247,17 +258,17 @@ def mirror(command, log):
 
     # The worker shares the terminal's foreground process group. Ctrl+C reaches
     # it naturally; the supervisor must stay alive to drain its final messages.
-    previous = {}
+    previous: dict[int, Callable[[int, FrameType | None], object] | int | None] = {}
     for number in (signal.SIGINT, signal.SIGWINCH, signal.SIGTERM):
         previous[number] = signal.getsignal(number)
-    process = None
+    process: subprocess.Popen[bytes] | None = None
 
-    def resize(signum, frame):
+    def resize(signum: int, frame: FrameType | None) -> None:
         for original, reader, _, tty in endpoints:
             if tty:
                 terminal_size(original, reader)
 
-    def terminate(signum, frame):
+    def terminate(signum: int, frame: FrameType | None) -> None:
         if process is not None and process.poll() is None:
             process.send_signal(signum)
 
@@ -318,7 +329,7 @@ def mirror(command, log):
         log.finish()
 
 
-def run(command):
+def run(command: list[str]) -> int:
     log = DailyRunLog(Path.cwd() / "data/log", secrets=credential_values(
         os.environ, Path(__file__).resolve().parent.parent / ".env"))
     return mirror(command, log)

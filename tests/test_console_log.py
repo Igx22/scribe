@@ -1,4 +1,5 @@
 """Console mirroring without models, downloads, paid APIs or real-time waits."""
+import ast
 from datetime import datetime
 import os
 from pathlib import Path
@@ -122,6 +123,20 @@ class DailyLogTests(unittest.TestCase):
             self.assertIn("hf_filevalue", values)
             self.assertNotIn("file-key", values)
             self.assertNotIn("$(do-not-execute)", values)
+
+
+class LegacyPythonTests(unittest.TestCase):
+    def test_module_stays_valid_for_the_oldest_launcher_python(self):
+        # scribe.sh starts the logger with any Python 3.9+ before data/.venv exists.
+        source = Path(console.__file__).read_text(encoding="utf-8")
+        tree = ast.parse(source, feature_version=(3, 9))
+        self.assertIn("annotations", [alias.name for node in tree.body if isinstance(node, ast.ImportFrom)
+                                      and node.module == "__future__" for alias in node.names],
+                      "Annotations must stay unevaluated on Python 3.9.")
+        runtime_typing = [f"line {node.lineno}" for node in tree.body
+                          if isinstance(node, ast.ImportFrom) and node.module == "typing"
+                          and [alias.name for alias in node.names] != ["TYPE_CHECKING"]]
+        self.assertEqual([], runtime_typing, "Import typing names under `if TYPE_CHECKING:` only.")
 
 
 class ConsoleIntegrationTests(unittest.TestCase):

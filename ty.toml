@@ -1,0 +1,37 @@
+# Static type checking (#22). Run before every commit that changes Python code:
+#   ./data/.venv/bin/ty check
+# Development tools are pinned in requirements-dev.txt.
+
+[environment]
+python = "data/.venv"
+# The oldest runtime scribe.sh accepts; src/console_log.py also runs on 3.9 (see ruff.toml).
+python-version = "3.12"
+python-platform = "darwin"
+root = ["src", "."]
+
+[src]
+# Migration ratchet (#22): a module joins this list once it is fully annotated;
+# ruff.toml keeps the matching ANN ratchet. The end state is ["src", "tests"].
+include = [
+    "src/console_log.py",
+    "src/core.py",
+]
+
+[analysis]
+# Only `# ty: ignore[rule]` suppresses a diagnostic.
+respect-type-ignore-comments = false
+
+[rules]
+# Every suppression names its rule and stays only while it is needed.
+blanket-ignore-comment = "error"
+invalid-ignore-comment = "error"
+unused-ignore-comment = "error"
+unknown-rule-in-ignore-comment = "error"
+# Report what may fail at runtime, not only what certainly fails.
+possibly-unresolved-reference = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+# A bare `list` or `dict` annotation silently means list[Unknown].
+missing-type-argument = "error"
+unsound-assignment = "error"
+unsound-return = "error"

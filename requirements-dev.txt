@@ -1,0 +1,8 @@
+# Development-only checks; scribe.sh never installs this file. Install into data/.venv with:
+#   ./data/.venv/bin/python3 -I -B -m pip install -r requirements-dev.txt
+# Repeat after scribe.sh recreates data/.venv.
+ty==1.3.0
+ruff==0.17.6
+# Stubs for runtime packages that ship no types; match the pinned runtime versions.
+types-jsonschema==4.25.1.20251009
+types-yt-dlp==2026.8.19.20261204

@@ -16,6 +16,7 @@ Style, naming and refactoring are Nit at most. Report at most five Nits.
 
 - Changed mode boundary, output protection or resume behavior has a test and a README/USAGE update.
 - A new dependency or packaging step is justified by the task.
+- `ruff check` and `ty check` report no errors; a new `# ty: ignore[rule]` names its rule and reason.
 - No personal paths, recordings or generated results in committed files.
 
 ## Do not report
