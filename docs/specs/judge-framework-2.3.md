@@ -96,6 +96,8 @@ The question of an issue is about the subject matter, and it stays at the level 
 
 A position is an answer to the issue's question: an assertion, a denial or an alternative. An objection to the support for X is not a position on X, because it can be right whether X is true or false. The test is compatibility. A statement that can be true together with the other participant's answer is not an opposing answer; a statement that cannot is a denial, however it is phrased.
 
+The test is applied to the other participant's own thesis as that participant stated it, including its strength. A reply that directly denies that thesis is an answer and is graded, while a reply that only challenges its support is an objection and is not. “Your first premise is false: two is an even prime number” answers “Every prime number is odd, two is prime, therefore two is odd”, because two cannot be both even and odd. When the thesis is that today's rain makes tomorrow's rain certain, “Rain today does not make rain tomorrow certain” denies the thesis itself; the issue's question was not rephrased into whether a reason suffices, because the guarantee is what the first participant asserted.
+
 Participants can also agree about the direction of an effect while disagreeing about its size, certainty, cause, or practical importance. The issue map must preserve those distinctions.
 
 ## 5. Core entities and relationships
