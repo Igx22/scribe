@@ -14,11 +14,11 @@ These documents describe the framework, its application and its history.
 
 | Document | Purpose |
 | --- | --- |
-| [framework.md](framework.md) | Explains the conceptual model, research foundations, scoring rules, and design tradeoffs. |
-| [algorithm.md](algorithm.md) | Provides the current operational prompt, step-by-step workflow, scoring procedure, and required JSON response format. |
-| [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) | Holds short disputes with known answers and checks the grades the judge gives them. |
-| [algorithm-deprecated.md](algorithm-deprecated.md) | Preserves the earlier prompt that asked the model to generate an HTML report directly. |
-| [research-objections.md](research-objections.md) | Research note behind the rules on objections and denials: what the earlier method did, what debate and argumentation frameworks say, and the rules that were considered. |
+| [judge-framework-2.2.md](judge-framework-2.2.md) | Explains the conceptual model, research foundations, scoring rules, and design tradeoffs. |
+| [algorithm.md](../../src/judge/prompts/algorithm.md) | Provides the current operational prompt, step-by-step workflow, scoring procedure, and required JSON response format. |
+| [judge_rubric_cases.py](../../tests/judge_rubric_cases.py) | Holds short disputes with known answers and checks the grades the judge gives them. |
+| [algorithm-deprecated.md](../../src/judge/prompts/algorithm-deprecated.md) | Preserves the earlier prompt that asked the model to generate an HTML report directly. |
+| [research-objections.md](../../src/judge/prompts/research-objections.md) | Research note behind the rules on objections and denials: what the earlier method did, what debate and argumentation frameworks say, and the rules that were considered. |
 
 Audio or video capture, MKV conversion, speech recognition, and speaker diarization are outside this framework. However, the judge must account for visible uncertainty in the supplied transcript. A suspected transcription error must not silently become a participant's factual mistake.
 
@@ -328,7 +328,7 @@ A substantive objection can be successful even when its author has no complete a
 
 An objection is assessed on the argument it attacks. When it succeeds, it lowers that argument's EVID or LOG. It earns its author no grades on the issue, because a participant who only objects has not answered the issue's question; the same holds for a bare request such as “prove it”. A participant who denies the thesis does have a position. The denial is stated at the scope of the thesis it denies, the narrow case offered for it is its ground, and that ground is graded by how far it carries the denial.
 
-The rule answers an inversion that the earlier method produced. A participant who only said that one example does not show a claim received full grades, because the judge rewrote the issue's question into whether the example establishes the claim. A participant who committed to a denial on the same kind of ground received low ones. The less a participant claimed, the more he scored, and a wrong answer on one issue could be followed by a perfect logic total earned from objections alone. The cost of the rule is accepted: a claim that is met only by an objection leaves the pairwise totals, and a correct objection shows on the scoreboard only as the other participant's lower grade. The [research note on objections](research-objections.md) holds the observations and the sources.
+The rule answers an inversion that the earlier method produced. A participant who only said that one example does not show a claim received full grades, because the judge rewrote the issue's question into whether the example establishes the claim. A participant who committed to a denial on the same kind of ground received low ones. The less a participant claimed, the more he scored, and a wrong answer on one issue could be followed by a perfect logic total earned from objections alone. The cost of the rule is accepted: a claim that is met only by an objection leaves the pairwise totals, and a correct objection shows on the scoreboard only as the other participant's lower grade. The [research note on objections](../../src/judge/prompts/research-objections.md) holds the observations and the sources.
 
 Maintain a timeline of position versions. The main scorecard uses the final position explicitly adopted by the participant. Earlier versions remain visible, with diagnostic assessments where possible; they are not double-counted in totals. Silence, interruption, topic change, or absence of further objections is not a concession.
 
@@ -338,7 +338,7 @@ Do not award an automatic truth bonus for admitting a mistake. Instead report th
 
 ## 13. Reporting and interpretation
 
-Open with a concise ruling. For multiple scored issues, place the summary tables and comparison by axis immediately before the issue diagrams. Show the frozen weights, their reasons and paired calculations in that summary. In each diagram, show the speakers and their positions, their arguments and claims, then the judge’s sources, derivations and three unweighted scores. For a single issue, show the raw scores and their reasons. The operational algorithm specifies the model’s JSON response. The report specification defines the HTML layout. [Operational algorithm](algorithm.md) · [Report sections in reading order](../../../docs/specs/ai-debate-judge.md#report-sections-in-reading-order)
+Open with a concise ruling. For multiple scored issues, place the summary tables and comparison by axis immediately before the issue diagrams. Show the frozen weights, their reasons and paired calculations in that summary. In each diagram, show the speakers and their positions, their arguments and claims, then the judge’s sources, derivations and three unweighted scores. For a single issue, show the raw scores and their reasons. The operational algorithm specifies the model’s JSON response. The report specification defines the HTML layout. [Operational algorithm](../../src/judge/prompts/algorithm.md) · [Report sections in reading order](ai-debate-judge.md#report-sections-in-reading-order)
 
 The concise ruling answers the central question, distinguishes correctness from argumentative performance, summarizes the three score axes, and discloses unresolved issues and coverage. The audit trail contains issue cards, transcript anchors, verified claims, source provenance, inferential assessments, position changes, and reasons for every material score.
 
@@ -362,7 +362,7 @@ LLM judging studies have reported sensitivity to presentation, including order a
 
 The judge must also verify citation relevance [REF13]. An impressive source list does not repair an unsupported claim.
 
-The rubric cases in [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py) are short disputes with known answers that are run against the live judge; the exact accounting of totals is covered by the unit tests. Renaming participants or repeating an existing argument should not alter the substantive verdict. Changing a quantifier may legitimately change it. Rechecking with the same model is a diagnostic exercise, not independent expert confirmation. The [judged examples](../../../docs/examples/judge-rubric/) publish one complete run: each case with its expected grades, the grades received and the full report.
+The rubric cases in [judge_rubric_cases.py](../../tests/judge_rubric_cases.py) are short disputes with known answers that are run against the live judge; the exact accounting of totals is covered by the unit tests. Renaming participants or repeating an existing argument should not alter the substantive verdict. Changing a quantifier may legitimately change it. Rechecking with the same model is a diagnostic exercise, not independent expert confirmation. The [judged examples](../examples/judge-rubric/) publish one complete run: each case with its expected grades, the grades received and the full report.
 
 Two rules have no rubric case: keeping a participant's strongest wording (section 7), and stating what an objection leaves of the attacked position (section 12). The softening they answer was seen in one long judgment and did not reproduce in short disputes.
 

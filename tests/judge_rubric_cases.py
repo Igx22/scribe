@@ -648,7 +648,7 @@ def index(judged):
              "`LOW` is 0 or 1 and `HIGH` is 3 or 4.", "",
              "A matching case shows that the judge handled one short, clean example of a situation. It does not "
              "calibrate the rubric against expert judgment: see [section 14 of the framework]"
-             "(../../../src/judge/prompts/framework.md#14-judge-reliability-and-validation-status).", "",
+             "(../../specs/judge-framework-2.2.md#14-judge-reliability-and-validation-status).", "",
              "| Case | Result | Report |", "|---|---|---|"]
     lines += [f"| [{name}](#{name}) | {'✅ match' if not problems else '❌ differs'} | [open]({PAGES}{name}.html) |"
               for name, *_, problems in judged]

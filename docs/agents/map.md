@@ -17,8 +17,8 @@ local data lives. For one module's scope, read the first line of its docstring:
 - `recording_pipeline.configure_mode` applies `--offline` and `--transcribe-only`;
   `recording_pipeline.judge_model` resolves `--judge-model`, then `SCRIBE_JUDGE_MODEL`,
   then the judge's default.
-- `src/judge/cli.py` `parser` declares the `judge.sh` commands `research`, `revise`
-  and `render`.
+- `src/judge/cli.py` `parser` declares the `judge.sh` commands `research`, `revise`,
+  `render` and `show`.
 - Documented in README "Options" and "Configuration", and in USAGE "Command-line
   options" and "API key and configuration". Where local permissions deny reading
   `.env.example`, take the variable list from README "Configuration".
@@ -45,10 +45,15 @@ local data lives. For one module's scope, read the first line of its docstring:
 ### Debate judge method
 
 - `src/judge/prompts/algorithm.md` is the only document sent to the model, and its
-  hash is part of the judge case key. `framework.md` is the reference for people.
+  hash is part of the judge case key. `docs/specs/judge-framework-2.2.md` is the
+  reference for people. Its file name carries the framework version; the links to it
+  are in `docs/USAGE.md`, `docs/specs/ai-debate-judge.md` and the README text in
+  `tests/judge_rubric_cases.py`.
   `algorithm-deprecated.md` is a historical record: leave it as it is.
   `research-objections.md` holds the reading and observations behind the rules on
-  objections and denials; the rules themselves are in `algorithm.md` and `framework.md`.
+  objections and denials; the rules themselves are in `algorithm.md` and the framework.
+  `docs/specs/research-second-model-review.md` holds the reading and the proposal for
+  a second model that reviews a judgment and its fact-check; none of it is implemented.
 - The shape of a judgment: `src/judge/report.schema.json`, validated against the
   transcript in `src/judge/model.py`.
 - Decisions: `docs/adr/0002-debate-judge-decisions.md`. Specification:

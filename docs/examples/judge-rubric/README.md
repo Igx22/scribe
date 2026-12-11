@@ -11,7 +11,7 @@ Each case is a tiny dispute with a known answer. The judge received it as a tran
 
 Grades run from 0 to 4 on three axes: CORR, correctness of the answer; EVID, the support the speaker actually presented; LOG, whether the conclusion follows from it. A dash means no grade. In the checks, `LOW` is 0 or 1 and `HIGH` is 3 or 4.
 
-A matching case shows that the judge handled one short, clean example of a situation. It does not calibrate the rubric against expert judgment: see [section 14 of the framework](../../../src/judge/prompts/framework.md#14-judge-reliability-and-validation-status).
+A matching case shows that the judge handled one short, clean example of a situation. It does not calibrate the rubric against expert judgment: see [section 14 of the framework](../../specs/judge-framework-2.2.md#14-judge-reliability-and-validation-status).
 
 | Case | Result | Report |
 |---|---|---|
