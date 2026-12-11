@@ -13,6 +13,8 @@ Two people each write an opening statement, a rebuttal and a conclusion. The exp
 
 The questions above are suggested checks. Word counts use whitespace-separated words across the six speech fields of one row. [Released CSV](https://huggingface.co/datasets/frasalvi/debategpt/resolve/main/debategpt.csv)
 
+In an English, transcript-only run on case 65, the judge traced Pro's change from parity for self-expression in the opening to acceptance of Con's overall ranking in the rebuttal. It read the closing defence of art's value as consistent with that concession. It credited Con with supplying the accepted ranking and left both agreed issues unscored. The transcript supplied the motion and six messages, with the expected finding withheld. [Run and verification](https://github.com/Igx22/scribe/issues/43)
+
 ## PanelBench / DebateArt — two debaters with audience verdicts
 
 The DebateArt portion contains 100 complete one-on-one written debates with valid votes. The researchers publish the aggregate verdict and results for argument, source and language. The language score combines the platform's legibility and conduct votes. The archive preserves the scores and speeches. Individual voters' explanations are absent from the released tables. [Collection and criteria](https://ljcleo.github.io/debatrix/) · [Scoring convention, Table 2](https://aclanthology.org/2024.findings-acl.868.pdf#page=5)
