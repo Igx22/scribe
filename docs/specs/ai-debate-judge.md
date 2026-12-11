@@ -102,6 +102,7 @@ The renderer uses those views in memory to write both the thirteen small JSON fi
 | --- | --- |
 | [Framework overview](judge-framework-2.3.md) | Introduces the framework for human readers and explains why the judge uses these methods to check evidence, assess arguments and assign scores. |
 | [Rubric cases](../../tests/judge_rubric_cases.py) | Short disputes with known answers and the grades expected for them. A maintainer runs them against the live judge after changing the method; one complete run is published as [judged examples](../examples/judge-rubric/). |
+| [Sources for new rubric cases](research-debate-datasets.md) | Short two-person debates with transcripts, votes or commentary, and examples of what each source can help test. |
 | [Operational algorithm](../../src/judge/prompts/algorithm.md) | The current judging instructions. This is the only Markdown document that `research` and `revise` send to the model. It defines the procedure, the CORR/EVID/LOG rubric and the required JSON response. |
 | [Deprecated judging prompt](../../src/judge/prompts/algorithm-deprecated.md) | Earlier version of the instructions, from when the model generated the HTML report directly. Kept for historical reference. |
 | [Agreements between the speakers](judge-agreements.md) | The specification behind the agreement records, the "Agreed" section and the rule that nobody is graded on what the speakers share. |
