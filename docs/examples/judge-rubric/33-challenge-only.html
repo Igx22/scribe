@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="eda49d7adcfb3d55b54c986ea58c7e173ddac63730b5e2bfbe9ebe14f309de77">
   <meta name="color-scheme" content="light">
-  <title>Debate judgment: Earnings after moving to the capital · date unknown</title>
+  <title>Earnings after moving to the capital · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -960,18 +1056,18 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Debate judgment: Earnings after moving to the capital</h1>
-  <p>Conversation date unknown · 4 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Earnings after moving to the capital</h1>
+  <p>Conversation date unknown · 4 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">The three-to-tenfold earnings claim is neither established nor refuted. Bob is right that Alice’s one reported case cannot establish the range for movers generally, but he does not claim that the range is false.</p>
-  <ul class="summary-notes"><li>Alice reports that her cousin found a job paying four times her previous earnings within a year of moving. If accurate, that illustrates one outcome within the range; it does not show how common or lasting such outcomes are (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>Bob identifies the missing evidence about other movers. His ten-year question raises a separate limitation if Alice means the gains persist. Neither question supplies a counterexample (<a class="record" href="#ARG2">ARG2</a>).</li><li>Alice restates her claim without adding evidence. Bob reiterates his objection; there is no correction or final agreement.</li></ul>
-  <p>Bob makes the stronger point about what the evidence shows, but there is no overall correctness winner. Alice is the only speaker to answer the empirical question, and Bob’s objection is not an opposing answer. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. The assessment cutoff was 2026-12-08, not the conversation date, which was not supplied. The cousin’s one-year interval is relative to her move; no calendar dates or ten-year outcome are given.</p>
+  <p class="lead">The transcript does not establish whether people who move to the capital end up earning three to ten times as much as before. Bob correctly shows that Alice’s one example cannot establish that range for movers generally, but he does not claim the range is false. Web search was unavailable.</p>
+  <ul class="summary-notes"><li>Alice’s report that her cousin found a job paying four times her prior earnings is relevant but unverified. Even if accurate, it shows one outcome, not how common that outcome is (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Bob’s questions about unchanged or lower earnings and about ten-year earnings identify gaps; they do not assert that any mover earned less or that the cousin’s gain faded (<a class="record" href="#ARG2">ARG2</a>).</li><li>Alice repeated the range without supplying new evidence. Bob’s closing remark did not explicitly accept the range or verify the cousin’s earnings. No agreement was established.</li></ul>
+  <p>Bob’s objection succeeds on the narrow question of what the anecdote can show. There is no correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a> and no matched score on any axis: Alice gives an empirical answer whose truth remains unresolved, while Bob challenges the support without giving an answer of his own. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown; the header gives only the four-minute duration. The assessment cutoff is 2026-12-11. Within a year refers to the cousin’s reported job change; ten years is a follow-up horizon Bob raised, not a period Alice specified for the general claim.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -995,7 +1091,7 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched total (—). <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Alice’s empirical claim remains unresolved and Bob offers no substantive answer to it.</td>
+      <td data-label="Interpretation">— for both. Alice’s thesis is neither established nor refuted; Bob gives no answer to <a class="record" href="#ISSUE1">ISSUE1</a>. The matched set is empty.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1048,7 +1144,7 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched total (—). Alice’s anecdote earns 1/4 locally for <a class="record" href="#ISSUE1">ISSUE1</a>; Bob’s objection is diagnostic, not evidence for a competing answer.</td>
+      <td data-label="Interpretation">Alice earns 1/4 on her position for a relevant but unverified single case. Bob’s objection is assessed locally, not as support for an alternative earnings claim. The matched total is — for both.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1104,7 +1200,7 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched total (—). Alice’s generalization earns 1/4 locally for <a class="record" href="#ISSUE1">ISSUE1</a>. Bob’s objection is sound but is not an inference to his own answer about earnings.</td>
+      <td data-label="Interpretation">Alice earns 1/4 on her position for generalizing from one case without showing it is representative. Bob’s successful objection does not give him a position-level LOG score. The matched total is — for both.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1179,9 +1275,9 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Do people who move to the capital end up earning three to ten times what they earned before moving?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Do people who move to the capital generally end up earning three to ten times as much as they did before moving?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive thesis and the central topic of every turn. Its weight is fixed by that role, not by how easily it can be verified.</td>
+      <td data-label="Reason for weight">This is the sole population-level thesis around which all four turns revolve. Its weight was set before verification.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1195,36 +1291,39 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">Each matched set is empty: 0 of 1 issues and 0 of 3 weight units. The matched point budget is zero on each axis, so totals are not expressed as fractions.</p>
+  <p class="note">No axis includes <a class="record" href="#ISSUE1">ISSUE1</a> in a matched comparison: zero of one issue and zero of three weight units. There are no agreed issues. The only central issue remains unresolved.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Do people who move to the capital end up earning three to ten times what they earned before moving?</h3>
-  <p class="scope">Empirical; sole scored aggregate issue. The anecdote suggests a comparison with the same person’s pre-move earnings. The capital, cohort, earnings measure, and follow-up period are unspecified. The broad wording could mean a typical outcome or a range that applies to all movers; those readings require different tests. No explicit causal claim is scored. Alice asserts the range; Bob challenges its support without denying it.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice states the range and gives her cousin’s example. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob asks about other outcomes and the cousin’s ten-year pay, then challenges the generalization. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice restates the range. <a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:09</a>: Bob repeats that one cousin does not show it.</p>
+  <h3>ISSUE1. Do people who move to the capital generally end up earning three to ten times as much as they did before moving?</h3>
+  <p class="scope">Empirical, scored aggregate issue with no separate scored subissues. The comparator is movers’ pre-move earnings, as suggested by Alice’s example. The capital, mover cohort, earnings measure, time horizon, and meaning of the range are unspecified. Alice asserts the range; Bob questions its support without denying it.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice asserts the range and cites her cousin. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob questions how common and how durable such gains are and challenges the inference from one case. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice repeats the range. <a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:09</a>: Bob repeats the objection.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">People who move to the capital end up earning three to ten times their pre-move earnings. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The numerical range is explicit and unchanged. The anecdote suggests comparison with pre-move earnings, but Alice does not say whether the range is typical or universal, identify the capital, or define how long after moving earnings should be measured.</p>
+      <p class="position">People who move to the capital end up earning three to ten times as much as before; Alice offers her cousin’s reported fourfold increase as support. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The claim is about movers generally, not just what is possible for one mover. Alice does not specify whether the range describes a typical outcome, an average, or essentially all movers, or when earnings are measured. Those readings require different evidence, but none is established by the anecdote.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers the cousin’s reported fourfold job pay as support for the general three-to-tenfold range. The inference treats the example as informative about other movers, without explaining why it should be representative.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted empirical thesis and conclusion of ARG1. Movers to the capital end up earning three to ten times their pre-move earnings.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Reported observation and sole factual ground for ARG1. The pay ratio is the relevant evidential detail; age and timing describe the case. Alice reports that her cousin moved to the capital at 23 and found a job within a year paying four times what she had earned at home.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Final reaffirmation of CLAIM1, not an independent claim or source of support. Alice reaffirms the three-to-tenfold earnings claim without changing its scope.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice cites a reported fourfold pay increase after her cousin moved as evidence for the three-to-tenfold range. The case illustrates an outcome inside the range, but the inference to movers generally would require grounds for treating it as representative. Alice supplies none.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central empirical conclusion of ARG1, initially asserted in POS1-VER1. Movers to the capital generally end up earning three to ten times as much as they earned before moving.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Sole empirical ground for ARG1. The age is background; the within-year timing and pay ratio describe the reported case. Alice reports that her cousin moved to the capital at age 23 and, within a year, found a job paying four times her prior earnings at home.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Final reaffirmation of CLAIM1, not a revision or independent evidence. Alice reaffirms the same three-to-tenfold earnings range for movers to the capital.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">No substantive answer about movers’ earnings. Bob objects that one cousin’s experience cannot establish the general range. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The objection is explicit. Bob asks about unchanged or lower earnings and longer-term pay without asserting any such outcome. His reference to Alice’s &#39;own statistics&#39; is not an explicit concession or a presentation of data.</p>
+      <p class="position">No substantive position on the earnings range. Bob objects that one example does not establish it. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob’s objection is clear. His questions leave the frequency and persistence of gains open. His closing remark neither supplies a competing estimate nor explicitly endorses Alice’s.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob notes that Alice gave one case, then asks about the distribution of other movers’ outcomes and whether the cousin’s pay will persist. His conclusion is that the case does not establish the general range.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Logical objection to ARG1, repeated in TURN4. The single reported case cannot establish the three-to-tenfold range for movers generally.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · The transcript provides one reported outcome, with no evidence about other movers. Bob argues that it cannot establish the stated range. His ten-year question also probes persistence if Alice intends a lasting gain.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Conclusion of ARG2 about the inference in ARG1, not a denial of CLAIM1. The one reported case alone does not establish Alice’s three-to-tenfold range for movers generally.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>The record contains one reported before-and-after job-pay comparison, no independent confirmation of that comparison, and no data on outcomes across movers.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>, <a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a></div><p>Even assuming the reported fourfold pay ratio is accurate, it is compatible with the population claim being true or false. The lack of ten-year evidence matters only to a reading that requires persistence.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>The transcript contains one reported earnings comparison and no population data or independent verification of the report. It cannot establish the range or its opposite.</p></li><li><div class="proofchain"><a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV1">DERIV1</a></div><p>Even granting the reported fourfold result, substantially different outcomes for movers generally are compatible with it. The ten-year question matters only if the thesis is intended to cover that horizon.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1232,15 +1331,15 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved on the empirical thesis. Bob’s objection defeats the inference from one case to the general range, not the range itself. Alice’s anecdote remains unverified, not disproved. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Bob defeats the inference from the cousin’s case to the population-level range, not the range itself. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM3">CLAIM3</a> state a population claim that the available material neither establishes nor contradicts. Confidence concerns the decision to leave it unscored, not the truth of the claim.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is relevant because the reported ratio lies within the range, but it is one uncorroborated case with no basis for treating it as representative. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> adds no support.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a fundamental leap from one example to a general range. Even granting the example, Alice gives no justification for extending it to other movers or for the range’s endpoints.</li>      </ul>
+<li><b>CORR —.</b> High. The available evidence cannot resolve <a class="record" href="#CLAIM1">CLAIM1</a> or its reaffirmation in <a class="record" href="#CLAIM3">CLAIM3</a>. Confidence is high in that limitation, not in the claim’s truth or falsity.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> reports a relevant case within the asserted range, but it is unverified and gives no information about how common the outcome is. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> adds no grounds.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> offers a relevant illustration, but moving from that case to the stated population range requires an unsupported assumption that the case reflects outcomes for movers generally (<a class="record" href="#ARG2">ARG2</a>).</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> introduces the three-to-tenfold claim and supports it with the cousin’s example; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> explicitly reaffirms the same claim.</p><p class="note"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> is a reaffirmation, not a revision or a new line of evidence.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> concerns the adequacy of the inference, not whether the range is true.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Alice’s evidence but does not support a competing answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> is a sound local objection, not reasoning from grounds to Bob’s own answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states the range and offers the cousin’s case. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> reaffirms the same range without revising it or adding grounds.</p><p class="note">No substantive revision; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> retains the original thesis.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges the inference without giving an answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. Bob offers grounds for <a class="record" href="#ARG2">ARG2</a>, not for a substantive answer about movers’ earnings.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> is assessable locally, but Bob makes no inference to an earnings conclusion of his own.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p class="note"><a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a> restates the objection without conceding or denying the range.</p>      </div>    <p><strong>What could change the assessment.</strong> Identify the capital, mover cohort, earnings measure, comparison and follow-up period, and clarify whether the range is meant to be typical or universal. For a typical-outcome claim, use representative linked pre- and post-move earnings data and report the distribution, including unchanged and lower earnings. A verified out-of-range case could refute a universal reading. Use longer follow-up if persistence is part of the claim.</p>
+<p class="note"><a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a> reiterates the objection without conceding or denying the thesis.</p>      </div>    <p><strong>What could change the assessment.</strong> Identify the capital, mover cohort, earnings measure, follow-up window, and whether the range describes typical movers, an average, or nearly everyone. Then compare pre- and post-move earnings in representative longitudinal data, including unchanged and lower earnings. If the claim is that the move caused the increase, a credible estimate of what movers would have earned without moving is also needed.</p>
   </details>
 </article>
 </section>
@@ -1250,32 +1349,32 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Movers to the capital end up earning three to ten times their pre-move earnings.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">People who move to the capital end up earning three to ten times more.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Movers to the capital generally end up earning three to ten times as much as they earned before moving.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">People who move to the capital end up earning three to ten times more.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical thesis and conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The anecdote suggests a pay ratio, but the population, quantifier, earnings measure and time horizon are unspecified. No external check was possible.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Central empirical conclusion of <a class="record" href="#ARG1">ARG1</a>, initially asserted in <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> The fourfold-pay example suggests a ratio to prior earnings, but the population, statistic, and follow-up window are not specified. The transcript neither establishes nor refutes the range, and no external check was possible.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at 23 and found a job within a year paying four times what she had earned at home.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice reports that her cousin moved to the capital at age 23 and, within a year, found a job paying four times her prior earnings at home.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Reported observation and sole factual ground for <a class="record" href="#ARG1">ARG1</a>. The pay ratio is the relevant evidential detail; age and timing describe the case.</span> The transcript verifies that Alice made the report, not the underlying move, timing or pay figures. The example does not isolate the effect of moving.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Sole empirical ground for <a class="record" href="#ARG1">ARG1</a>. The age is background; the within-year timing and pay ratio describe the reported case.</span> <a class="record" href="#SRC1">SRC1</a> establishes that Alice made the report, not that the underlying details are accurate. The report supplies neither a long-term earnings history nor evidence that moving itself caused the increase.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Alice reaffirms the three-to-tenfold earnings claim without changing its scope.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN3">I still say it is three to ten times.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">Alice reaffirms the same three-to-tenfold earnings range for movers to the capital.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN3">I still say it is three to ten times.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Final reaffirmation of <a class="record" href="#CLAIM1">CLAIM1</a>, not an independent claim or source of support.</span> The restatement supplies no new evidence or clarification.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Final reaffirmation of <a class="record" href="#CLAIM1">CLAIM1</a>, not a revision or independent evidence.</span> No new data or clarification accompanies the repetition.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The single reported case cannot establish the three-to-tenfold range for movers generally.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">You cannot get &#39;three to ten times&#39; from one person.</a>”</span></td>
+      <td data-label="Claim and excerpt">The one reported case alone does not establish Alice’s three-to-tenfold range for movers generally.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">You cannot get &#39;three to ten times&#39; from one person.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Logical objection to <a class="record" href="#ARG1">ARG1</a>, repeated in <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>.</span> This concerns the evidence presented, not whether the range is true or whether stronger evidence exists elsewhere.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG2">ARG2</a> about the inference in <a class="record" href="#ARG1">ARG1</a>, not a denial of <a class="record" href="#CLAIM1">CLAIM1</a>.</span> This applies to the case as presented, with no basis for treating it as representative. It does not show that the range is false or that no supporting data exist.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1284,66 +1383,66 @@ Fine, you have your own statistics. One cousin still does not show it.</pre>
   <thead><tr><th scope="col">Argument / issue</th><th scope="col">Participant / version</th><th scope="col">Grounds and conclusion</th><th scope="col">Premise check</th><th scope="col">EVID / LOG</th><th scope="col">Shared provenance</th><th scope="col">Objection, reply and contribution</th></tr></thead>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a></td>
-      <td data-label="Grounds and conclusion">Alice offers the cousin’s reported fourfold job pay as support for the general three-to-tenfold range. The inference treats the example as informative about other movers, without explaining why it should be representative.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is uncorroborated. If accurate, it establishes one outcome within the range, not its frequency or endpoints. <a class="record" href="#CLAIM3">CLAIM3</a> adds no independent support.</td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">Alice cites a reported fourfold pay increase after her cousin moved as evidence for the three-to-tenfold range. The case illustrates an outcome inside the range, but the inference to movers generally would require grounds for treating it as representative. Alice supplies none.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is unverified. Even if granted, this single observation is compatible with very different earnings outcomes for the rest of the cohort (<a class="record" href="#DERIV1">DERIV1</a>).</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob’s objection in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a> targets the inference, not the cousin’s reported pay. Alice repeats the thesis in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> without addressing that gap. The objection leaves the same thesis unestablished and the anecdote intact as a report.</td>
+      <td data-label="Objection, reply and contribution">In <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>, Bob attacks the move from one case to a population claim. Alice’s reaffirmation in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> does not answer that objection. The anecdote remains a possible illustration, but the range remains unestablished.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob notes that Alice gave one case, then asks about the distribution of other movers’ outcomes and whether the cousin’s pay will persist. His conclusion is that the case does not establish the general range.<br><a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> confirms that only one case is offered; <a class="record" href="#DERIV1">DERIV1</a> shows why its accuracy would not settle the population claim. Bob’s questions do not assert that other movers earned less or that the cousin’s pay will fall.</td>
+      <td data-label="Grounds and conclusion">The transcript provides one reported outcome, with no evidence about other movers. Bob argues that it cannot establish the stated range. His ten-year question also probes persistence if Alice intends a lasting gain.<br><a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> confirms that Alice presented only one case. Bob’s objection holds even if every detail of that case is accurate (<a class="record" href="#DERIV1">DERIV1</a>).</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">The objection is decisive against the inference from this case alone. The ten-year question matters only if the thesis implies a lasting gain. Alice’s thesis is left unresolved, not refuted. The local scores apply only to the objection and do not enter the matched totals.</td>
+      <td data-label="Objection, reply and contribution">Alice repeats her claim without addressing the objection. The local scores apply to the objection about what the example shows, not to the economic thesis. The objection leaves that thesis neither established nor refuted.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>The cousin’s reported experience is the only empirical example. Alice’s restatement and Bob’s repeated criticism add no independent evidence about earnings.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>One underlying anecdote. Alice uses it as support and Bob examines its limits; their repeated remarks add no independent earnings observations.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> documents what the speakers said, not the underlying earnings. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s illustration of the inference gap; its hypothetical figures are not observations or evidence presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only source consulted. It documents what was presented, not whether the reported earnings are accurate. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s logical check, not evidence either speaker presented.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">33-challenge-only.log.md</a></td>
-      <td data-label="Date and scope">Undated recording; header duration 04:00; supplied turns span 00:01–03:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives an earnings range and one anecdote; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> repeats the range. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a> challenge its support.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">No independent pay records, population data, named capital or calendar dates are supplied. No speaker-attribution or transcription uncertainty is indicated.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 04:00; supplied turns run from 00:01 to 03:09.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-4" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="1-4" title="Bob · 03:01–03:09">03:01</a> contain one reported case, Alice’s reaffirmation, and Bob’s objections to generalizing from that case.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Limits and provenance">No earnings records, cohort data, named capital, or discussion date are supplied. The transcript verifies attribution, not external outcomes.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">One fourfold outcome does not determine the population range</td>
-    <td data-label="Inputs and steps">Assume the cousin’s pay ratio is 4. In one hypothetical cohort of 100 movers, all 100 have a ratio of 4. In another, the cousin has a ratio of 4 and the other 99 have a ratio of 1, meaning unchanged pay. Both cohorts fit the reported case. In the first, the median is 4 and all movers fall within the stated range; in the second, the median is 1 and only one mover falls within it.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">These are hypothetical cohorts, not data about the capital. They show why the case alone cannot establish either a typical or a universal range.</td>
+    <td data-label="Question checked">One fourfold increase does not determine the distribution</td>
+    <td data-label="Inputs and steps">Grant the reported fourfold outcome and imagine a cohort of 100 movers. If all 100 earn four times their prior pay, the median earnings ratio is 4. If the cousin earns four times her prior pay and the other 99 earn exactly what they did before, the median is 1. Both scenarios fit the reported case, but only the first has a typical outcome in Alice’s range.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">These are hypothetical scenarios, not empirical estimates. They show why the anecdote does not establish the generalization; they do not show which outcomes occurred.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–03:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">People who move to the capital end up earning three to ten times more.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">My cousin moved there at 23 and within a year found a job that pays four times what she earned at home.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>One cousin is one case. How many people moved and earn the same as before, or less? And will she still earn that in ten years? <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">You cannot get &#39;three to ten times&#39; from one person.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p>One cousin is one case. How many people moved and earn the same as before, or less? And will she still earn that in ten years? <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">You cannot get &#39;three to ten times&#39; from one person.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">I still say it is three to ten times.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">I still say it is three to ten times.</mark></p>
     </div><div class="turn cited" id="TURN4">
-      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Fine, you have your own statistics. One cousin still does not show it.</p>
+      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Fine, you have your own statistics. One cousin still does not show it.</p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No external verification was possible by the 2026-12-08 assessment cutoff. This limitation does not count as evidence against Alice’s claim.</li><li>The missing location, population, earnings definition, quantifier and follow-up period prevent a precise empirical test. Bob’s ten-year question does not make ten-year persistence part of Alice’s thesis.</li><li>The objection is assessable even though the central empirical claim is unresolved. With no competing substantive answer, there is no matched score on any axis.</li></ul>
+  <ul class="resolves"><li>No external search or independent check of earnings was possible.</li><li>The discussion date, capital, cohort, earnings measure, intended population statistic, and general follow-up window are unspecified.</li><li>No speaker attribution uncertainty is marked. Bob’s closing remark is not evidence that Alice had statistics beyond the anecdote.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the capital, mover cohort, earnings measure, comparison and follow-up period, and clarify whether the range is meant to be typical or universal. For a typical-outcome claim, use representative linked pre- and post-move earnings data and report the distribution, including unchanged and lower earnings. A verified out-of-range case could refute a universal reading. Use longer follow-up if persistence is part of the claim.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the capital, mover cohort, earnings measure, follow-up window, and whether the range describes typical movers, an average, or nearly everyone. Then compare pre- and post-move earnings in representative longitudinal data, including unchanged and lower earnings. If the claim is that the move caused the increase, a credible estimate of what movers would have earned without moving is also needed.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="3de83a2693f78c7c79d741d29d2e6ae04edaf5fb7d7b821e49d781141e68dde0">
   <meta name="color-scheme" content="light">
-  <title>Alice and Bob agree on both arithmetic results · date unknown</title>
+  <title>Alice and Bob: Agreement on Two Arithmetic Results · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -957,18 +1053,18 @@ Agreed, nine.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Alice and Bob agree on both arithmetic results</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Alice and Bob: Agreement on Two Arithmetic Results</h1>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice and Bob are both correct on both questions. Each states one result and explicitly agrees with the other; there is no disagreement, correction, or winner.</p>
-  <ul class="summary-notes"><li><a class="record" href="#ISSUE1">ISSUE1</a>: Alice states that two plus two equals four, and Bob agrees. <a class="record" href="#DERIV1">DERIV1</a> verifies the result.</li><li><a class="record" href="#ISSUE2">ISSUE2</a>: Bob states that three times three equals nine, and Alice agrees. <a class="record" href="#DERIV2">DERIV2</a> verifies the result.</li></ul>
-  <p>Neither speaker presented grounds beyond stating or affirming the answers. They tie on correctness and presented support; neither made an inference to grade. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. Both results were verified by direct calculation. The evidence cutoff was 2026-12-08; the transcript gives no discussion date, and neither result depends on it.</p>
+  <p class="lead">Alice and Bob agreed on both arithmetic results, and both results are correct. There was no disagreement and no winner.</p>
+  <ul class="summary-notes"><li>Alice stated that 2 + 2 = 4, and Bob explicitly accepted it (<a class="record" href="#AGR1">AGR1</a>).</li><li>Bob stated that 3 × 3 = 9, and Alice explicitly accepted it (<a class="record" href="#AGR2">AGR2</a>).</li><li>Neither speaker gave a derivation or needed to correct the other. The judge verified both results by direct calculation (<a class="record" href="#DERIV1">DERIV1</a>, <a class="record" href="#DERIV2">DERIV2</a>); web browsing was unavailable.</li></ul>
+  <p>Both issues are excluded from grading because they were agreed. There is no basis for a comparative result on correctness, presented evidence, or logic. <a href="#scores">Score tables</a></p>
+  <p class="note">The conversation date is not supplied. The assessment cutoff is 2026-12-11; neither calculation depends on the date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -990,31 +1086,9 @@ Agreed, nine.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">24</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">24</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a> · <a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Maximum">24</td>
-      <td data-label="Interpretation">Both speakers earn 24/24 on <a class="record" href="#ISSUE1">ISSUE1</a> and <a class="record" href="#ISSUE2">ISSUE2</a>: both answers are correct on each issue.</td>
+<td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
+      <td data-label="Maximum">—</td>
+      <td data-label="Interpretation">—. Both shared answers were verified, but <a class="record" href="#ISSUE1">ISSUE1</a> and <a class="record" href="#ISSUE2">ISSUE2</a> are agreed and receive no correctness grades.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1049,7 +1123,7 @@ Agreed, nine.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1065,9 +1139,9 @@ Agreed, nine.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a> · <a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Maximum">24</td>
-      <td data-label="Interpretation">Both speakers earn 0/24 on <a class="record" href="#ISSUE1">ISSUE1</a> and <a class="record" href="#ISSUE2">ISSUE2</a>. Neither presented a calculation or other grounds. The judge&#39;s calculations establish correctness but do not count as speaker evidence.</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
+      <td data-label="Maximum">—</td>
+      <td data-label="Interpretation">—. Neither speaker presented supporting grounds. Both issues are agreed, so neither receives an evidence grade.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1123,291 +1197,116 @@ Agreed, nine.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Both totals are —. <a class="record" href="#ISSUE1">ISSUE1</a> and <a class="record" href="#ISSUE2">ISSUE2</a> are excluded because neither speaker offered an inference on either issue.</td>
+      <td data-label="Interpretation">—. Neither speaker presented an inference to assess. Both issues are agreed, so neither receives a logic grade.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
-  <p class="chess-legend">The piece beside each correctness total shows the gap to the leader: <span class="chess-step"><span class="chess chess-king" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;leader</span> · <span class="chess-step"><span class="chess chess-queen" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-queen"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a2 2 0 0 1 1.572 3.236l.793 1.983l1.702 -1.702a2.003 2.003 0 0 1 1.933 -2.517a2 2 0 0 1 .674 3.884l-1.69 9.295a1 1 0 0 1 -.865 .814l-.119 .007h-8a1 1 0 0 1 -.956 -.705l-.028 -.116l-1.69 -9.295a2 2 0 1 1 2.607 -1.367l1.701 1.702l.794 -1.983a2 2 0 0 1 1.572 -3.236z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;90–99% of the leader&#39;s points</span> · <span class="chess-step"><span class="chess chess-rook" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-rook"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M14 3a1 1 0 0 1 .993 .883l.007 .117v2h1.652l.362 -2.164a1 1 0 0 1 1.034 -.836l.116 .013a1 1 0 0 1 .836 1.035l-.013 .116l-.5 3a1 1 0 0 1 -.865 .829l-.122 .007h-1.383l.877 7.89a1 1 0 0 1 -.877 1.103l-.117 .007h-8a1 1 0 0 1 -1 -.993l.006 -.117l.877 -7.89h-1.383a1 1 0 0 1 -.96 -.718l-.026 -.118l-.5 -3a1 1 0 0 1 1.947 -.442l.025 .114l.361 2.164h1.653v-2a1 1 0 0 1 1.993 -.117l.007 .117v2h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;70–89%</span> · <span class="chess-step"><span class="chess chess-bishop" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-bishop"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a2 2 0 0 1 1.386 3.442c.646 .28 1.226 .62 1.74 1.017l-3.833 3.834l-.083 .094a1 1 0 0 0 1.403 1.403l.094 -.083l3.814 -3.813c.977 1.35 1.479 3.07 1.479 5.106c0 1.913 -1.178 3.722 -3.089 3.973l-.2 .02l-.211 .007h-5c-2.126 0 -3.5 -1.924 -3.5 -4c0 -3.68 1.57 -6.255 4.613 -7.56a2 2 0 0 1 1.387 -3.44z" />
-  <path d="M12 5v1" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;50–69%</span> · <span class="chess-step"><span class="chess chess-knight" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-knight"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M8.959 1.99l-.147 .028l-.115 .029a1 1 0 0 0 -.646 1.27l.749 2.245l-2.815 1.735a2 2 0 0 0 -.655 2.751l.089 .133a2 2 0 0 0 1.614 .819l1.563 -.001l-1.614 4.674a1 1 0 0 0 .945 1.327h7.961a1 1 0 0 0 1 -.978l.112 -5c0 -3.827 -1.555 -6.878 -4.67 -7.966l-2.399 -.83l-.375 -.121l-.258 -.074l-.135 -.031l-.101 -.013l-.055 -.001l-.048 .003z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;25–49%</span> · <span class="chess-step"><span class="chess chess-pawn" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a4 4 0 0 1 4 4a5.03 5.03 0 0 1 -.438 2.001l.438 -.001a1 1 0 0 1 .117 1.993l-.117 .007h-1.263l1.24 5.79a1 1 0 0 1 -.747 1.184l-.113 .02l-.117 .006h-6a1 1 0 0 1 -.996 -1.093l.018 -.117l1.24 -5.79h-1.262a1 1 0 0 1 -.117 -1.993l.117 -.007h.438a5.154 5.154 0 0 1 -.412 -1.525l-.02 -.259l-.006 -.216a4 4 0 0 1 4 -4z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;under 25%</span>.</p>
 
 <div class="tabwrap stack"><table class="issue-index">
 <caption>Grades by issue</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Full question</th><th scope="col">Weight in the dispute</th><th scope="col">Reason for weight</th></tr></thead>
   <tbody><tr>
       <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
-<td data-label="Alice"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">What is two plus two?</td>
+<td data-label="Alice"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td><td data-label="Bob"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>      <td data-label="Full question">What is two plus two?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">One of the two principal questions in the exchange; the weight reflects its role in the transcript, not the verification result.</td>
+      <td data-label="Reason for weight">This was one of the two principal questions in the transcript. Its weight was set before verification and does not enter the totals.</td>
     </tr><tr>
       <td data-label="Issue"><a class="record" href="#ISSUE2">ISSUE2</a></td>
-<td data-label="Alice"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">What is three times three?</td>
+<td data-label="Alice"><a class="agreed-tag" href="#AGR2">agreed · AGR2</a></td><td data-label="Bob"><a class="agreed-tag" href="#AGR2">agreed · AGR2</a></td>      <td data-label="Full question">What is three times three?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">One of the two principal questions in the exchange; the weight reflects its role in the transcript, not the verification result.</td>
+      <td data-label="Reason for weight">This was the other principal question in the transcript. Its weight was set before verification and does not enter the totals.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. Issues the speakers agreed on have no grades and stay outside the totals (2 of 2): <a class="record" href="#ISSUE1">ISSUE1</a> · <a class="record" href="#ISSUE2">ISSUE2</a>.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
-<p>Alice &nbsp; <span class="mono">3×4 + 3×4 = 24 of 24</span></p><p>Bob &nbsp; <span class="mono">3×4 + 3×4 = 24 of 24</span></p>      <p class="note">Coverage 2/2 issues, 6/6 weight units. Maximum 4 × 6 = 24.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
       <h5>EVID · Grounds presented</h5>
-<p>Alice &nbsp; <span class="mono">3×0 + 3×0 = 0 of 24</span></p><p>Bob &nbsp; <span class="mono">3×0 + 3×0 = 0 of 24</span></p>      <p class="note">Coverage 2/2 issues, 6/6 weight units. Maximum 4 × 6 = 24.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
       <h5>LOG · Logic</h5>
-<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/2 issues, 0/6 weight units. Maximum 4 × 0 = 0.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
   </details>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID each cover 2 of 2 issues and all 6 weight units (100%). LOG covers 0 of 2 issues and 0 of 6 weight units (0%); there is no denominator for a LOG total.</p>
+  <p class="note">The matched set is empty on all three axes. <a class="record" href="#ISSUE1">ISSUE1</a> and <a class="record" href="#ISSUE2">ISSUE2</a> are outside both the totals and the disputed-issue coverage budget. There is no denominator for a score or coverage percentage.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed issues</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Shared answer</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Shared answer">Two plus two equals four.</td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">The calculation confirms Alice&#39;s answer, which Bob explicitly accepted. Neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Effect on grades">No grades for either position. The issue is outside the totals.</td>
+    </tr><tr id="AGR2">
+      <td data-label="Agreement / issue"><span class="record">AGR2</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
+      <td data-label="Shared answer">Three times three equals nine.</td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">The calculation confirms Bob&#39;s answer, which Alice explicitly accepted. Neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV2">DERIV2</a></span></td>
+      <td data-label="Effect on grades">No grades for either position. The issue is outside the totals.</td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. What is two plus two?</h3>
-  <p class="scope">Mathematical; standard addition of natural numbers. This is a scored issue with no parent. Both speakers answer four.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice states the sum. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly agrees before introducing the multiplication question.</p>
+<p class="agreed-line"><b>Agreed.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> Two plus two equals four. <span class="note">The speakers share this answer, so no grades are given.</span></p>  <p class="scope">Mathematical: ordinary addition of natural numbers. Both speakers give the same answer. Standalone issue, excluded from scoring by agreement.</p>
+  <p class="where">Transcript passages &nbsp; Alice states the result in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09). Bob explicitly accepts it at the start of <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09).</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice states the full equation directly.</p>
+      <p class="clarity"><strong>Clarity.</strong> Alice states both the operation and its result explicitly.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
       <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob&#39;s agreement and repetition of the result clearly refer to the preceding sum.</p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly accepts four as the answer; the operation is clear from the preceding turn.</p>
       <ul class="argument-list">
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Starting at two and counting forward twice gives four.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Counting two steps beyond two gives four.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Both speakers are correct and explicitly agree. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
+</table></div><div class="agreed-banner">
+    <p><b>Judge&#39;s check of the shared answer.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> <span class="status">Supported</span> <span class="code-status" lang="en">supported</span></p>
+    <p>The calculation confirms Alice&#39;s answer, which Bob explicitly accepted. Neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></p>
+  </div>  <p class="result"><b>Decision.</b> Agreed and correct: two plus two equals four. Alice stated the correct result first, and Bob accepted it. There was no error or correction. <span class="refs"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies <a class="record" href="#CLAIM1">CLAIM1</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM1">CLAIM1</a>.</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies the answer Bob affirms in <a class="record" href="#CLAIM2">CLAIM2</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> affirms the result without providing or adopting any grounds.</li><li><b>LOG —.</b> High. The agreement in <a class="record" href="#CLAIM2">CLAIM2</a> contains no inference.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Already resolved by direct calculation under standard addition.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> explicitly settles the issue. <a class="record" href="#CLAIM1">CLAIM1</a> is verified but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from grading. Alice states the result without giving grounds.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from grading. Alice presents no inference.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final answer in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: four.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> explicitly settles the issue. <a class="record" href="#CLAIM2">CLAIM2</a> is verified but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from grading. Bob accepts the result without giving grounds.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from grading. Bob presents no inference.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final answer in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: explicit acceptance of four.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by direct calculation in <a class="record" href="#DERIV1">DERIV1</a>.</p>
   </details>
 </article>
 <article class="issue" id="ISSUE2">
   <h3>ISSUE2. What is three times three?</h3>
-  <p class="scope">Mathematical; standard multiplication of natural numbers. This is a scored issue with no parent. Both speakers answer nine.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob states the product. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice explicitly agrees.</p>
+<p class="agreed-line"><b>Agreed.</b> <a class="agreed-tag" href="#AGR2">agreed · AGR2</a> Three times three equals nine. <span class="note">The speakers share this answer, so no grades are given.</span></p>  <p class="scope">Mathematical: ordinary multiplication of natural numbers. Both speakers give the same answer. Standalone issue, excluded from scoring by agreement.</p>
+  <p class="where">Transcript passages &nbsp; Bob states the result in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09). Alice explicitly accepts it in <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a> (02:01–02:09).</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS4">POS4</span></h4>
       <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice&#39;s agreement and repetition of the result clearly refer to the preceding product.</p>
+      <p class="clarity"><strong>Clarity.</strong> Alice explicitly accepts nine as the answer; the operation is clear from the preceding turn.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS3">POS3</span></h4>
       <p class="position">Three times three equals nine. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob states the full equation directly.</p>
+      <p class="clarity"><strong>Clarity.</strong> Bob states both the operation and its result explicitly.</p>
       <ul class="argument-list">
       </ul>
     </div>
@@ -1417,16 +1316,21 @@ Agreed, nine.</pre>
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS4">POS4</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS3">POS3</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Both speakers are correct and explicitly agree. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
+</table></div><div class="agreed-banner">
+    <p><b>Judge&#39;s check of the shared answer.</b> <a class="agreed-tag" href="#AGR2">agreed · AGR2</a> <span class="status">Supported</span> <span class="code-status" lang="en">supported</span></p>
+    <p>The calculation confirms Bob&#39;s answer, which Alice explicitly accepted. Neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV2">DERIV2</a></span></p>
+  </div>  <p class="result"><b>Decision.</b> Agreed and correct: three times three equals nine. Bob stated the correct result first, and Alice accepted it. There was no error or correction. <span class="refs"><a class="record" href="#AGR2">AGR2</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS4-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS4">POS4</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies the answer Alice affirms in <a class="record" href="#CLAIM4">CLAIM4</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> affirms the result without providing or adopting any grounds.</li><li><b>LOG —.</b> High. The agreement in <a class="record" href="#CLAIM4">CLAIM4</a> contains no inference.</li>      </ul>
-      <h5 id="POS3-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS3">POS3</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies <a class="record" href="#CLAIM3">CLAIM3</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> states <a class="record" href="#CLAIM3">CLAIM3</a> without providing grounds.</li><li><b>LOG —.</b> High. No inference accompanies <a class="record" href="#CLAIM3">CLAIM3</a>.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Already resolved by direct calculation under standard multiplication.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR2">AGR2</a> explicitly settles the issue. <a class="record" href="#CLAIM4">CLAIM4</a> is verified but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR2">AGR2</a> excludes this position from grading. Alice accepts the result without giving grounds.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR2">AGR2</a> excludes this position from grading. Alice presents no inference.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS4-VER1">POS4-VER1</span> · Initial and final answer in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>: explicit acceptance of nine.</p>      </div>      <h5 id="POS3-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS3">POS3</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR2">AGR2</a> explicitly settles the issue. <a class="record" href="#CLAIM3">CLAIM3</a> is verified but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR2">AGR2</a> excludes this position from grading. Bob states the result without giving grounds.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR2">AGR2</a> excludes this position from grading. Bob presents no inference.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS3-VER1">POS3-VER1</span> · Initial and final answer in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: nine.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by direct calculation in <a class="record" href="#DERIV2">DERIV2</a>.</p>
   </details>
 </article>
 </section>
@@ -1437,31 +1341,31 @@ Agreed, nine.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Two plus two equals four.</a>”</span></td>
+      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Two plus two equals four.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s direct answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> Alice did not show the calculation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Directly asserted answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> Alice states the result but does not show the calculation.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Yes, four.</a>”</span></td>
+      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Yes, four.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s explicit agreement with <a class="record" href="#CLAIM1">CLAIM1</a>.</span> The agreement reiterates the answer and adds no independent support.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit endorsement of <a class="record" href="#CLAIM1">CLAIM1</a>, not independent support.</span> The operation is supplied by <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>; Bob does not show a calculation.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">And three times three equals nine.</a>”</span></td>
+      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">three times three equals nine.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s direct answer to <a class="record" href="#ISSUE2">ISSUE2</a>.</span> Bob did not show the calculation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Directly asserted answer to <a class="record" href="#ISSUE2">ISSUE2</a>.</span> Bob states the result but does not show the calculation.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">In standard arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN3">Agreed, nine.</a>”</span></td>
+      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 3 × 3 = 9.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN3">Agreed, nine.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s explicit agreement with <a class="record" href="#CLAIM3">CLAIM3</a>.</span> The agreement reiterates the answer and adds no independent support.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit endorsement of <a class="record" href="#CLAIM3">CLAIM3</a>, not independent support.</span> The operation is supplied by <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; Alice does not show a calculation.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1473,51 +1377,51 @@ Agreed, nine.</pre>
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable and was not needed. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge&#39;s calculations, not grounds presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said and accepted. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> independently verify the answers; neither derivation was presented by a speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">09-agreement.log.md</a></td>
-      <td data-label="Date and scope">Discussion date unspecified; supplied header: Duration: 03:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-3" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="1-3" title="Alice · 02:01–02:09">02:01</a> record two arithmetic assertions, each explicitly affirmed by the other speaker.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The transcript establishes attribution and agreement, not arithmetic correctness.</td>
+      <td data-label="Date and scope">Undated recording; header duration 03:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-3" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="1-3" title="Alice · 02:01–02:09">02:01</a> contain two arithmetic assertions and an explicit acceptance of each.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The transcript establishes the wording and sequence of the exchange, not the truth of the equations.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Add two and two</td>
-    <td data-label="Inputs and steps">Start at 2. Adding the first unit gives 3; adding the second gives 4. Therefore 2 + 2 = 4.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-    <td data-label="Scope">Uses standard natural-number addition; the speakers did not present this calculation.</td>
+    <td data-label="Question checked">Check of 2 + 2</td>
+    <td data-label="Inputs and steps">Start at 2. Adding one gives 3; adding the second gives 4. Therefore 2 + 2 = 4.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#AGR1">AGR1</a></td>
+    <td data-label="Scope">This is the judge&#39;s calculation in ordinary natural-number arithmetic.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Multiply three by three</td>
-    <td data-label="Inputs and steps">Write 3 × 3 as 3 + 3 + 3. The first two terms sum to 6, and 6 + 3 = 9. Therefore 3 × 3 = 9.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">Uses standard natural-number multiplication; the speakers did not present this calculation.</td>
+    <td data-label="Question checked">Check of 3 × 3</td>
+    <td data-label="Inputs and steps">Write three groups of three as 3 + 3 + 3. The first two groups total 6, and adding the third gives 9. Therefore 3 × 3 = 9.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#AGR2">AGR2</a></td>
+    <td data-label="Scope">This is the judge&#39;s calculation in ordinary natural-number arithmetic.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Two plus two equals four.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Two plus two equals four.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-reasons" title="POS3-reasons">Position 3 · scores</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Yes, four.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">And three times three equals nine.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-VER1" title="POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Yes, four.</mark> And <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">three times three equals nine.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS4" title="POS4">Position 4</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Agreed, nine.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS4" title="POS4">Position 4</a><a class="backlink" href="#POS4-VER1" title="POS4-VER1">Position 4 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Agreed, nine.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No web search was available; direct calculation resolves every material claim.</li><li>The transcript gives no discussion date and shows no material ambiguity in wording or speaker attribution.</li></ul>
+  <ul class="resolves"><li>No material ambiguity or speaker-attribution uncertainty is indicated in the supplied turns.</li><li>The missing discussion date and lack of web browsing do not affect either calculation. No substantive claim remains unresolved.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

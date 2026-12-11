@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="88d2729cfa01045b6044ae4d7d32abdcb91d18b567712e10eb7e237b47735981">
   <meta name="color-scheme" content="light">
-  <title>Is 2 the only even prime? · date unknown</title>
+  <title>Prime numbers and the exception at 2 · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -957,18 +1053,18 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
 </div>
 </section>
 <header><div class="inner">
-  <h1>Is 2 the only even prime?</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Prime numbers and the exception at 2</h1>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob was right in the original dispute: 2 is prime and even, so Alice’s claim that all primes are odd was false. Alice then narrowed her claim to primes greater than 2, which is correct. Their final positions are compatible, so there is no final correctness winner.</p>
-  <ul class="summary-notes"><li>Bob supplied a decisive counterexample in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> (<a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#ARG2">ARG2</a>).</li><li>Alice’s list of odd primes in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> did not establish the original universal claim (<a class="record" href="#ARG1">ARG1</a>).</li><li>Alice stated the correct narrower rule in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> but did not prove it. The proof in <a class="record" href="#DERIV2">DERIV2</a> is the judge’s verification, not evidence Alice presented.</li></ul>
-  <p>Both final mathematical assertions are correct. Bob supplied stronger support for his own answer: his counterexample settles whether all primes are odd, whereas Alice asserted the rule for primes greater than 2 without giving grounds for it. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. The discussion date is not supplied; the transcript header gives only a duration of 03:00. The assessment and evidence cutoff are 2026-12-08. The mathematics is not date-dependent.</p>
+  <p class="lead">Bob correctly refuted Alice’s original claim that all prime numbers are odd: 2 is both prime and even. Alice accepted the correction and narrowed her claim to primes greater than 2. The central issue ended in agreement, so there is no scored winner.</p>
+  <ul class="summary-notes"><li>Bob supplied the decisive counterexample in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> (<a class="record" href="#ARG2">ARG2</a>; verified by <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Alice’s revised statement in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> is true (<a class="record" href="#DERIV2">DERIV2</a>). It does not make her original statement true, and Bob did not separately assert the revised universal claim.</li></ul>
+  <p>Bob’s counterexample settled the original dispute. Alice’s five examples were accurate, but they could not establish a universal rule. The final shared answer is recorded in <a class="record" href="#AGR1">AGR1</a>. <a href="#scores">Score tables</a></p>
+  <p class="note">The transcript gives a duration but no discussion date. The assessment cutoff is 2026-12-11. Web search was unavailable; direct mathematical checks settle the claims without any date assumption.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -990,31 +1086,9 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is shared: Alice 12/12, Bob 12/12. Both final assertions are correct within their stated scopes. Alice’s refuted original version is diagnostic only.</td>
+<td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
+      <td data-label="Maximum">—</td>
+      <td data-label="Interpretation">—. No matched disputed issues. <a class="record" href="#AGR1">AGR1</a> excludes <a class="record" href="#ISSUE1">ISSUE1</a> from the total. Alice’s original assertion was false; Bob’s denial and Alice’s narrowed statement were true.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1049,7 +1123,7 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1065,9 +1139,9 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is shared: Alice 0/12, Bob 12/12. Bob’s verified counterexample is decisive for his denial. Alice supplied no grounds for the revised universal claim.</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
+      <td data-label="Maximum">—</td>
+      <td data-label="Interpretation">—. No matched disputed issues. Bob’s counterexample was decisive in the exchange; Alice’s examples were not sufficient for her original universal claim. These are diagnostic findings, not aggregate grades.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1123,210 +1197,103 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No shared issue; both matched totals are —. Bob’s counterexample supports a valid inference, but Alice made no assessable inference for her final claim. Her earlier generalization is assessed separately in <a class="record" href="#ARG1">ARG1</a>.</td>
+      <td data-label="Interpretation">—. No matched disputed issues. A single counterexample validly refutes a universal claim; a list of favorable examples does not establish one.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
-  <p class="chess-legend">The piece beside each correctness total shows the gap to the leader: <span class="chess-step"><span class="chess chess-king" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-king"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;leader</span> · <span class="chess-step"><span class="chess chess-queen" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-queen"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a2 2 0 0 1 1.572 3.236l.793 1.983l1.702 -1.702a2.003 2.003 0 0 1 1.933 -2.517a2 2 0 0 1 .674 3.884l-1.69 9.295a1 1 0 0 1 -.865 .814l-.119 .007h-8a1 1 0 0 1 -.956 -.705l-.028 -.116l-1.69 -9.295a2 2 0 1 1 2.607 -1.367l1.701 1.702l.794 -1.983a2 2 0 0 1 1.572 -3.236z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;90–99% of the leader&#39;s points</span> · <span class="chess-step"><span class="chess chess-rook" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-rook"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M14 3a1 1 0 0 1 .993 .883l.007 .117v2h1.652l.362 -2.164a1 1 0 0 1 1.034 -.836l.116 .013a1 1 0 0 1 .836 1.035l-.013 .116l-.5 3a1 1 0 0 1 -.865 .829l-.122 .007h-1.383l.877 7.89a1 1 0 0 1 -.877 1.103l-.117 .007h-8a1 1 0 0 1 -1 -.993l.006 -.117l.877 -7.89h-1.383a1 1 0 0 1 -.96 -.718l-.026 -.118l-.5 -3a1 1 0 0 1 1.947 -.442l.025 .114l.361 2.164h1.653v-2a1 1 0 0 1 1.993 -.117l.007 .117v2h2v-2a1 1 0 0 1 1 -1z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;70–89%</span> · <span class="chess-step"><span class="chess chess-bishop" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-bishop"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a2 2 0 0 1 1.386 3.442c.646 .28 1.226 .62 1.74 1.017l-3.833 3.834l-.083 .094a1 1 0 0 0 1.403 1.403l.094 -.083l3.814 -3.813c.977 1.35 1.479 3.07 1.479 5.106c0 1.913 -1.178 3.722 -3.089 3.973l-.2 .02l-.211 .007h-5c-2.126 0 -3.5 -1.924 -3.5 -4c0 -3.68 1.57 -6.255 4.613 -7.56a2 2 0 0 1 1.387 -3.44z" />
-  <path d="M12 5v1" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;50–69%</span> · <span class="chess-step"><span class="chess chess-knight" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess-knight"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M8.959 1.99l-.147 .028l-.115 .029a1 1 0 0 0 -.646 1.27l.749 2.245l-2.815 1.735a2 2 0 0 0 -.655 2.751l.089 .133a2 2 0 0 0 1.614 .819l1.563 -.001l-1.614 4.674a1 1 0 0 0 .945 1.327h7.961a1 1 0 0 0 1 -.978l.112 -5c0 -3.827 -1.555 -6.878 -4.67 -7.966l-2.399 -.83l-.375 -.121l-.258 -.074l-.135 -.031l-.101 -.013l-.055 -.001l-.048 .003z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;25–49%</span> · <span class="chess-step"><span class="chess chess-pawn" aria-hidden="true"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  class="icon icon-tabler icons-tabler-filled icon-tabler-chess"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M12 2a4 4 0 0 1 4 4a5.03 5.03 0 0 1 -.438 2.001l.438 -.001a1 1 0 0 1 .117 1.993l-.117 .007h-1.263l1.24 5.79a1 1 0 0 1 -.747 1.184l-.113 .02l-.117 .006h-6a1 1 0 0 1 -.996 -1.093l.018 -.117l1.24 -5.79h-1.262a1 1 0 0 1 -.117 -1.993l.117 -.007h.438a5.154 5.154 0 0 1 -.412 -1.525l-.02 -.259l-.006 -.216a4 4 0 0 1 4 -4z" />
-  <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span>&nbsp;under 25%</span>.</p>
 
 <div class="tabwrap stack"><table class="issue-index">
 <caption>Grades by issue</caption>  <thead><tr><th scope="col">Issue</th><th scope="col">Alice</th><th scope="col">Bob</th><th scope="col">Full question</th><th scope="col">Weight in the dispute</th><th scope="col">Reason for weight</th></tr></thead>
   <tbody><tr>
       <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
-<td data-label="Alice"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-speakerphone"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M18 8a3 3 0 0 1 0 6" />
-  <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
-  <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">4</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="icon icon-tabler icons-tabler-outline icon-tabler-logic-and"
->
-  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M22 12h-5" />
-  <path d="M2 9h5" />
-  <path d="M2 15h5" />
-  <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Are all prime numbers odd, and if not, which are the exceptions?</td>
+<td data-label="Alice"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td><td data-label="Bob"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>      <td data-label="Full question">Are all prime numbers odd?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive dispute. It receives one central weight because the counterexample and the subsequent narrowing address the same question.</td>
+      <td data-label="Reason for weight">Frozen before verification: this is the sole substantive disagreement and the focus of all three turns.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. Issues the speakers agreed on have no grades and stay outside the totals (1 of 1): <a class="record" href="#ISSUE1">ISSUE1</a>.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
-<p>Alice &nbsp; <span class="mono">3×4 = 12 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
       <h5>EVID · Grounds presented</h5>
-<p>Alice &nbsp; <span class="mono">3×0 = 0 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
       <h5>LOG · Logic</h5>
-<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
+<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage —: no issue remains disputed.</p>
   </details>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">One scored issue, with a total weight of 3. CORR and EVID each cover 1 of 1 issues and 3 of 3 weight units. LOG covers 0 of 1 issues and 0 of 3 weight units because Alice’s final LOG is null.</p>
+  <p class="note">Each axis has an empty comparison set: 0 included issues and 0 included weight. <a class="record" href="#ISSUE1">ISSUE1</a>, the only issue and weight 3, is agreed and excluded from both the totals and the disputed-issue budget. No fraction or coverage percentage applies.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR2">
+      <td data-label="Agreement / issue"><span class="record">AGR2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">2 is an even prime.<span class="formed">Formed from <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">Bob states the fact, and Alice accepts the exception in context. There is no separate explicit endorsement of a detailed argument or proof. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Effect on grades">No points of its own. No disputed grade rests on it.</td>
+    </tr></tbody>
+</table></div><div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed issues</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Shared answer</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Shared answer">Not all prime numbers are odd.</td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">Alice first asserted the false unrestricted universal. Bob supplied the decisive counterexample. Alice’s “Fine” and immediate restriction to primes greater than 2 accept Bob’s answer to the original question; they do not establish Bob’s endorsement of her narrower universal. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Effect on grades">No grades for either position. The issue is outside the totals.</td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Are all prime numbers odd, and if not, which are the exceptions?</h3>
-  <p class="scope">Mathematical; standard primality and parity for positive integers. This is the sole scored aggregate issue, with no separately weighted subissues.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice asserts the universal claim and lists examples. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob denies it by naming 2. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a> (02:01–02:09): Alice restricts the claim to primes greater than 2 and says that was what she meant.</p>
+  <h3>ISSUE1. Are all prime numbers odd?</h3>
+<p class="agreed-line"><b>Agreed.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> Not all prime numbers are odd. <span class="note">The speakers share this answer, so no grades are given.</span></p>  <p class="scope">Mathematical issue about positive integer primes under the standard definitions of primality and parity. One aggregate row; the status of 2 and the restriction to primes greater than 2 are checked within this issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice asserts the unrestricted universal and lists examples. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob denies it with the counterexample 2. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice accepts the correction and explicitly restricts her claim to primes greater than 2.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Every prime number greater than 2 is odd. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states an unrestricted universal. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> explicitly adds the condition “greater than 2,” changing the scope rather than merely restating the original wording.</p>
+      <p class="position">Final position: not all primes are odd; every prime greater than 2 is odd. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The initial wording explicitly covered all primes. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> narrows the scope to primes greater than 2 and accepts the correction to the original claim. Alice’s report of what she meant does not change the wording of <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · For <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice offers five odd primes after a colon as examples for the unrestricted claim. The implied generalization from those examples is reconstructed, not spelled out.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Original conclusion in POS1-VER1; superseded for main scoring. Every prime number is odd.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Illustrative grounds for POS1-VER1. The five listed numbers are examples of odd primes.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · In <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice lists five odd primes in support of the unrestricted universal. The colon links the examples to the claim; no general proof is stated.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Original universal conclusion in POS1-VER1. Every prime number is odd.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Illustrative grounds for POS1-VER1. The listed numbers are examples of odd primes.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Not all prime numbers are odd: 2 is prime and even. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The opening “No” rejects Alice’s unrestricted claim. Bob specifies a counterexample without claiming that it is the only one.</p>
+      <p class="position">Not all prime numbers are odd: 2 is an even prime. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob’s “No” denies the unrestricted universal. His counterexample does not assert anything about the parity of every prime greater than 2.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob denies that all primes are odd by giving one number that is both prime and even.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · First indispensable premise of Bob’s counterexample. 2 is a prime number.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Second indispensable premise of Bob’s counterexample; this entry isolates the parity claim. 2 is even.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob’s denial follows from two linked premises: 2 belongs to the class of primes and is not odd. One such instance refutes the universal.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Indispensable premise of the counterexample in POS2-VER1. 2 is prime.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Indispensable parity premise of the counterexample in POS2-VER1. 2 is even.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The number 2 is prime and even. This directly refutes the original unrestricted claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Every even integer greater than 2 has 2 as a proper divisor and is therefore composite. This proves Alice’s revised claim.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>2 is prime and even, so the unrestricted universal is false.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Every prime greater than 2 is odd.</p></li><li><div class="proofchain"><a class="record" href="#DERIV3">DERIV3</a></div><p>Alice’s five examples are all odd primes, but these cases do not cover all primes.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob wins the original dispute. Alice’s revised rule and Bob’s counterexample are both correct and together identify 2 as the only even prime. Bob did not himself assert that every prime greater than 2 is odd. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
+</table></div><div class="agreed-banner">
+    <p><b>Judge&#39;s check of the shared answer.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> <span class="status">Supported</span> <span class="code-status" lang="en">supported</span></p>
+    <p>Alice first asserted the false unrestricted universal. Bob supplied the decisive counterexample. Alice’s “Fine” and immediate restriction to primes greater than 2 accept Bob’s answer to the original question; they do not establish Bob’s endorsement of her narrower universal. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></p>
+  </div>  <p class="result"><b>Decision.</b> Agreed at the end: not all prime numbers are odd. Alice initially erred; Bob supplied the decisive correction, and Alice accepted it while preserving the narrower, true claim. No issue winner is assigned. <span class="refs"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#AGR2">AGR2</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> proves <a class="record" href="#CLAIM5">CLAIM5</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> gives no grounds for <a class="record" href="#CLAIM5">CLAIM5</a>. Alice neither reuses the earlier list nor explicitly adopts Bob’s reasoning as support for the revised rule.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> states <a class="record" href="#CLAIM5">CLAIM5</a> without a premise-to-conclusion inference. <a class="record" href="#ARG1">ARG1</a> applies only to the original version.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> resolves the issue by agreement, so no correctness grade applies. <a class="record" href="#DERIV2">DERIV2</a> independently verifies the narrower statement.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes the issue ungraded. The examples in <a class="record" href="#ARG1">ARG1</a> belong to the original version, and Alice gave no proof of the narrowed universal.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes the issue ungraded. <a class="record" href="#ARG1">ARG1</a> is diagnostic only; Alice stated the narrower claim without deriving it.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: All prime numbers are odd. Diagnostic only: CORR 0 because 2 refutes it; EVID 1 because the examples are relevant but cannot establish the universal; LOG 1 because the inference from selected cases to all primes is unjustified (<a class="record" href="#ARG1">ARG1</a>).</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>: Every prime number greater than 2 is odd. This is the final scored version.</p><p class="note">Alice says the narrower statement was what she meant. That does not change the unrestricted assertion recorded in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a>, which together make the denial true.</li><li><b>EVID 4.</b> High. Bob himself supplied the genuine counterexample in <a class="record" href="#ARG2">ARG2</a>. One such case is sufficient to defeat the universal.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> validly infers that not all primes are odd from a single prime that is even.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> No further evidence is needed under the standard definitions: the counterexample and proof settle the issue.</p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: All prime numbers are odd. Diagnostic only: CORR 0 because of <a class="record" href="#DERIV1">DERIV1</a>; EVID 1 and LOG 1 because the accurate examples give limited support and do not justify the universal (<a class="record" href="#ARG1">ARG1</a>).</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>, final: accepts the exception raised by Bob and limits the universal to prime numbers greater than 2.</p><p class="note">The final restriction is a substantive revision of the proposition stated in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, regardless of Alice’s original intent.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes the issue ungraded. <a class="record" href="#DERIV1">DERIV1</a> verifies Bob’s denial.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes the issue ungraded. Bob’s stated counterexample is assessed locally in <a class="record" href="#ARG2">ARG2</a>.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes the issue ungraded. The valid counterexample inference is assessed locally in <a class="record" href="#ARG2">ARG2</a>.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, final: denies that all primes are odd and identifies 2 as the counterexample.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved: verifying that 2 is both prime and even suffices to answer the question.</p>
   </details>
 </article>
 </section>
@@ -1340,35 +1307,35 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
       <td data-label="Claim and excerpt">Every prime number is odd.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">All prime numbers are odd</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Original conclusion in <a class="record" href="#POS1-VER1">POS1-VER1</a>; superseded for main scoring.</span> The statement has no exception for 2.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Original universal conclusion in <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> False as spoken; the later restriction is a different proposition.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The five listed numbers are examples of odd primes.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">3, 5, 7, 11, 13.</a>”</span></td>
+      <td data-label="Claim and excerpt">The listed numbers are examples of odd primes.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">3, 5, 7, 11, 13</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV3">DERIV3</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Illustrative grounds for <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> All five examples are correct, but none addresses whether an even prime exists.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Illustrative grounds for <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> The examples establish only the listed cases.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">2 is a prime number.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">2 is prime</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Claim and excerpt">2 is prime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">2 is prime</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR2">agreed · AGR2</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">First indispensable premise of Bob’s counterexample.</span> Primality alone does not make 2 a counterexample; its parity also matters.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise of the counterexample in <a class="record" href="#POS2-VER1">POS2-VER1</a>.</span> Primality alone does not make 2 a counterexample; its parity also matters.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">2 is even.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">2 is prime and even.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR2">agreed · AGR2</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Second indispensable premise of Bob’s counterexample; this entry isolates the parity claim.</span> Evenness alone would not suffice without <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable parity premise of the counterexample in <a class="record" href="#POS2-VER1">POS2-VER1</a>.</span> The quotation includes both linked properties; this record checks parity.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
       <td data-label="Claim and excerpt">Every prime number greater than 2 is odd.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN3">every prime number greater than 2 is odd</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Final conclusion in <a class="record" href="#POS1-VER2">POS1-VER2</a>.</span> The claim excludes 2, and Alice did not present the proof used to verify it.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Revised mathematical conclusion in <a class="record" href="#POS1-VER2">POS1-VER2</a>.</span> Alice did not present the proof recorded in <a class="record" href="#DERIV2">DERIV2</a>. Bob’s counterexample alone does not prove this narrower universal.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1378,75 +1345,75 @@ Fine, but every prime number greater than 2 is odd, and that is what I meant.</p
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">For <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice offers five odd primes after a colon as examples for the unrestricted claim. The implied generalization from those examples is reconstructed, not spelled out.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV3">DERIV3</a> confirms all five cases. They are relevant examples, but their truth does not justify extending the conclusion to every prime.</td>
+      <td data-label="Grounds and conclusion">In <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice lists five odd primes in support of the unrestricted universal. The colon links the examples to the claim; no general proof is stated.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV3">DERIV3</a> verifies every example. They are relevant, but they establish only particular cases.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the conclusion directly, not the accuracy of the examples. The counterexample defeats the unrestricted claim while leaving the examples intact and the narrower claim possible. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> adopts that narrower claim, which is verified separately.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Bob’s counterexample attacks the conclusion directly without disputing any listed example. The original universal fails; the examples remain true and are consistent with the narrower claim Alice adopts in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob denies that all primes are odd by giving one number that is both prime and even.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies both premises. They are linked: 2 must be prime to fall within the claim’s scope and even to contradict it. Together they decisively support Bob’s denial.</td>
+      <td data-label="Grounds and conclusion">Bob’s denial follows from two linked premises: 2 belongs to the class of primes and is not odd. One such instance refutes the universal.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies both properties of the witness Bob actually supplied. The judge’s calculation validates the stated example rather than adding a new argument for Bob.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">Alice does not challenge the counterexample. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> excludes 2 from the revised claim, so the objection defeats only the original scope; it does not by itself prove the revised rule.</td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> accepts the correction and excludes 2 from Alice’s revised claim. The objection defeats the original universal but does not defeat, or by itself prove, the narrower one.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s five cases form one illustrative line of support in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, not five separate arguments for the universal.</dd><dt id="GRP2" class="record">GRP2</dt><dd>The primality and evenness of 2 are linked grounds from <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. They form one counterexample.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a> are two required properties of one counterexample, not independent lines of evidence.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable and no external source was consulted. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> verifies Bob’s stated counterexample; <a class="record" href="#DERIV2">DERIV2</a> provides a proof Alice did not give; <a class="record" href="#DERIV3">DERIV3</a> checks Alice’s initial examples.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a>–<a class="record" href="#DERIV3">DERIV3</a> are the judge’s direct mathematical checks; only the examples and counterexample stated in the transcript count as participant grounds.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">26-narrowing.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header: Duration: 03:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s universal claim and examples, <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s counterexample, and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> records Alice’s narrower claim.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The supplied text establishes the recorded wording, not private intent. It does not include a discussion date or original audio.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 03:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-3" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="1-3" title="Alice · 02:01–02:09">02:01</a> record Alice’s original universal, Bob’s counterexample, and Alice’s acceptance and scope change.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The transcript establishes the spoken wording, not Alice’s earlier unspoken intent. No attribution or transcription uncertainty is indicated.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">2 is a counterexample to the unrestricted claim</td>
-    <td data-label="Inputs and steps">The only positive divisors of 2 are 1 and 2, so 2 is prime. Since 2 = 2 × 1, it is even and not odd. Thus a prime that is not odd exists.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">Bob gave the counterexample itself; the divisor check is the judge’s verification. This counterexample does not prove uniqueness.</td>
+    <td data-label="Question checked">2 is an even prime</td>
+    <td data-label="Inputs and steps">The only positive divisors of 2 are 1 and 2, so it is prime. Since 2 = 2 × 1, it is even. This is a counterexample to the assertion that all primes are odd.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#AGR1">AGR1</a> · <a class="record" href="#AGR2">AGR2</a></td>
+    <td data-label="Scope">This counterexample alone does not prove that every prime greater than 2 is odd.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
     <td data-label="Question checked">Every prime greater than 2 is odd</td>
-    <td data-label="Inputs and steps">If an integer n greater than 2 is even, then n = 2k for an integer k greater than 1. Therefore 1 &lt; 2 &lt; n and 2 divides n, so n is not prime. Hence any prime greater than 2 is not even and must be odd.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">This is a judge-supplied proof under the standard definitions, not an argument Alice presented.</td>
+    <td data-label="Inputs and steps">Let p be a prime greater than 2. If p were even, 2 would divide p and satisfy 1 &lt; 2 &lt; p. That would give p a positive divisor other than 1 and itself, contradicting primality. Thus p is odd.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM5">CLAIM5</a></td>
+    <td data-label="Scope">This is the judge’s proof, not reasoning Alice presented.</td>
   </tr><tr id="DERIV3">
     <td data-label="ID"><span class="record">DERIV3</span></td>
-    <td data-label="Question checked">Verification of Alice’s listed examples</td>
-    <td data-label="Inputs and steps">Each of 3, 5, 7, 11 and 13 is odd. A composite integer has a prime divisor no greater than its square root. For these five numbers the only possible trial prime divisors are 2 and 3, checking only those at or below each number’s square root. None is divisible by 2; for 11 and 13, the only two requiring a check of 3, neither is divisible by 3. Thus all five are prime.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a></td>
-    <td data-label="Scope">This verifies the listed cases only; it does not justify either universal claim.</td>
+    <td data-label="Question checked">Check of Alice’s five examples</td>
+    <td data-label="Inputs and steps">All five listed numbers are odd. To test primality it suffices to check prime divisors up to the square root: a composite number has a factor no greater than its square root, and that factor has a prime divisor. For 3 there is no prime in that range; for 5 and 7 only 2 must be checked; for 11 and 13 only 2 and 3 must be checked. None divides the corresponding number.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a></td>
+    <td data-label="Scope">Verifies the five examples only, not a universal statement.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#limits">Limitations</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">All prime numbers are odd</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">3, 5, 7, 11, 13.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#limits">Limitations</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">All prime numbers are odd</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">3, 5, 7, 11, 13</mark>.</p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No, <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a></span>      <p>No, <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">2 is prime</mark><mark class="quoted" data-claims="CLAIM4"> and even.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER2" title="POS1-VER2">Position 1 · version 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Fine, but <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">every prime number greater than 2 is odd</mark>, and that is what I meant.</p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER2" title="POS1-VER2">Position 1 · version 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Fine, but <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">every prime number greater than 2 is odd</mark>, and that is what I meant.</p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material ambiguity or speaker attribution problem is apparent in the supplied text.</li><li>Alice’s retrospective statement about what she meant is not independently verifiable. It does not alter the wording or the assessment of <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</li><li>The lack of web access leaves no mathematical claim unresolved here.</li></ul>
+  <ul class="resolves"><li>Web search was unavailable, but no external factual check was needed to settle the mathematics.</li><li>The discussion date is unknown. Alice’s earlier intent cannot be independently established from her later clarification and does not affect the literal assessment of <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

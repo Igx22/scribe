@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="21b629201bf0fccfadf41691058faaf8fd76253afa46135b5551eab748aaec0c">
   <meta name="color-scheme" content="light">
-  <title>Train versus bus: the fare correction does not settle the choice · date unknown</title>
+  <title>Train vs. bus: a fare correction does not settle the trip choice · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
 </div>
 </section>
 <header><div class="inner">
-  <h1>Train versus bus: the fare correction does not settle the choice</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Train vs. bus: a fare correction does not settle the trip choice</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is right about the fare arithmetic: four €30 train tickets cost €120, not €100, so the train costs €10 more than the stated €110 bus fare. Neither speaker establishes which option is better overall.</p>
-  <ul class="summary-notes"><li>Bob&#39;s correction defeats Alice&#39;s price argument, not her separate arguments about travel time and departure location (<a class="record" href="#ARG1">ARG1</a>–<a class="record" href="#ARG4">ARG4</a>).</li><li>Bob explicitly concludes that the train is not the better choice. That does not follow from the fare comparison alone (<a class="record" href="#ARG5">ARG5</a>).</li><li>Web search was unavailable. The stated fares, journey times and departure locations were not independently verified.</li></ul>
-  <p>Alice offers stronger support and reasoning for her overall answer because she gives two relevant reasons beyond price. Bob makes the strongest individual point—the fare correction—but uses it to draw a conclusion it does not establish. There is no overall correctness winner. <a href="#scores">Score tables</a></p>
-  <p class="note">Assessment cutoff: 2026-12-08. The transcript supplies neither a discussion date nor a travel date. The arithmetic applies to the quoted prices, not to fares or schedules on any verified date.</p>
+  <p class="lead">Bob is right about the arithmetic: four €30 train tickets cost €120, not €100. At the quoted fares, the train costs €10 more than the bus. That removes one of Alice&#39;s three reasons, but it does not establish that the train is worse overall.</p>
+  <ul class="summary-notes"><li>Bob wins the fare comparison on the quoted figures (<a class="record" href="#DERIV1">DERIV1</a>). Alice does not explicitly accept the correction in the supplied record, so there is no recorded agreement.</li><li>Alice&#39;s speed and station-access reasons are independent of the fare calculation. Bob leaves both unaddressed, and neither was independently verified (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a>).</li><li>The overall choice remains unresolved on <a class="record" href="#ISSUE1">ISSUE1</a>. Web search was unavailable, and neither speaker explained how the travelers would trade off price against time and station access.</li></ul>
+  <p>Alice offered broader support and better reasoning for her overall answer, although her fare argument fails. Bob supplied the strongest checkable point in the exchange, but his correct price comparison does not justify his overall denial. Neither wins on overall correctness. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date was not supplied. The assessment cutoff is 2026-12-11. The arithmetic is date-independent; the quoted fares, schedules, and station access were not checked for the intended trip.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Both totals are —. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because the overall choice is unresolved for both speakers. Bob&#39;s correct arithmetic is a diagnostic finding, not a separate scored win.</td>
+      <td data-label="Interpretation">No matched total (—). Both correctness grades on <a class="record" href="#ISSUE1">ISSUE1</a> are null: the fare calculation is settled on the quoted inputs, but the overall choice is not.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice gives concrete but unverified time and location comparisons. Bob establishes a price disadvantage on the stated inputs, which provides only limited support for his overall denial.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice supplies two concrete but unverified nonprice reasons. Bob establishes a price disadvantage on the quoted figures, but that gives only weak support for his overall denial.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice&#39;s time and location comparisons can favor the train, but her arithmetic fails and she does not explain the trade-off. Bob&#39;s fare inference works; his inference from fare to overall choice does not.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob 3/12. Alice identifies relevant considerations but does not resolve the trade-off. Bob reasons correctly about price and then treats price as decisive without justification.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1175,7 +1271,7 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">1</span></span></td>      <td data-label="Full question">Is the train a better choice than the bus for the trip?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the central decision both speakers address. The weight is based on that role; fare, travel time and departure location are diagnostic factors, not separately weighted issues.</td>
+      <td data-label="Reason for weight">Central: the overall transport choice is the thesis Alice asserts and Bob denies. Fare, speed, and station access are considerations within that choice.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,45 +1285,48 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note"><a class="record" href="#ISSUE1">ISSUE1</a> is the only scored issue and carries all 3 weight units. EVID and LOG each cover 1 of 1 issues and 3 of 3 weight units. CORR covers 0 of 1 issues and 0 of 3 weight units. Local argument grades do not add to the totals.</p>
+  <p class="note">EVID and LOG each cover one of one disputed issues and all three weight units. CORR covers zero of one and none of the disputed weight. The fare comparison is diagnostic, not a separate scored issue. There are no agreed issues.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is the train a better choice than the bus for the trip?</h3>
-  <p class="scope">Mixed factual and preference question about the group&#39;s specific trip. Alice says the train is better; Bob denies that it is. The comparison concerns the quoted ticket costs, journey times and departure locations, but the group gives no rule for trading one factor against another.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice favors the train on time, departure location and price. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob corrects the multiplication, rejects the price advantage and denies that the train is better. No material transcription or attribution uncertainty is apparent.</p>
+  <p class="scope">Mixed factual and preference judgment about the four-ticket trip discussed. Compare the quoted ticket totals, reported journey times, and departure access. The route, trip date, access starting point, and travelers&#39; priorities are unspecified. This is the sole scored aggregate issue.</p>
+  <p class="where">Transcript passages &nbsp; Alice (<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>, 00:01–00:09) favors the train on speed, departure access, and price. Bob (<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>, 01:01–01:09) corrects the multiplication, rejects the price advantage, and explicitly denies that the train is the better choice.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The train is better for this trip because it is faster, departs from a more convenient location, and is cheaper. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The recommendation and its three grounds are clear. Alice does not specify how much each factor matters or whether either non-price advantage would justify paying more.</p>
+      <p class="position">The train is better for the trip because it is faster, leaves from a more convenient location, and is cheaper. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The recommendation and its three reasons are clear. Alice does not say whether the quoted durations include station access or how she would rank the options if the train cost more.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice argues that a three-hour train journey versus a five-hour bus journey favors the train.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted input to the travel-time comparison. The train journey takes three hours.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted comparator for the travel-time argument. The bus journey takes five hours.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted central conclusion. The train is the better choice for the group&#39;s trip.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Three hours rather than five makes the train faster on the quoted journey times, giving a reason to prefer it.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Train-side input to ARG1. The train journey takes three hours.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Bus-side input to ARG1. The bus journey takes five hours.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Overall thesis. The train is a better overall choice for this trip.</li></ul>
           </li>
-          <li><a class="record" href="#ARG2">ARG2</a> · Alice treats a train departure from the centre as more convenient than using a bus station an hour away.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted premise of the departure-location argument. The train departs from the city centre.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted access-time premise of the departure-location argument. The bus station is an hour away for the trip as discussed.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted central conclusion. The train is the better choice for the group&#39;s trip.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · A central train departure versus a bus station an hour away is offered as a reason to prefer the train. The implied premise is that the central departure is easier for this group to reach.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Train-side access premise for ARG2. The train departs from the centre.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Bus-side access premise for ARG2. Reaching the bus station takes one hour from the implied starting point.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Overall thesis. The train is a better overall choice for this trip.</li></ul>
           </li>
-          <li><a class="record" href="#ARG3">ARG3</a> · Alice calculates a €100 train total from four €30 tickets, compares it with €110 for the bus, and treats the lower figure as a reason to choose the train.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM6">CLAIM6</a> · Asserted fare input used by both speakers. The train fare comparison uses four tickets at €30 each.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Asserted intermediate result indispensable to Alice&#39;s stated price argument. Four €30 tickets total €100.</li><li><a class="record" href="#CLAIM8">CLAIM8</a> · Asserted fare comparator used by both speakers. The bus fare for the group totals €110.</li><li><a class="record" href="#CLAIM9">CLAIM9</a> · Asserted price advantage supporting the train recommendation. The train is cheaper than the bus on the quoted ticket inputs.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted central conclusion. The train is the better choice for the group&#39;s trip.</li></ul>
+          <li><a class="record" href="#ARG3">ARG3</a> · Alice uses four €30 tickets to obtain a €100 train total, compares it with €110 for the bus, and offers the alleged saving as a reason to prefer the train.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM6">CLAIM6</a> · Quoted input to the train fare calculation. The train comparison uses four tickets at €30 each.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Indispensable intermediate result in Alice&#39;s price argument. Four tickets at €30 each total €100.</li><li><a class="record" href="#CLAIM8">CLAIM8</a> · Quoted comparator for both fare arguments. The bus costs €110 for the group being compared.</li><li><a class="record" href="#CLAIM9">CLAIM9</a> · Price conclusion used to support the overall recommendation. The train is cheaper than the bus on the quoted fares.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Overall thesis. The train is a better overall choice for this trip.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The train is not the better choice for this trip because its quoted fare is not lower than the bus fare. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies the recommendation; he does not merely dispute the fare calculation. He does not say that price is a binding constraint or that it outweighs time and convenience.</p>
+      <p class="position">The train is not the better choice because its corrected ticket total is not cheaper than the bus. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob denies the overall recommendation, rather than merely objecting to the fare calculation. He gives no reason to treat price as decisive and does not say whether the bus is better or the options are tied.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG4">ARG4</a> · Bob corrects the train total to €120 and concludes that it is not cheaper than the bus at Alice&#39;s quoted €110.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM6">CLAIM6</a> · Asserted fare input used by both speakers. The train fare comparison uses four tickets at €30 each.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Asserted intermediate result indispensable to Alice&#39;s stated price argument. Four €30 tickets total €100.</li><li><a class="record" href="#CLAIM8">CLAIM8</a> · Asserted fare comparator used by both speakers. The bus fare for the group totals €110.</li><li><a class="record" href="#CLAIM9">CLAIM9</a> · Asserted price advantage supporting the train recommendation. The train is cheaper than the bus on the quoted ticket inputs.</li><li><a class="record" href="#CLAIM10">CLAIM10</a> · Explicit correction to Alice&#39;s arithmetic and premise of Bob&#39;s fare comparison. Four multiplied by 30 equals 120, not 100.</li><li><a class="record" href="#CLAIM11">CLAIM11</a> · Asserted fare conclusion and sole stated ground for Bob&#39;s overall denial. The train is not cheaper than the bus on the quoted ticket inputs.</li></ul>
+          <li><a class="record" href="#ARG4">ARG4</a> · Bob recalculates the train total as €120 and, using Alice&#39;s €110 bus comparator in context, concludes that the train is not cheaper.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM10">CLAIM10</a> · Arithmetic correction that defeats CLAIM7. Four times €30 equals €120, not €100.</li><li><a class="record" href="#CLAIM11">CLAIM11</a> · Valid price conclusion and sole stated ground for Bob&#39;s overall denial. The train is not cheaper than the bus on the quoted fares.</li></ul>
           </li>
-          <li><a class="record" href="#ARG5">ARG5</a> · Bob infers that the train is not the better choice from the fact that it is not cheaper on the quoted fares.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM11">CLAIM11</a> · Asserted fare conclusion and sole stated ground for Bob&#39;s overall denial. The train is not cheaper than the bus on the quoted ticket inputs.</li><li><a class="record" href="#CLAIM12">CLAIM12</a> · Asserted central denial. The train is not the better choice for the group&#39;s trip.</li></ul>
+          <li><a class="record" href="#ARG5">ARG5</a> · Bob infers that the train is not the better choice because it is not cheaper.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM11">CLAIM11</a> · Valid price conclusion and sole stated ground for Bob&#39;s overall denial. The train is not cheaper than the bus on the quoted fares.</li><li><a class="record" href="#CLAIM12">CLAIM12</a> · Overall denial, not merely an objection to Alice&#39;s arithmetic. The train is not a better overall choice for this trip.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>, using the inputs in <a class="record" href="#SRC1">SRC1</a></div><p>Four tickets at €30 each total €120. Against the stated €110 bus total, the train costs €10 more.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; no external check</div><p>The journey times, departure locations, access time and fare inputs are assertions in the transcript. Bob does not contest the time or location claims, but that does not verify them.</p></li><li><div class="proofchain"><a class="record" href="#ARG1">ARG1</a>–<a class="record" href="#ARG5">ARG5</a></div><p>The fare correction removes one independent line of support. Neither speaker explains how the price difference should be weighed against the claimed time and location advantages.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>; <a class="record" href="#CLAIM7">CLAIM7</a>, <a class="record" href="#CLAIM9">CLAIM9</a>, <a class="record" href="#CLAIM10">CLAIM10</a></div><p>At the stated prices, four train tickets total €120 versus €110 for the bus. Alice&#39;s claimed fare advantage reverses.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM2">CLAIM2</a>–<a class="record" href="#CLAIM6">CLAIM6</a>, <a class="record" href="#CLAIM8">CLAIM8</a></div><p>The transcript supplies times, departure details, and fare inputs but no independent records confirming them. The arithmetic does not verify those inputs or affect the speed and access claims.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a>; <a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#ARG5">ARG5</a></div><p>Even if all nonprice claims are true, a €10 fare disadvantage does not settle the overall choice without knowing which considerations matter most to the travelers.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1235,13 +1334,15 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">2</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved overall. Bob is correct about the quoted fare comparison. Alice&#39;s other two reasons remain relevant if accurate, but they do not establish the overall choice without a basis for weighing the trade-off. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#ARG4">ARG4</a> <a class="record" href="#ARG5">ARG5</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved overall. Bob is correct on the fare comparison as quoted, but his correction leaves Alice&#39;s thesis with two unverified lines of support rather than disproving it. Alice does not establish that those advantages outweigh the higher quoted fare. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG4">ARG4</a> <a class="record" href="#ARG5">ARG5</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#DERIV1">DERIV1</a> refutes the stated price advantage, not the overall recommendation (<a class="record" href="#CLAIM1">CLAIM1</a>). The other trip details and the group&#39;s priorities are unverified or unspecified.</li><li><b>EVID 2.</b> Medium. <a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> give concrete, relevant comparisons, so the case is more than a bare preference. Their inputs are unverified and the quoted costs contradict <a class="record" href="#ARG3">ARG3</a>, preventing a stronger score.</li><li><b>LOG 2.</b> High. The time and location comparisons can favor the train if the stated premises hold. <a class="record" href="#ARG3">ARG3</a> miscalculates the fare, and Alice gives no reasoning that settles the resulting trade-off.</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes the narrower fare point, but it neither verifies nor refutes Bob&#39;s overall denial (<a class="record" href="#CLAIM12">CLAIM12</a>).</li><li><b>EVID 1.</b> High. <a class="record" href="#ARG4">ARG4</a> identifies a real price disadvantage on the stated inputs, so it is relevant to the choice. It offers little support for the overall denial without evidence that price outweighs the other factors.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG4">ARG4</a> correctly reaches the fare conclusion. <a class="record" href="#ARG5">ARG5</a> makes a fundamental leap from a higher fare to an overall denial without addressing the independent time and location grounds.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Verify comparable fares for all four travelers, the journey times and access to the departure points for the actual itinerary, then establish how the group values the time and convenience differences relative to the total cost.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#DERIV1">DERIV1</a> settles the price error, not the overall claim. <a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> rest on unverified trip details, and the travelers&#39; priorities are unknown.</li><li><b>EVID 2.</b> Medium. <a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> give concrete, relevant grounds that remain unverified. <a class="record" href="#ARG3">ARG3</a> fails on its own figures, so the remaining support is meaningful but not strong.</li><li><b>LOG 2.</b> High. Speed and convenient access can independently favor the train (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a>). The claimed price advantage fails at the computation in <a class="record" href="#ARG3">ARG3</a>, and Alice gives no reasoning for why the other benefits outweigh the corrected price disadvantage.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final recorded recommendation: the train is better on speed, access, and price (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>).</p><p class="note">Alice gives no recorded reply to the correction and does not revise or withdraw her position.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG4">ARG4</a> establishes the fare result on the quoted figures, but <a class="record" href="#DERIV2">DERIV2</a> shows why it does not establish the overall denial.</li><li><b>EVID 1.</b> High. <a class="record" href="#ARG4">ARG4</a> supplies a concrete price disadvantage on the quoted inputs, so there is some relevant support. It covers only one of the three considerations and supplies no evidence that price decides the trip.</li><li><b>LOG 1.</b> High. The calculation and price comparison work (<a class="record" href="#ARG4">ARG4</a>), but <a class="record" href="#ARG5">ARG5</a> makes a major unsupported leap from one disadvantage to an overall denial.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final recorded denial: the corrected fare means the train is not cheaper and is not the better choice (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> Confirm comparable four-person fares and door-to-door travel times for the intended itinerary, including access to both stations, and identify how the travelers weigh cost against time and convenience.</p>
   </details>
 </article>
 </section>
@@ -1252,87 +1353,87 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train is the better choice for the group&#39;s trip.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">For our trip the train is better than the bus.</a>”</span></td>
+      <td data-label="Claim and excerpt">The train is a better overall choice for this trip.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">For our trip the train is better than the bus.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted central conclusion.</span> The fare argument fails on the stated inputs; the other trip details and the group&#39;s priorities do not establish an overall ranking.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Overall thesis.</span> The fare correction alone does not refute it. Relevant trip details and decision priorities are missing.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train journey takes three hours.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">It is faster: three hours against five.</a>”</span></td>
+      <td data-label="Claim and excerpt">The train journey takes three hours.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">three hours against five</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted input to the travel-time comparison.</span> No dated itinerary or timetable was available.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Train-side input to <a class="record" href="#ARG1">ARG1</a>.</span> No itinerary or schedule was supplied, and web search was unavailable.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The bus journey takes five hours.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">It is faster: three hours against five.</a>”</span></td>
+      <td data-label="Claim and excerpt">The bus journey takes five hours.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">three hours against five</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted comparator for the travel-time argument.</span> No dated itinerary or timetable was available.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bus-side input to <a class="record" href="#ARG1">ARG1</a>.</span> No itinerary or schedule was supplied, and web search was unavailable.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train departs from the city centre.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">It leaves from the centre</a>”</span></td>
+      <td data-label="Claim and excerpt">The train departs from the centre.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">It leaves from the centre</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted premise of the departure-location argument.</span> The departure station and the group&#39;s starting point are not identified.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Train-side access premise for <a class="record" href="#ARG2">ARG2</a>.</span> The departure station and the travelers&#39; starting point are unspecified.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The bus station is an hour away for the trip as discussed.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN1">the bus station is an hour away</a>”</span></td>
+      <td data-label="Claim and excerpt">Reaching the bus station takes one hour from the implied starting point.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN1">the bus station is an hour away.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted access-time premise of the departure-location argument.</span> The starting point and means of reaching the station are not specified.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bus-side access premise for <a class="record" href="#ARG2">ARG2</a>.</span> The starting point and access mode are not given; it is unclear whether this hour is already included in the five-hour bus figure.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train fare comparison uses four tickets at €30 each.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN1">four tickets at 30 euros</a>”</span></td>
+      <td data-label="Claim and excerpt">The train comparison uses four tickets at €30 each.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN1">four tickets at 30 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted fare input used by both speakers.</span> No booking record verifies the quoted unit price.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Quoted input to the train fare calculation.</span> The €30 ticket price was not independently verified.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Four €30 tickets total €100.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN1">four tickets at 30 euros make 100 euros</a>”</span></td>
+      <td data-label="Claim and excerpt">Four tickets at €30 each total €100.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN1">four tickets at 30 euros make 100 euros</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted intermediate result indispensable to Alice&#39;s stated price argument.</span> The correct total for those inputs is €120.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable intermediate result in Alice&#39;s price argument.</span> The correct total on those inputs is €120.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The bus fare for the group totals €110.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN1">110 for the bus.</a>”</span></td>
+      <td data-label="Claim and excerpt">The bus costs €110 for the group being compared.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN1">110 for the bus.</a>”</span></td>
       <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted fare comparator used by both speakers.</span> No booking record verifies the quoted bus total.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Quoted comparator for both fare arguments.</span> The transcript gives no fare record. Bob uses the comparator implicitly but does not explicitly affirm it.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM9-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train is cheaper than the bus on the quoted ticket inputs.<span class="q">“<a href="#CLAIM9-quote" data-turn="TURN1">And it is cheaper:</a>”</span></td>
+      <td data-label="Claim and excerpt">The train is cheaper than the bus on the quoted fares.<span class="q">“<a href="#CLAIM9-quote" data-turn="TURN1">And it is cheaper:</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted price advantage supporting the train recommendation.</span> This finding concerns the quoted inputs, not independently verified fares or additional trip costs.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Price conclusion used to support the overall recommendation.</span> The quoted figures imply the opposite. Actual fares were not independently established.</td>
     </tr><tr id="CLAIM10">
       <td data-label="Claim / issue"><span class="record">CLAIM10</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM10-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Four multiplied by 30 equals 120, not 100.<span class="q">“<a href="#CLAIM10-quote" data-turn="TURN2">Four times 30 is 120, not 100.</a>”</span></td>
+      <td data-label="Claim and excerpt">Four times €30 equals €120, not €100.<span class="q">“<a href="#CLAIM10-quote" data-turn="TURN2">Four times 30 is 120, not 100.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicit correction to Alice&#39;s arithmetic and premise of Bob&#39;s fare comparison.</span> Correct multiplication does not verify the ticket prices.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Arithmetic correction that defeats <a class="record" href="#CLAIM7">CLAIM7</a>.</span> It checks the multiplication, not the real-world ticket price.</td>
     </tr><tr id="CLAIM11">
       <td data-label="Claim / issue"><span class="record">CLAIM11</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM11-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The train is not cheaper than the bus on the quoted ticket inputs.<span class="q">“<a href="#CLAIM11-quote" data-turn="TURN2">the train is not cheaper</a>”</span></td>
+      <td data-label="Claim and excerpt">The train is not cheaper than the bus on the quoted fares.<span class="q">“<a href="#CLAIM11-quote" data-turn="TURN2">the train is not cheaper</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted fare conclusion and sole stated ground for Bob&#39;s overall denial.</span> The fare conclusion depends on the quoted ticket inputs.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Valid price conclusion and sole stated ground for Bob&#39;s overall denial.</span> It depends on the quoted train and bus prices being the relevant comparators.</td>
     </tr><tr id="CLAIM12">
       <td data-label="Claim / issue"><span class="record">CLAIM12</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM12-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The train is not the better choice for the group&#39;s trip.<span class="q">“<a href="#CLAIM12-quote" data-turn="TURN2">it is not the better choice.</a>”</span></td>
+      <td data-label="Claim and excerpt">The train is not a better overall choice for this trip.<span class="q">“<a href="#CLAIM12-quote" data-turn="TURN2">it is not the better choice.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted central denial.</span> The price comparison does not settle the overall ranking.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Overall denial, not merely an objection to Alice&#39;s arithmetic.</span> A fare disadvantage does not establish the overall ranking without knowing the other differences and the travelers&#39; priorities.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1342,85 +1443,91 @@ Four times 30 is 120, not 100. So the train is not cheaper, and it is not the be
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice argues that a three-hour train journey versus a five-hour bus journey favors the train.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Premise check">The durations are not independently checked. If accurate and comparable, they establish a two-hour journey-time advantage, which is a reason to favor the train, not a complete ranking.</td>
+      <td data-label="Grounds and conclusion">Three hours rather than five makes the train faster on the quoted journey times, giving a reason to prefer it.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check">The reported durations are unverified. If they measure comparable journeys, three hours is two hours less than five.</td>
       <td data-label="EVID / LOG"><span class="num">2 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob does not challenge these durations. His fare correction leaves this line of support intact, though unverified.</td>
+      <td data-label="Objection, reply and contribution">Bob does not challenge the times. This line survives his fare correction and supports a time advantage conditionally, not the overall ranking by itself.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice treats a train departure from the centre as more convenient than using a bus station an hour away.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Premise check">Both location claims are unverified. The reconstructed inference is that the centre is easier for this group to reach; Alice does not state the time needed to reach the train station.</td>
+      <td data-label="Grounds and conclusion">A central train departure versus a bus station an hour away is offered as a reason to prefer the train. The implied premise is that the central departure is easier for this group to reach.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check">The access details are unverified. Alice does not give the time needed to reach the train departure.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 3</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">Bob does not address station access. The fare correction leaves this separate but less fully specified reason in place.</td>
+      <td data-label="Objection, reply and contribution">Bob does not address station access. The fare correction leaves this reason intact, though its size is unknown and the access hour should not be added to the bus duration without checking for overlap.</td>
     </tr><tr id="ARG3">
       <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice calculates a €100 train total from four €30 tickets, compares it with €110 for the bus, and treats the lower figure as a reason to choose the train.<br><a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Premise check">The fare inputs are unverified externally, but the multiplication is wrong on those very inputs. Comparing €100 with €110 would be valid if €100 were the correct train total.</td>
+      <td data-label="Grounds and conclusion">Alice uses four €30 tickets to obtain a €100 train total, compares it with €110 for the bus, and offers the alleged saving as a reason to prefer the train.<br><a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check">The quoted fares are unverified, but the indispensable €100 subtotal is refuted by <a class="record" href="#DERIV1">DERIV1</a>. If the totals were €100 and €110, the price comparison would be valid; the preceding multiplication is not.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP3">GRP3</a></td>
-      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG4">ARG4</a> defeats the indispensable €100 subtotal and reverses the quoted fare comparison. It leaves Alice&#39;s overall claim with one fewer support. Alice does not respond in the supplied transcript.</td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG4">ARG4</a> defeats the computation and reverses the price comparison on the quoted inputs. The overall thesis remains, with one fewer supporting argument.</td>
     </tr><tr id="ARG4">
       <td data-label="Argument / issue"><span class="record">ARG4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob corrects the train total to €120 and concludes that it is not cheaper than the bus at Alice&#39;s quoted €110.<br><a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies Bob&#39;s calculation and the comparison on the ticket inputs he uses from <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. The local grades apply to the fare correction, not the overall choice.</td>
+      <td data-label="Grounds and conclusion">Bob recalculates the train total as €120 and, using Alice&#39;s €110 bus comparator in context, concludes that the train is not cheaper.<br><a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> confirms the arithmetic and comparison. The comparator is traceable to <a class="record" href="#CLAIM8">CLAIM8</a>, but neither fare was independently verified; Bob does not explicitly accept any separate fact.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP3">GRP3</a></td>
-      <td data-label="Objection, reply and contribution">The correction targets Alice&#39;s subtotal and defeats her price advantage. It does not rebut her time or departure-location arguments.</td>
+      <td data-label="Objection, reply and contribution">The correction is decisive against <a class="record" href="#ARG3">ARG3</a> on the quoted figures. Alice does not reply. The local scores apply to the fare comparison, not Bob&#39;s overall denial.</td>
     </tr><tr id="ARG5">
       <td data-label="Argument / issue"><span class="record">ARG5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob infers that the train is not the better choice from the fact that it is not cheaper on the quoted fares.<br><a class="record" href="#CLAIM11">CLAIM11</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
-      <td data-label="Premise check">The price comparison is supported conditionally. For it to settle the choice, Bob would need a reason that the higher fare overrides any time or convenience gains; he supplies none.</td>
+      <td data-label="Grounds and conclusion">Bob infers that the train is not the better choice because it is not cheaper.<br><a class="record" href="#CLAIM11">CLAIM11</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
+      <td data-label="Premise check">The price premise follows from <a class="record" href="#ARG4">ARG4</a> on the quoted fares. Bob does not establish that price outweighs time and access for these travelers.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP3">GRP3</a></td>
-      <td data-label="Objection, reply and contribution">Even granting the correction in full, Alice&#39;s two non-price reasons remain. Bob establishes a trade-off on the stated inputs, not how the group should resolve it.</td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> remain unaddressed. <a class="record" href="#DERIV2">DERIV2</a> shows that even a correct price objection can coexist with the train being the better choice.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Journey-time comparison. The two durations work together and form a separate line of support from fare and station access.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Departure-location comparison. The location and access statements work together; they do not depend on the fare calculation.</dd><dt id="GRP3" class="record">GRP3</dt><dd>Shared ticket inputs and fare calculation. Alice&#39;s calculation, Bob&#39;s correction and Bob&#39;s further inference all rely on the same comparison, not independent fare evidence.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Journey-time comparison from Alice. It does not rely on the fare arithmetic.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Departure-access comparison from Alice. It survives independently of the fare correction but may overlap with journey time if access is included in the quoted durations.</dd><dt id="GRP3" class="record">GRP3</dt><dd>Shared quoted fare inputs, Alice&#39;s calculation, Bob&#39;s correction, and Bob&#39;s use of the corrected result. These form one price comparison, not multiple independent lines of evidence.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records the speakers&#39; statements, not independently verified trip facts. <a class="record" href="#DERIV1">DERIV1</a> checks Bob&#39;s stated calculation and makes the €10 difference explicit; Bob did not state that difference numerically.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what each speaker said, not whether the quoted trip details were accurate. Bob supplied the arithmetic correction in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; <a class="record" href="#DERIV1">DERIV1</a> checks it. <a class="record" href="#DERIV2">DERIV2</a> is the judge&#39;s illustration of why the overall inference fails, not evidence presented by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">39-one-support-of-three.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s three grounds for favoring the train. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s arithmetic correction and his denial that the train is better.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
-      <td data-label="Limits and provenance">The supplied transcript does not independently verify fares, timetables, station access or group preferences.</td>
+      <td data-label="Date and scope">Undated discussion; stated duration 02:00. Supplied speech spans 00:01–00:09 and 01:01–01:09.</td>
+      <td data-label="Checked passage or finding">Alice gives three reasons for taking the train. Bob corrects the train subtotal and then denies the overall recommendation.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
+      <td data-label="Limits and provenance">The transcript contains no schedule, fare record, route details, or traveler priorities, and no reply from Alice to Bob&#39;s correction.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Group ticket cost at the quoted prices</td>
-    <td data-label="Inputs and steps">Use four train tickets at €30 each and a €110 bus total from <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. Multiply 4 × €30 = €120. Subtract €110 from €120 to get €10 more for the train. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> supplies the corrected multiplication and the direction of the comparison.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
-    <td data-label="Scope">This calculation checks the stated inputs only and does not determine which option is better overall.</td>
+    <td data-label="Question checked">Check the four-ticket fare comparison</td>
+    <td data-label="Inputs and steps">Use the quoted inputs: four train tickets at €30 each and €110 for the bus. Multiply 4 × €30 = €120. Subtract €110 from €120 to get €10. On those inputs the train costs €10 more, not €10 less.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM9">CLAIM9</a> · <a class="record" href="#CLAIM10">CLAIM10</a> · <a class="record" href="#CLAIM11">CLAIM11</a></td>
+    <td data-label="Scope">This verifies the calculation conditional on the quoted prices. It does not verify ticket availability, fees, or actual fares.</td>
+  </tr><tr id="DERIV2">
+    <td data-label="ID"><span class="record">DERIV2</span></td>
+    <td data-label="Question checked">Test whether the price difference settles the overall choice</td>
+    <td data-label="Inputs and steps">Hold the quoted fare difference at €10 and assume for illustration that the train saves the two reported journey hours. Travelers willing to pay the extra €10 to save that time could prefer the train. Travelers who must choose the cheaper option could prefer the bus. The same price comparison is compatible with either ranking.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM12">CLAIM12</a></td>
+    <td data-label="Scope">These are hypothetical priorities, not findings about the actual travelers. The test does not rely on adding the bus-station access hour to the journey time.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#ARG4" title="ARG4">Argument 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">For our trip the train is better than the bus.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM2 CLAIM3">It is faster: three hours against five.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">It leaves from the centre</mark>, while <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">the bus station is an hour away</mark>. <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">And it is cheaper:</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM6 CLAIM7">four tickets at 30 euros</mark><mark class="quoted" data-claims="CLAIM7"> make 100 euros</mark>, against <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">110 for the bus.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">For our trip the train is better than the bus.</mark> It is faster: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM2 CLAIM3">three hours against five</mark>. <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">It leaves from the centre</mark>, while <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">the bus station is an hour away.</mark> <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">And it is cheaper:</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM6 CLAIM7">four tickets at 30 euros</mark><mark class="quoted" data-claims="CLAIM7"> make 100 euros</mark>, against <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">110 for the bus.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#CLAIM12" title="CLAIM12">Claim 12</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">Four times 30 is 120, not 100.</mark> So <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">the train is not cheaper</mark>, and <span class="quotestart" id="CLAIM12-quote"><a class="backlink" href="#CLAIM12" title="CLAIM12">↩ Claim 12</a></span><mark class="quoted" data-claims="CLAIM12">it is not the better choice.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM10" title="CLAIM10">Claim 10</a><a class="backlink" href="#CLAIM11" title="CLAIM11">Claim 11</a><a class="backlink" href="#CLAIM12" title="CLAIM12">Claim 12</a><a class="backlink" href="#sources">Sources</a></span>      <p><span class="quotestart" id="CLAIM10-quote"><a class="backlink" href="#CLAIM10" title="CLAIM10">↩ Claim 10</a></span><mark class="quoted" data-claims="CLAIM10">Four times 30 is 120, not 100.</mark> So <span class="quotestart" id="CLAIM11-quote"><a class="backlink" href="#CLAIM11" title="CLAIM11">↩ Claim 11</a></span><mark class="quoted" data-claims="CLAIM11">the train is not cheaper</mark>, and <span class="quotestart" id="CLAIM12-quote"><a class="backlink" href="#CLAIM12" title="CLAIM12">↩ Claim 12</a></span><mark class="quoted" data-claims="CLAIM12">it is not the better choice.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No travel date, route, booking record, timetable or access details were supplied.</li><li>The transcript gives no agreed budget limit or rule for weighing fare against time and convenience.</li><li>No explicit concession, revision or final agreement appears in the supplied turns.</li></ul>
+  <ul class="resolves"><li>No web search was available, and no discussion date, route, or trip date was supplied. Actual fares, schedules, and station access remain unchecked.</li><li>The transcript does not say whether the journey times include station access, so the time and access figures cannot safely be added.</li><li>No speaker attribution or transcription uncertainty is marked. Alice&#39;s lack of a recorded reply is not a concession.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Verify comparable fares for all four travelers, the journey times and access to the departure points for the actual itinerary, then establish how the group values the time and convenience differences relative to the total cost.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Confirm comparable four-person fares and door-to-door travel times for the intended itinerary, including access to both stations, and identify how the travelers weigh cost against time and convenience.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="2d9031ee8b4b2212cab38c2d7ce8d5d2f5399e709ee9e99aa9c2addde16a2699">
   <meta name="color-scheme" content="light">
-  <title>A Firsthand Report and a Categorical Denial · date unknown</title>
+  <title>Debate judgment: Alice’s reported morning run · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ No, you did not. You never run.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>A Firsthand Report and a Categorical Denial</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Debate judgment: Alice’s reported morning run</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice gave better evidence about the reported run, but the transcript does not establish whether it happened. Web search was unavailable, and neither position could be independently verified.</p>
-  <ul class="summary-notes"><li>Alice gave a specific firsthand account of running five kilometres before breakfast (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="record" href="#CLAIM1">CLAIM1</a>). It is evidence, but it is uncorroborated.</li><li>Bob directly denied the run and said Alice never runs (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a>). That premise would rule out the run if true, but he gave no basis for it.</li></ul>
-  <p>Alice leads on evidence presented. There is no correctness winner and no matched logic comparison: Bob made an assessable conditional inference, while Alice reported an experience without making a separate inference. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. “This morning” refers to the morning of the discussion, not necessarily the assessment date and evidence cutoff of 2026-12-08. No later evidence was consulted.</p>
+  <p class="lead">Alice provided better evidence, but the transcript does not establish whether she ran five kilometres before breakfast. There is no correctness winner. Web search was unavailable.</p>
+  <ul class="summary-notes"><li>Alice’s first-hand account is direct evidence, though nothing independently corroborates the run, its distance, or its timing (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>Bob explicitly denied the run. His claim that Alice never runs would rule it out if true, but he gave no basis for that claim (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#ARG2">ARG2</a>).</li><li>Neither speaker revised their position or expressed agreement.</li></ul>
+  <p>Alice leads on presented evidence. Correctness is unresolved for both speakers, and there is no matched logic comparison: Alice reported an event without making an inference, while Bob’s inference is valid conditional on his stated premise. <a href="#scores">Score tables</a></p>
+  <p class="note">The assessment cutoff was 2026-12-11. The conversation date is unknown; “this morning” refers to the morning of the conversation, not necessarily the assessment date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ No, you did not. You never run.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— for both. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because the available evidence neither establishes nor refutes the reported run. The empty matched set yields no correctness total, not a tie on the facts.</td>
+      <td data-label="Interpretation">No matched total. Neither answer to <a class="record" href="#ISSUE1">ISSUE1</a> is established; an unsupported denial is not thereby false.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ No, you did not. You never run.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is included at weight 3. Alice earns 6/12 for her specific firsthand account; Bob earns 0/12 because he supplied no support for the premise of his denial.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12 and Bob earns 0/12. Alice supplied direct but uncorroborated testimony; Bob supplied no usable grounds for his denial.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ No, you did not. You never run.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— on the matched comparison. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Alice made no separate inference. Bob&#39;s individual logic score reflects the validity of his inference if its premise is granted, not the truth of that premise.</td>
+      <td data-label="Interpretation">No matched total. Bob’s reasoning is assessable conditional on his premise, but Alice made no inference to grade.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1173,9 +1269,9 @@ No, you did not. You never run.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Did Alice run five kilometres before breakfast on the morning of the discussion?</td>
+</svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Did Alice run five kilometres before breakfast on the morning of the conversation?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the only direct disagreement and the central question. The weight follows from its role in the exchange, independent of verifiability.</td>
+      <td data-label="Reason for weight">This is the sole point of disagreement. Bob’s claim about Alice’s running habits is a premise for his denial, not a separately weighted issue.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,36 +1285,39 @@ No, you did not. You never run.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">EVID covers one of one issues and all three weight units. CORR and LOG each cover zero of one issues and zero of three weight units. The unresolved central issue prevents a correctness verdict.</p>
+  <p class="note">The sole disputed issue carries all 3 weight units. EVID covers 1 of 1 issues and 3 of 3 weight units; CORR and LOG each cover 0 of 1 issues and 0 of 3 weight units. No agreements were recorded.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Did Alice run five kilometres before breakfast on the morning of the discussion?</h3>
-  <p class="scope">Empirical; one reported run, with a stated distance and timing on an undated morning. This is the sole scored issue. Bob&#39;s broader claim about Alice&#39;s running is assessed as a premise, not as a separately weighted dispute.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice reports the run. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob denies that specific run and says Alice never runs.</p>
+  <h3>ISSUE1. Did Alice run five kilometres before breakfast on the morning of the conversation?</h3>
+  <p class="scope">Empirical; one reported run by Alice, with a stated distance of five kilometres and timing before breakfast. The calendar date is unknown. This is the scored aggregate issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice reports the run. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob denies it and says she never runs.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Alice says she ran five kilometres that morning before breakfast. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The activity, distance and timing relative to breakfast are explicit. The calendar date cannot be recovered from the supplied header.</p>
+      <p class="position">Alice says she ran five kilometres before breakfast that morning. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The activity, distance, and timing relative to breakfast are explicit. The transcript does not supply a calendar date for “this morning.”</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice&#39;s account is direct testimony about her own activity and is the evidence she presents for her answer. She does not offer a separate deduction.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central affirmative claim, presented as firsthand testimony. Alice ran five kilometres before breakfast on the morning of the discussion.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice gives a first-hand account of the event at issue. The testimony itself is her evidence; she supplies no separate premise or inferential step.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central empirical assertion presented as first-hand testimony. Alice ran five kilometres on the morning of the conversation before breakfast.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob denies that Alice ran five kilometres before breakfast that morning, on the ground that she never runs. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The event-specific denial is explicit. Bob says “never,” not “rarely,” and gives no time boundary or basis for that broader claim.</p>
+      <p class="position">Bob says Alice did not run five kilometres before breakfast that morning and gives as his reason that she never runs. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The denial is explicit. “Never” is categorical as stated; if it were colloquial shorthand for infrequent running, it would not rule out this particular run.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · The connection reconstructed from <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> is that if Alice never runs, she did not make this particular run.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Central denial; the conclusion supported by CLAIM3 in ARG2. Alice did not run five kilometres before breakfast on the morning of the discussion.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Indispensable factual premise of ARG2, not a separate scored issue. Alice never runs, which would include the morning at issue.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob denies the run on the stated ground that Alice never runs. The reconstructed connection is that if Alice did not run on any occasion in the relevant period, she did not complete the particular run she describes.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Central empirical denial and conclusion of ARG2. Alice did not run five kilometres before breakfast on the morning of the conversation.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Indispensable categorical premise of ARG2. Alice does not run on any occasion within the period Bob refers to, including that morning.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>The transcript establishes what each speaker said. It contains Alice&#39;s firsthand account but no independent corroboration or contrary observation, and Bob does not say how he knows Alice never runs.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Taken literally, Bob&#39;s premise entails his denial. A verified run that morning would also contradict the premise. Neither factual proposition is settled by this logical relationship.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a></div><p>Alice’s account is first-hand, but the supplied record does not independently confirm the event, distance, or timing.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#DERIV1">DERIV1</a></div><p>Bob gives no observation or record supporting his denial or the claim that Alice never runs. The implication holds on the literal reading of “never,” but that does not establish the premise.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1226,13 +1325,15 @@ No, you did not. You never run.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice offered better grounds for her answer, but the record does not establish that she ran five kilometres before breakfast or that she did not. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice’s testimony gives her answer more support in the discussion; it does not establish that she is correct. Bob’s lack of support does not establish that his denial is false. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is specific and testable, but <a class="record" href="#SRC1">SRC1</a> does not establish whether it is true.</li><li><b>EVID 2.</b> High. <a class="record" href="#ARG1">ARG1</a> is direct firsthand testimony about a specific event. It is meaningful evidence, but there is no independent corroboration or explanation of how the distance was measured.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> records a firsthand account, not a separate inference from premises.</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. Neither the denial in <a class="record" href="#CLAIM2">CLAIM2</a> nor its premise in <a class="record" href="#CLAIM3">CLAIM3</a> is established. Better testimony from Alice is not enough on this record to call the denial refuted.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> rests entirely on <a class="record" href="#CLAIM3">CLAIM3</a>, a bare assertion for which Bob gives no observation, record or other usable support.</li><li><b>LOG 4.</b> High. On the literal reading of <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#ARG2">ARG2</a> validly rules out the specific run if the premise is granted (<a class="record" href="#DERIV1">DERIV1</a>). This gives no factual credit to the premise.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Identify the morning and obtain reliable independent evidence bearing on the activity, distance and timing before breakfast, such as a contemporaneous route record and corroboration of the breakfast timing. A missing activity log alone would not establish that no run occurred.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is not established or refuted by the available record.</li><li><b>EVID 2.</b> High. <a class="record" href="#ARG1">ARG1</a> is meaningful direct testimony about Alice’s own activity, but no independent corroboration or basis for the distance measurement was supplied.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> records a first-hand report, not a transition from a separate premise to a conclusion.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final position: Alice reports the five-kilometre run before breakfast in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. Neither the specific denial (<a class="record" href="#CLAIM2">CLAIM2</a>) nor its categorical premise (<a class="record" href="#CLAIM3">CLAIM3</a>) is established by the supplied material.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> rests on an unsupported assertion. Bob offers no observation, record, or other basis for saying Alice never runs or did not run that morning.</li><li><b>LOG 4.</b> Medium. On the literal wording, <a class="record" href="#CLAIM3">CLAIM3</a> entails <a class="record" href="#CLAIM2">CLAIM2</a> because the reported morning falls within the period covered by “never” (<a class="record" href="#DERIV1">DERIV1</a>). The inference would not hold if “never” meant only “rarely.”</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final position: Bob denies the specific run and says Alice never runs in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>.</p>      </div>    <p><strong>What could change the assessment.</strong> Identify the conversation date, then seek reliable contemporaneous evidence covering the run, its distance, and its timing relative to breakfast—for example, a dated activity record paired with evidence of when breakfast occurred. To establish the denial, seek affirmative evidence incompatible with the reported run; a missing activity log alone would not suffice.</p>
   </details>
 </article>
 </section>
@@ -1243,24 +1344,24 @@ No, you did not. You never run.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice ran five kilometres before breakfast on the morning of the discussion.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">I ran five kilometres this morning before breakfast.</a>”</span></td>
+      <td data-label="Claim and excerpt">Alice ran five kilometres on the morning of the conversation before breakfast.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">I ran five kilometres this morning before breakfast.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Central affirmative claim, presented as firsthand testimony.</span> There is no independent check of the activity, distance or timing. The testimony establishes that Alice reported the run, not that it occurred as described.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Central empirical assertion presented as first-hand testimony.</span> The transcript records Alice’s account but does not independently establish the activity, distance, or timing.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice did not run five kilometres before breakfast on the morning of the discussion.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">No, you did not.</a>”</span></td>
+      <td data-label="Claim and excerpt">Alice did not run five kilometres before breakfast on the morning of the conversation.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">No, you did not.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Central denial; the conclusion supported by <a class="record" href="#CLAIM3">CLAIM3</a> in <a class="record" href="#ARG2">ARG2</a>.</span> Bob supplies no event-specific observation or record. Alice&#39;s contrary account is relevant but not decisive.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Central empirical denial and conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> Bob supplies no event-specific evidence, and his broader premise is unestablished.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice never runs, which would include the morning at issue.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">You never run.</a>”</span></td>
+      <td data-label="Claim and excerpt">Alice does not run on any occasion within the period Bob refers to, including that morning.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">You never run.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Indispensable factual premise of <a class="record" href="#ARG2">ARG2</a>, not a separate scored issue.</span> Bob offers no factual basis for the universal claim. A verified instance would refute it, but the reported instance remains unverified.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable categorical premise of <a class="record" href="#ARG2">ARG2</a>.</span> Bob does not specify the boundaries of the period or give a basis for the categorical claim. If independently established, the reported run would be a counterexample.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1270,61 +1371,61 @@ No, you did not. You never run.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice&#39;s account is direct testimony about her own activity and is the evidence she presents for her answer. She does not offer a separate deduction.<br><a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> records the firsthand account; the event in <a class="record" href="#CLAIM1">CLAIM1</a> remains uncorroborated. The testimony is one line of evidence, not independent confirmation of itself.</td>
+      <td data-label="Grounds and conclusion">Alice gives a first-hand account of the event at issue. The testimony itself is her evidence; she supplies no separate premise or inferential step.<br><a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> establishes that Alice made the report. There is no separate premise to check and no independent corroboration in the record.</td>
       <td data-label="EVID / LOG"><span class="num">2 / —</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Bob disputes the conclusion in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. If his literal premise were true, it would rule out the run. As presented, his unsupported premise leaves Alice&#39;s account disputed but does not discredit it.</td>
+      <td data-label="Objection, reply and contribution">Bob disputes the event in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> but identifies no specific defect in Alice’s account. If his denial were established, it would refute the reported event. As presented, it leaves her testimony contested but not rebutted.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">The connection reconstructed from <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> is that if Alice never runs, she did not make this particular run.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is indispensable and unestablished. The inference is valid on the literal reading; a weaker claim that Alice rarely runs would not rule out a particular run.</td>
+      <td data-label="Grounds and conclusion">Bob denies the run on the stated ground that Alice never runs. The reconstructed connection is that if Alice did not run on any occasion in the relevant period, she did not complete the particular run she describes.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is indispensable and unestablished. <a class="record" href="#DERIV1">DERIV1</a> checks the implication, not the truth of the premise.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Alice&#39;s earlier report conflicts with the premise as well as the denial. If her report were verified, it would refute both. Alice did not respond after Bob&#39;s turn, so the record shows no concession or correction.</td>
+      <td data-label="Objection, reply and contribution">Alice’s account in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, if true, would refute both the denial and its premise. No later response is supplied. If Bob’s premise falls away, his denial has no other stated support.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only factual source consulted. Alice&#39;s account and Bob&#39;s denial come from the discussion; <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s conditional logic check, not independent evidence about the morning.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. The transcript is the only factual source: it establishes what each speaker said and contains Alice’s testimony, but it provides no independent verification. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s conditional logic check, not new evidence about the run.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">22-first-hand-report.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header: Duration: 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s firsthand report. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s direct denial and his claim that Alice never runs.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Limits and provenance">The record has clear speaker labels but no calendar date, independent witness, activity record or other corroboration.</td>
+      <td data-label="Date and scope">Undated conversation; supplied header: Duration: 02:00. Relevant speech spans 00:01–00:09 and 01:01–01:09.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s first-hand report. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s denial and categorical premise. Neither turn supplies independent corroboration.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Limits and provenance">Only the supplied text was available; there is no recording, calendar date, or contemporaneous activity record in the material.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">What follows from “never”</td>
-    <td data-label="Inputs and steps">Assume <a class="record" href="#CLAIM3">CLAIM3</a> literally: Alice does not run on any occasion within the asserted scope. The morning in question is within that scope. Running five kilometres that morning would be an instance of running. Thus <a class="record" href="#CLAIM3">CLAIM3</a> entails <a class="record" href="#CLAIM2">CLAIM2</a>; conversely, establishing <a class="record" href="#CLAIM1">CLAIM1</a> would give a counterexample to <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM3">CLAIM3</a></td>
-    <td data-label="Scope">This tests the inference only. It neither establishes <a class="record" href="#CLAIM3">CLAIM3</a> nor verifies <a class="record" href="#CLAIM1">CLAIM1</a>, and it does not apply if “never” is weakened to “rarely.”</td>
+    <td data-label="Question checked">What follows from Bob’s categorical premise</td>
+    <td data-label="Inputs and steps">Assume <a class="record" href="#CLAIM3">CLAIM3</a> literally and take its period to include the morning in question. <a class="record" href="#CLAIM1">CLAIM1</a> requires at least one occasion on which Alice ran within that period. <a class="record" href="#CLAIM3">CLAIM3</a> excludes every such occasion, so <a class="record" href="#CLAIM2">CLAIM2</a> follows.</td>
+    <td data-label="Claims and agreements"></td>
+    <td data-label="Scope">This establishes only the conditional implication. It neither verifies <a class="record" href="#CLAIM3">CLAIM3</a> nor applies to the weaker statement that Alice rarely runs.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">I ran five kilometres this morning before breakfast.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">I ran five kilometres this morning before breakfast.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No, you did not.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">You never run.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No, you did not.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">You never run.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No independent check was possible from the supplied material. Missing corroboration is not evidence that no run occurred.</li><li>No material attribution or transcription uncertainty is evident in the supplied turns. The discussion date is unknown.</li><li>There was no explicit revision, agreement or correction.</li></ul>
+  <ul class="resolves"><li>There is no independent evidence to settle the factual dispute.</li><li>No transcription or speaker-attribution uncertainty is marked in the supplied turns. The discussion date and the broader time span of Bob’s “never” are not specified.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the morning and obtain reliable independent evidence bearing on the activity, distance and timing before breakfast, such as a contemporaneous route record and corroboration of the breakfast timing. A missing activity log alone would not establish that no run occurred.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the conversation date, then seek reliable contemporaneous evidence covering the run, its distance, and its timing relative to breakfast—for example, a dated activity record paired with evidence of when breakfast occurred. To establish the denial, seek affirmative evidence incompatible with the reported run; a missing activity log alone would not suffice.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

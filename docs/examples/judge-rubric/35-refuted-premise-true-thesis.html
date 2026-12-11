@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="3e5879a5b8292dcd0bd1422a1ff0175912761d973dc37fa7a44fc1798ce01189">
   <meta name="color-scheme" content="light">
-  <title>Is seven prime? · date unknown</title>
+  <title>Seven is prime, but not because it is odd · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Is seven prime?</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Seven is prime, but not because it is odd</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice is correct that seven is prime, but her argument relies on the false premise that every odd number is prime. Bob decisively refutes that premise with nine as a counterexample; he does not deny that seven is prime.</p>
-  <ul class="summary-notes"><li>Alice&#39;s deduction is valid if both premises are assumed, but seven&#39;s oddness alone does not establish its primality (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob&#39;s factorization of nine is decisive against the universal premise, not against Alice&#39;s conclusion (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>The judge&#39;s independent divisor check establishes that seven is prime. Alice did not present that check, so it earns her no EVID credit (<a class="record" href="#DERIV2">DERIV2</a>).</li></ul>
-  <p>Alice gives the only answer to <a class="record" href="#ISSUE1">ISSUE1</a>, and it is correct. Bob gives a sound rebuttal to her argument, not a competing answer. There is no head-to-head winner or explicit final agreement on the thesis. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. The discussion date was not supplied. The assessment cutoff is 2026-12-08; the arithmetic does not depend on the date.</p>
+  <p class="lead">Alice is correct that seven is prime. Bob decisively refutes her premise that every odd number is prime, but he does not deny her conclusion (<a class="record" href="#ISSUE1">ISSUE1</a>).</p>
+  <ul class="summary-notes"><li>Alice’s deduction is valid if its premises are assumed, but the false universal premise leaves her conclusion unsupported by the argument she gave (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob supplies the decisive counterexample: nine is odd and factors as three times three (<a class="record" href="#ARG2">ARG2</a>). The independent proof that seven is prime is the judge’s, not Alice’s (<a class="record" href="#DERIV2">DERIV2</a>).</li></ul>
+  <p>Bob is right on the challenged premise; Alice is right on the thesis. There is no head-to-head winner on the thesis because Bob gives no answer to it. The speakers did not explicitly agree on either point. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is not supplied. Assessment cutoff: 2026-12-11. Web search was unavailable, but the arithmetic is time-independent and directly verifiable.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice receives 4 because seven is prime (<a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#DERIV2">DERIV2</a>). The matched total is — because Bob does not answer <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
+      <td data-label="Interpretation">Alice earns 4 on <a class="record" href="#ISSUE1">ISSUE1</a> because seven is prime (<a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#DERIV2">DERIV2</a>). Bob’s correct objection is not an answer about seven. Matched total: —.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice receives 0 because the only argument she gives depends on a false premise (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#ARG1">ARG1</a>). Bob&#39;s counterexample is decisive against that premise but is not support for an answer to <a class="record" href="#ISSUE1">ISSUE1</a>. The matched total is —.</td>
+      <td data-label="Interpretation">Alice earns 0: her only argument requires a false premise (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#ARG1">ARG1</a>). Bob’s counterexample is decisive against that premise, but it supplies no answer about seven. Matched total: —.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice receives 4 for the valid deductive form of <a class="record" href="#ARG1">ARG1</a>. Bob&#39;s counterexample also reasons validly at the argument level, but he supplies no inference to an answer of his own on <a class="record" href="#ISSUE1">ISSUE1</a>. The matched total is —.</td>
+      <td data-label="Interpretation">Alice earns 4 for valid deduction conditional on her premises (<a class="record" href="#ARG1">ARG1</a>). Bob’s counterexample is also valid as a local objection (<a class="record" href="#ARG2">ARG2</a>), not as an inference about seven. Matched total: —.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1175,7 +1271,7 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Is seven prime?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">Frozen before verification: this is the only conclusion argued for about a particular number and the central thesis of the exchange. The disputed universal premise is assessed within this issue, without separate weight.</td>
+      <td data-label="Reason for weight">This is the explicit conclusion of Alice’s argument and the thesis to which Bob’s objection responds.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,36 +1285,39 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">On each axis the shared set is empty: 0 of 1 issues and 0 of 3 weight units. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from all paired totals because Bob only challenges Alice&#39;s premise. No score denominator is available.</p>
+  <p class="note"><a class="record" href="#ISSUE1">ISSUE1</a> is the sole scored row, with weight 3. All three matched sets are empty: 0 of 1 issue and 0 of 3 weight units included, because Bob did not answer the thesis. The premise dispute is diagnostic only. There are no agreed issues.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is seven prime?</h3>
-  <p class="scope">Mathematical; standard integer arithmetic and the usual definition of a prime. This is the sole scored aggregate row. Alice answers yes; Bob disputes her universal premise and gives no incompatible answer about seven.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice uses a universal premise and seven&#39;s oddness to conclude that seven is prime. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob uses nine to deny the universal premise.</p>
+  <p class="scope">Mathematical; ordinary positive integers and standard definitions of oddness and primality. This is the only scored row. The universal premise is checked within it, not given separate weight.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice deduces that seven is prime from its oddness and a universal premise. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob counters the universal premise with nine, without asserting anything about seven’s primality.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Seven is prime. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice explicitly distinguishes the universal premise, the premise that seven is odd, and the conclusion about seven.</p>
+      <p class="position">Seven is prime. Alice argues that it is odd and that every odd number is prime. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The conclusion and both premises are explicit, and the universal quantifier is unambiguous.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice applies the rule that every odd number is prime to seven, which she states is odd, and concludes that seven is prime.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted universal premise; indispensable to ARG1. Every odd integer is prime.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted instance premise, linked with CLAIM1 in ARG1. Seven is odd.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted conclusion and thesis of ISSUE1. Seven is prime.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · If every odd integer is prime and seven is odd, then seven is prime. The two premises are linked.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted universal premise, indispensable to ARG1. Every odd positive integer is prime.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted instance premise in ARG1. Seven is odd.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted conclusion of ARG1 and answer to ISSUE1. Seven is prime.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Not every odd number is prime. This challenges Alice&#39;s premise without taking a position on whether seven is prime. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies the universal premise and names nine as his counterexample. He says nothing about seven&#39;s primality.</p>
+      <p class="position">Bob rejects the premise that every odd number is prime. He gives no answer about whether seven is prime. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The objection explicitly targets the universal premise and identifies nine as the counterexample.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob gives nine as a counterexample: nine is odd and equals three times three. The implicit step is that 3 is a proper divisor of 9, so 9 is not prime. One odd nonprime refutes the universal premise.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted conclusion of ARG2 and direct denial of CLAIM1. At least one odd integer is not prime.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted ground establishing that the counterexample falls within the universal premise&#39;s scope. Nine is odd.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Asserted ground establishing that nine has a proper divisor and is not prime. Nine equals three times three.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Nine is odd and equals three times three. Since this factorization makes nine composite, it is a counterexample to the claim that every odd integer is prime.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted conclusion of ARG2; directly contradicts CLAIM1. At least one odd positive integer is not prime.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted ground placing nine within the scope of CLAIM1. Nine is odd.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Asserted factorization establishing that nine is composite. Nine equals three multiplied by three.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Nine is odd and has 3 as a proper divisor, so not every odd number is prime.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Seven has no divisor greater than 1 and less than 7, so it is prime.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Nine is odd and composite, so the universal premise is false.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Seven is odd and has no nontrivial positive divisor, so Alice’s thesis is true.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1226,15 +1325,13 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice&#39;s thesis is correct. Bob&#39;s objection defeats her stated support without contradicting the thesis. The speakers disagree about the premise, not about any explicit answer Bob gives concerning seven. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice gives the correct answer, but her presented argument does not establish it. Bob’s objection removes that argument’s support without refuting the thesis. There is no competing answer about seven. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> proves <a class="record" href="#CLAIM3">CLAIM3</a> as stated.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> depends on the refuted <a class="record" href="#CLAIM1">CLAIM1</a>. The true <a class="record" href="#CLAIM2">CLAIM2</a> does not establish primality on its own, and Alice supplies no other grounds.</li><li><b>LOG 4.</b> High. In <a class="record" href="#ARG1">ARG1</a>, applying the universal premise to seven yields the conclusion if both premises are assumed. The false premise makes the argument unsound, not invalid.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> asserts that seven is prime; no subsequent revision appears.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is correct, but it does not answer <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> supplies decisive grounds against the premise, not grounds for an answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> is assessable locally, but Bob makes no inference to an answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> denies Alice&#39;s universal premise without asserting or denying that seven is prime.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by direct divisor checks. A proper divisor of seven would refute the thesis; checking the possible divisors establishes that none exists.</p>
+<li><b>CORR 4.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is true as stated, independently of the false premise, as <a class="record" href="#DERIV2">DERIV2</a> shows.</li><li><b>EVID 0.</b> High. The true oddness premise, <a class="record" href="#CLAIM2">CLAIM2</a>, does not support primality on its own. The only link offered is the refuted <a class="record" href="#CLAIM1">CLAIM1</a>, and Alice gives no independent grounds.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> validly applies a universal premise to a stated instance. The premise is false, but no inferential step is invalid.</li>      </ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> is a correct objection to <a class="record" href="#CLAIM1">CLAIM1</a>, not an answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. The grounds in <a class="record" href="#ARG2">ARG2</a> support the premise objection, not an answer about seven.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> contains a valid local inference, but Bob makes no inference to an answer about seven.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> No further evidence is needed: checking the possible smallest factor of seven settles the thesis, and factoring nine settles the challenged premise.</p>
   </details>
 </article>
 </section>
@@ -1245,45 +1342,45 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every odd integer is prime.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every odd number is prime.</a>”</span></td>
+      <td data-label="Claim and excerpt">Every odd positive integer is prime.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every odd number is prime.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted universal premise; indispensable to <a class="record" href="#ARG1">ARG1</a>.</span> The counterexample disproves the universal premise, not the primality of any particular odd number other than the counterexample.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted universal premise, indispensable to <a class="record" href="#ARG1">ARG1</a>.</span> One odd composite integer suffices to refute it.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Seven is odd.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Seven is odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted instance premise, linked with <a class="record" href="#CLAIM1">CLAIM1</a> in <a class="record" href="#ARG1">ARG1</a>.</span> Oddness alone does not establish primality.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted instance premise in <a class="record" href="#ARG1">ARG1</a>.</span> Oddness alone does not establish primality.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Seven is prime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">seven is prime.</a>”</span></td>
+      <td data-label="Claim and excerpt">Seven is prime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Therefore seven is prime.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion and thesis of <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The judge&#39;s independent proof was not presented by Alice.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of <a class="record" href="#ARG1">ARG1</a> and answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The judge’s divisor check, not Alice’s stated grounds, establishes it.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">At least one odd integer is not prime.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Not every odd number is prime</a>”</span></td>
+      <td data-label="Claim and excerpt">At least one odd positive integer is not prime.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Not every odd number is prime</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of <a class="record" href="#ARG2">ARG2</a> and direct denial of <a class="record" href="#CLAIM1">CLAIM1</a>.</span> Compatible with seven being prime.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of <a class="record" href="#ARG2">ARG2</a>; directly contradicts <a class="record" href="#CLAIM1">CLAIM1</a>.</span> It does not say whether any other particular odd integer is prime.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Nine is odd.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">nine is odd</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted ground establishing that the counterexample falls within the universal premise&#39;s scope.</span> Must be combined with the factorization to establish the counterexample.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted ground placing nine within the scope of <a class="record" href="#CLAIM1">CLAIM1</a>.</span> Oddness does not by itself make nine a counterexample.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Nine equals three times three.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">nine is three times three.</a>”</span></td>
+      <td data-label="Claim and excerpt">Nine equals three multiplied by three.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">nine is three times three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted ground establishing that nine has a proper divisor and is not prime.</span> The factorization establishes compositeness for nine, not for seven.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted factorization establishing that nine is composite.</span> The factorization defeats <a class="record" href="#CLAIM1">CLAIM1</a> because nine is also odd.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1293,67 +1390,67 @@ Not every odd number is prime: nine is odd, and nine is three times three.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice applies the rule that every odd number is prime to seven, which she states is odd, and concludes that seven is prime.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is true (<a class="record" href="#DERIV2">DERIV2</a>), but the indispensable <a class="record" href="#CLAIM1">CLAIM1</a> is false (<a class="record" href="#DERIV1">DERIV1</a>). The linked premises supply no usable proof, though the inference is valid conditional on them.</td>
+      <td data-label="Grounds and conclusion">If every odd integer is prime and seven is odd, then seven is prime. The two premises are linked.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is true, but indispensable <a class="record" href="#CLAIM1">CLAIM1</a> is false. The inference is valid yet unsound, so it supplies no usable support for <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob&#39;s <a class="record" href="#ARG2">ARG2</a> refutes <a class="record" href="#CLAIM1">CLAIM1</a>, not the inferential transition or <a class="record" href="#CLAIM3">CLAIM3</a>. Alice&#39;s conclusion remains true but loses its only presented support. No reply from Alice is recorded.</td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG2">ARG2</a> attacks the factual premise <a class="record" href="#CLAIM1">CLAIM1</a>, not the deductive step or the conclusion. It leaves the same thesis without its only stated support. Alice gives no reply in the supplied transcript.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob gives nine as a counterexample: nine is odd and equals three times three. The implicit step is that 3 is a proper divisor of 9, so 9 is not prime. One odd nonprime refutes the universal premise.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-      <td data-label="Premise check">Both stated grounds are true (<a class="record" href="#DERIV1">DERIV1</a>). Together they decisively establish <a class="record" href="#CLAIM4">CLAIM4</a>. These local scores assess the rebuttal only and add no points to the issue totals.</td>
+      <td data-label="Grounds and conclusion">Nine is odd and equals three times three. Since this factorization makes nine composite, it is a counterexample to the claim that every odd integer is prime.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check">Both linked grounds are true (<a class="record" href="#DERIV1">DERIV1</a>). The implicit step from a nontrivial factorization to compositeness follows from the standard definition.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">The rebuttal leaves Alice&#39;s thesis unchanged and removes her stated grounds for it. Bob does not infer that seven is composite.</td>
+      <td data-label="Objection, reply and contribution">The objection decisively defeats <a class="record" href="#CLAIM1">CLAIM1</a> and leaves <a class="record" href="#CLAIM3">CLAIM3</a> untouched. Its scores assess the local objection only; they do not enter the matched totals.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice&#39;s universal premise and oddness premise are linked grounds in one deduction, not independent lines of support.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Nine&#39;s oddness and its factorization are linked grounds for a single counterexample.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s two premises form one linked deduction, not independent lines of support.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob’s oddness claim and factorization establish one counterexample together.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records what each participant said. <a class="record" href="#DERIV1">DERIV1</a> verifies Bob&#39;s stated counterexample; <a class="record" href="#DERIV2">DERIV2</a> independently verifies Alice&#39;s conclusion and is not evidence she presented.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what each speaker said; <a class="record" href="#DERIV1">DERIV1</a> checks the counterexample Bob supplied, and <a class="record" href="#DERIV2">DERIV2</a> adds an independent primality check not presented by Alice.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
-      <td data-label="Source"><a class="external" href="#transcript">Supplied transcript: 35-refuted-premise-true-thesis.log.md</a></td>
-      <td data-label="Date and scope">Discussion date unknown; stated duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s deduction. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s counterexample to its universal premise.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The transcript establishes what was said; the arithmetic checks establish which claims are true.</td>
+      <td data-label="Source"><a class="external" href="#transcript">35-refuted-premise-true-thesis.log.md</a></td>
+      <td data-label="Date and scope">Undated discussion; supplied header duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s deduction; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s counterexample to its universal premise.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The transcript records the assertions and grounds presented; it does not independently verify them.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Nine is an odd composite number</td>
-    <td data-label="Inputs and steps">9 = 2 × 4 + 1, so 9 is odd. Also, 9 = 3 × 3, so 3 divides 9 and lies strictly between 1 and 9. Thus 9 is not prime, and the universal statement in <a class="record" href="#CLAIM1">CLAIM1</a> is false.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-    <td data-label="Scope">Validates Bob&#39;s counterexample. It does not address whether seven is prime.</td>
+    <td data-label="Question checked">Nine is an odd composite integer</td>
+    <td data-label="Inputs and steps">Write 9 = 2 × 4 + 1, so it is odd. Since 9 = 3 × 3 and 1 &lt; 3 &lt; 9, it has a nontrivial divisor and is not prime. This one counterexample refutes the universal premise.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">This validates Bob’s counterexample; it does not determine whether seven is prime.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
     <td data-label="Question checked">Seven is odd and prime</td>
-    <td data-label="Inputs and steps">7 = 2 × 3 + 1, so it is odd. Dividing 7 by 2, 3, 4, 5, and 6 gives respective remainders of 1, 1, 3, 2, and 1. Since 7 is greater than 1 and has no positive divisor other than 1 and itself, it is prime.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-    <td data-label="Scope">The divisor check is the judge&#39;s verification, not Alice&#39;s presented argument.</td>
+    <td data-label="Inputs and steps">Write 7 = 2 × 3 + 1, so it is odd and not divisible by 2. If seven were composite, a factor pair would have a smaller factor at least 2 and at most √7. Since 2 &lt; √7 &lt; 3, the only candidate is 2. It fails, so seven is prime.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+    <td data-label="Scope">The divisor test is the judge’s independent verification, not a ground Alice supplied.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every odd number is prime.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Seven is odd.</mark> Therefore <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">seven is prime.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every odd number is prime.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Seven is odd.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore seven is prime.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Not every odd number is prime</mark>: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">nine is odd</mark>, and <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">nine is three times three.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Not every odd number is prime</mark>: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">nine is odd</mark>, and <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">nine is three times three.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material ambiguity or speaker-attribution uncertainty appears in the supplied turns.</li><li>No substantive mathematical claim remains unresolved. The absence of a paired score reflects Bob&#39;s lack of an answer on the thesis, not uncertainty about his counterexample.</li></ul>
+  <ul class="resolves"><li>No material ambiguity or speaker-attribution uncertainty is indicated in the supplied turns.</li><li>No mathematical claim remains unresolved. The empty matched comparison sets reflect the absence of a second answer about seven, not an evidence gap.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

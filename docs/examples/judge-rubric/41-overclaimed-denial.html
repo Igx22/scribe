@@ -395,6 +395,102 @@ nav a {
 .scoreboard td:last-child {
   width: 40%;
 }
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
 .where {
   margin: 2px 0 20px;
 }
@@ -955,17 +1051,17 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
 </section>
 <header><div class="inner">
   <h1>When does squaring make a number bigger?</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Neither speaker is correct as stated. Bob’s one-half example disproves Alice’s claim that squaring always makes a number bigger, but Alice’s examples disprove Bob’s claim that it never does.</p>
-  <ul class="summary-notes"><li>All three calculations are correct. The error is the jump from particular examples to a universal rule (<a class="record" href="#CLAIM1">CLAIM1</a>–<a class="record" href="#CLAIM5">CLAIM5</a>).</li><li>Bob makes a decisive objection to Alice’s claim (<a class="record" href="#ARG3">ARG3</a>), but that objection does not establish his own stronger claim (<a class="record" href="#ARG2">ARG2</a>).</li><li>For real numbers, squaring makes the number bigger exactly when it is negative or greater than 1 (<a class="record" href="#DERIV2">DERIV2</a>). Neither speaker revised their position in the supplied transcript.</li></ul>
-  <p>There is no correctness winner. Both speakers offered true examples but weak support and the same kind of overgeneralization for their own universal claims. Bob’s successful rebuttal is credited separately, not as support for his claim that squaring never increases a number. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is not supplied. The assessment cutoff is 2026-12-08. Browsing was unavailable, but direct arithmetic and algebra settle the issue without date-dependent evidence.</p>
+  <p class="lead">Both speakers are wrong on the central issue. Squaring can increase a number, decrease it, or leave it unchanged. Bob decisively refutes Alice’s “always,” but his own “never” is false.</p>
+  <ul class="summary-notes"><li>Bob’s example is a valid counterexample to Alice: (1/2)² = 1/4 &lt; 1/2 (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV2">DERIV2</a>).</li><li>Alice’s examples are valid counterexamples to Bob: 3² = 9 &gt; 3 and 5² = 25 &gt; 5 (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>). Alice gave them before Bob spoke, not as a reply to him.</li><li>Neither speaker revised their claim or explicitly agreed with the other. The full rule is established by the judge’s derivation, not by either speaker’s argument (<a class="record" href="#DERIV3">DERIV3</a>).</li></ul>
+  <p>Neither speaker wins on correctness. Both supplied correct calculations but weak support and faulty generalizations for their own universal claims. Bob made a decisive rebuttal, which is distinct from supporting his own answer. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is not supplied. Web browsing was unavailable. Direct calculation settles the claims, which are not time-dependent. The assessment cutoff is 2026-12-11.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">0</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice and Bob each score 0/12 weighted points. One genuine counterexample refutes each universal assertion; correct examples do not make either assertion partly true.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 0/12; Bob 0/12. Each universal thesis is refuted by a counterexample.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice and Bob each score 3/12 weighted points. Their examples illustrate their own claims in particular cases but provide weak support for the full scope asserted. Bob’s decisive counterexample to Alice does not earn extra support for his own universal.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 3/12; Bob 3/12. The examples illustrate their claimed outcomes but give weak support for extending those outcomes to every number. Bob’s decisive rebuttal is scored locally in <a class="record" href="#ARG2">ARG2</a>, not as evidence for his own “never.”</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice and Bob each score 3/12 weighted points. Neither speaker justifies the inference from specific cases to their own universal claim. Bob’s valid counterexample is assessed separately in <a class="record" href="#ARG3">ARG3</a>.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 3/12; Bob 3/12. Both infer a universal rule from particular cases. Bob’s valid counterexample reasoning does not justify that further step.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1173,9 +1269,9 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">Under what conditions does squaring a number make it bigger?</td>
+</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">When, if at all, does squaring a number make it bigger?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive disagreement. Its weight was set before verification; the individual examples do not receive separate issue weights.</td>
+      <td data-label="Reason for weight">Frozen before verification: this is the sole substantive disagreement and the central thesis of both turns.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,39 +1285,42 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">All three axes use the same shared set: <a class="record" href="#ISSUE1">ISSUE1</a>, one of one issues and all three weight units. The weighted maximum is 12 per axis. Nothing is excluded.</p>
+  <p class="note">All three axes use the same matched set: <a class="record" href="#ISSUE1">ISSUE1</a>, one of one disputed issues and all three disputed weight units. No issues were agreed, unresolved, or excluded from the comparison.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Under what conditions does squaring a number make it bigger?</h3>
-  <p class="scope">Mathematical; sole scored issue. Interpret “number” as a real number and “bigger” as strictly greater than the original number. Both positive integers and fractions are in scope because the speakers explicitly use them.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice says squaring always increases a number and gives 3 and 5 as examples. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob rejects Alice’s claim and asserts that squaring never increases a number, citing one half.</p>
+  <h3>ISSUE1. When, if at all, does squaring a number make it bigger?</h3>
+  <p class="scope">Mathematical; the sole scored issue. Compare a real number x with x² under the usual strict order, not by absolute value. The examples show the discussion includes fractions. Both universal claims already fail on positive numbers.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice claims squaring always increases a number, citing 3 and 5. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob replies that squaring never increases a number, citing one half.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Squaring always makes a number strictly greater than the original number. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> “Always” is explicit, and the examples make the comparison clear. Alice does not state a restriction to integers.</p>
+      <p class="position">Squaring always makes a number strictly bigger than it was. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> “Always” is explicit. The two integer examples illustrate the claim but do not state an integer-only restriction.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice uses increases at 3 and 5 as examples for the claim that squaring always increases a number. The two examples are distinct, but neither provides a reason to generalize to every input.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Alice’s asserted central conclusion in POS1-VER1. For every real number x, x² &gt; x.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · A stated example supporting ARG1; also a counterexample to CLAIM4. 3² = 9.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · A second stated example supporting ARG1; independently sufficient to refute CLAIM4. 5² = 25.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice cites two instances where squaring gives a larger number and generalizes to all numbers.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · First example in ARG1; 9 &gt; 3 also gives a counterexample to CLAIM4. 3 squared equals 9.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Second example in ARG1; 25 &gt; 5 also gives a counterexample to CLAIM4. 5 squared equals 25.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted central thesis of ARG1. For every real x, x² &gt; x.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Squaring never makes a number strictly greater than the original number. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> “Never” explicitly goes beyond rejecting “always.” The half example is a ground for the claim, not a stated restriction to fractions.</p>
+      <p class="position">Squaring never makes a number strictly bigger than it was. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> “Never” explicitly goes beyond rejecting Alice’s “always.” It rules out every increase; it does not merely say that a decrease is possible.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob cites the decrease at one half for the claim that squaring never increases a number. The example is relevant but cannot justify the universal.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob’s asserted central conclusion in POS2-VER1. For every real number x, x² ≤ x.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · The sole example in ARG2 and the decisive premise of ARG3. (1/2)² = 1/4.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob uses the square of one half as a counterexample to Alice’s “always.”
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · The shared premise of Bob’s rebuttal in ARG2 and his argument for his own thesis in ARG3. One half squared equals one quarter.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · The narrower conclusion of the rebuttal in ARG2, not a substitute for Bob’s thesis in CLAIM4. In context, Bob rejects Alice’s claim that squaring always increases a number.</li></ul>
           </li>
-          <li><a class="record" href="#ARG3">ARG3</a> · Bob’s rejection of Alice’s “always” works as a direct counterexample: at one half, squaring decreases the input.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Alice’s asserted central conclusion in POS1-VER1. For every real number x, x² &gt; x.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · The sole example in ARG2 and the decisive premise of ARG3. (1/2)² = 1/4.</li></ul>
+          <li><a class="record" href="#ARG3">ARG3</a> · Bob presents the decrease for one half as grounds for claiming that squaring never increases a number.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · The shared premise of Bob’s rebuttal in ARG2 and his argument for his own thesis in ARG3. One half squared equals one quarter.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted central thesis of ARG3. For every real x, x² ≤ x.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Squaring one half gives one quarter, which is smaller. Squaring 3 gives 9 and squaring 5 gives 25, both bigger than their inputs.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Over the reals, x² &gt; x exactly for x &lt; 0 or x &gt; 1. Equality holds at 0 and 1, and x² &lt; x for 0 &lt; x &lt; 1.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Both of Alice’s calculations are correct and each refutes Bob’s universal claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Bob’s calculation is correct and refutes Alice’s universal claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV3">DERIV3</a></div><p>Squaring increases x for x &lt; 0 or x &gt; 1, decreases x for 0 &lt; x &lt; 1, and leaves x unchanged at 0 and 1.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1229,15 +1328,15 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Both universal claims are refuted. Bob’s example defeats Alice’s “always”; either of Alice’s examples defeats Bob’s “never.” <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Both stated positions are false. Bob establishes that an increase is not guaranteed, but his example does not establish that an increase is impossible. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#DERIV3">DERIV3</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. The one-half counterexample directly refutes the universal in <a class="record" href="#CLAIM1">CLAIM1</a> (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a> are correct and relevant instances, but both inputs exceed 1 and no general support is supplied (<a class="record" href="#ARG1">ARG1</a>).</li><li><b>LOG 1.</b> High. The examples establish an increase for 3 and 5, not for every number. That unsupported generalization is the essential step in <a class="record" href="#ARG1">ARG1</a>.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV2">DERIV2</a> directly refutes the universal thesis in <a class="record" href="#CLAIM1">CLAIM1</a>.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a> are correct, relevant examples, but they support only particular increases, not an increase for every number.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> makes the clear but unwarranted leap from two increasing cases to a universal rule.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final stated position: squaring always increases a number (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>).</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. Either of Alice’s examples directly refutes the universal in <a class="record" href="#CLAIM4">CLAIM4</a> (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> gives a valid instance of decrease, but no broader support for “never” (<a class="record" href="#ARG2">ARG2</a>). Its decisive force against Alice’s “always” is a separate matter (<a class="record" href="#ARG3">ARG3</a>).</li><li><b>LOG 1.</b> High. One decrease establishes that squaring does not always increase a number, not that it never does. The latter step in <a class="record" href="#ARG2">ARG2</a> is unjustified.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Initial and final stated position; squaring always increases a number.</p><p class="note">No reply or revision appears after Bob’s counterexample.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes the universal thesis in <a class="record" href="#CLAIM4">CLAIM4</a>.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> gives a genuine case of decrease, but offers weak support for ruling out increases everywhere.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> validly refutes “always”; <a class="record" href="#ARG3">ARG3</a> makes an unwarranted further leap from one decrease to “never increases.”</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final stated position: squaring never increases a number (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved: the examples suffice to refute both universals, and factoring x² − x gives the exact rule.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: Initial and final stated position; squaring never increases a number.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved: one example with x² &lt; x refutes “always,” and one with x² &gt; x refutes “never.” Factoring x² − x gives the complete rule.</p>
   </details>
 </article>
 </section>
@@ -1248,38 +1347,45 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">For every real number x, x² &gt; x.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Squaring a number always makes it bigger</a>”</span></td>
+      <td data-label="Claim and excerpt">For every real x, x² &gt; x.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Squaring a number always makes it bigger</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s asserted central conclusion in <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> The correct examples at 3 and 5 do not save the universal; one half is a counterexample.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted central thesis of <a class="record" href="#ARG1">ARG1</a>.</span> The cited integers are increasing cases, but one half is a counterexample.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">3² = 9.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">3 times 3 is 9</a>”</span></td>
+      <td data-label="Claim and excerpt">3 squared equals 9.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">3 times 3 is 9</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">A stated example supporting <a class="record" href="#ARG1">ARG1</a>; also a counterexample to <a class="record" href="#CLAIM4">CLAIM4</a>.</span> It establishes an increase at 3, not at all inputs.</td>
+      <td data-label="Role and scope"><span class="tablelabel">First example in <a class="record" href="#ARG1">ARG1</a>; 9 &gt; 3 also gives a counterexample to <a class="record" href="#CLAIM4">CLAIM4</a>.</span> Establishes an increase for 3, not for all numbers.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">5² = 25.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">5 times 5 is 25</a>”</span></td>
+      <td data-label="Claim and excerpt">5 squared equals 25.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">5 times 5 is 25.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">A second stated example supporting <a class="record" href="#ARG1">ARG1</a>; independently sufficient to refute <a class="record" href="#CLAIM4">CLAIM4</a>.</span> It establishes an increase at 5, not at all inputs.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Second example in <a class="record" href="#ARG1">ARG1</a>; 25 &gt; 5 also gives a counterexample to <a class="record" href="#CLAIM4">CLAIM4</a>.</span> Establishes an increase for 5, not for all numbers.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">For every real number x, x² ≤ x.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Squaring never makes a number bigger</a>”</span></td>
+      <td data-label="Claim and excerpt">For every real x, x² ≤ x.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Squaring never makes a number bigger</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s asserted central conclusion in <a class="record" href="#POS2-VER1">POS2-VER1</a>.</span> The half example refutes Alice’s “always,” but 3 and 5 are counterexamples to Bob’s “never.”</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted central thesis of <a class="record" href="#ARG3">ARG3</a>.</span> One decrease is compatible with increases elsewhere.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">(1/2)² = 1/4.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">one half times one half is one quarter.</a>”</span></td>
+      <td data-label="Claim and excerpt">One half squared equals one quarter.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">one half times one half is one quarter.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">The sole example in <a class="record" href="#ARG2">ARG2</a> and the decisive premise of <a class="record" href="#ARG3">ARG3</a>.</span> It proves a decrease at one half, which is enough to refute “always” but not to prove “never.”</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">The shared premise of Bob’s rebuttal in <a class="record" href="#ARG2">ARG2</a> and his argument for his own thesis in <a class="record" href="#ARG3">ARG3</a>.</span> Since one quarter is less than one half, this refutes “always increases,” but it does not establish “never increases.”</td>
+    </tr><tr id="CLAIM6">
+      <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">In context, Bob rejects Alice’s claim that squaring always increases a number.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">No.</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">The narrower conclusion of the rebuttal in <a class="record" href="#ARG2">ARG2</a>, not a substitute for Bob’s thesis in <a class="record" href="#CLAIM4">CLAIM4</a>.</span> Rejecting “always” does not imply “never.”</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1289,75 +1395,81 @@ No. Squaring never makes a number bigger, that is a myth: one half times one hal
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice uses increases at 3 and 5 as examples for the claim that squaring always increases a number. The two examples are distinct, but neither provides a reason to generalize to every input.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">Both calculations and their implied comparisons are correct (<a class="record" href="#DERIV1">DERIV1</a>).</td>
+      <td data-label="Grounds and conclusion">Alice cites two instances where squaring gives a larger number and generalizes to all numbers.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check">Both calculations and their implied comparisons are correct (<a class="record" href="#DERIV1">DERIV1</a>). They are distinct examples, each sufficient to show that an increase can occur.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a> · <a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG3">ARG3</a> attacks the universal conclusion directly, not the arithmetic. It leaves both examples intact but refutes the universal. No reply from Alice is recorded.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG2">ARG2</a> attacks the universal conclusion directly and exposes the gap in the generalization. It defeats “always” but leaves both examples and the narrower claim that squaring can increase a number intact. Alice gives no reply.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob cites the decrease at one half for the claim that squaring never increases a number. The example is relevant but cannot justify the universal.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check">The product is correct and one quarter is less than one half (<a class="record" href="#DERIV1">DERIV1</a>).</td>
-      <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP3">GRP3</a></td>
-      <td data-label="Objection, reply and contribution">No later reply is recorded. Alice’s earlier examples already contradict Bob’s universal, leaving his half calculation and his narrower rebuttal intact.</td>
+      <td data-label="Grounds and conclusion">Bob uses the square of one half as a counterexample to Alice’s “always.”<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check">One half squared is one quarter, which is less than one half (<a class="record" href="#DERIV2">DERIV2</a>). A single case without an increase is decisive against <a class="record" href="#CLAIM1">CLAIM1</a>.</td>
+      <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
+      <td data-label="Objection, reply and contribution">This rebuttal leaves Alice’s calculations intact and defeats her universal thesis. Its local scores are for the rebuttal only; it does not support Bob’s stronger conclusion.</td>
     </tr><tr id="ARG3">
       <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob’s rejection of Alice’s “always” works as a direct counterexample: at one half, squaring decreases the input.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check">The indispensable calculation and comparison are correct (<a class="record" href="#DERIV1">DERIV1</a>). A single genuine counterexample suffices against a universal.</td>
-      <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP3">GRP3</a></td>
-      <td data-label="Objection, reply and contribution">This objection refutes Alice’s universal but leaves her calculations intact. These diagnostic scores apply only to the rebuttal, not to Bob’s own “never” claim.</td>
+      <td data-label="Grounds and conclusion">Bob presents the decrease for one half as grounds for claiming that squaring never increases a number.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">The example is correct (<a class="record" href="#DERIV2">DERIV2</a>), but it establishes only that squaring can decrease a number.</td>
+      <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
+      <td data-label="Objection, reply and contribution">Alice’s earlier examples directly refute “never,” while leaving Bob’s decrease example intact. No later exchange is supplied.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s calculation at 3, a distinct example from <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Alice’s calculation at 5, a distinct example from <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</dd><dt id="GRP3" class="record">GRP3</dt><dd>Bob’s single calculation at one half from <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, used both to support his own claim and to rebut Alice’s. It is one example, not two independent grounds.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#ARG2">ARG2</a> and <a class="record" href="#ARG3">ARG3</a> use the same calculation from <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> for different conclusions. It is one piece of evidence, not two independent grounds.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Browsing was unavailable; no external source was consulted or needed. <a class="record" href="#SRC1">SRC1</a> establishes what was said. <a class="record" href="#DERIV1">DERIV1</a> checks the speakers’ actual examples; <a class="record" href="#DERIV2">DERIV2</a> is the judge’s general proof and does not earn either speaker evidence credit.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> verify the examples they actually presented and show what those examples refute. <a class="record" href="#DERIV3">DERIV3</a> is the judge’s general proof and earns neither speaker evidence credit.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">41-overclaimed-denial.log.md</a></td>
-      <td data-label="Date and scope">Discussion date unknown; transcript header reports a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s universal and two examples; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s opposite universal and his one-half example.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The supplied transcript provides the wording and timestamps, not independent mathematical verification or a recording date.</td>
+      <td data-label="Date and scope">Discussion date unspecified; supplied header gives a duration of 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s universal increase claim and two examples. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s rebuttal, universal no-increase claim, and one example.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The supplied text contains no later replies, revisions, or explicit agreement. It establishes attribution, not mathematical truth.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Check the examples and counterexamples</td>
-    <td data-label="Inputs and steps">Compute 3 × 3 = 9 &gt; 3 and 5 × 5 = 25 &gt; 5. Either refutes the assertion that squaring never increases a number. Compute (1/2) × (1/2) = 1/4 &lt; 1/2. This refutes the assertion that squaring always increases a number.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">These cases refute both universals but do not by themselves characterize every real input.</td>
+    <td data-label="Question checked">The squares of 3 and 5</td>
+    <td data-label="Inputs and steps">Multiply 3 by 3 to get 9, and compare 9 &gt; 3. Multiply 5 by 5 to get 25, and compare 25 &gt; 5. Either comparison refutes “never increases.”</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">These are particular cases, not a proof that squaring always increases a number.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Determine exactly when squaring increases a real number</td>
-    <td data-label="Inputs and steps">Subtract x from x² and factor: x² − x = x(x − 1). Both factors are negative for x &lt; 0 and both are positive for x &gt; 1, so the product is positive in those regions. It is zero at x = 0 and x = 1, and negative between them.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">This proof concerns the usual strict order on real numbers. Neither speaker supplied it.</td>
+    <td data-label="Question checked">The square of one half</td>
+    <td data-label="Inputs and steps">Multiply the numerators and denominators: (1/2)(1/2) = 1/4. Since 1/2 = 2/4, the square is smaller than the original number. This refutes “always increases.”</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">This is one decreasing case, not a proof that squaring never increases a number.</td>
+  </tr><tr id="DERIV3">
+    <td data-label="ID"><span class="record">DERIV3</span></td>
+    <td data-label="Question checked">Complete sign test for real numbers</td>
+    <td data-label="Inputs and steps">Subtract x from its square and factor: x² − x = x(x − 1). The factors have the same sign when x &lt; 0 or x &gt; 1, opposite signs when 0 &lt; x &lt; 1, and one factor is zero when x is 0 or 1.</td>
+    <td data-label="Claims and agreements"></td>
+    <td data-label="Scope">Uses the ordinary order on the real numbers and compares x² with x itself, not with |x|.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Squaring a number always makes it bigger</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">3 times 3 is 9</mark>, and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">5 times 5 is 25</mark>.</p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Squaring a number always makes it bigger</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">3 times 3 is 9</mark>, and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">5 times 5 is 25.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#GRP3" title="GRP3">Group 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Squaring never makes a number bigger</mark>, that is a myth: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">one half times one half is one quarter.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">No.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Squaring never makes a number bigger</mark>, that is a myth: <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">one half times one half is one quarter.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The discussion date is unknown, but the mathematical result does not depend on it.</li><li>No material transcription or speaker-attribution uncertainty is apparent in the supplied turns. The verdict requires only the positive integers and fraction explicitly discussed.</li></ul>
+  <ul class="resolves"><li>No attribution or transcription uncertainty is marked in the supplied turns.</li><li>The exact number domain was not stated. Both counterexamples lie within the positive rational numbers, so the verdict does not depend on including negative numbers or zero.</li><li>No external research was possible or needed; the mathematical issue is fully resolved by direct calculation.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

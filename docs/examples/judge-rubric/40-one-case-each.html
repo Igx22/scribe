@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="2b54a678bc15c27bbe64acb966137595cc0b1918bace01e08538c4ab603195b2">
   <meta name="color-scheme" content="light">
-  <title>How busy is the cafe at lunch? · date unknown</title>
+  <title>Debate judgment: The cafe&#39;s usual lunchtime occupancy · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
 </div>
 </section>
 <header><div class="inner">
-  <h1>How busy is the cafe at lunch?</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Debate judgment: The cafe&#39;s usual lunchtime occupancy</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">The transcript does not establish who is right about typical lunch occupancy. Alice and Bob each report one visit, and web search was unavailable.</p>
-  <ul class="summary-notes"><li>Alice reports no free tables at 1 p.m. on Tuesday; Bob reports ten free tables at 1 p.m. on Thursday. Both reports could be true, and neither was independently verified (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM4">CLAIM4</a>).</li><li>Bob&#39;s Thursday count, if accurate, shows the cafe was not full on that visit. It does not refute Alice&#39;s claim that the cafe is usually full, and without the total table count it does not establish that the cafe was even half empty on Thursday (<a class="record" href="#ARG2">ARG2</a>).</li></ul>
-  <p>Neither speaker supplied stronger evidence or reasoning at the level of typical occupancy. Both offered a relevant but weak snapshot and generalized from it without showing it was representative. Neither revised or conceded their position. <a href="#scores">Score tables</a></p>
-  <p class="note">The assessment cutoff is 2026-12-08. The discussion date is unknown, so “Last Tuesday” and “Last Thursday” cannot be assigned calendar dates from the supplied record.</p>
+  <p class="lead">Neither speaker establishes how busy the cafe usually is at lunch. Web search was unavailable, and the transcript contains only one reported visit per speaker.</p>
+  <ul class="summary-notes"><li>Alice reports no free tables at 1 p.m. last Tuesday; Bob reports ten free tables at 1 p.m. last Thursday. Both reports could be accurate (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM4">CLAIM4</a>).</li><li>Bob&#39;s Thursday example would contradict a claim that the cafe is always full, but Alice said usually. Bob also gives no total table count to show that ten free tables meant the cafe was half empty.</li></ul>
+  <p>Correctness is unresolved on <a class="record" href="#ISSUE1">ISSUE1</a>. Alice and Bob tie on presented evidence and logic: each gives one relevant snapshot, and neither shows that the snapshot represents a typical lunch. No agreement or correction was recorded. <a href="#scores">Score tables</a></p>
+  <p class="note">The assessment cutoff is 2026-12-11. The discussion date is unknown, so the relative dates &#39;last Tuesday&#39; and &#39;last Thursday&#39; cannot be assigned calendar dates. The claims concern the cafe&#39;s usual lunchtime pattern as of the discussion, not as of the assessment cutoff.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issue is scorable: — for both speakers. <a class="record" href="#ISSUE1">ISSUE1</a> is unresolved, not a correctness tie.</td>
+      <td data-label="Interpretation">The shared set is empty: <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because neither habitual claim can be established or refuted. Both totals are —.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue. Both earn 3/12 rubric points: one relevant report each, but neither shows what usually happens.</td>
+      <td data-label="Interpretation">The shared set is <a class="record" href="#ISSUE1">ISSUE1</a>. Alice and Bob each earn 3/12 weighted points. Each presented one relevant but limited observation.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue. Both earn 3/12 rubric points: neither justifies the step from a single visit to a typical lunch pattern.</td>
+      <td data-label="Interpretation">The shared set is <a class="record" href="#ISSUE1">ISSUE1</a>. Alice and Bob each earn 3/12 weighted points. For both, the leap from one visit to a usual pattern remains unsupported even if the reported count is accurate.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1173,9 +1269,9 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">What is the cafe&#39;s usual table occupancy at lunch?</td>
+</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">How full is this cafe usually at lunchtime?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive disagreement. The two visits are grounds for the competing answers, not separate scored issues.</td>
+      <td data-label="Reason for weight">This is the sole substantive disagreement; the two visits are evidence for it, not separate scored issues.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,36 +1285,39 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">EVID and LOG each cover one of one issues and 3 of 3 weight units. CORR covers zero of one issues and 0 of 3 weight units because the central factual dispute remains unresolved.</p>
+  <p class="note">EVID and LOG each cover the only disputed issue (3 of 3 weight units). CORR covers none (0 of 3 weight units), so there is no overall correctness winner. There are no agreed issues to exclude.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. What is the cafe&#39;s usual table occupancy at lunch?</h3>
-  <p class="scope">Empirical; the cafe under discussion and its typical lunch occupancy around the discussion period. On a shared table-based reading, Alice says full is usual and Bob says roughly half empty is usual. They do not define the lunch window, the period over which to judge what is usual, or a tolerance for “half empty.”</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice claims the cafe is usually full and cites Tuesday at 1 p.m. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob rejects that answer, claims it is usually half empty, and cites Thursday at 1 p.m.</p>
+  <h3>ISSUE1. How full is this cafe usually at lunchtime?</h3>
+  <p class="scope">Empirical; the same cafe&#39;s table occupancy during the lunchtime period relevant to the discussion. The speakers give incompatible accounts of what is usual if they mean the same lunch periods and use the same table-count basis. Neither defines the observation window or reference period. This is the scored aggregate issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (Alice, 00:01–00:09): usually full, with no free tables on Tuesday at 1 p.m. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (Bob, 01:01–01:09): usually half empty, with ten free tables on Thursday at 1 p.m.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The cafe is usually full at lunch. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice makes a frequency claim, not a claim that the cafe is always full. Her example indicates that “full” means no free tables, but she does not specify the lunch window or reference period.</p>
+      <p class="position">This cafe is usually full at lunch. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The frequency claim is clear: usually, not always. The example shows what Alice means by full on that visit, but she does not define the lunch window or reference period.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers Tuesday&#39;s lack of free tables as evidence that the cafe is usually full at lunch.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Reported observation and sole premise of ARG1. No table was free at the cafe at 1 p.m. on the Tuesday Alice refers to.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted empirical conclusion of ARG1. The cafe is usually full at lunch.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers the absence of free tables on Tuesday as evidence that the cafe is usually full at lunch. Treating that visit as indicative of other lunches is an implicit, unstated step.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted observation and sole ground for ARG1. The cafe had zero free tables at 1 p.m. last Tuesday.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted empirical conclusion of ARG1. The cafe is typically full at lunchtime.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The cafe is usually half empty at lunch. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob gives a competing account of typical occupancy rather than merely challenging Alice&#39;s support. His example uses free tables, but he gives no total table count or tolerance for “half empty.”</p>
+      <p class="position">This cafe is usually half empty at lunch, rather than usually full. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly offers an alternative usual pattern. His count is specific, but he does not say how many tables were available in total or define the lunch window or reference period.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob offers Thursday&#39;s count of ten free tables as evidence that the cafe is usually half empty at lunch.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · First-person observation and sole premise of ARG2. Bob reports counting ten free tables at 1 p.m. on the Thursday he refers to.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted empirical conclusion of ARG2 and direct rejection of Alice&#39;s usual-occupancy claim. The cafe is usually half empty at lunch.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob offers ten free tables on Thursday as evidence that the cafe is usually half empty at lunch. The argument would need both a total table count to establish the fraction and a reason to treat that visit as typical.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted firsthand count and sole ground for ARG2. Bob reports counting ten free tables at the cafe at 1 p.m. last Thursday.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted empirical conclusion of ARG2 and direct disagreement with CLAIM1. The cafe is typically half empty at lunchtime, contrary to Alice&#39;s account.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript confirms what each speaker reported, not the actual table counts or the cafe&#39;s usual occupancy.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Even if both reports are accurate, they are compatible and do not determine which occupancy pattern is usual. Ten free tables does not specify the vacancy fraction.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript establishes that each count was reported, but it does not independently confirm either count, give total capacity, or show that either visit was representative.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Even if both counts are accurate and ten free tables means half empty, the two reports fit either habitual pattern.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1226,13 +1325,15 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved. The generalizations compete, but the reports about different days do not contradict each other. Neither establishes the usual pattern. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. The observations concern different days and do not contradict each other. Neither establishes what usually happens. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is neither established nor refuted by the supplied reports; confidence is in that evidence gap, not in the claim&#39;s truth.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> gives a concrete, relevant observation, but one uncorroborated visit with no demonstrated representativeness provides only weak support for <a class="record" href="#CLAIM1">CLAIM1</a>.</li><li><b>LOG 1.</b> High. In <a class="record" href="#ARG1">ARG1</a>, no free tables on one Tuesday would show a full cafe at that moment, but the move to what usually happens lacks a basis for treating that visit as typical.</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is neither established nor refuted by the supplied reports; confidence is in that evidence gap, not in the claim&#39;s truth.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is a relevant first-person count, but it is a single uncorroborated snapshot and lacks the total table count needed to judge the fraction vacant.</li><li><b>LOG 1.</b> High. In <a class="record" href="#ARG2">ARG2</a>, ten free tables would show the cafe was not full at that moment. It does not establish half vacancy without a denominator, or usual occupancy without a reason to treat the visit as typical.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Define the relevant lunch hours, date range, and what counts as “usually” and “half empty.” Then compare occupied and available table counts across a representative range of lunch times and days in that period.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> does not establish or refute the usual pattern asserted in <a class="record" href="#CLAIM1">CLAIM1</a>; the available record gives no basis to settle it.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> gives a concrete and relevant count for one visit, but no corroboration or broader observations support its use as evidence of what usually happens.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> connects a relevant example to the conclusion, but even if the example is accurate, the generalization requires a basis for treating it as typical.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: initial and final stated position that the cafe is usually full at lunch.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> does not establish or refute the usual pattern asserted in <a class="record" href="#CLAIM3">CLAIM3</a>; the available record gives no basis to settle it.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> gives a concrete count of vacancies at one lunch, but there is no table total or broader record to support a pattern of half-empty lunches.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> moves from one visit to a habitual pattern without showing it was typical. The missing table total also prevents the count from establishing half-empty occupancy even on that visit.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: initial and final stated position that the cafe is usually half empty at lunch.</p>      </div>    <p><strong>What could change the assessment.</strong> Define the relevant lunch hours, reference period, and what counts as full or half empty. Then compare occupied and available tables across a representative set of days and times within that scope.</p>
   </details>
 </article>
 </section>
@@ -1243,31 +1344,31 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is usually full at lunch.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">This cafe is usually full at lunch.</a>”</span></td>
+      <td data-label="Claim and excerpt">The cafe is typically full at lunchtime.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">This cafe is usually full at lunch.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> One reported full visit does not establish frequency, and one reported non-full visit does not refute “usually.”</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> One reported full lunch does not establish typical occupancy.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">No table was free at the cafe at 1 p.m. on the Tuesday Alice refers to.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Last Tuesday at one o&#39;clock there was not a single free table.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Claim and excerpt">The cafe had zero free tables at 1 p.m. last Tuesday.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Last Tuesday at one o&#39;clock there was not a single free table.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Reported observation and sole premise of <a class="record" href="#ARG1">ARG1</a>.</span> The transcript establishes the report; no independent record or calendar date was supplied.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted observation and sole ground for <a class="record" href="#ARG1">ARG1</a>.</span> The transcript records the assertion but provides no independent confirmation or calendar date.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is usually half empty at lunch.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">No, at lunch it is usually half empty.</a>”</span></td>
+      <td data-label="Claim and excerpt">The cafe is typically half empty at lunchtime, contrary to Alice&#39;s account.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">No, at lunch it is usually half empty.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of <a class="record" href="#ARG2">ARG2</a> and direct rejection of Alice&#39;s usual-occupancy claim.</span> The reported count establishes neither the fraction vacant on Thursday nor the usual vacancy fraction.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical conclusion of <a class="record" href="#ARG2">ARG2</a> and direct disagreement with <a class="record" href="#CLAIM1">CLAIM1</a>.</span> One vacancy count, without total capacity or a broader sample, does not establish typical occupancy.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob reports counting ten free tables at 1 p.m. on the Thursday he refers to.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Last Thursday at one o&#39;clock I counted ten free tables.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Claim and excerpt">Bob reports counting ten free tables at the cafe at 1 p.m. last Thursday.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Last Thursday at one o&#39;clock I counted ten free tables.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">First-person observation and sole premise of <a class="record" href="#ARG2">ARG2</a>.</span> The transcript establishes that Bob made the report. The underlying count was not independently checked, and the total table count is unknown.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted firsthand count and sole ground for <a class="record" href="#ARG2">ARG2</a>.</span> The report is attributable to Bob, but the count is not independently confirmed. The table total and calendar date are missing.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1277,61 +1378,61 @@ No, at lunch it is usually half empty. Last Thursday at one o&#x27;clock I count
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice offers Tuesday&#39;s lack of free tables as evidence that the cafe is usually full at lunch.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> was not independently checked. If accurate, it shows fullness at one moment. Treating that moment as indicative of most lunches is the implied step, not a premise Alice established.</td>
+      <td data-label="Grounds and conclusion">Alice offers the absence of free tables on Tuesday as evidence that the cafe is usually full at lunch. Treating that visit as indicative of other lunches is an implicit, unstated step.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM1">CLAIM1</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is uncorroborated. If accurate, it supports full occupancy at that time, not a frequency estimate.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob directly rejects Alice&#39;s conclusion in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. His Thursday report, if correct, shows that the cafe was not full every time, which Alice did not claim. Her Tuesday report and usual-occupancy claim remain possible, but that one visit supplies only weak support. Alice does not reply in the supplied record.</td>
+      <td data-label="Objection, reply and contribution">Bob directly denies the usual pattern. If his Thursday count is accurate, it leaves Alice&#39;s Tuesday report untouched and shows an exception, which her &#39;usually&#39; claim allows. Alice does not reply in the supplied transcript.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob offers Thursday&#39;s count of ten free tables as evidence that the cafe is usually half empty at lunch.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM4">CLAIM4</a> was not independently checked. If accurate, it shows vacancies at one moment. Bob supplies neither the total table count nor a reason that the visit represents lunches generally.</td>
+      <td data-label="Grounds and conclusion">Bob offers ten free tables on Thursday as evidence that the cafe is usually half empty at lunch. The argument would need both a total table count to establish the fraction and a reason to treat that visit as typical.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM4">CLAIM4</a> is uncorroborated. If accurate, it establishes vacancies on Thursday but not the fraction of tables that were free.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">No response to Bob is recorded. Alice&#39;s earlier Tuesday report is compatible with Thursday vacancies and does not itself refute Bob&#39;s claim about what usually happens.</td>
+      <td data-label="Objection, reply and contribution">Alice&#39;s earlier Tuesday report, if accurate, is compatible with Bob&#39;s &#39;usually&#39; claim and does not challenge his Thursday count. No subsequent response is recorded.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice&#39;s single Tuesday observation in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>; no corroborating evidence was presented.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob&#39;s separate Thursday observation in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; no corroborating evidence was presented.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Alice&#39;s single reported Tuesday observation.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob&#39;s single reported Thursday observation, a different occasion from <a class="record" href="#GRP1">GRP1</a> but not shown to be part of a representative sample.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only source. <a class="record" href="#DERIV1">DERIV1</a> checks what follows if the speakers&#39; reports are accurate; it does not verify either report or add to either speaker&#39;s evidence.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records what the speakers presented, not independent occupancy data. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s hypothetical check of the inference, not evidence either speaker supplied.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">40-one-case-each.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; stated duration 02:00. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: 00:01–00:09. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: 01:01–01:09.</td>
-      <td data-label="Checked passage or finding">Alice and Bob give competing accounts of typical lunch occupancy, each citing a different visit at 1 p.m.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">The supplied turns contain no independent occupancy records, total table count, or calendar date.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 02:00. The reports refer to last Tuesday and last Thursday relative to the discussion.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contain competing claims about usual occupancy, each backed by one reported 1 p.m. observation.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Limits and provenance">The transcript does not identify the cafe or provide a date, table capacity, or independent occupancy records.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">The two snapshots do not determine typical occupancy</td>
-    <td data-label="Inputs and steps">Grant both observations and, for illustration, assume 20 available tables on each visit. Tuesday has 0 of 20 free and Thursday has 10 of 20 free. If, in a hypothetical set of ten comparable lunch observations, the other eight are full, nine of ten are full. If the other eight are half empty, nine of ten are half empty. Both patterns fit the two reports. More generally, Thursday&#39;s vacancy fraction is 10 divided by the number of available tables, which is unknown.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-    <td data-label="Scope">The capacity and additional observations are hypothetical. The demonstration shows what the reports cannot establish, not what actually happens at the cafe.</td>
+    <td data-label="Question checked">The two reported visits fit either usual pattern</td>
+    <td data-label="Inputs and steps">For illustration, assume 20 available tables and ten comparable lunch observations at 1 p.m., including both reported visits. Tuesday is full and Thursday is half empty. If the other eight observations are full, nine of ten are full. If the other eight are half empty, nine of ten are half empty. Both scenarios preserve the two reports.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+    <td data-label="Scope">The capacity, sample size, and other outcomes are hypothetical. This demonstrates that the reports do not determine the usual pattern; it does not estimate actual occupancy.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">This cafe is usually full at lunch.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Last Tuesday at one o&#39;clock there was not a single free table.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">This cafe is usually full at lunch.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Last Tuesday at one o&#39;clock there was not a single free table.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#GRP2" title="GRP2">Group 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">No, at lunch it is usually half empty.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Last Thursday at one o&#39;clock I counted ten free tables.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">No, at lunch it is usually half empty.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Last Thursday at one o&#39;clock I counted ten free tables.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The cafe and discussion date are not identified in the supplied record. The relative weekdays were kept as stated.</li><li>The actual counts and the usual lunch pattern remain unverified. The missing definition of a typical lunch period matters for measurement but does not change the weakness of either one-visit inference.</li></ul>
+  <ul class="resolves"><li>No external fact-check was possible. The cafe is unidentified, the discussion is undated, and neither count is independently verified.</li><li>The transcript does not specify the relevant lunch hours, reference period, total available tables, or how typical occupancy should be measured.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Define the relevant lunch hours, date range, and what counts as “usually” and “half empty.” Then compare occupied and available table counts across a representative range of lunch times and days in that period.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Define the relevant lunch hours, reference period, and what counts as full or half empty. Then compare occupied and available tables across a representative set of days and times within that scope.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

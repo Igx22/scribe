@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="7c877b9d0d293eafe0621f15093d9143d5128d109a491060ef9bc978e4996d89">
   <meta name="color-scheme" content="light">
-  <title>Swan sightings as evidence of a local majority · date unknown</title>
+  <title>Swan sightings and the limits of induction · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ That is not a proof, so it tells us nothing.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Swan sightings as evidence of a local majority</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Swan sightings and the limits of induction</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice is right to treat her sightings as evidence rather than proof. Bob correctly notes that they do not prove a local white majority, but it does not follow that they tell us nothing. With no web search or local census data available, whether most local swans are white remains unresolved.</p>
-  <ul class="summary-notes"><li>Alice supplies the only direct observational grounds: she reports seeing only white swans while birdwatching locally over thirty years. That is relevant, but thirty years does not tell us how many different swans she saw or how representative they were (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>Bob challenges the inference without claiming that white swans are a minority. <a class="record" href="#DERIV1">DERIV1</a> shows why observations can favor a conclusion without proving it (<a class="record" href="#ARG2">ARG2</a>).</li></ul>
-  <p>Alice has the better argument about what the sightings can tell us. There is no overall correctness winner on the local population claim, and Bob&#39;s objection does not qualify as a competing answer for numerical comparison. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. The thirty-year observation period is relative to <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>; its calendar dates are not supplied. The assessment cutoff is 2026-12-08, not the discussion date.</p>
+  <p class="lead">The local swan majority is unresolved. Web search was unavailable, and the transcript contains no population data that could verify Alice’s conclusion. Bob challenges her inference but does not say whether most local swans are white.</p>
+  <ul class="summary-notes"><li>Alice’s reported sightings are relevant firsthand evidence, but thirty years of birdwatching does not tell us how many distinct swans she saw or how representative they were (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob is right that the sightings are not proof. He is wrong to infer that they therefore tell us nothing: observations can favor a conclusion without guaranteeing it (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>There was no explicit agreement or correction.</li></ul>
+  <p>Alice supplies the only direct observations about local swans. Bob identifies a limit of those observations but does not show that they carry no evidential weight. There is no correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a> and no matched numerical comparison. <a href="#scores">Score tables</a></p>
+  <p class="note">Assessed on 2026-12-11. The discussion date is unknown. Alice’s thirty-year observation period is relative to the discussion, and her conclusion concerns the local population at that time.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ That is not a proof, so it tells us nothing.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched result. Alice&#39;s population claim is unresolved, and Bob gives no population estimate or denial.</td>
+      <td data-label="Interpretation">— for both on the matched comparison. Alice’s conclusion is unverified; Bob gives no answer about the local population.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ That is not a proof, so it tells us nothing.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched result. Alice receives individual credit for relevant firsthand observations; Bob offers an objection, not evidence for a competing population claim.</td>
+      <td data-label="Interpretation">— on the matched comparison. Alice earns a diagnostic 1 for relevant but seriously limited firsthand grounds. Bob supplies no population answer to grade.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ That is not a proof, so it tells us nothing.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched result. The two inferential moves are assessable in the argument cards, but only Alice reasons toward a substantive answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
+      <td data-label="Interpretation">— on the matched comparison. Alice earns a diagnostic 2 for a relevant but underjustified generalization. Bob’s objection is assessed locally in <a class="record" href="#ARG2">ARG2</a>, not as a population answer.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1123,7 +1219,7 @@ That is not a proof, so it tells us nothing.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">2</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">1</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1173,9 +1269,9 @@ That is not a proof, so it tells us nothing.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Are most of the swans in the area Alice is referring to white?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Are most swans in the area Alice is talking about white?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive population question and the conclusion Alice argues for. Its weight was set before verification.</td>
+      <td data-label="Reason for weight">This is the sole substantive conclusion in the exchange. The weight was set from its role in the discussion before verification.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,50 +1285,53 @@ That is not a proof, so it tells us nothing.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">All three matched sets are empty: 0 of 1 registered issues and 0 of 3 issue-weight units. The matched totals are unavailable, not zero scores.</p>
+  <p class="note">Each matched set includes 0 of 1 issues and 0 of 3 issue-weight units. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded on all axes because Bob only objects to the support; on CORR, Alice’s score is also unresolved. No agreed issue is excluded.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Are most of the swans in the area Alice is referring to white?</h3>
-  <p class="scope">Empirical; the local swan population around the time of the discussion. “Most” means more than half, and Alice asserts that majority tentatively. The geographic boundary and discussion date are not supplied. This is the only scored issue; the dispute about proof is diagnostic.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice generalizes from her sightings. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob attacks their evidential significance, not the population claim directly.</p>
+  <h3>ISSUE1. Are most swans in the area Alice is talking about white?</h3>
+  <p class="scope">Empirical; the single scored issue. ‘Most’ means more than half of the local swans, not all swans Alice observed. The area and discussion date are unspecified. Alice gives a tentative yes; Bob offers no competing population estimate.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice reports thirty years of all-white sightings and draws a tentative local conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob denies that the sightings prove the conclusion and dismisses their evidential value.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Most swans around here are probably white, based on Alice having seen only white swans locally in thirty years of birdwatching. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The proposed majority and the tentative wording are clear. “Around here” leaves the population boundary unspecified, and the length of the observation period does not specify how many distinct birds were seen.</p>
+      <p class="position">Most swans around here are probably white, given that every swan Alice reports seeing here over thirty years was white. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice clearly makes a tentative majority claim, not a universal claim or a claim of proof. ‘Here’ is not geographically defined, and the observation count and method are unstated.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice infers a probable local white majority from seeing only white swans. The implicit, unstated bridge is that the swans she encountered tell her something about the local swans she did not encounter.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted firsthand observation and the sole stated ground for ARG1. All swans Alice reports seeing in the local area during thirty years of birdwatching were white.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted probabilistic conclusion of ARG1 and substantive answer to ISSUE1. Alice judges it likely that more than half of the swans in the local area are white.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice infers a probable local white majority from her report that every swan she saw was white. The inference relies on an unstated assumption that the swans she encountered give some indication of the wider local population.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Sole stated observation premise for ARG1. Alice reports that all the swans she saw in the area during thirty years of birdwatching were white.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Tentative empirical conclusion of ARG1. It is probable that more than half of the swans in the local area are white.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob objects that the sightings do not prove Alice&#39;s conclusion and therefore tell us nothing. He does not say whether most local swans are white. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The target is Alice&#39;s inference. Not proving the conclusion and giving it no support are different claims; Bob explicitly moves from the former to the latter.</p>
+      <p class="position">Objects that Alice’s sightings are not proof and therefore tell us nothing; takes no position on whether most local swans are white. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The objection targets Alice’s grounds, not the color distribution. ‘So’ connects the lack of proof to the stronger dismissal of evidential value.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob argues that because the sightings do not prove a local white majority, they tell us nothing about it. The objection targets the evidential relevance of <a class="record" href="#ARG1">ARG1</a>.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted premise of ARG2; a valid observation about the limits of ARG1. Alice&#39;s reported observations do not prove that most local swans are white.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Categorical conclusion of ARG2 about the evidence, not a denial of a white majority. Bob concludes that the sightings give no information about the local majority because they do not prove it.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob attacks the inference from sightings to a local majority: because it is not proof, he concludes that the sightings have no evidential value.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Ground for Bob’s objection in ARG2. Alice’s reported sightings do not deductively establish a local white majority.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Conclusion of ARG2: a categorical dismissal of the sightings on the stated ground. Because the sightings do not prove a local white majority, they provide no information about whether there is one.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a></div><p>The transcript establishes what Alice reported but does not independently corroborate the sightings or establish the local proportion. It gives no sighting count, locations within the area, or way to distinguish repeat sightings.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>; <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a></div><p>An all-white set of sightings need not come from a white-majority population. Under an appropriate sampling model, however, it can favor a white-majority explanation. Lack of proof alone does not establish lack of evidence.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a></div><p>The transcript establishes Alice’s report, not the underlying sightings or the local proportion. It gives neither a count of distinct swans nor a sampling method.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>, <a class="record" href="#CLAIM3">CLAIM3</a>, <a class="record" href="#CLAIM4">CLAIM4</a></div><p>An all-white sample can occur when white swans are a minority, so it is not proof. Under a representative sampling model, it can nevertheless favor a white majority.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
-<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">2</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">2</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> The local majority is neither established nor refuted. Alice&#39;s observations provide limited inductive support. Bob is right about the lack of proof but gives no valid reason to dismiss the observations entirely. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice gives a relevant reason for a tentative answer, but its strength depends on how her sightings relate to the local population. Bob’s valid point about proof does not defeat that qualified inference or establish the opposite answer. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is unresolved: <a class="record" href="#CLAIM1">CLAIM1</a> describes the birds Alice saw, not the proportion in the target population. Confidence is high that the supplied record cannot settle it.</li><li><b>EVID 2.</b> Medium. <a class="record" href="#CLAIM1">CLAIM1</a> is relevant firsthand evidence, not a bare assertion about the population. Stronger credit would require knowing the number of distinct birds and how well the sightings covered the area; the transcript does not show how much independent information the report contains.</li><li><b>LOG 2.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a relevant inductive move and says “probably,” not “certainly.” But the observed birds must be informative about the wider population for that probability judgment to be warranted, and Alice does not explain why they are.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is neither established nor refuted. Confidence is high that the available record does not settle it.</li><li><b>EVID 1.</b> Medium. <a class="record" href="#CLAIM1">CLAIM1</a> is relevant firsthand testimony, but its unverified count, possible repeat sightings and unknown coverage seriously limit its support for <a class="record" href="#CLAIM2">CLAIM2</a>.</li><li><b>LOG 2.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a relevant inductive move and appropriately avoids certainty, but it does not justify treating the sightings as representative enough to make a local majority probable.</li>      </ul>
       <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges the support for the claim without answering <a class="record" href="#ISSUE1">ISSUE1</a>.</li><li><b>EVID —.</b> High. Bob presents no competing answer to support. The objection is assessed separately in <a class="record" href="#ARG2">ARG2</a>.</li><li><b>LOG —.</b> High. Bob makes an inference within his objection, but not toward his own answer to <a class="record" href="#ISSUE1">ISSUE1</a>. That inference is scored only in <a class="record" href="#ARG2">ARG2</a>.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Identify the area and relevant date, then obtain a reliable census or a representative survey recording the white share of distinct swans, with uncertainty and any material differences in detectability accounted for.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> does not assert or deny a white majority.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> is an objection, not evidence for a population answer of Bob’s own.</li><li><b>LOG —.</b> High. Bob makes no inference to a population answer; the objection’s inference is assessed in <a class="record" href="#ARG2">ARG2</a>.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Define the area and relevant period, then obtain a reliable census or a representative survey of distinct swans, with enough information about detection and uncertainty to assess whether the white proportion exceeds half.</p>
   </details>
 </article>
 </section>
@@ -1243,31 +1342,31 @@ That is not a proof, so it tells us nothing.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">All swans Alice reports seeing in the local area during thirty years of birdwatching were white.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every swan I have seen here in thirty years of birdwatching was white.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Claim and excerpt">Alice reports that all the swans she saw in the area during thirty years of birdwatching were white.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every swan I have seen here in thirty years of birdwatching was white.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted firsthand observation and the sole stated ground for <a class="record" href="#ARG1">ARG1</a>.</span> <a class="record" href="#SRC1">SRC1</a> establishes the report, not the sightings independently. No records or corroboration are supplied.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Sole stated observation premise for <a class="record" href="#ARG1">ARG1</a>.</span> <a class="record" href="#SRC1">SRC1</a> confirms the report, not the underlying observations. No logs, count of distinct birds, or coverage details were supplied.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice judges it likely that more than half of the swans in the local area are white.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">So most swans around here are probably white.</a>”</span></td>
+      <td data-label="Claim and excerpt">It is probable that more than half of the swans in the local area are white.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">So most swans around here are probably white.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted probabilistic conclusion of <a class="record" href="#ARG1">ARG1</a> and substantive answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The all-white sighting report does not establish how likely a local white majority is. <a class="record" href="#DERIV1">DERIV1</a> illustrates the logic; it supplies no local data.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Tentative empirical conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The target area and date are unspecified, and the record does not establish how the sightings relate to the local population.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Alice&#39;s reported observations do not prove that most local swans are white.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">That is not a proof,</a>”</span></td>
+      <td data-label="Claim and excerpt">Alice’s reported sightings do not deductively establish a local white majority.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">That is not a proof</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted premise of <a class="record" href="#ARG2">ARG2</a>; a valid observation about the limits of <a class="record" href="#ARG1">ARG1</a>.</span> This identifies a lack of proof, not a lack of inductive support. Alice did not claim deductive certainty.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Ground for Bob’s objection in <a class="record" href="#ARG2">ARG2</a>.</span> Not being proof is compatible with giving some evidence, and Alice did not claim proof.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob concludes that the sightings give no information about the local majority because they do not prove it.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">it tells us nothing.</a>”</span></td>
+      <td data-label="Claim and excerpt">Because the sightings do not prove a local white majority, they provide no information about whether there is one.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">it tells us nothing.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Categorical conclusion of <a class="record" href="#ARG2">ARG2</a> about the evidence, not a denial of a white majority.</span> <a class="record" href="#DERIV1">DERIV1</a> refutes the inference from no proof to no information. It does not measure the strength of Alice&#39;s actual sightings, which could be weak or uninformative under some sampling conditions.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG2">ARG2</a>: a categorical dismissal of the sightings on the stated ground.</span> The derivation refutes the move from lack of proof to lack of information. It does not establish how informative Alice’s actual sightings were.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1277,61 +1376,61 @@ That is not a proof, so it tells us nothing.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice infers a probable local white majority from seeing only white swans. The implicit, unstated bridge is that the swans she encountered tell her something about the local swans she did not encounter.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is an uncorroborated but relevant firsthand report. There is no stated count of distinct birds or account of how encounters were distributed, so the strength of the extrapolation cannot be established.</td>
-      <td data-label="EVID / LOG"><span class="num">2 / 2</span></td>
+      <td data-label="Grounds and conclusion">Alice infers a probable local white majority from her report that every swan she saw was white. The inference relies on an unstated assumption that the swans she encountered give some indication of the wider local population.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is uncorroborated testimony. The thirty-year span establishes neither the number of distinct observations nor whether sightings were biased toward particular birds or sites.</td>
+      <td data-label="EVID / LOG"><span class="num">1 / 2</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob&#39;s valid point rules out treating the report as proof; it leaves Alice&#39;s tentative thesis intact and the sightings as limited support. If his stronger objection were right, the thesis would lose its only stated support but would not thereby be false. Alice gives no recorded reply.</td>
+      <td data-label="Objection, reply and contribution">Bob’s lack-of-proof point leaves Alice’s tentative conclusion and its possible inductive support intact. If his stronger dismissal were correct, it would remove her only stated support but would not show that the conclusion is false. Alice did not reply.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob argues that because the sightings do not prove a local white majority, they tell us nothing about it. The objection targets the evidential relevance of <a class="record" href="#ARG1">ARG1</a>.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is correct. Bob supplies no reason, such as a demonstrated selection bias, to conclude that these particular sightings carry no information. <a class="record" href="#DERIV1">DERIV1</a> shows why the absence of proof does not establish that conclusion.</td>
+      <td data-label="Grounds and conclusion">Bob attacks the inference from sightings to a local majority: because it is not proof, he concludes that the sightings have no evidential value.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is correct. It gives no support to <a class="record" href="#CLAIM4">CLAIM4</a>: an observation can be more likely under a majority than under a minority even if both remain possible (<a class="record" href="#DERIV1">DERIV1</a>). Bob offers no separate reason to think Alice’s sightings were uninformative.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">The lack-of-proof point stands, but the inference to no information fails. This objection neither refutes the population claim nor establishes a competing one.</td>
+      <td data-label="Objection, reply and contribution">The objection succeeds against a claim of deductive proof, which Alice did not make. Its stronger conclusion fails on the stated grounds, leaving Alice’s limited inductive case and the unresolved population question unchanged.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice&#39;s sightings are supplied as one aggregate firsthand report. The thirty-year span is not a count of independent observations, and repeat sightings cannot be separated from distinct birds.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s single firsthand account. Thirty years is a duration, not a count of distinct birds or independent observations.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. The transcript is the only source for what the participants said; it contains no independently verifiable local survey. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s illustrative calculation, not evidence presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records what the speakers presented; it does not independently verify the sightings or local population. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s logical check, not evidence presented by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">27-induction.log.md</a></td>
-      <td data-label="Date and scope">Recording duration 02:00; discussion date unknown. Alice describes a preceding thirty-year observation period without calendar dates.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives Alice&#39;s observation report and tentative generalization; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives Bob&#39;s objection. No correction or agreement is recorded.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">The transcript verifies attribution and wording, not the sightings, their sampling conditions, or the local population composition. No material transcription or attribution uncertainty is indicated.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 02:00. Alice reports a thirty-year period preceding or ending at the discussion.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s firsthand report and tentative generalization. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s objection without a competing population claim.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Limits and provenance">No locality, calendar dates, sighting records, or population data are supplied.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Evidence without proof</td>
-    <td data-label="Inputs and steps">For illustration, suppose three sightings independently and uniformly sample a fixed local population with replacement. Compare a population that is 75% white with one that is 25% white. Three white sightings have probability (3/4)^3 = 27/64 under the first and (1/4)^3 = 1/64 under the second. The result is 27 times as likely under the white-majority hypothesis in this comparison, yet it is possible under both. It favors one hypothesis without proving it.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">The sample size, sampling model, and population shares are hypothetical. They do not describe Alice&#39;s actual sightings or establish a probability for her local majority claim.</td>
+    <td data-label="Question checked">An all-white sample can be evidence without being proof</td>
+    <td data-label="Inputs and steps">For a hypothetical set of n independent random sightings, each with the local white proportion as its probability of being white, compare two populations: 75% white and 25% white. For n ≥ 1, the chance of all-white sightings is (0.75)^n in the first and (0.25)^n in the second. The observation is possible under both, so it does not prove a majority. It is 3^n times as likely in the first as in the second, so it favors the first in that comparison.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">The proportions and sampling model are illustrative, not facts about Alice’s sightings. This comparison does not supply a probability that the actual local population has a white majority.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every swan I have seen here in thirty years of birdwatching was white.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">So most swans around here are probably white.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every swan I have seen here in thirty years of birdwatching was white.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">So most swans around here are probably white.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">That is not a proof,</mark> so <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">it tells us nothing.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">That is not a proof</mark>, so <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">it tells us nothing.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No external fact-check was available for Alice&#39;s sighting history or the local swan population.</li><li>The population boundary, relevant calendar date, number of distinct birds, and coverage of the sightings are unspecified. Those gaps limit the strength of Alice&#39;s inference without showing that her conclusion is false.</li></ul>
+  <ul class="resolves"><li>No web research or independent verification of the local population was possible.</li><li>The discussion date, locality, number of distinct swans and sampling coverage are unknown.</li><li>No speaker-attribution or transcription uncertainty is marked in the supplied turns.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the area and relevant date, then obtain a reliable census or a representative survey recording the white share of distinct swans, with uncertainty and any material differences in detectability accounted for.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Define the area and relevant period, then obtain a reliable census or a representative survey of distinct swans, with enough information about detection and uncertainty to assess whether the white proportion exceeds half.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

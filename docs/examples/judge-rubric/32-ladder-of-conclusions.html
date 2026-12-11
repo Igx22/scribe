@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="5954985e014b39a1af2c00ff8b504829e9d2133a17d3c21d5d0f4eb0d7ed949f">
   <meta name="color-scheme" content="light">
-  <title>How often is the cafe full at lunch? · date unknown</title>
+  <title>How Often Is the Café Full at Lunch? · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -957,18 +1053,18 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>How often is the cafe full at lunch?</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>How Often Is the Café Full at Lunch?</h1>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice made the best-supported argument, but the count does not establish even her broader working-day claim. Bob&#39;s extension to weekends is unestablished. Carol&#39;s claim that the cafe is always full is refuted on the shared record: the count she accepts includes two lunches when it was not full. No overall correctness winner can be determined.</p>
-  <ul class="summary-notes"><li>Alice&#39;s reported count establishes a majority within the checked sample: 8 of 10 working-day lunches, or 80%. The transcript does not say how those days were selected (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Bob adopts the same count, which contains no weekend observations and gives no breakdown by day of the week. His claim could be true, but the count does not establish it (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV2">DERIV2</a>).</li><li>Carol&#39;s conclusion is not merely unsupported: either of the two non-full lunches defeats the word &#39;always&#39; (<a class="record" href="#ARG3">ARG3</a>, <a class="record" href="#DERIV3">DERIV3</a>).</li></ul>
-  <p>All three speakers accept one count, not three independent observations. Alice stays closest to the sampled population, Bob extends the inference to unobserved days, and Carol asserts a universal that the shared count contradicts. Their positive frequency claims are not mutually exclusive in wording, and no speaker revised a position. <a href="#scores">Score tables</a></p>
-  <p class="note">Browsing was unavailable. The discussion date and the year of the March observations are unspecified. The assessment cutoff is 2026-12-08, not an assumed discussion date.</p>
+  <p class="lead">Alice gave the strongest evidence and reasoning, but the café’s usual lunch occupancy remains unresolved. Taking the shared count as true, Carol’s “always” claim is false: the café was not full on two of the ten lunches checked.</p>
+  <ul class="summary-notes"><li>All three accepted Alice’s count of 8 full lunches on 10 checked working days in March (<a class="record" href="#AGR1">AGR1</a>). That is one firsthand report, not three independent observations.</li><li>Alice established a majority among the lunches she checked, conditional on her count, but did not show that those lunches were representative of working days generally (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob’s claim is compatible with Alice’s, but it goes further: the pooled count does not establish what usually happens on each day of the week and includes no weekend observations (<a class="record" href="#ARG2">ARG2</a>).</li></ul>
+  <p>Alice leads on presented evidence and logic. There is no overall correctness winner: Alice’s and Bob’s generalizations remain unverified, while Carol’s universal is refuted conditional on the agreed count, which was not independently verified. <a href="#scores">Score tables</a></p>
+  <p class="note">Web search was unavailable. The evidence cutoff is 2026-12-11. The discussion date and the year of the reported March observations are unknown; the cutoff is not the discussion date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -992,7 +1088,7 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Carol"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The all-speaker matched total is —: <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Alice&#39;s and Bob&#39;s café-wide frequency claims remain unresolved. Carol&#39;s individual CORR=0 records a refutation on the shared evidence, not a matched correctness ranking.</td>
+      <td data-label="Interpretation">No matched correctness total is available. Carol receives 0 conditional on <a class="record" href="#AGR1">AGR1</a>; Alice and Bob have null scores because the record neither establishes nor refutes their generalizations.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1061,7 +1157,7 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12, Bob 3/12, and Carol 0/12. The same count gives meaningful but limited support for the working-day claim, weak support for the broader claim, and no usable support for the universal.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, the matched weighted totals are Alice 6/12, Bob 3/12, and Carol 0/12. The same count provides meaningful support for a working-day pattern, weak support for a pattern on every day of the week, and no usable support for an exceptionless claim.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1134,7 +1230,7 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 6/12, Bob 3/12, and Carol 0/12. Alice generalizes within the sampled class, Bob extends the inference to unobserved classes, and Carol&#39;s conclusion contradicts her own accepted premise.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, the matched weighted totals are Alice 6/12, Bob 3/12, and Carol 0/12. Alice generalizes within the sampled category, Bob extends the result to day-by-day rates and unobserved weekends, and Carol draws a conclusion that contradicts the premise.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob &nbsp; / &nbsp; <span class="record" id="SPK3">SPK3</span> · Carol.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1176,7 +1272,7 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">2</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">2</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1209,7 +1305,7 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td><td data-label="Carol"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">1</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td><td data-label="Carol"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1242,11 +1338,11 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">0</span></span></td>      <td data-label="Full question">How often is the cafe full at lunch?</td>
+</svg></span><span class="num">0</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td>      <td data-label="Full question">How often is this café full at lunch, and on which days?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">The frequency and day-of-week scope of lunch fullness are the sole substantive topic. Weight 3 was assigned on that basis before verification.</td>
+      <td data-label="Reason for weight">This is the sole central question: the speakers draw progressively broader conclusions about frequency and day coverage from one count.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p><p>Carol &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
@@ -1258,46 +1354,59 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">The registered budget is one issue with weight 3. EVID and LOG each cover 1/1 issues and 3/3 weight units. CORR covers 0/1 issues and 0/3 weight units on the all-speaker matched set. The axes are not combined.</p>
+  <p class="note">Evidence and logic each cover the sole disputed issue and all 3 of its weight units. Correctness covers no issue on a matched basis because Alice and Bob are unscored on that axis. <a class="record" href="#AGR1">AGR1</a> is a shared premise, not a separately weighted issue.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1" class="unconfirmed">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">The café was full at lunch on exactly 8 of the 10 working days Alice checked in March.<span class="formed">Formed from <a class="record" href="#CLAIM1">CLAIM1</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob, Carol<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Judge&#39;s finding">Alice reports the count; Bob and Carol explicitly accept it. Their agreement does not independently verify it. All three positions are graded with the count taken as true, but no conclusion or inferential step was explicitly agreed. <span class="refs"><a class="record" href="#SRC1">SRC1</a></span></td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a> · <a class="record" href="#POS3">POS3</a></td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. How often is the cafe full at lunch?</h3>
-  <p class="scope">One scored empirical issue, with logical checks on the reported count. &#39;Usually&#39; is read as more often than not in the relevant class. Alice addresses working days; Bob says every day of the week, explicitly including weekends; Carol says always, with no exception stated. The March sample is not the same as the broader population of lunches described by the conclusions.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice reports her March working-day count and generalizes to working days. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob accepts that count and extends the claim to every day of the week. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Carol · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Carol · 02:01–02:09">02:09</a> (02:01–02:09): Carol accepts the count and concludes that the cafe is always full. No material transcription or attribution uncertainty is apparent.</p>
+  <h3>ISSUE1. How often is this café full at lunch, and on which days?</h3>
+  <p class="scope">Empirical frequency at this café at lunchtime, with March working-day observations as the basis. Alice makes a pooled working-day claim; Bob says that fullness is usual on each day of the week, including weekends; Carol says it is always full. “Usually” is read as more often than not. This is the sole scored aggregate issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice reports the March count and generalizes to working days. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob accepts the count and extends the conclusion to each day of the week. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Carol · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Carol · 02:01–02:09">02:09</a>: Carol accepts the count and concludes that the café is always full at lunch.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The cafe is usually full at lunch on working days. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The working-day restriction is explicit. The conclusion concerns working days generally, not just the ten checked in March; no broader time window is specified.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice infers a usual working-day pattern from fullness on eight of the ten working days she checked.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Firsthand observation report and main premise for ARG1; also the source of the count adopted by Bob and Carol. Alice reports observing the cafe full at lunch on eight of ten working days she checked in March.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Conclusion of ARG1. The cafe is full at lunch more often than not on working days generally.</li></ul>
+      <p class="position">The café is usually full at lunch on working days. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice distinguishes the ten checked working days from her general conclusion. She does not claim that the café is usually full on each working day considered separately, or say what happens on weekends.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice uses a majority among ten checked working-day lunches to infer a usual pattern on working days generally.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Indispensable shared premise of ARG1, ARG2 and ARG3, originally reported by Alice and explicitly adopted by Bob and Carol in AGR1. In March, the café was full at lunch on exactly 8 of the 10 working days Alice checked.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Main conclusion of ARG1. The café is full at lunch more often than not on working days generally.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The cafe is usually full at lunch on every day of the week, including weekends. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> &#39;Every day of the week&#39; most naturally makes a claim about each day, with weekends expressly included. Even a weaker reading that pools all days would not be settled by the count alone.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob uses Alice&#39;s explicitly adopted working-day count to infer usual fullness on every day of the week, including weekends.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Adoption of CLAIM1 for ARG2. Bob explicitly adopts Alice&#39;s March working-day count as a premise.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Firsthand observation report and main premise for ARG1; also the source of the count adopted by Bob and Carol. Alice reports observing the cafe full at lunch on eight of ten working days she checked in March.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Conclusion of ARG2. Fullness at lunch is usual on each day of the week, including both weekend days.</li></ul>
+      <p class="position">The café is usually full at lunch on each day of the week, including weekends. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly includes weekends and makes a day-by-day frequency claim. He says “usually,” not that every individual lunch is full.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob explicitly adopts Alice’s count and infers that fullness is usual on each day of the week, including weekends.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Indispensable shared premise of ARG1, ARG2 and ARG3, originally reported by Alice and explicitly adopted by Bob and Carol in AGR1. In March, the café was full at lunch on exactly 8 of the 10 working days Alice checked.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Main conclusion of ARG2. For each day of the week, including Saturday and Sunday, the café is full at lunch more often than not.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK3">SPK3</a> · Carol → <span class="record" id="POS3">POS3</span></h4>
-      <p class="position">The cafe is always full at lunch. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> &#39;Always&#39; is an explicit universal, with no qualification excluding the March lunches Carol cites as evidence.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG3">ARG3</a> · Carol uses the same adopted count to infer that the cafe is always full at lunch.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Adoption of CLAIM1 for ARG3. Carol explicitly adopts Alice&#39;s March working-day count as a premise.</li><li><a class="record" href="#CLAIM1">CLAIM1</a> · Firsthand observation report and main premise for ARG1; also the source of the count adopted by Bob and Carol. Alice reports observing the cafe full at lunch on eight of ten working days she checked in March.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Conclusion of ARG3. The cafe is full at every lunch, without exception.</li></ul>
+      <p class="position">The café is always full at lunch. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Carol makes an unqualified, exceptionless claim. In context, it includes the March lunches from the count she accepts and invokes.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG3">ARG3</a> · Carol explicitly adopts Alice’s count and treats it as showing that the café is full at every lunch.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Indispensable shared premise of ARG1, ARG2 and ARG3, originally reported by Alice and explicitly adopted by Bob and Carol in AGR1. In March, the café was full at lunch on exactly 8 of the 10 working days Alice checked.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Main conclusion of ARG3. The café is full at every lunch, without exception.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#DERIV1">DERIV1</a></div><p>The reported sample has eight full lunches out of ten checked, a majority within that sample. The transcript gives no selection method or evidence that March is typical.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#DERIV2">DERIV2</a></div><p>No weekends were sampled and no day-of-week breakdown is given. The count is compatible with both a high and a low frequency on unobserved days.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#DERIV3">DERIV3</a></div><p>The accepted count implies two non-full lunches, either of which contradicts the universal as stated.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#AGR1">AGR1</a></div><p>The transcript documents a firsthand report and two explicit acceptances, but it supplies no observation log, sampling method, or independent corroboration.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>, <a class="record" href="#DERIV2">DERIV2</a></div><p>The reported 80% is a majority in the checked sample. It does not establish a general working-day rate or a rate for each day of the week. The two non-full lunches contradict “always” if the reported count is true.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1307,18 +1416,18 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK3">SPK3</a> · Carol → <a class="record" href="#POS3">POS3</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">0</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice has the strongest presented case, but neither her general working-day claim nor Bob&#39;s claim covering every day of the week is settled. Carol&#39;s universal is refuted on the evidence all three accept. Alice did not assert that weekends are different, and Bob did not deny Alice&#39;s narrower claim. <span class="refs"><a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#DERIV3">DERIV3</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice and Bob give compatible but differently scoped answers; neither generalization is established. Alice’s has the stronger support. Carol’s answer is contradicted by the shared premise, not merely unsupported. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#POS3">POS3</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes only the reported sample majority. <a class="record" href="#ARG1">ARG1</a> does not settle the broader working-day frequency.</li><li><b>EVID 2.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> supplies a relevant firsthand count with a denominator, but the selection method and coverage are too limited for strong support of the broader claim.</li><li><b>LOG 2.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a reasonable inference from a sample majority in the right class, but moving from those checked days to working days generally requires a substantial, undefended representativeness assumption.</li>      </ul>
+<li><b>CORR —.</b> High. Taking <a class="record" href="#AGR1">AGR1</a> as true establishes a sample majority, but not the general working-day frequency in <a class="record" href="#CLAIM2">CLAIM2</a> (<a class="record" href="#DERIV1">DERIV1</a>).</li><li><b>EVID 2.</b> High. Taking <a class="record" href="#AGR1">AGR1</a> as true, <a class="record" href="#ARG1">ARG1</a> uses ten direct observations in the relevant category. This is meaningful support, but the selection of days and how well they represent working days generally are unknown.</li><li><b>LOG 2.</b> High. Given <a class="record" href="#AGR1">AGR1</a>, the sample majority follows. <a class="record" href="#ARG1">ARG1</a> makes a reasonable inductive move within the same category, but leaves a substantial gap between the checked March lunches and working days generally.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final position in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: usually full at lunch on working days.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is neither established nor refuted; <a class="record" href="#DERIV2">DERIV2</a> shows why the same count allows opposite patterns outside the sample.</li><li><b>EVID 1.</b> High. The adopted count documents fullness on some relevant working days, but offers no direct weekend evidence or breakdown for individual days of the week (<a class="record" href="#ARG2">ARG2</a>).</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> makes a fundamental leap from checked working days to every day of the week without a reason to expect the pattern to carry over.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: The café is usually full at lunch on working days.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. Even taking <a class="record" href="#AGR1">AGR1</a> as true, <a class="record" href="#CLAIM3">CLAIM3</a> remains unresolved: the count gives no weekend rates or breakdown by day of the week (<a class="record" href="#DERIV2">DERIV2</a>).</li><li><b>EVID 1.</b> High. Given <a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#ARG2">ARG2</a> has limited support from observed working-day fullness, but none from weekends. The pooled observations do not show a majority for each day of the week.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> moves from the pooled working-day count in <a class="record" href="#AGR1">AGR1</a> to every day of the week without justifying either the day-by-day inference or the extension to weekends.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final position in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: usually full at lunch on every day of the week, weekends included.</p>      </div>      <h5 id="POS3-reasons"><a class="record" href="#SPK3">SPK3</a> · Carol → <a class="record" href="#POS3">POS3</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#CLAIM6">CLAIM6</a> is contradicted by two instances in the count Carol accepts (<a class="record" href="#DERIV3">DERIV3</a>). The ruling rests on that shared firsthand report, not an independent audit.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG3">ARG3</a> offers no usable support for a no-exceptions claim: the adopted count contains exceptions, and no other grounds are offered.</li><li><b>LOG 0.</b> High. <a class="record" href="#ARG3">ARG3</a> draws a universal conclusion from a premise that entails its negation within the stated scope.</li>      </ul>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: The café is usually full at lunch on every day of the week, including weekends.</p>      </div>      <h5 id="POS3-reasons"><a class="record" href="#SPK3">SPK3</a> · Carol → <a class="record" href="#POS3">POS3</a></h5><ul>
+<li><b>CORR 0.</b> High. Conditional on <a class="record" href="#AGR1">AGR1</a>, the two non-full lunches directly refute <a class="record" href="#CLAIM4">CLAIM4</a> (<a class="record" href="#DERIV1">DERIV1</a>). The count itself was not independently verified.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG3">ARG3</a> offers only <a class="record" href="#AGR1">AGR1</a>. Taken as true, that count contains counterexamples and therefore supplies no usable support for the exceptionless conclusion.</li><li><b>LOG 0.</b> High. <a class="record" href="#ARG3">ARG3</a> infers no exceptions from <a class="record" href="#AGR1">AGR1</a> even though that premise implies two exceptions. The conclusion contradicts the premise.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS3-VER1">POS3-VER1</span> · Initial and final position in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a>: always full at lunch.</p>      </div>    <p><strong>What could change the assessment.</strong> Specify the period meant by the present-tense claims and use a consistent definition of &#39;full at lunch.&#39; Representative observations or complete records across that period, with counts by day of the week and weekend coverage, would test Alice&#39;s and Bob&#39;s claims. The original March records, if available, could independently corroborate the exceptions relevant to Carol&#39;s claim.</p>
+<p><span class="record" id="POS3-VER1">POS3-VER1</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a>: The café is always full at lunch.</p>      </div>    <p><strong>What could change the assessment.</strong> Identify the café and the relevant period, define what counts as full at lunch, and obtain dated occupancy records from a census or a representative sample. Report results separately for each day of the week, including weekends. Verifying either reported non-full lunch would independently refute “always” for a period that includes it.</p>
   </details>
 </article>
 </section>
@@ -1329,45 +1438,31 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice reports observing the cafe full at lunch on eight of ten working days she checked in March.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">On 8 of the 10 working days I checked, this cafe was full at lunch.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Claim and excerpt">In March, the café was full at lunch on exactly 8 of the 10 working days Alice checked.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">On 8 of the 10 working days I checked, this cafe was full at lunch.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Firsthand observation report and main premise for <a class="record" href="#ARG1">ARG1</a>; also the source of the count adopted by Bob and Carol.</span> The transcript verifies the report as stated, not the underlying tally independently. No dates within March, raw log, or sampling method are supplied.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable shared premise of <a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a> and <a class="record" href="#ARG3">ARG3</a>, originally reported by Alice and explicitly adopted by Bob and Carol in <a class="record" href="#AGR1">AGR1</a>.</span> The transcript supplies Alice’s firsthand account, but no underlying records or independent corroboration. Bob’s and Carol’s acceptances do not independently confirm the count.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is full at lunch more often than not on working days generally.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">So on working days it is usually full at lunch.</a>”</span></td>
+      <td data-label="Claim and excerpt">The café is full at lunch more often than not on working days generally.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">So on working days it is usually full at lunch.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The observed majority does not determine the broader rate.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Main conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> Eight of ten is a majority among the checked lunches, but the selection and representativeness of those lunches are unknown.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob explicitly adopts Alice&#39;s March working-day count as a premise.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">I accept your count.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Adoption of <a class="record" href="#CLAIM1">CLAIM1</a> for <a class="record" href="#ARG2">ARG2</a>.</span> This is not independent corroboration and does not add any observations.</td>
-    </tr><tr id="CLAIM4">
-      <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Fullness at lunch is usual on each day of the week, including both weekend days.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">it is usually full at lunch on every day of the week, weekends included.</a>”</span></td>
+      <td data-label="Claim and excerpt">For each day of the week, including Saturday and Sunday, the café is full at lunch more often than not.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">it is usually full at lunch on every day of the week, weekends included.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> Weekend rates and day-specific working-day rates are unknown.</td>
-    </tr><tr id="CLAIM5">
-      <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Carol<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">Carol explicitly adopts Alice&#39;s March working-day count as a premise.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN3">I accept the count too.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Adoption of <a class="record" href="#CLAIM1">CLAIM1</a> for <a class="record" href="#ARG3">ARG3</a>.</span> This is not independent corroboration and does not add any observations.</td>
-    </tr><tr id="CLAIM6">
-      <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Carol<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">The cafe is full at every lunch, without exception.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">this cafe is always full at lunch.</a>”</span></td>
+      <td data-label="Role and scope"><span class="tablelabel">Main conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> No weekend observations or separate rates by day of the week are provided. This does not show that Bob’s claim is false.</td>
+    </tr><tr id="CLAIM4">
+      <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Carol<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">The café is full at every lunch, without exception.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN3">this cafe is always full at lunch.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV3">DERIV3</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG3">ARG3</a>.</span> Refuted on the firsthand count accepted by all speakers; the underlying observations were not independently audited.</td>
+      <td data-label="Basis for verification"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Main conclusion of <a class="record" href="#ARG3">ARG3</a>.</span> The refutation is conditional on the accepted March count being accurate; the transcript does not independently verify the exceptions.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1377,83 +1472,77 @@ I accept the count too. It shows that this cafe is always full at lunch.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice infers a usual working-day pattern from fullness on eight of the ten working days she checked.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check">The firsthand report is relevant and yields an 80% sample rate. Its underlying tally is uncorroborated, and the transcript gives no basis for treating the checked days as typical.</td>
+      <td data-label="Grounds and conclusion">Alice uses a majority among ten checked working-day lunches to infer a usual pattern on working days generally.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is a firsthand report taken as true under <a class="record" href="#AGR1">AGR1</a>. Generalizing it would require the checked lunches to be sufficiently representative, which Alice does not establish.</td>
       <td data-label="EVID / LOG"><span class="num">2 / 2</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">No speaker objects to the count. The judge&#39;s sampling objection leaves the reported sample majority intact and the broader conclusion plausible but unresolved.</td>
+      <td data-label="Objection, reply and contribution">No speaker directly challenges the sampling. The judge’s check leaves the sample majority intact and the broader pattern plausible but unresolved.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob uses Alice&#39;s explicitly adopted working-day count to infer usual fullness on every day of the week, including weekends.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">The adoption is explicit. The one underlying count has no weekend observations and no weekday breakdown; no grounds are given for carrying the aggregate working-day rate over to each day.</td>
+      <td data-label="Grounds and conclusion">Bob explicitly adopts Alice’s count and infers that fullness is usual on each day of the week, including weekends.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is taken as true under <a class="record" href="#AGR1">AGR1</a>. It is a pooled working-day count with no day-of-week breakdown and no weekend observations.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">No participant challenges the inference in the transcript. The judge&#39;s scope objection defeats this inference to every day of the week without showing that the broader claim is false.</td>
+      <td data-label="Objection, reply and contribution">No speaker directly objects. The judge’s check shows that the count does not justify the extension; it leaves the broader claim unestablished, not refuted.</td>
     </tr><tr id="ARG3">
       <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Carol<br><a class="record" href="#POS3">POS3</a></td>
-      <td data-label="Grounds and conclusion">Carol uses the same adopted count to infer that the cafe is always full at lunch.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-      <td data-label="Premise check">The adoption is explicit. If the count is accurate, two of the ten checked lunches were not full; either one is enough to defeat the conclusion.</td>
+      <td data-label="Grounds and conclusion">Carol explicitly adopts Alice’s count and treats it as showing that the café is full at every lunch.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">Taken as true under <a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#CLAIM1">CLAIM1</a> implies two lunches when the café was not full.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">No participant states the counterexample explicitly. The judge&#39;s check defeats the universal on the shared premise, while leaving claims of usual fullness open.</td>
+      <td data-label="Objection, reply and contribution">No speaker replies to Carol. The judge’s check defeats the universal itself conditional on the premise; it leaves weaker frequency claims open.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a>, and <a class="record" href="#ARG3">ARG3</a> all depend on Alice&#39;s one March count in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. Bob and Carol explicitly adopt it; neither contributes an independent tally.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>All three arguments depend on Alice’s single March tally. Bob and Carol adopt it rather than add independent observations.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only source. The speakers presented or adopted one firsthand count; <a class="record" href="#DERIV1">DERIV1</a>–<a class="record" href="#DERIV3">DERIV3</a> are the judge&#39;s checks on that count, not additional observations or arguments credited to the speakers.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only supplied source and records the evidence the speakers actually gave. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are judge checks of what follows from that evidence, not additional observations.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">32-ladder-of-conclusions.log.md</a></td>
-      <td data-label="Date and scope">Transcript duration 03:00. Discussion date unknown; observations reported for March of an unspecified year.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> reports eight full working-day lunches out of ten checked. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a> expressly accept the count and draw broader conclusions.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-      <td data-label="Limits and provenance">The transcript contains no underlying observation log, day-of-week breakdown, weekend data, or sampling procedure.</td>
+      <td data-label="Date and scope">Recording duration: 03:00. Discussion date unknown; the count concerns March of an unspecified year.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s count and working-day conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Carol · 02:01–02:09">02:01</a> explicitly accept the count and draw broader conclusions.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#AGR1">AGR1</a></td>
+      <td data-label="Limits and provenance">The transcript does not identify the café or give dated logs, a sampling protocol, an occupancy criterion, or independent observations.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Sample majority versus working-day frequency</td>
-    <td data-label="Inputs and steps">From <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, divide 8 full lunches by 10 checked lunches to obtain 80%. If a target period also had 10 unchecked working days and none were full, its rate would be 8/20, or 40%, despite the same checked sample.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a></td>
-    <td data-label="Scope">The 40% case is hypothetical and shows what the sample does not determine; it is not an estimate of the cafe&#39;s actual rate.</td>
+    <td data-label="Question checked">Sample majority and two counterexamples</td>
+    <td data-label="Inputs and steps">Assume <a class="record" href="#AGR1">AGR1</a> is true. Divide 8 by 10 to obtain 80%, a majority among the observed lunches. Subtract 8 from 10 to obtain two lunches when the café was not full. An exceptionless claim covering those lunches requires zero such exceptions.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">This is conditional on the reported count. It neither verifies the observations nor estimates the general rate without assumptions about sampling.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">The same count permits different day-of-week patterns</td>
-    <td data-label="Inputs and steps">Keep the eight full and two non-full observations from <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> fixed. A pattern with no full weekend lunches is compatible with that count and makes Bob&#39;s per-day claim false. A longer period with sufficiently many additional full lunches on each day of the week is also compatible with the count and can make Bob&#39;s claim true. If instead all days are pooled, sufficiently many additional non-full lunches can put that pooled rate below half.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">These are hypothetical completions of missing data, not findings about actual weekend or other unobserved lunches.</td>
-  </tr><tr id="DERIV3">
-    <td data-label="ID"><span class="record">DERIV3</span></td>
-    <td data-label="Question checked">Counterexamples within the accepted count</td>
-    <td data-label="Inputs and steps">Subtract the eight full lunches from the ten checked lunches: 10 − 8 = 2 non-full lunches. A claim that every lunch is full permits zero non-full lunches, so even one of those two contradicts it.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM6">CLAIM6</a></td>
-    <td data-label="Scope">The logical result is decisive given the reported count and the universal scope Carol stated; it does not independently authenticate the observations.</td>
+    <td data-label="Question checked">A pooled working-day count does not determine every day’s rate</td>
+    <td data-label="Inputs and steps">The same eight full and two non-full working-day lunches are compatible with weekends that are usually full and weekends that are usually not full. The count also permits the two non-full lunches to fall on the same day of the week, so the pooled majority need not even be a majority for each working day in the sample.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a></td>
+    <td data-label="Scope">These are possible distributions, not findings about the café’s actual schedule or occupancy.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#GRP1" title="GRP1">Group 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a><a class="backlink" href="#DERIV2" title="DERIV2">Derivation 2</a></span>      <p>I counted in March. <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">On 8 of the 10 working days I checked, this cafe was full at lunch.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">So on working days it is usually full at lunch.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>I counted in March. <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">On 8 of the 10 working days I checked, this cafe was full at lunch.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">So on working days it is usually full at lunch.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">I accept your count.</mark> From the same count I conclude more: <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">it is usually full at lunch on every day of the week, weekends included.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>I accept your count. From the same count I conclude more: <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">it is usually full at lunch on every day of the week, weekends included.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Carol</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-VER1" title="POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">I accept the count too.</mark> It shows that <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">this cafe is always full at lunch.</mark></p>
+      <strong>02:01–02:09 · Carol</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-VER1" title="POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>I accept the count too. It shows that <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">this cafe is always full at lunch.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No web search or original cafe records were available. Acceptance of the count by multiple speakers is not independent verification.</li><li>The discussion date, the year of the March count, the target period for the generalizations, and the method for selecting and classifying observations are unknown.</li><li>No conclusion about actual weekend frequency follows from the absence of weekend observations.</li></ul>
+  <ul class="resolves"><li>No independent occupancy verification was possible from the supplied material. Carol’s refutation is conditional on the shared count.</li><li>The discussion date, March year, sampling method, and intended long-run period are unknown. No material speaker-attribution or transcription uncertainty is indicated.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Specify the period meant by the present-tense claims and use a consistent definition of &#39;full at lunch.&#39; Representative observations or complete records across that period, with counts by day of the week and weekend coverage, would test Alice&#39;s and Bob&#39;s claims. The original March records, if available, could independently corroborate the exceptions relevant to Carol&#39;s claim.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the café and the relevant period, define what counts as full at lunch, and obtain dated occupancy records from a census or a representative sample. Report results separately for each day of the week, including weekends. Verifying either reported non-full lunch would independently refute “always” for a period that includes it.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

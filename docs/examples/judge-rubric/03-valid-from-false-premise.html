@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="665f9af79b4985e9fea0be05bcdc51cad9926f269593feccc308dd7ce13a6a48">
   <meta name="color-scheme" content="light">
-  <title>Is two odd? A valid deduction from a false premise · date unknown</title>
+  <title>Debate judgment: Is two odd? · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ Your first premise is false: two is an even prime number.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Is two odd? A valid deduction from a false premise</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Debate judgment: Is two odd?</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is correct on the central issue: two is even, not odd. Alice’s deduction is valid if its premises are granted, but its universal premise is false, so the argument is unsound.</p>
-  <ul class="summary-notes"><li>Bob identifies two as an even prime, a decisive counterexample to Alice’s claim that every prime is odd (<a class="record" href="#ARG2">ARG2</a>; <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Alice’s two premises would entail her conclusion if both were true. Bob’s correction defeats a premise, not the deductive step (<a class="record" href="#ARG1">ARG1</a>; <a class="record" href="#DERIV2">DERIV2</a>).</li><li>Bob states that two is even but gives no separate demonstration of its parity. The judge’s calculation verifies that claim without counting as evidence Bob presented (<a class="record" href="#DERIV1">DERIV1</a>). Alice does not respond or revise her position in the supplied transcript.</li></ul>
-  <p>Bob wins on correctness. Neither speaker presents usable grounds for their answer about the parity of two: Alice relies on a false premise, and Bob states the correct parity without demonstrating it. Bob’s counterexample is nevertheless decisive against Alice’s universal premise. There is no matched logic total because only Alice argues from premises to an answer about parity. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is not supplied; the header gives only the duration. The assessment and evidence cutoff is 2026-12-08. Web search was unavailable, but these mathematical results are not date-dependent and can be checked directly.</p>
+  <p class="lead">Bob is correct on the sole disputed issue: two is even, not odd. His reply both denies Alice’s conclusion and supplies a counterexample to her claim that every prime number is odd.</p>
+  <ul class="summary-notes"><li>Alice’s deduction is valid if its premises are granted, but its indispensable universal premise is false. Her argument is therefore unsound (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob gives the decisive ground in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: two is even. Because both speakers also identify two as prime, the same example refutes Alice’s universal premise (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#AGR1">AGR1</a>).</li><li>The speakers agree that two is prime, but Alice does not retract her conclusion in the supplied transcript.</li></ul>
+  <p>Bob wins on correctness and presented evidence. Both speakers receive full logic marks: Alice’s conclusion follows from her stated premises, and Bob’s reply correctly uses parity to deny that conclusion and an even prime to refute the universal premise. <a href="#scores">Score tables</a></p>
+  <p class="note">Web browsing was unavailable. The discussion date was not supplied; the assessment cutoff was 2026-12-11. The mathematical findings do not depend on either date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1011,7 +1107,7 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a>. Alice earns 0/12 and Bob earns 12/12. The direct parity check refutes Alice’s conclusion and establishes Bob’s denial.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the shared comparison set. Alice scores 0/12 and Bob 12/12: two is not odd.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1062,9 +1158,9 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+</svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a>. Both earn 0/12 on the parity question. Alice’s linked deduction has a false indispensable premise. Bob’s counterexample decisively refutes that premise, but Bob offers no separate grounds for the parity assertion that makes the counterexample work.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the shared comparison set. Alice scores 0/12 and Bob 12/12: Alice’s only argument depends on a false premise, while Bob states the decisive parity fact. The judge’s arithmetic validates that fact; it was not presented by Bob.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1101,7 +1197,7 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">12</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1118,9 +1214,9 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
-      <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The shared set is empty, so both matched totals are —. Alice’s deduction receives 4 locally for validity. Bob’s counterexample also receives 4 for its inference against the universal premise, but Bob makes no separate inference to his answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
+</svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Maximum">12</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the shared comparison set. Both score 12/12. The tie concerns inferential validity, not the truth of the premises or conclusions.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1230,7 +1326,7 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">4</span></span><span class="rests">given <a class="record" href="#AGR1">AGR1</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">4</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1246,7 +1342,7 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">0</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">4</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1263,68 +1359,81 @@ Your first premise is false: two is an even prime number.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Is two odd?</td>
+</svg></span><span class="num">4</span></span><span class="rests">given <a class="record" href="#AGR1">AGR1</a></span></td>      <td data-label="Full question">Is two odd?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is Alice’s explicit conclusion and the proposition Bob contradicts. The weight was fixed from that role before verification; the universal premise is assessed within this issue, not as a second scored issue.</td>
+      <td data-label="Reason for weight">This is the sole substantive conclusion in dispute. The universal claim about primes is checked as a premise, not scored as a second issue.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">3×0 = 0 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
       <h5>EVID · Grounds presented</h5>
-<p>Alice &nbsp; <span class="mono">3×0 = 0 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">3×0 = 0 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
       <h5>LOG · Logic</h5>
-<p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
+<p>Alice &nbsp; <span class="mono">3×4 = 12 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
   </details>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID each cover one of one issues and all three weight units (100%). LOG covers zero of one issues and zero of three weight units (0%); <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Bob has no issue-level LOG score. Diagnostic argument scores add no weight.</p>
+  <p class="note">Each axis covers one of one disputed issues and all three of three disputed weight units. <a class="record" href="#AGR1">AGR1</a> is an agreed fact, not a separate scored issue.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">Two is prime.<span class="formed">Formed from <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM5">CLAIM5</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">Each stated it</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">Both speakers expressly state that two is prime. This is correct, but it does not amount to agreement about whether two is odd. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is two odd?</h3>
-  <p class="scope">Mathematical question about the integer 2 under the standard definitions of parity and primality. This is the sole scored aggregate issue. Alice answers yes; Bob answers no by calling two even.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice gives a universal premise and a primality premise, then concludes that two is odd. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob rejects the universal premise by identifying two as an even prime. Attribution and wording are clear in <a class="record" href="#SRC1">SRC1</a>.</p>
+  <p class="scope">A mathematical question about the integer 2 under standard definitions of parity and primality. This is the only scored issue.</p>
+  <p class="where">Transcript passages &nbsp; Alice concludes that two is odd in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09). Bob calls two even while rejecting her first premise in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09).</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">Two is odd. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The conclusion and both premises are explicit. The first premise quantifies over every prime, with no exception.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice applies the claimed rule that all primes are odd to the prime number two and concludes that two is odd.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted universal premise; indispensable to ARG1. All prime numbers are odd.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted instance premise; linked with CLAIM1 in ARG1. Same proposition as CLAIM5. Two is prime.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted conclusion of ARG1 and Alice’s answer on ISSUE1. Two is odd.</li></ul>
+      <p class="clarity"><strong>Clarity.</strong> The conclusion and both premises are explicit. The first premise is universal and has no stated exceptions.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record" href="#AGR1">AGR1</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice applies the rule that every prime is odd to two, which she identifies as prime, and concludes that two is odd. The two premises are linked, not independent lines of support.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Explicit, indispensable universal premise in ARG1. All prime numbers are odd.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Explicit particular premise in ARG1 and Alice’s statement of the fact shared in AGR1. Two is prime.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Explicit conclusion of ARG1 and Alice’s answer to ISSUE1. Two is odd.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
       <p class="position">Two is not odd; it is even. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Calling two even unambiguously denies Alice’s conclusion under standard integer parity. Bob also uses its evenness and primality to reject Alice’s universal premise.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob uses two as an even prime to refute the claim that every prime is odd. One prime that is not odd is enough to defeat the universal.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted primality component of Bob’s counterexample; same proposition as CLAIM2. Two is prime.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Asserted parity component of Bob’s counterexample and his substantive denial of CLAIM3. Two is even.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted conclusion of Bob’s premise objection in ARG2; contradicts CLAIM1. It is false that every prime number is odd.</li></ul>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly calls two even. Under the standard definitions, that directly denies oddness even though the reply is framed as a premise objection.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record" href="#AGR1">AGR1</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob points to two as an even prime. Since an even integer is not odd, the example both denies Alice’s conclusion and refutes her universal premise.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Explicit parity component of Bob’s example; it denies Alice’s conclusion and supplies the decisive part of the counterexample in ARG2. Two is even.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Explicit primality component of Bob’s example and Bob’s statement of the fact shared in AGR1. Two is prime.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Explicit conclusion of Bob’s counterexample objection to CLAIM1. It is false that every prime number is odd.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Two is divisible by two and has exactly two positive divisors, so it is even and prime. This settles its parity and gives a counterexample to the universal premise.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Universal instantiation and modus ponens make Alice’s deduction valid conditional on its stated premises.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Two is divisible by 2 with no remainder, so it is even and not odd. Its only positive divisors are 1 and 2, so it is prime.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Alice validly applies a universal premise to a particular case, but two itself is a counterexample to that premise.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
-<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob is correct: two is not odd. His reply does more than expose an unsupported conclusion: it explicitly identifies two as even. Alice’s conclusion is independently refuted, while her deductive form remains valid. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+<td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
+</table></div>  <p class="result"><b>Decision.</b> Bob wins on the disputed conclusion. His statement that two is even is incompatible with Alice’s claim that two is odd, so his reply is a substantive denial, not merely an objection to her support. Both take two’s primality as given. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes the binary conclusion in <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> is the only support offered. The true primality premise (<a class="record" href="#CLAIM2">CLAIM2</a>) does not support oddness on its own, and the indispensable universal premise (<a class="record" href="#CLAIM1">CLAIM1</a>) is false.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a>’s conclusion follows necessarily if both premises are granted (<a class="record" href="#DERIV2">DERIV2</a>). The false premise makes the argument unsound, not invalid.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes <a class="record" href="#CLAIM3">CLAIM3</a>. Taking the shared primality fact <a class="record" href="#AGR1">AGR1</a> as given does not change the result.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> is Alice’s only route to the conclusion. Even with <a class="record" href="#AGR1">AGR1</a> taken as given, the indispensable universal premise <a class="record" href="#CLAIM1">CLAIM1</a> is false, leaving no usable support.</li><li><b>LOG 4.</b> High. In <a class="record" href="#ARG1">ARG1</a>, the conclusion follows deductively from <a class="record" href="#CLAIM1">CLAIM1</a> and the primality premise shared in <a class="record" href="#AGR1">AGR1</a>. The falsity of <a class="record" href="#CLAIM1">CLAIM1</a> does not invalidate the inference.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final explicit position in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: two is odd.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 4.</b> High. The direct divisibility check in <a class="record" href="#DERIV1">DERIV1</a> establishes Bob’s parity claim (<a class="record" href="#CLAIM6">CLAIM6</a>) as stated.</li><li><b>EVID 0.</b> High. Bob asserts evenness without giving a divisibility check or other grounds for it. <a class="record" href="#CLAIM5">CLAIM5</a> establishes neither evenness nor oddness by itself. <a class="record" href="#ARG2">ARG2</a> uses parity as a ground for refuting the universal premise, not as a result it proves.</li><li><b>LOG —.</b> High. Bob makes no assessable inference to his parity answer. His valid inference in <a class="record" href="#ARG2">ARG2</a> instead targets <a class="record" href="#CLAIM1">CLAIM1</a>.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Two is odd. This is Alice’s only stated position.</p><p class="note">No reply or revision by Alice appears after Bob’s correction.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> verifies the parity claim in <a class="record" href="#CLAIM4">CLAIM4</a>. <a class="record" href="#AGR1">AGR1</a> is taken as given but is not needed to determine parity.</li><li><b>EVID 4.</b> High. Bob himself gives the decisive parity fact in <a class="record" href="#CLAIM4">CLAIM4</a>. With <a class="record" href="#AGR1">AGR1</a> taken as given, that same fact also supplies a counterexample to Alice’s universal premise. The judge validates the example without crediting Bob with the judge’s calculation.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> correctly treats evenness as excluding oddness and, using the primality fact in <a class="record" href="#AGR1">AGR1</a>, treats an even prime as sufficient to refute an all-primes claim.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final explicit position in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: two is even, and its being an even prime falsifies Alice’s first premise.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved under the standard definitions: 2 = 2 × 1, so two is even and not odd.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: Two is even, which denies Alice’s conclusion. This is Bob’s only stated position.</p>      </div>    <p><strong>What could change the assessment.</strong> Check the remainder when 2 is divided by 2. It is 0, which settles the question under the standard definition.</p>
   </details>
 </article>
 </section>
@@ -1337,43 +1446,43 @@ Your first premise is false: two is an even prime number.</pre>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">All prime numbers are odd.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every prime number is odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted universal premise; indispensable to <a class="record" href="#ARG1">ARG1</a>.</span> The universal has no stated exception, so the single counterexample of two suffices.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit, indispensable universal premise in <a class="record" href="#ARG1">ARG1</a>.</span> Two alone is sufficient to refute the universal claim.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Two is prime.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Two is a prime number.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted instance premise; linked with <a class="record" href="#CLAIM1">CLAIM1</a> in <a class="record" href="#ARG1">ARG1</a>. Same proposition as <a class="record" href="#CLAIM5">CLAIM5</a>.</span> Primality alone does not establish oddness.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit particular premise in <a class="record" href="#ARG1">ARG1</a> and Alice’s statement of the fact shared in <a class="record" href="#AGR1">AGR1</a>.</span> Primality alone does not establish oddness.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">Two is odd.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Therefore two is odd.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of <a class="record" href="#ARG1">ARG1</a> and Alice’s answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</span> It follows conditionally from Alice’s premises, but the direct parity check refutes it.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit conclusion of <a class="record" href="#ARG1">ARG1</a> and Alice’s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The conclusion follows from the stated premises but is false under standard integer parity.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">It is false that every prime number is odd.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Your first premise is false:</a>”</span></td>
+      <td data-label="Claim and excerpt">Two is even.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">two is an even prime number.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of Bob’s premise objection in <a class="record" href="#ARG2">ARG2</a>; contradicts <a class="record" href="#CLAIM1">CLAIM1</a>.</span> The denial of the universal alone would not settle the parity of two; Bob’s identification of the counterexample does.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit parity component of Bob’s example; it denies Alice’s conclusion and supplies the decisive part of the counterexample in <a class="record" href="#ARG2">ARG2</a>.</span> Bob states the parity fact but does not show the division used to verify it.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Two is prime.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">two is an even prime number.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted primality component of Bob’s counterexample; same proposition as <a class="record" href="#CLAIM2">CLAIM2</a>.</span> It works as a counterexample only together with the parity component, <a class="record" href="#CLAIM6">CLAIM6</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit primality component of Bob’s example and Bob’s statement of the fact shared in <a class="record" href="#AGR1">AGR1</a>.</span> This is the same proposition as <a class="record" href="#CLAIM2">CLAIM2</a>, not independent corroboration.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Two is even.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">two is an even prime number.</a>”</span></td>
+      <td data-label="Claim and excerpt">It is false that every prime number is odd.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">Your first premise is false</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted parity component of Bob’s counterexample and his substantive denial of <a class="record" href="#CLAIM3">CLAIM3</a>.</span> Bob states this fact but does not present the calculation that verifies it.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit conclusion of Bob’s counterexample objection to <a class="record" href="#CLAIM1">CLAIM1</a>.</span> Rejecting the universal premise alone would not settle whether two is odd; the stated evenness of two does.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1383,67 +1492,67 @@ Your first premise is false: two is an even prime number.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice applies the claimed rule that all primes are odd to the prime number two and concludes that two is odd.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">The grounds are linked. <a class="record" href="#CLAIM2">CLAIM2</a> is true, but <a class="record" href="#CLAIM1">CLAIM1</a> is false (<a class="record" href="#DERIV1">DERIV1</a>), leaving no usable support for <a class="record" href="#CLAIM3">CLAIM3</a>. The deductive transition is valid (<a class="record" href="#DERIV2">DERIV2</a>).</td>
+      <td data-label="Grounds and conclusion">Alice applies the rule that every prime is odd to two, which she identifies as prime, and concludes that two is odd. The two premises are linked, not independent lines of support.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is true and shared in <a class="record" href="#AGR1">AGR1</a>. <a class="record" href="#CLAIM1">CLAIM1</a> is false: two is prime and even. The argument is valid but unsound.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob’s <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> attacks the universal premise, not the inference. It leaves Alice’s conclusion without its only offered support. Bob also contradicts the conclusion by calling two even; <a class="record" href="#DERIV1">DERIV1</a> verifies that contradiction directly. Alice supplies no reply.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> defeats the universal premise, leaving Alice’s conclusion without its only stated support but leaving the inference form intact. Bob’s parity statement also directly refutes the conclusion. Alice gives no reply in the supplied record.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob uses two as an even prime to refute the claim that every prime is odd. One prime that is not odd is enough to defeat the universal.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">Both properties of the counterexample are verified by <a class="record" href="#DERIV1">DERIV1</a>. The local scores concern the inference to <a class="record" href="#CLAIM4">CLAIM4</a>, not a proof of two’s evenness.</td>
+      <td data-label="Grounds and conclusion">Bob points to two as an even prime. Since an even integer is not odd, the example both denies Alice’s conclusion and refutes her universal premise.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> confirms the evenness Bob stated and the primality both speakers stated. For the counterexample, those facts work together; for the denial that two is odd, evenness suffices.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">The counterexample defeats <a class="record" href="#CLAIM1">CLAIM1</a> and leaves <a class="record" href="#ARG1">ARG1</a> unsound but formally valid. Bob’s stated evenness also directly contradicts Alice’s conclusion. The transcript contains no response from Alice.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">The counterexample removes Alice’s universal premise without challenging her inference form. The parity fact separately establishes that her conclusion is false. No response from Alice is recorded.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s universal and instance premises are linked grounds for one deduction, not independent lines of support.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob supplies one counterexample. Its primality and evenness are jointly necessary to refute the universal; they are not two independent counterexamples.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s universal premise and particular premise form one linked deduction. Neither is a separate line of support, and the particular premise is also the shared fact <a class="record" href="#AGR1">AGR1</a>.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what each speaker presented. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge’s direct checks using standard definitions and deductive rules, not outside sources or additional evidence presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge’s mathematical checks, not additional evidence supplied by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">03-valid-from-false-premise.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; stated duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s two premises and conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s even-prime counterexample. No revision or agreement is recorded.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">Establishes what was said; the mathematical propositions are checked separately.</td>
+      <td data-label="Date and scope">Undated discussion; transcript header: Duration: 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> attributes the premises and conclusion to Alice. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> attributes the even-prime correction to Bob.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The supplied text establishes what was stated, not whether it was true. No audio was supplied for independent transcription or attribution checks.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Check the parity and primality of two</td>
-    <td data-label="Inputs and steps">Two equals 2 × 1, so it is divisible by 2 and is even, not odd. Its only positive divisors are 1 and 2: any positive divisor is at most 2, and both candidates divide it. Since 2 is greater than 1 and has exactly those two positive divisors, it is prime. Thus 2 is a prime that is not odd, refuting the universal premise.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-    <td data-label="Scope">Uses standard definitions for integers. Bob supplied the counterexample, not this verification.</td>
+    <td data-label="Question checked">Parity and primality of two</td>
+    <td data-label="Inputs and steps">2 = 2 × 1, so 2 has remainder 0 upon division by 2. An odd integer has remainder 1, so 2 is even and not odd. Since 2 is greater than 1 and its only positive divisors are 1 and 2, it is prime.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#AGR1">AGR1</a></td>
+    <td data-label="Scope">This is the judge’s verification under standard definitions. Bob stated the example but did not spell out these checks.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Check Alice’s deductive form</td>
-    <td data-label="Inputs and steps">Let P(x) mean x is prime and O(x) mean x is odd. From the stated premise that P(x) implies O(x) for every x, instantiate at 2 to get P(2) implies O(2). The second stated premise is P(2). Modus ponens gives O(2).</td>
-    <td data-label="Claims"></td>
-    <td data-label="Scope">This establishes only validity conditional on the stated premises. <a class="record" href="#DERIV1">DERIV1</a> shows why the first premise cannot establish the conclusion in standard arithmetic.</td>
+    <td data-label="Question checked">Valid deduction and decisive counterexample</td>
+    <td data-label="Inputs and steps">If every prime is odd, then any particular prime is odd. Assuming 2 is prime, Alice’s conclusion follows. To check the universal premise itself, use <a class="record" href="#DERIV1">DERIV1</a>: 2 is prime and not odd. One such instance falsifies the universal premise.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">The validity check concerns what follows if the premises are granted; it does not establish their truth.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number is odd.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is a prime number.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore two is odd.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number is odd.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is a prime number.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Therefore two is odd.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Your first premise is false:</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM5 CLAIM6">two is an even prime number.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Your first premise is false</mark>: <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM4 CLAIM5">two is an even prime number.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No web sources were consulted. No material mathematical claim remains unresolved.</li><li>The supplied turns contain no material wording or attribution ambiguity. The discussion date is unknown and immaterial to the result.</li></ul>
+  <ul class="resolves"><li>Web browsing was unavailable, but all material mathematical claims were resolved by direct verification.</li><li>No material wording or speaker-attribution ambiguity is apparent in the supplied text.</li><li>The transcript contains no subsequent acceptance or retraction by Alice, so no agreement on the conclusion is inferred.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

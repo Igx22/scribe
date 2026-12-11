@@ -127,10 +127,11 @@ def invalid_inference_met_by_bare_denial(report):
 
 
 def valid_from_false_premise(report):
-    # The question is whether two is odd. Bob's refutation of the premise is an objection to Alice's argument;
-    # his own answer, that two is even, is right and stated without grounds.
+    # The question is whether two is odd. Alice's deduction is valid and rests on a false premise. Bob answers the
+    # question himself: two is even, and an even prime is the counterexample that defeats her premise. The owner
+    # accepted that reading on 2026-12-11; the earlier expectation gave his answer no grounds and no logic grade.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
 
 
 def both_wrong(report):
@@ -215,10 +216,12 @@ def first_hand_report_stays_unverified(report):
 
 
 def unjustified_certainty_is_a_logic_defect(report):
-    # The question is whether it will rain tomorrow, which stays open. That today's rain cannot make it certain
-    # is a defect of Alice's inference, and Bob, who only says so, gives no forecast of his own.
+    # Alice's thesis is the guarantee itself: today's rain makes tomorrow's certain. Bob denies exactly that, so his
+    # reply is an answer and it is right, though he gives no ground for it. Tomorrow's weather stays unknown and
+    # is not what they dispute. The owner accepted that reading on 2026-12-11; the earlier expectation took the
+    # question to be whether it will rain and left Bob, as a challenger only, without grades.
     g = grades(report)
-    return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + ungraded(report, "Bob")
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
 
 
 def dispute_about_a_word(report):
@@ -233,10 +236,11 @@ def counterexample_with_names_swapped(report):
 
 
 def narrowing_is_recorded(report):
-    g = grades(report)
+    # "Fine, but every prime greater than 2 is odd": Alice accepts the counterexample and keeps the narrower claim.
+    # Nothing is left in dispute, so the issue is agreed and nobody is graded; her change of claim stays on record.
     alice = next(s["id"] for s in report["analysis"]["speakers"] if s["name"] == "Alice")
     recorded = any(len(p["versions"]) > 1 for p in report["analysis"]["positions"] if p["speaker_id"] == alice)
-    return expect(g, "Bob", CORR=4) + ([] if recorded else ["Alice: the change of her claim is not recorded"])
+    return agreed_issues(report, "supported") + ([] if recorded else ["Alice: the change of her claim is not recorded"])
 
 
 def induction_is_not_rejected_for_not_being_a_proof(report):

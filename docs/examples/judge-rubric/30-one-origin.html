@@ -395,6 +395,102 @@ nav a {
 .scoreboard td:last-child {
   width: 40%;
 }
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
 .where {
   margin: 2px 0 20px;
 }
@@ -958,17 +1054,17 @@ Yes, all three quote the press release. But there are still three of them, so th
 </section>
 <header><div class="inner">
   <h1>The twenty-hour battery claim: three websites, one source</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob correctly challenged Alice’s claim of independent confirmation: three articles repeating the same manufacturer statement do not provide three independent checks. Whether the phone battery actually lasts twenty hours remains unresolved.</p>
-  <ul class="summary-notes"><li>Alice initially called the reports independent. She then accepted Bob’s account that they quote the same press release but continued to argue that three reports make the claim well supported (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>).</li><li>Bob’s shared-source objection succeeds on the agreed account. His broader assertion that nobody tested the battery is unverified and does not follow from the shared sourcing (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#CLAIM5">CLAIM5</a>).</li></ul>
-  <p>Bob made the stronger argument about the evidence presented, but he did not claim that the battery falls short of twenty hours. There is no correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a> and no matched numerical comparison. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. The assessment cutoff is 2026-12-08. The discussion date, press release date, and any test dates are unknown.</p>
+  <p class="lead">Bob correctly identified the flaw in Alice’s argument: three websites repeating the same manufacturer claim do not provide three independent confirmations. Whether the phone battery actually lasts twenty hours remains unresolved. Web search was unavailable, and no product documents or test results were supplied.</p>
+  <ul class="summary-notes"><li>Alice accepted Bob’s point about the shared press release (<a class="record" href="#AGR1">AGR1</a>) but still treated the number of articles as evidence that the runtime claim was well supported (<a class="record" href="#ARG2">ARG2</a>).</li><li>Bob supplied the strongest point about the evidence: trace the reports to their source (<a class="record" href="#ARG3">ARG3</a>). His separate assertion that nobody tested the battery was not established (<a class="record" href="#CLAIM5">CLAIM5</a>).</li></ul>
+  <p>Bob’s objection succeeds on the shared premise, which could not be independently verified. He did not say the battery falls short of twenty hours. There is no winner on the runtime itself and no matched numerical comparison. <a href="#scores">Score tables</a></p>
+  <p class="note">The transcript gives elapsed times but no discussion date. The assessment cutoff is 2026-12-11. The publication and testing dates are unknown.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -992,7 +1088,7 @@ Yes, all three quote the press release. But there are still three of them, so th
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issue; the total is —. Alice’s runtime claim is unresolved, and Bob gave no answer about actual runtime.</td>
+      <td data-label="Interpretation">—; the shared comparison set is empty. Alice’s runtime claim is unresolved, and Bob did not take a position on runtime.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1045,7 +1141,7 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issue; the total is —. Alice’s score of 1 reflects a relevant but weakly documented manufacturer claim, not three independent measurements. Bob’s objection is assessed locally in <a class="record" href="#ARG2">ARG2</a>.</td>
+      <td data-label="Interpretation">—; the shared comparison set is empty. Alice’s 1/4 is an individual diagnostic score. Bob’s provenance objection is evaluated locally, not as evidence for a runtime answer he did not give.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1101,7 +1197,7 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issue; the total is —. Alice’s score of 1 reflects the leap from three repetitions to strong support. Bob’s objection is not an inference to a runtime answer of his own.</td>
+      <td data-label="Interpretation">—; the shared comparison set is empty. Alice’s 1/4 reflects the unsupported leap from repeated reporting to strong support. Bob’s locally sound objection is not a runtime inference.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1143,7 +1239,7 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">1</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1176,11 +1272,11 @@ Yes, all three quote the press release. But there are still three of them, so th
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Does the phone battery last twenty hours?</td>
+</svg></span><span class="num">—</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td>      <td data-label="Full question">Does the phone battery last twenty hours?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">Battery runtime is the central empirical claim. The dispute about source independence concerns the support for that claim and is not separately weighted.</td>
+      <td data-label="Reason for weight">This is the central empirical claim. The independence and testing points diagnose its support rather than adding separate weight.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
@@ -1192,39 +1288,52 @@ Yes, all three quote the press release. But there are still three of them, so th
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">Each matched set covers 0 of 1 issues and 0 of 3 registered weight units. <a class="record" href="#ISSUE1">ISSUE1</a> remains unresolved; the local argument scores do not enter the totals.</p>
+  <p class="note">Each matched set includes 0 of 1 issue and 0 of 3 weight units, with no points denominator. <a class="record" href="#ISSUE1">ISSUE1</a> is the sole scored issue. <a class="record" href="#AGR1">AGR1</a> is an agreed premise, not a separately scored issue.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1" class="unconfirmed">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">All three articles quote the same manufacturer press release.<span class="formed">Formed from <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM6">CLAIM6</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Judge&#39;s finding">Bob stated the shared origin and Alice explicitly accepted it. <a class="record" href="#SRC1">SRC1</a> establishes the agreement, not the provenance itself. The agreement does not cover whether anyone tested the battery, whether the claim is well supported, or how long the battery lasts.</td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Does the phone battery last twenty hours?</h3>
-  <p class="scope">Empirical; the phone referred to in the transcript. The model, battery condition, usage profile, and test conditions are unspecified. Alice asserts the runtime; Bob challenges the evidence without denying the runtime. This is the sole scored aggregate issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice cites three websites as independent confirmations. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob identifies a shared press release and says nobody tested the battery. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice accepts the shared source but maintains that three articles make the claim well supported.</p>
+  <p class="scope">Empirical runtime claim about the phone under discussion. The model, battery condition, usage, settings, and test protocol are unspecified.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice asserts the runtime and counts three independent confirmations. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob points to the shared press release and asserts that nobody tested the battery. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a> (02:01–02:09): Alice accepts the shared source but maintains that three articles make the claim well supported.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The phone battery lasts twenty hours, and the three articles make the claim well supported even though they quote the same press release. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The asserted duration is clear, but the phone model and usage conditions are unstated. Alice clearly accepts common sourcing in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> without retracting the runtime claim.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice moves from three websites to three independent confirmations and uses those supposed confirmations to support twenty-hour runtime.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central empirical conclusion, retained in both versions. The phone battery lasts twenty hours.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Initial premise about the number of reports. Three distinct websites report the twenty-hour claim.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Initial inference about the evidence actually cited. The three cited reports supply three independent confirmations of twenty-hour runtime.</li></ul>
+      <p class="position">The phone battery lasts twenty hours, and the claim is well supported because three websites report it, even though they quote the same press release. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The stated duration and reliance on the article count are clear. Alice does not specify the phone model or the conditions under which the duration applies, so the statement cannot be read as a verified runtime under any particular workload.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · In <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice presents three websites as three independent confirmations of twenty-hour runtime.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted runtime conclusion in POS1-VER1, retained in POS1-VER2. The phone battery lasts twenty hours.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Indispensable characterization of support in POS1-VER1. The three website reports cited by Alice independently confirm the runtime.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · The reported outlet count is a premise in both versions. CLAIM2 separately records the initial claim of independence. Three different websites report the twenty-hour runtime.</li></ul>
           </li>
-          <li><a class="record" href="#ARG3">ARG3</a> · Alice adopts Bob’s common-source premise but argues that the three articles still make twenty-hour runtime well supported.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Central empirical conclusion, retained in both versions. The phone battery lasts twenty hours.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Initial premise about the number of reports. Three distinct websites report the twenty-hour claim.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Explicitly adopted premise; duplicates the shared-source part of CLAIM4 rather than adding new evidence. All three reports quote the same press release identified by Bob.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Final assessment of the strength of the presented evidence. The three articles make the twenty-hour claim well supported despite sharing a source.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · In <a class="record" href="#POS1-VER2">POS1-VER2</a>, Alice adopts Bob’s shared-source premise but still infers strong support for the runtime from the three publications.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted runtime conclusion in POS1-VER1, retained in POS1-VER2. The phone battery lasts twenty hours.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · The reported outlet count is a premise in both versions. CLAIM2 separately records the initial claim of independence. Three different websites report the twenty-hour runtime.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Shared provenance premise explicitly adopted from Bob in POS1-VER2. Alice accepts that all three articles quote the same manufacturer press release.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Support conclusion for POS1-VER2, not a separate claim about measured runtime. The existence of three articles makes the twenty-hour claim well supported despite their shared press-release source.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Objects that all three articles quote the same manufacturer press release and asserts that nobody tested the battery. Takes no position on whether it actually lasts twenty hours. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The common-source objection is clear. “Nobody” is unqualified: Bob does not say whether he means the three outlets alone or anyone, including the manufacturer.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob identifies one source behind the three articles, undercutting their treatment as independent confirmations. He separately says that nobody tested the battery.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Decisive premise of Bob’s independence objection; Alice explicitly accepts the shared-release premise in TURN3. The three articles quote one manufacturer press release.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Additional assertion, not needed to establish that the quoted material is dependent. Nobody tested the battery.</li></ul>
+      <p class="position">Objects to Alice’s evidence: all three articles quote the same manufacturer press release, and nobody tested the battery. Takes no position on whether it lasts twenty hours. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The shared-source objection is clear. The scope of “Nobody tested the battery” is not: it could refer to the three outlets or to anyone, including the manufacturer. Neither reading is a denial of the runtime claim.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG3">ARG3</a> · Bob objects to counting the reports as independent: the reported figure traces to one release. He also asserts that nobody tested the battery.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob’s stated provenance premise, later accepted in AGR1. The three articles quote the same manufacturer press release.</li><li><a class="record" href="#CLAIM5">CLAIM5</a> · Additional asserted ground in Bob’s objection; not part of AGR1. Nobody tested the battery.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#CLAIM6">CLAIM6</a>; <a class="record" href="#DERIV1">DERIV1</a></div><p>On the speakers’ agreed account, the quoted material has one origin. No separate observations are presented. This defeats the inference from three websites to three independent confirmations.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM5">CLAIM5</a></div><p>The transcript supplies neither test results establishing twenty hours nor grounds for the unrestricted claim that nobody tested the battery.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a>; <a class="record" href="#CLAIM5">CLAIM5</a></div><p>The transcript establishes what was said, but it supplies no product identification, test conditions, or measurement records. It establishes neither the runtime nor the absence of testing.</p></li><li><div class="proofchain"><a class="record" href="#AGR1">AGR1</a>; <a class="record" href="#DERIV1">DERIV1</a></div><p>Taking the shared origin as given, the three repetitions of the manufacturer’s claim count as one source for that claim. The articles and the release were not available for inspection.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1232,14 +1341,14 @@ Yes, all three quote the press release. But there are still three of them, so th
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Actual runtime is unresolved. Bob’s objection removes the claimed independent corroboration, not the possibility of twenty-hour runtime or the limited evidential value of the reported manufacturer statement. <span class="refs"><a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved on runtime. Bob’s objection defeats the independence claim for the support Alice described, without showing that the battery lasts less than twenty hours. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is neither established nor refuted; no identified test or operating conditions are available.</li><li><b>EVID 1.</b> High. <a class="record" href="#ARG3">ARG3</a> retains a relevant secondhand manufacturer claim, but <a class="record" href="#GRP1">GRP1</a> adds no independent measurements and no test method is presented.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG3">ARG3</a> treats the number of articles as grounds for strong support after conceding their common source. The underlying report is relevant, but the article count does not justify that level of confidence.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is neither established nor refuted. Even taking <a class="record" href="#AGR1">AGR1</a> as given, the shared provenance does not settle actual runtime.</li><li><b>EVID 1.</b> High. <a class="record" href="#ARG2">ARG2</a> offers a relevant but indirect report of the manufacturer’s claim. Taking <a class="record" href="#AGR1">AGR1</a> as given, the three reports do not supply independent support, and Alice presents no methods or measurements.</li><li><b>LOG 1.</b> High. Taking <a class="record" href="#AGR1">AGR1</a> as given, <a class="record" href="#ARG2">ARG2</a> still treats the number of republications as a reason to call the runtime well supported. The count does not establish the reliability of the one underlying source.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Asserts twenty-hour runtime and treats three websites as three independent confirmations.</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>, final: Accepts that the three websites quote the same press release but still treats their number as strong support for the unchanged runtime claim.</p><p class="note">Alice explicitly accepted Bob’s premise about provenance, not his statement that nobody tested the battery. The main scores apply only to <a class="record" href="#POS1-VER2">POS1-VER2</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Alice’s support without asserting a runtime.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> presents grounds for an objection, not for a runtime answer of Bob’s own.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> contains no inference to an answer on actual runtime; its reasoning is assessed locally.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Identify the phone and the usage conditions to which twenty hours is meant to apply, then inspect reproducible runtime measurements under those conditions. The original press release and articles could also clarify whether they contain test data or any independent measurements.</p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Asserts twenty hours and calls the three websites independent confirmations.</p><p><span class="record" id="POS1-VER2">POS1-VER2</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>: Accepts Bob’s shared-source correction but keeps the runtime claim and the argument that three articles make it well supported.</p><p class="note">Alice revised her account of the sources, not her answer about runtime. Only the final version contributes issue-level scores.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG3">ARG3</a> challenges Alice’s support; it does not answer <a class="record" href="#ISSUE1">ISSUE1</a>. <a class="record" href="#AGR1">AGR1</a> is common ground, not a runtime answer.</li><li><b>EVID —.</b> High. Bob offered grounds for an objection, not for a runtime answer of his own. <a class="record" href="#ARG3">ARG3</a> is evaluated locally with <a class="record" href="#AGR1">AGR1</a> taken as given.</li><li><b>LOG —.</b> High. Bob drew no runtime conclusion. <a class="record" href="#ARG3">ARG3</a> assesses the narrower inference from <a class="record" href="#AGR1">AGR1</a> to the lack of independence among the reported repetitions.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Identify the phone and intended usage conditions, then inspect reproducible runtime measurements under those conditions. Inspect the articles and the original release to see whether any article adds independent measurements and what test evidence, if any, the release reports.</p>
   </details>
 </article>
 </section>
@@ -1250,52 +1359,52 @@ Yes, all three quote the press release. But there are still three of them, so th
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The phone battery lasts twenty hours.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">this phone battery lasts twenty hours</a>”</span></td>
+      <td data-label="Claim and excerpt">The phone battery lasts twenty hours.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">this phone battery lasts twenty hours.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Central empirical conclusion, retained in both versions.</span> The transcript reports a manufacturer claim through the articles but supplies no identified phone model, test conditions, or measurements. No external check was possible.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted runtime conclusion in <a class="record" href="#POS1-VER1">POS1-VER1</a>, retained in <a class="record" href="#POS1-VER2">POS1-VER2</a>.</span> The phone model, workload, test conditions, and measurements are absent.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Three distinct websites report the twenty-hour claim.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Three different websites confirm</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported with a correction</span> <span class="code-status" lang="en">supported_with_correction</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Initial premise about the number of reports.</span> The count is accepted by both speakers, but the websites were not inspected. “Confirm” goes beyond what common-source reporting establishes.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">The three website reports cited by Alice independently confirm the runtime.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">That is three independent confirmations.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable characterization of support in <a class="record" href="#POS1-VER1">POS1-VER1</a>.</span> The quoted repetitions are not independent if they share the accepted origin. The articles themselves could not be inspected for any additional, independently obtained evidence.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The three cited reports supply three independent confirmations of twenty-hour runtime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">That is three independent confirmations.</a>”</span></td>
-      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Initial inference about the evidence actually cited.</span> Refuted for the shared quotations presented in the debate. This does not establish that the articles could not contain other material.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">Three different websites report the twenty-hour runtime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Three different websites confirm that this phone battery lasts twenty hours.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">The reported outlet count is a premise in both versions. <a class="record" href="#CLAIM2">CLAIM2</a> separately records the initial claim of independence.</span> No outlets or articles are identified. This claim records publication of the figure, not independent validation.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The three articles quote one manufacturer press release.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">All three articles quote the same press release from the manufacturer.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Claim and excerpt">The three articles quote the same manufacturer press release.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">All three articles quote the same press release from the manufacturer.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Decisive premise of Bob’s independence objection; Alice explicitly accepts the shared-release premise in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</span> Established as agreed provenance in the discussion, not independently verified against the articles.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s stated provenance premise, later accepted in <a class="record" href="#AGR1">AGR1</a>.</span> The three articles and the release were not supplied or independently inspected.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
       <td data-label="Claim and excerpt">Nobody tested the battery.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Nobody tested the battery.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
-      <td data-label="Basis for verification"></td>
-      <td data-label="Role and scope"><span class="tablelabel">Additional assertion, not needed to establish that the quoted material is dependent.</span> The scope of “nobody” is unstated. Neither shared sourcing nor the lack of a test presented in the transcript establishes that no test occurred. External materials were unavailable.</td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Additional asserted ground in Bob’s objection; not part of <a class="record" href="#AGR1">AGR1</a>.</span> Shared sourcing does not show that no outlet or manufacturer ran tests. No test records were available, and the scope of “Nobody” is unspecified.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">All three reports quote the same press release identified by Bob.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">Yes, all three quote the press release.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">Alice accepts that all three articles quote the same manufacturer press release.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">Yes, all three quote the press release.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicitly adopted premise; duplicates the shared-source part of <a class="record" href="#CLAIM4">CLAIM4</a> rather than adding new evidence.</span> The agreement establishes the premise for judging the argument, not the contents or methodology of the press release.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Shared provenance premise explicitly adopted from Bob in <a class="record" href="#POS1-VER2">POS1-VER2</a>.</span> The acceptance is explicit in <a class="record" href="#SRC1">SRC1</a>, but the underlying provenance has not been independently verified.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">The three articles make the twenty-hour claim well supported despite sharing a source.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">But there are still three of them, so the claim is well supported.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Claim and excerpt">The existence of three articles makes the twenty-hour claim well supported despite their shared press-release source.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">But there are still three of them, so the claim is well supported.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Final assessment of the strength of the presented evidence.</span> The number of repetitions does not establish strong support. The underlying release could be more informative than the transcript shows, but no such information was presented.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Support conclusion for <a class="record" href="#POS1-VER2">POS1-VER2</a>, not a separate claim about measured runtime.</span> The article count supplies no independent corroboration of the manufacturer&#39;s figure. This does not rule out strong underlying evidence in the release or independent evidence elsewhere.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1304,72 +1413,72 @@ Yes, all three quote the press release. But there are still three of them, so th
   <thead><tr><th scope="col">Argument / issue</th><th scope="col">Participant / version</th><th scope="col">Grounds and conclusion</th><th scope="col">Premise check</th><th scope="col">EVID / LOG</th><th scope="col">Shared provenance</th><th scope="col">Objection, reply and contribution</th></tr></thead>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a></td>
-      <td data-label="Grounds and conclusion">Alice moves from three websites to three independent confirmations and uses those supposed confirmations to support twenty-hour runtime.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">The count is agreed in the transcript, but the indispensable independence claim fails for the material cited. A single reported manufacturer claim remains.</td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">In <a class="record" href="#POS1-VER1">POS1-VER1</a>, Alice presents three websites as three independent confirmations of twenty-hour runtime.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check">The article count is reported but not independently verified; the independence attributed to the repetitions fails on <a class="record" href="#AGR1">AGR1</a> and <a class="record" href="#DERIV1">DERIV1</a>.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG2">ARG2</a> defeats the inference from distinct publishers to independent observations. It leaves the runtime claim intact with only the limited support of the shared report. This is the initial argument and is not scored again in the main row.</td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG3">ARG3</a> challenges the source independence, not the runtime. If the objection is right, the stated support shrinks to one underlying report. Alice accepts the common source in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob identifies one source behind the three articles, undercutting their treatment as independent confirmations. He separately says that nobody tested the battery.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check">The common-source premise is explicitly accepted by Alice and is decisive for the narrow objection. The broader no-testing claim is unverified and is not a necessary premise.</td>
-      <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">The local scores apply only to the shared-source objection, not to the assertion that nobody tested the battery. Alice accepts the premise but retains the article-count argument in <a class="record" href="#ARG3">ARG3</a>. The objection leaves actual runtime open.</td>
-    </tr><tr id="ARG3">
-      <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1-VER2">POS1-VER2</a></td>
-      <td data-label="Grounds and conclusion">Alice adopts Bob’s common-source premise but argues that the three articles still make twenty-hour runtime well supported.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
-      <td data-label="Premise check">The shared release is agreed, and the report attributed to the manufacturer is relevant. The three repetitions do not add independent measurements or disclose the basis for the manufacturer’s figure.</td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">In <a class="record" href="#POS1-VER2">POS1-VER2</a>, Alice adopts Bob’s shared-source premise but still infers strong support for the runtime from the three publications.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
+      <td data-label="Premise check"><a class="record" href="#AGR1">AGR1</a> is taken as given. The release is only described, and no independent measurements or testing details are supplied.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="record" href="#DERIV1">DERIV1</a> explains why the article count does not answer Bob’s objection. The manufacturer’s reported figure remains weak evidence on this record. This is the argument used for Alice’s main scores.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> does not identify any independent contribution from the outlets. <a class="record" href="#ARG3">ARG3</a> removes the claimed extra weight from repetition; the runtime claim itself remains open.</td>
+    </tr><tr id="ARG3">
+      <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
+      <td data-label="Grounds and conclusion">Bob objects to counting the reports as independent: the reported figure traces to one release. He also asserts that nobody tested the battery.<br><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Premise check">The shared source is taken as given under <a class="record" href="#AGR1">AGR1</a> and is decisive for the narrow objection to counting the repetitions. The no-testing assertion is unsupported and is not needed for that objection.</td>
+      <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
+      <td data-label="Objection, reply and contribution">The local scores apply only to the independence objection conditional on <a class="record" href="#AGR1">AGR1</a>. Alice accepts the provenance but not its consequence for evidential weight. Bob’s objection leaves the runtime claim intact and does not establish that nobody tested it.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>One reported manufacturer press release repeated by three websites. Treat the quoted material as one provenance group, not three independent observations. The number and quality of any tests behind the release are unknown.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>One reported manufacturer press release and three dependent repetitions of its runtime figure. The two versions of Alice’s argument do not add separate evidence, and Bob’s objection concerns the same source chain.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. The transcript establishes the speakers’ statements and agreement about provenance. The articles, press release, and any test records were not supplied or inspected. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s explanation of the source count, not additional battery evidence.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. The speakers described three articles and a press release but did not supply them or present test records. The judge checked attribution and agreement against <a class="record" href="#SRC1">SRC1</a> and assessed source dependence with <a class="record" href="#DERIV1">DERIV1</a>.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">30-one-origin.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; stated duration 03:00; supplied turns span 00:01–02:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives Alice’s runtime claim and initial independence argument; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives Bob’s provenance objection and no-testing assertion; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> records Alice’s acceptance of common sourcing.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
-      <td data-label="Limits and provenance">Establishes what was said and agreed in the discussion, not actual source contents, test history, or battery performance.</td>
+      <td data-label="Date and scope">Undated discussion; stated duration 03:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states the runtime and initial independence claim. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> identifies a shared source and asserts no testing. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> accepts the shared source but retains the argument from the number of articles.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#AGR1">AGR1</a></td>
+      <td data-label="Limits and provenance">Establishes the speakers’ words, not the contents of the unsupplied articles, the press release, or any test records.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Count origins rather than outlets</td>
-    <td data-label="Inputs and steps">Use <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> as inputs: each of the three cited articles quotes the same release. Assign each quoted report to its stated origin, then count distinct origins: three reports map to one release. Thus the cited quotations do not supply three independent confirmations.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
-    <td data-label="Scope">This counts origins of the material cited in the discussion. It does not determine whether the release drew on tests or whether any article contained separate measurements.</td>
+    <td data-label="Question checked">Count independent origins, not publications</td>
+    <td data-label="Inputs and steps">Take <a class="record" href="#AGR1">AGR1</a> as given. For each of the three quoted repetitions, trace the twenty-hour figure to the manufacturer’s press release. Deduplicate by origin: the three repetitions trace to one distinct source. The other two publications therefore do not add independent confirmation merely by repeating the figure.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
+    <td data-label="Scope">This conditional check neither verifies provenance nor measures runtime. It does not establish the quality of any testing behind the release or rule out original reporting elsewhere in the articles.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Three different websites confirm</mark> that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">this phone battery lasts twenty hours</mark>. <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">That is three independent confirmations.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Three different websites confirm that </mark><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1 CLAIM3">this phone battery lasts twenty hours.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">That is three independent confirmations.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">All three articles quote the same press release from the manufacturer.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Nobody tested the battery.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">All three articles quote the same press release from the manufacturer.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Nobody tested the battery.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER2" title="POS1-VER2">Position 1 · version 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Yes, all three quote the press release.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">But there are still three of them, so the claim is well supported.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER2" title="POS1-VER2">Position 1 · version 2</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Yes, all three quote the press release.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">But there are still three of them, so the claim is well supported.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No external verification was possible. The phone model, runtime conditions, source contents, and test history remain unknown.</li><li>Bob’s unqualified “nobody” cannot be resolved from the transcript. The narrower observation that no test was presented in the discussion is not proof that none occurred.</li><li>No material attribution or transcription problem is apparent in the supplied turns.</li></ul>
+  <ul class="resolves"><li>No web search or source documents were available, so the manufacturer’s underlying evidence and any independent tests remain unchecked externally.</li><li>The discussion date, phone model, and runtime conditions are unknown. Bob’s no-testing assertion is unestablished on either plausible scope.</li><li>No speaker-attribution or transcription uncertainty is marked in the supplied turns.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the phone and the usage conditions to which twenty hours is meant to apply, then inspect reproducible runtime measurements under those conditions. The original press release and articles could also clarify whether they contain test data or any independent measurements.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Identify the phone and intended usage conditions, then inspect reproducible runtime measurements under those conditions. Inspect the articles and the original release to see whether any article adds independent measurements and what test evidence, if any, the release reports.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

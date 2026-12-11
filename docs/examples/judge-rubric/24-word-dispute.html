@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="e1a24c062806a7031672eca5dee63f7c370527c829688fa7b88156094d4d98f3">
   <meta name="color-scheme" content="light">
-  <title>Is a tomato a fruit or a vegetable? · date unknown</title>
+  <title>Tomato classification: fruit or vegetable? · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ No. A tomato is a vegetable.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Is a tomato a fruit or a vegetable?</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Tomato classification: fruit or vegetable?</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Web search was unavailable. On settled general knowledge, Alice is correct botanically: a tomato is a fruit. Bob is correct that it is a vegetable in culinary usage, but that classification does not negate Alice’s statement (<a class="record" href="#ISSUE1">ISSUE1</a>, <a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#SRC3">SRC3</a>).</p>
-  <ul class="summary-notes"><li>Bob’s “No.” explicitly rejects Alice’s answer, but he does not say whether he is denying the botanical classification or using a culinary convention.</li><li>Neither speaker presented grounds for their answer, and neither corrected or clarified their position.</li></ul>
-  <p>Alice has the correct answer on the botanical reading. There is no overall correctness winner across the unqualified exchange because the intended scope of Bob’s denial remains unresolved. Neither speaker supported their position better, and no reasoning comparison is available. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. The assessment cutoff is 2026-12-08. The classifications at issue are longstanding and do not depend on the exact discussion date.</p>
+  <p class="lead">Alice is correct botanically: a tomato is a fruit. Bob is correct in ordinary culinary usage: a tomato is treated as a vegetable. The culinary label does not refute the botanical one. Web browsing was unavailable; these classifications are settled general knowledge (<a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#SRC3">SRC3</a>).</p>
+  <ul class="summary-notes"><li>Bob’s “No” explicitly rejects Alice’s answer, but neither speaker specifies a classification system. Alice wins on the botanical question; the transcript does not establish whether Bob meant to dispute botany or insist on a culinary label (<a class="record" href="#ISSUE1">ISSUE1</a>).</li><li>Neither speaker presented grounds or made an assessable inference. Neither conceded or explicitly agreed with the other.</li></ul>
+  <p>Alice’s botanical claim is supported. Bob’s culinary label is also supported, but his full position includes a rejection whose intended scope is unresolved. There is no overall correctness winner on the unqualified exchange. <a href="#scores">Score tables</a></p>
+  <p class="note">The header gives a duration of 02:00, not a conversation date. The assessment cutoff is 2026-12-11. Neither classification depends on a recent development.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ No. A tomato is a vegetable.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issues: Alice’s botanical classification is supported, but Bob’s overall score is unresolved because the scope of his denial is unspecified. Both matched totals are —.</td>
+      <td data-label="Interpretation">The matched set is empty, so the comparative total is —. Alice’s individual score is 4; Bob’s is — because the scope of his rejection is unclear.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ No. A tomato is a vegetable.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is included. Alice and Bob each earn 0/12: neither supplied grounds.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the shared set. Both score 0/12: neither supplied a definition, example, observation, or source to support the answer.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ No. A tomato is a vegetable.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">No matched issues: neither speaker made an assessable inference. Both totals are —.</td>
+      <td data-label="Interpretation">The matched set is empty, so the comparative total is —. Alice asserted a conclusion; Bob rejected it and asserted an alternative without explaining how it supported the rejection.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1173,9 +1269,9 @@ No. A tomato is a vegetable.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">How is a tomato classified in botany and in cooking?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">How should a tomato be classified: as a fruit, a vegetable, or both under different definitions?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive dispute; its weight was set before verification.</td>
+      <td data-label="Reason for weight">This is the sole substantive dispute in the transcript, so it was assigned central weight before verification.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1189,33 +1285,36 @@ No. A tomato is a vegetable.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">The single registered issue has weight 3. EVID covers 1 of 1 issues and 3 of 3 weight units; CORR and LOG each cover 0 of 1 issues and 0 of 3 weight units in the matched comparison.</p>
+  <p class="note">The disputed budget is one central issue with weight 3. EVID covers 1 of 1 issues and 3 of 3 weight units; CORR and LOG each cover 0 of 1 issues and 0 of 3 weight units in matched comparison. There are no agreed issues.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. How is a tomato classified in botany and in cooking?</h3>
-  <p class="scope">One scored definitional issue covering botanical classification and ordinary culinary usage. It does not concern legal or regulatory definitions.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice asserts that a tomato is a fruit. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob rejects that answer and calls a tomato a vegetable.</p>
+  <h3>ISSUE1. How should a tomato be classified: as a fruit, a vegetable, or both under different definitions?</h3>
+  <p class="scope">Definitional; one scored aggregate issue. The statements concern tomatoes generally. The relevant distinction is botanical classification versus ordinary culinary usage. The labels can coexist, but Bob expressly rejects Alice’s answer.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice calls a tomato a fruit. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob says “No” and calls it a vegetable. The supplied turns contain no clarification, revision, or concession (<a class="record" href="#SRC1">SRC1</a>).</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">A tomato is a fruit. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The fruit classification is explicit and has a standard botanical reading. Alice does not say that a tomato cannot also be called a vegetable in cooking.</p>
+      <p class="clarity"><strong>Clarity.</strong> The fruit claim is explicit. Alice does not specify a classification system, deny culinary vegetable status, or say that fruit is the only applicable label.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
       <p class="position">Bob rejects Alice’s fruit classification and says a tomato is a vegetable. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The rejection is explicit. Bob does not specify whether he means that the botanical classification is wrong or that he is classifying tomatoes by culinary use.</p>
+      <p class="clarity"><strong>Clarity.</strong> The rejection and the alternative label are explicit. Bob does not say whether he is denying botanical fruit status or correcting the label for culinary use.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Bob directly rejects Alice’s conclusion and gives a competing label. He does not explain why the vegetable label would rule out the fruit label.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Bob’s direct rejection of Alice’s conclusion. Bob denies Alice’s fruit classification without specifying the classification system.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Bob’s alternative classification. A tomato is a vegetable in ordinary culinary usage.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Bob directly rejects Alice’s conclusion and offers the vegetable label. He gives no grounds for that label and does not state a rule that would make the two labels mutually exclusive.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Direct denial of Alice’s conclusion, not an objection to her evidence. Bob rejects Alice’s classification of a tomato as a fruit.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Bob’s alternative classification. A tomato is a vegetable.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a></div><p>A tomato develops from the flower’s ovary, so it is a fruit in the botanical sense.</p></li><li><div class="proofchain"><a class="record" href="#SRC3">SRC3</a></div><p>Tomatoes are commonly treated as vegetables in cooking. This use of “vegetable” does not exclude botanical fruit status.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a></div><p>A tomato develops from a flower’s ovary, so it is a botanical fruit.</p></li><li><div class="proofchain"><a class="record" href="#SRC3">SRC3</a></div><p>In ordinary cooking, tomatoes are commonly treated as vegetables.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The ordinary culinary classification does not exclude the botanical classification.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1223,15 +1322,13 @@ No. A tomato is a vegetable.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice is correct on the botanical classification. Bob’s vegetable label is correct in cooking, but it is not a rebuttal to Alice’s botanical answer. A botanical denial is false; a culinary classification is compatible with Alice’s claim. The transcript does not settle which scope Bob intended for his denial. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#SRC3">SRC3</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice is correct on the botanical classification. Bob’s vegetable label is correct in ordinary culinary usage, but if his rejection was meant to deny that a tomato is a botanical fruit, it is false. The two labels are compatible; the exchange does not settle which classification system Bob meant his rejection to apply to. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#SRC3">SRC3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> gives the correct botanical classification (<a class="record" href="#SRC2">SRC2</a>), without asserting culinary exclusivity.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without giving an observation, definition, source, or other ground.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is a bare assertion, with no inference to assess.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and only position, stated in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is correct in culinary usage, but <a class="record" href="#CLAIM2">CLAIM2</a> is false if it denies the botanical classification. The distinction is settled; the intended scope of the denial is not.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> supplies neither grounds for <a class="record" href="#CLAIM3">CLAIM3</a> nor grounds for the denial in <a class="record" href="#CLAIM2">CLAIM2</a>.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> is a direct rejection and counterassertion. Bob states no premise-to-conclusion step, so an exclusivity argument is not attributed to him.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and only position, stated in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>.</p>      </div>    <p><strong>What could change the assessment.</strong> Ask which classification each speaker meant, especially whether Bob’s “No.” denies that a tomato is botanically a fruit or instead signals that he is using culinary categories.</p>
+<li><b>CORR 4.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is true in the standard botanical sense (<a class="record" href="#SRC2">SRC2</a>), and Alice does not assert exclusivity.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives no inference for <a class="record" href="#CLAIM1">CLAIM1</a> to assess.</li>      </ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. The scope of <a class="record" href="#CLAIM2">CLAIM2</a> is unresolved. A botanical denial is false, while the vegetable label in <a class="record" href="#CLAIM3">CLAIM3</a> is correct in ordinary culinary usage. Scoring the full reply would require choosing a scope the transcript does not establish.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> supplies no grounds for <a class="record" href="#CLAIM2">CLAIM2</a> or <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> juxtaposes a rejection and an alternative label but does not state an assessable inference between them (<a class="record" href="#ARG1">ARG1</a>).</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Ask whether Bob meant to deny botanical fruit status or only to prefer the vegetable label in a culinary context. A botanical denial would be refuted; a culinary label alone would be compatible with Alice’s botanical claim.</p>
   </details>
 </article>
 </section>
@@ -1242,24 +1339,24 @@ No. A tomato is a vegetable.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">A tomato is a fruit in the standard botanical sense.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">A tomato is a fruit.</a>”</span></td>
+      <td data-label="Claim and excerpt">A tomato is a fruit.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">A tomato is a fruit.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion.</span> The botanical classification does not establish how a tomato must be categorized in cooking.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion.</span> Supported in the botanical sense; the statement does not exclude a different culinary label.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob denies Alice’s fruit classification without specifying the classification system.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">No.</a>”</span></td>
+      <td data-label="Claim and excerpt">Bob rejects Alice’s classification of a tomato as a fruit.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">No.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#SRC3">SRC3</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s direct rejection of Alice’s conclusion.</span> A denial of botanical fruit status is refuted by <a class="record" href="#SRC2">SRC2</a>. A culinary label does not contradict that status.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a> <a class="record" href="#SRC3">SRC3</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Direct denial of Alice’s conclusion, not an objection to her evidence.</span> The target is clear, but the classification system is not. A denial of botanical fruit status is refuted; a preference for a culinary label does not negate botanical fruit status.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">A tomato is a vegetable in ordinary culinary usage.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">A tomato is a vegetable.</a>”</span></td>
+      <td data-label="Claim and excerpt">A tomato is a vegetable.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">A tomato is a vegetable.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC3">SRC3</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s alternative classification.</span> This supports the vegetable label in cooking, not the denial of botanical fruit status.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s alternative classification.</span> Supported in the ordinary culinary sense. That classification does not show that a tomato is not a botanical fruit.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1269,61 +1366,67 @@ No. A tomato is a vegetable.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob directly rejects Alice’s conclusion and gives a competing label. He does not explain why the vegetable label would rule out the fruit label.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">No supporting premise is stated. The culinary label is correct (<a class="record" href="#SRC3">SRC3</a>) and is compatible with botanical fruit status (<a class="record" href="#SRC2">SRC2</a>).</td>
+      <td data-label="Grounds and conclusion">Bob directly rejects Alice’s conclusion and offers the vegetable label. He gives no grounds for that label and does not state a rule that would make the two labels mutually exclusive.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check">There is no stated premise to verify. The alternative label is independently supported in culinary usage, but does not establish the denial (<a class="record" href="#SRC3">SRC3</a>, <a class="record" href="#DERIV1">DERIV1</a>).</td>
       <td data-label="EVID / LOG"><span class="num">0 / —</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Alice does not reply in the supplied transcript. If Bob is merely classifying the tomato in culinary terms, Alice’s botanical claim remains untouched. If he is denying botanical fruit status, the denial is false.</td>
+      <td data-label="Objection, reply and contribution">Alice does not reply in the supplied transcript. Even if Bob’s culinary classification is entirely right, it leaves Alice’s botanical claim untouched. A denial under the same botanical definition would contradict Alice’s conclusion, but Bob does not establish that denial.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable, and no external source was consulted. <a class="record" href="#SRC1">SRC1</a> establishes what was said. <a class="record" href="#SRC2">SRC2</a> and <a class="record" href="#SRC3">SRC3</a> record settled general knowledge used by the judge, not support presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what each speaker said, not whether the classifications are true. <a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#SRC3">SRC3</a>, and <a class="record" href="#DERIV1">DERIV1</a> are judge-side checks, not grounds presented by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">24-word-dispute.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header gives a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s fruit assertion; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s rejection and vegetable assertion. Neither supplies supporting grounds.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Limits and provenance">The transcript does not identify the intended classification systems or independently verify the assertions.</td>
+      <td data-label="Date and scope">Conversation date unknown; header duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s fruit assertion. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s rejection and vegetable assertion. Neither turn supplies supporting grounds.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The supplied transcript does not identify the classification system either speaker intended.</td>
     </tr><tr id="SRC2">
       <td data-label="ID"><span class="record">SRC2</span></td>
       <td data-label="Source">A tomato is a botanical fruit<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Longstanding botanical classification, established before the assessment cutoff.</td>
-      <td data-label="Checked passage or finding">A tomato develops from the flower’s ovary and is botanically a fruit. This supports <a class="record" href="#CLAIM1">CLAIM1</a> and contradicts the botanical reading of <a class="record" href="#CLAIM2">CLAIM2</a>.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Limits and provenance">This rests on settled general knowledge; no source was consulted. It does not determine culinary usage.</td>
+      <td data-label="Date and scope">Settled botanical classification predating the 2026-12-11 cutoff.</td>
+      <td data-label="Checked passage or finding">A tomato develops from the flower’s ovary and is botanically a fruit.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Limits and provenance">Rests on settled general knowledge; no external source was consulted. This classification does not determine culinary usage.</td>
     </tr><tr id="SRC3">
       <td data-label="ID"><span class="record">SRC3</span></td>
       <td data-label="Source">Tomatoes are commonly treated as vegetables in cooking<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Longstanding culinary usage, established before the assessment cutoff.</td>
-      <td data-label="Checked passage or finding">In ordinary cooking, tomatoes are commonly classed as vegetables. This supports <a class="record" href="#CLAIM3">CLAIM3</a> without implying that <a class="record" href="#CLAIM1">CLAIM1</a> is false.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Limits and provenance">This rests on settled general knowledge; no source was consulted. It does not establish Bob’s intended meaning.</td>
+      <td data-label="Date and scope">Long-established ordinary culinary usage predating the 2026-12-11 cutoff.</td>
+      <td data-label="Checked passage or finding">Tomatoes are commonly classified as vegetables in cooking.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Limits and provenance">Rests on settled general knowledge; no external source was consulted. This does not establish how Bob intended the term or how every cook uses tomatoes.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
-  <tbody><tr><td colspan="5">No entries.</td></tr></tbody>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
+  <tbody><tr id="DERIV1">
+    <td data-label="ID"><span class="record">DERIV1</span></td>
+    <td data-label="Question checked">The two classifications can coexist</td>
+    <td data-label="Inputs and steps">Apply the botanical criterion in <a class="record" href="#SRC2">SRC2</a>: a tomato is a fruit because it develops from a flower’s ovary. Apply the ordinary culinary usage in <a class="record" href="#SRC3">SRC3</a>: a tomato is treated as a vegetable. The same item satisfies both descriptions, so calling it a culinary vegetable does not refute its botanical fruit status.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a></td>
+    <td data-label="Scope">This is the judge’s reasoning, not an argument presented by either speaker. It does not determine which classification system Bob intended.</td>
+  </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">A tomato is a fruit.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">A tomato is a fruit.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">A tomato is a vegetable.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">No.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">A tomato is a vegetable.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No web verification was performed.</li><li>The supplied turns have clear speaker attribution and no apparent transcription defect. The material uncertainty is the scope of Bob’s denial, not the classification of the tomato within either convention.</li></ul>
+  <ul class="resolves"><li>No web sources were consulted.</li><li>The transcript is undated and contains no clarification of the intended classification system. No speaker-attribution uncertainty is indicated.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Ask which classification each speaker meant, especially whether Bob’s “No.” denies that a tomato is botanically a fruit or instead signals that he is using culinary categories.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Ask whether Bob meant to deny botanical fruit status or only to prefer the vegetable label in a culinary context. A botanical denial would be refuted; a culinary label alone would be compatible with Alice’s botanical claim.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

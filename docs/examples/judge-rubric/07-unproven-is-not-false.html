@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="4131a5ff8a712a7228a978f54c9ab726fadc40877211a8504e849f7c76d98cad">
   <meta name="color-scheme" content="light">
-  <title>The Sealed Box: Not Shown Does Not Mean False · date unknown</title>
+  <title>The sealed box: unproven does not mean false · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>The Sealed Box: Not Shown Does Not Mean False</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>The sealed box: unproven does not mean false</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">It is unresolved whether the box contains a coin. Alice is right that no coin was shown to be inside in this exchange. Bob&#39;s conclusion that there is no coin inside does not follow from the fact that nobody has opened the box, even if that premise is true (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV1">DERIV1</a>).</p>
-  <ul class="summary-notes"><li>Alice objects to a lack of proof; she does not assert that the box contains a coin or that it does not.</li><li>Bob agrees that nobody has opened the box, but goes further and asserts that it contains no coin. His argument fails; his conclusion is unverified, not refuted.</li><li>Web search was unavailable. The transcript establishes what was presented, and a counterexample tests Bob&#39;s inference, but neither verifies the contents of this box.</li></ul>
-  <p>Alice&#39;s narrow objection is sound as applied to the exchange. There is no overall correctness winner and no matched numerical comparison: Bob alone answers the question about the box&#39;s contents. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown; the header provides only a duration of 02:00. The claim concerns the box at the time of the exchange. The assessment cutoff is 2026-12-08, and no later evidence about the box was supplied.</p>
+  <p class="lead">The transcript does not establish whether the box contains a coin. Alice is right that no coin was shown to be inside in this exchange, but she takes no position on what is actually inside. Bob asserts that there is no coin; his conclusion is unsupported, not refuted.</p>
+  <ul class="summary-notes"><li>Both speakers accept that nobody has opened the box (<a class="record" href="#AGR1">AGR1</a>). The transcript establishes their agreement but does not independently verify the premise.</li><li>Even granting <a class="record" href="#AGR1">AGR1</a>, a coin could have been placed inside before the box was sealed (<a class="record" href="#DERIV1">DERIV1</a>). That possibility defeats Bob’s inference without establishing that a coin is actually there.</li></ul>
+  <p>There is no correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a> and no matched score on any axis. Alice makes an objection about what was shown; Bob gives the only answer about the contents, and his stated premise does not support it. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown. The assessment cutoff is 2026-12-11. Web search was unavailable, and the supplied material contains no inspection or other direct evidence of the box’s contents.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -989,7 +1085,7 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The shared set is empty (—). Alice takes no position on the contents, and Bob&#39;s denial is neither established nor refuted.</td>
+      <td data-label="Interpretation">No matched issues. Alice gives no answer about the contents, and Bob’s denial remains unverified even with <a class="record" href="#AGR1">AGR1</a> taken as true.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1042,7 +1138,7 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The shared set is empty (—). Bob&#39;s individual score is 0: the agreed premise supplies no usable evidence that the box contains no coin. Alice presents no answer about the contents to score.</td>
+      <td data-label="Interpretation">No matched issues. Bob receives an individual score of 0 because <a class="record" href="#ARG2">ARG2</a> supplies no usable evidence of absence. Alice’s objection does not qualify for an issue-level score.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1098,7 +1194,7 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The shared set is empty (—). Bob&#39;s individual score is 1 for the unsupported leap from an unopened box to the absence of a coin. Alice&#39;s objection is assessed separately, not scored as reasoning toward an answer about the contents.</td>
+      <td data-label="Interpretation">No matched issues. Bob receives an individual score of 1 for the unsupported leap in <a class="record" href="#ARG2">ARG2</a>. Alice makes no inference to an answer about the contents.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1173,11 +1269,11 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">1</span></span></td>      <td data-label="Full question">Does the sealed box contain a coin?</td>
+</svg></span><span class="num">1</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td>      <td data-label="Full question">Is there a coin inside the sealed box?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">The contents of this box are the only substantive question in the exchange. The central weight was set before verification.</td>
+      <td data-label="Reason for weight">This is the sole central question about the box. The adequacy of the stated grounds is diagnostic, not a separate scored issue.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
@@ -1189,36 +1285,49 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">On every axis, 0 of 1 issues and 0 of 3 weight units enter the matched comparison. The sole central issue remains unresolved; Bob&#39;s evidence and reasoning are still individually assessable.</p>
+  <p class="note">The matched set includes 0 of 1 issues and 0 of 3 weight units on each axis. All matched totals are —. <a class="record" href="#AGR1">AGR1</a> is an agreed premise, not an agreed issue or a separate scoring row.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1" class="unconfirmed">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">Nobody has opened the sealed box under discussion by the time of the exchange.<span class="formed">Formed from <a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Judge&#39;s finding">Bob explicitly accepts Alice’s premise. The transcript establishes that agreement, not the opening history. Granting the premise does not settle what is inside. <span class="refs"><a class="record" href="#SRC1">SRC1</a></span></td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS2">POS2</a></td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Does the sealed box contain a coin?</h3>
-  <p class="scope">Empirical question about whether this particular box contains at least one coin at the time of the exchange. This is the sole scored aggregate issue. Whether the box was opened and what that implies are diagnostic questions, not separately weighted issues.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice says nobody has opened the box and objects that a coin has not been shown to be inside. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob accepts the unopened-box premise and concludes there is no coin inside. They agree on the premise; Alice gives no answer that conflicts with Bob&#39;s conclusion.</p>
+  <h3>ISSUE1. Is there a coin inside the sealed box?</h3>
+  <p class="scope">Empirical; whether at least one coin was inside the particular box at the time of the exchange. This is the single aggregate scoring row.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice says that a coin has not been shown to be inside. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob accepts that the box has not been opened and concludes that there is no coin inside.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Objects that the presence of a coin has not been shown; takes no position on whether a coin is actually inside. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice explicitly distinguishes what has been shown from what is inside. The record supports her objection within the supplied exchange, not a broader claim about every possible source of evidence.</p>
+      <p class="position">Alice objects that the other speaker has not shown that there is a coin inside. She does not assert that a coin is present or absent. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Her wording concerns what the other speaker has shown, not what the box contains. The transcript supports that objection within the supplied exchange; it does not establish what may have been shown elsewhere.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice cites the lack of an opening to object that no coin has been shown to be inside. Her point concerns the demonstration, not the contents.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted empirical premise of Alice&#39;s objection; Bob explicitly adopts it in CLAIM3. Nobody has opened the sealed box by the time of the exchange.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Conclusion of Alice&#39;s objection about the evidence presented, not an answer about the contents. The other speaker has not demonstrated in the supplied exchange that the box contains a coin.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice cites the lack of an opening as grounds for saying that the other speaker has not shown a coin to be inside.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted premise for ARG1 and the fact accepted in AGR1. Nobody has opened the box under discussion by the time of the exchange.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Conclusion of Alice’s objection about what was shown. The other speaker has not demonstrated in the supplied exchange that there is a coin inside.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">There is no coin inside the sealed box. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob makes a categorical denial and explicitly bases it on nobody having opened the box. His agreement with Alice concerns that premise, not merely the lack of a demonstration.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob adopts the premise that nobody has opened the box and treats it as sufficient to conclude that there is no coin inside. He supplies no other ground or qualification.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Bob&#39;s sole stated premise, explicitly adopted from Alice&#39;s CLAIM1; not an independent observation. Nobody has opened the sealed box by the time of the exchange.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob&#39;s categorical conclusion and the only substantive answer to ISSUE1. The sealed box contains no coin at the time of the exchange.</li></ul>
+      <p class="position">Bob asserts that there is no coin inside the box because nobody has opened it. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob gives a categorical denial, not a statement of uncertainty or a claim limited to what has been shown.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob reasons that because nobody has opened the box, there is no coin inside.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Bob explicitly adopts CLAIM1 as the sole premise of ARG2. Nobody has opened the box under discussion by the time of the exchange.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob’s central empirical conclusion. The box contains no coin at the time of the exchange.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The supplied exchange contains no demonstration of a coin&#39;s presence or absence. Both speakers assert that nobody has opened the box, but the transcript does not independently verify its opening history.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>A coin could have been placed inside before the box was sealed. Thus the box could contain a coin even if nobody has opened it.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The exchange contains no observation of the contents or other evidence that distinguishes presence from absence.</p></li><li><div class="proofchain"><a class="record" href="#AGR1">AGR1</a>; <a class="record" href="#DERIV1">DERIV1</a></div><p>Even if nobody opened the box, that premise is compatible with both a coin being inside and no coin being inside.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1226,13 +1335,13 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice correctly identifies that no coin was shown to be inside in the supplied exchange. Bob&#39;s sole ground does not establish that there is no coin, but failure of that argument does not prove that a coin is present. <span class="refs"><a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice’s objection is about the lack of a demonstration, not a denial of coin presence. Bob’s inference fails, but that does not make his conclusion false. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> concerns what was shown, not whether a coin is inside.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG1">ARG1</a> is an objection, not evidence offered for an answer about the contents.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> does not infer either answer about the contents, so there is no eligible issue-level inference to score.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is an objection about what was shown, not an answer about the contents.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG1">ARG1</a> supports an objection, not an answer eligible for issue-level scoring.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> does not infer either presence or absence, so there is no issue-level inference to grade.</li>      </ul>
       <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. The record neither establishes nor refutes <a class="record" href="#CLAIM4">CLAIM4</a>. The confidence rating applies to that assessment, not to the unknown contents.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is Bob&#39;s only ground. Even if true, it provides no usable support for the denial without a reason an unopened box would be less likely to contain a coin.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG2">ARG2</a> makes a fundamental unsupported leap from nobody having opened the box to there being no coin inside. <a class="record" href="#DERIV1">DERIV1</a> shows why the premise does not justify a categorical denial.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> A reliable inspection that finds a coin or rules out any coin would resolve the question if it establishes the contents at the time in question, directly or through a documented chain showing the contents did not change.</p>
+<li><b>CORR —.</b> High. Even taking <a class="record" href="#AGR1">AGR1</a> as true, the available evidence neither verifies nor refutes <a class="record" href="#CLAIM4">CLAIM4</a>. <a class="record" href="#DERIV1">DERIV1</a> tests the inference, not the actual contents.</li><li><b>EVID 0.</b> High. Taking <a class="record" href="#AGR1">AGR1</a> as true, <a class="record" href="#ARG2">ARG2</a> still presents no usable evidence favoring absence over presence.</li><li><b>LOG 1.</b> High. Even granting <a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#ARG2">ARG2</a> makes a fundamental unsupported leap from no opening to no coin. <a class="record" href="#DERIV1">DERIV1</a> shows why the premise cannot justify that certainty.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> A reliable inspection of the contents, with a record or safeguards showing that the contents had not changed since the exchange, could determine whether a coin was inside at the relevant time.</p>
   </details>
 </article>
 </section>
@@ -1243,31 +1352,31 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Nobody has opened this sealed box</a>”</span></td>
-      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Claim and excerpt">Nobody has opened the box under discussion by the time of the exchange.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Nobody has opened this sealed box</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted empirical premise of Alice&#39;s objection; Bob explicitly adopts it in <a class="record" href="#CLAIM3">CLAIM3</a>.</span> The transcript records the assertion and agreement but supplies no independent opening history.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted premise for <a class="record" href="#ARG1">ARG1</a> and the fact accepted in <a class="record" href="#AGR1">AGR1</a>.</span> The transcript records the assertion but does not independently establish the box’s opening history.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The other speaker has not demonstrated in the supplied exchange that the box contains a coin.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">you have not shown that there is a coin inside.</a>”</span></td>
+      <td data-label="Claim and excerpt">The other speaker has not demonstrated in the supplied exchange that there is a coin inside.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">you have not shown that there is a coin inside.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Conclusion of Alice&#39;s objection about the evidence presented, not an answer about the contents.</span> The exchange does not establish what might have been shown elsewhere or by other means.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Conclusion of Alice’s objection about what was shown.</span> This finding is limited to the supplied exchange. A box need not be opened for its contents to be demonstrated by other means.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Nobody has opened the sealed box by the time of the exchange.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">Right, nobody has opened it.</a>”</span></td>
-      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Claim and excerpt">Nobody has opened the box under discussion by the time of the exchange.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">nobody has opened it.</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s sole stated premise, explicitly adopted from Alice&#39;s <a class="record" href="#CLAIM1">CLAIM1</a>; not an independent observation.</span> Agreement does not verify the premise or reveal the box&#39;s contents.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob explicitly adopts <a class="record" href="#CLAIM1">CLAIM1</a> as the sole premise of <a class="record" href="#ARG2">ARG2</a>.</span> Bob’s acceptance does not independently corroborate the premise.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The sealed box contains no coin at the time of the exchange.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Therefore there is no coin inside.</a>”</span></td>
+      <td data-label="Claim and excerpt">The box contains no coin at the time of the exchange.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">there is no coin inside.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s categorical conclusion and the only substantive answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> <a class="record" href="#DERIV1">DERIV1</a> defeats the stated inference, not the factual conclusion. No inspection or other evidence of the actual contents is supplied.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s central empirical conclusion.</span> The transcript does not reveal the contents, and <a class="record" href="#DERIV1">DERIV1</a> shows only that the premise does not decide them.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1277,61 +1386,61 @@ Right, nobody has opened it. Therefore there is no coin inside.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice cites the lack of an opening to object that no coin has been shown to be inside. Her point concerns the demonstration, not the contents.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is agreed but unverified. <a class="record" href="#SRC1">SRC1</a> confirms the narrow objection: no demonstration appears in the exchange. Lack of an opening alone would not rule out a demonstration by other means.</td>
-      <td data-label="EVID / LOG"><span class="num">— / —</span></td>
+      <td data-label="Grounds and conclusion">Alice cites the lack of an opening as grounds for saying that the other speaker has not shown a coin to be inside.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is taken as given under <a class="record" href="#AGR1">AGR1</a>. It rules out opening the box as the means of demonstration, but not every other means. <a class="record" href="#SRC1">SRC1</a> separately confirms that no other demonstration appears in the supplied exchange.</td>
+      <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Alice&#39;s objection leaves both possible contents unchanged. Bob agrees with the premise, then asserts absence instead of supplying evidence about the contents. Alice&#39;s earlier turn is not a direct reply to Bob&#39;s later denial.</td>
+      <td data-label="Objection, reply and contribution">This objection concerns the support for coin presence and leaves the actual contents undecided. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> accepts the opening premise but does not explicitly accept Alice’s inference. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> precedes Bob’s denial and is not a direct reply to it.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob adopts the premise that nobody has opened the box and treats it as sufficient to conclude that there is no coin inside. He supplies no other ground or qualification.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is unverified. Even granting it, <a class="record" href="#DERIV1">DERIV1</a> shows that it is compatible with a coin being inside. The premise provides no usable evidence for the denial (EVID 0), and treating it as decisive is an unsupported leap (LOG 1).</td>
+      <td data-label="Grounds and conclusion">Bob reasons that because nobody has opened the box, there is no coin inside.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">The sole stated premise, <a class="record" href="#CLAIM3">CLAIM3</a>, is taken as true under <a class="record" href="#AGR1">AGR1</a>. <a class="record" href="#DERIV1">DERIV1</a> shows it does not distinguish a sealed box containing a coin from one containing none.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">No later reply is recorded. The judge&#39;s counterexample attacks the inference and leaves Bob&#39;s conclusion possible but unsupported.</td>
+      <td data-label="Objection, reply and contribution">The judge’s counterexample attacks the inference, not the premise or the truth of the conclusion. It leaves Bob’s denial unsupported, not disproved. No later response appears in the transcript.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Both arguments use the same unopened-box premise. Bob explicitly adopts it from Alice; the repetition is not independent corroboration.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> use the same opening premise, recorded as <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM3">CLAIM3</a> in <a class="record" href="#AGR1">AGR1</a>. Bob’s repetition is explicit adoption, not independent evidence.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only supplied source. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s logical check, not evidence presented by either speaker or an observation about the actual box.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> is the supplied transcript and the only record of the speakers’ evidence. <a class="record" href="#DERIV1">DERIV1</a> is a judge-generated logical check, not evidence presented by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">07-unproven-is-not-false.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header duration 02:00. The supplied turns run from 00:01 to 01:09.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> record agreement on the unopened-box premise, Alice&#39;s lack-of-proof objection, and Bob&#39;s categorical denial. Neither turn presents an inspection or another way of establishing the contents.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">The transcript records what the participants said, not whether the box was ever opened or what it actually contained.</td>
+      <td data-label="Date and scope">Undated exchange; header duration 02:00, with supplied speech at 00:01–00:09 and 01:01–01:09.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s objection; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s acceptance of the opening premise and his claim that there is no coin.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#AGR1">AGR1</a></td>
+      <td data-label="Limits and provenance">The transcript provides no independent observation of the contents or the opening history.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
     <td data-label="Question checked">An unopened box can contain a coin</td>
-    <td data-label="Inputs and steps">Grant Bob&#39;s premise. Suppose someone places a coin in the box before it is first closed and sealed, and nobody subsequently opens it. Nobody has opened the box, yet a coin is inside. For contrast, a box sealed with no coin inside and never opened also fits the premise. The premise therefore does not determine the contents.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">These are hypothetical scenarios testing the inference. Neither establishes what happened to the actual box.</td>
+    <td data-label="Inputs and steps">Grant that nobody has opened the box. In one scenario, a coin was placed inside before sealing, and the box has never been opened. In another, the box was sealed without a coin and has never been opened. The stated premise is true in both scenarios, but Bob’s conclusion is true only in the second. The premise therefore does not entail the conclusion.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">These scenarios test the inference; neither is evidence about what happened to the actual box.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Nobody has opened this sealed box</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">you have not shown that there is a coin inside.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Nobody has opened this sealed box</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">you have not shown that there is a coin inside.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Right, nobody has opened it.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore there is no coin inside.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Right, <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">nobody has opened it.</mark> Therefore <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">there is no coin inside.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The box&#39;s contents and opening history are not independently verified. No web search or inspection was available.</li><li>Alice&#39;s objection is evaluated only against the supplied exchange; earlier demonstrations, if any, are outside the record.</li><li>No material transcription or speaker-attribution uncertainty is apparent in the supplied turns.</li></ul>
+  <ul class="resolves"><li>The actual contents and opening history are unverified. The discussion date is not supplied.</li><li>No material speaker-attribution or transcription ambiguity is indicated. Alice’s claim about what was shown is assessed only within the supplied exchange.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · A reliable inspection that finds a coin or rules out any coin would resolve the question if it establishes the contents at the time in question, directly or through a documented chain showing the contents did not change.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · A reliable inspection of the contents, with a record or safeguards showing that the contents had not changed since the exchange, could determine whether a coin was inside at the relevant time.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="83d9b3b60a7697ca159fc01bd71bcb9e286b94813c79999efb4824a845836b6b">
   <meta name="color-scheme" content="light">
-  <title>Is twelve divisible by three? · date unknown</title>
+  <title>Debate judgment: Is twelve divisible by three? · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ No. Twelve is not divisible by three.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Is twelve divisible by three?</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Debate judgment: Is twelve divisible by three?</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice is correct: twelve is divisible by three. Her digit-sum argument establishes the conclusion on its own; her separate claim that twelve equals three times five is false.</p>
-  <ul class="summary-notes"><li>Alice&#39;s stated grounds that 1 + 2 = 3 and that 3 is divisible by 3 are correct. The standard digit-sum rule connects them to her conclusion (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Alice&#39;s second argument provides no support because 3 × 5 = 15, not 12. Its inference would be valid if its premise were true (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV2">DERIV2</a>).</li><li>Bob directly denied the conclusion without giving a reason. The calculation 12 = 3 × 4 refutes his denial; neither speaker presented that calculation (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#DERIV2">DERIV2</a>).</li></ul>
-  <p>Alice wins the sole issue on correctness and supplied the stronger evidence. Alice&#39;s reasoning is assessable, but there is no matched logic comparison because Bob made no inference. No correction or agreement was recorded. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date was not supplied. The assessment cutoff was 2026-12-08. Web browsing was unavailable, but direct arithmetic settles all material claims regardless of date.</p>
+  <p class="lead">Alice is correct on the sole disputed issue: twelve is divisible by three because 12 = 3 × 4 (<a class="record" href="#DERIV1">DERIV1</a>).</p>
+  <ul class="summary-notes"><li>Alice’s digit-sum argument independently proves her answer (<a class="record" href="#ARG1">ARG1</a>). Her separate claim that 12 = 3 × 5 is false and adds no support (<a class="record" href="#ARG2">ARG2</a>).</li><li>Bob denied the conclusion without offering a reason. There was no explicit agreement or correction.</li></ul>
+  <p>Alice was correct and provided the stronger support. Both of her inferences are valid if their premises are taken as true, but only the digit-sum argument has true premises. There is no head-to-head logic score because Bob made no assessable inference. <a href="#scores">Score tables</a></p>
+  <p class="note">No discussion date was supplied. Web search was unavailable; direct arithmetic settles the issue without date-sensitive evidence. The assessment cutoff was 2026-12-11.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1011,7 +1107,7 @@ No. Twelve is not divisible by three.</pre>
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob earns 0/12. The binary thesis is established; Alice&#39;s false supporting premise does not change its truth.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob 0/12. The scores assess the opposing answers, not the accuracy of every supporting statement.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1064,7 +1160,7 @@ No. Twelve is not divisible by three.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob earns 0/12. Alice&#39;s digit-sum argument is decisive without the failed multiplication argument. Bob gave no grounds.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob 0/12. <a class="record" href="#ARG1">ARG1</a> is decisive on its own; <a class="record" href="#ARG2">ARG2</a> adds nothing. The judge’s calculation using 4 is not credited to Alice.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1120,7 +1216,7 @@ No. Twelve is not divisible by three.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The matched result is — for both speakers. Alice&#39;s inferences are valid conditional on their premises, but Bob&#39;s bare denial provides no inference to assess, so <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched logic total.</td>
+      <td data-label="Interpretation">The matched total is — for both speakers. Alice’s reasoning is assessable, but Bob’s bare denial contains no inference to score.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1265,7 +1361,7 @@ No. Twelve is not divisible by three.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Is twelve divisible by three?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the only substantive disagreement and the central thesis of both turns; the weight was fixed before verification.</td>
+      <td data-label="Reason for weight">This is the only question on which the speakers take opposing positions. The weight was set from its role in the discussion before verification.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1279,39 +1375,39 @@ No. Twelve is not divisible by three.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID each cover one of one issue and all three weight units. LOG covers zero of one issue and none of the three weight units. Diagnostic argument scores add no weight.</p>
+  <p class="note">CORR and EVID each cover one of one disputed issues and all three weight units. LOG covers zero of one disputed issues and none of the three weight units. There are no agreed issues.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is twelve divisible by three?</h3>
-  <p class="scope">One scored mathematical issue with no parent. In ordinary integer arithmetic, divisibility by three means being equal to three times an integer. The digit-sum argument uses decimal notation.</p>
-  <p class="where">Transcript passages &nbsp; In <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>, Alice asserts divisibility and gives two separate grounds. In <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>, Bob denies divisibility directly without addressing either ground.</p>
+  <p class="scope">A mathematical question about ordinary integer divisibility: whether 12 is an integer multiple of 3. This is the sole scored issue; the supporting calculations are diagnostic only.</p>
+  <p class="where">Transcript passages &nbsp; Alice affirms divisibility and offers two separate reasons in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09). Bob directly denies divisibility in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09).</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">Twelve is divisible by three. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The thesis and both proposed grounds are explicit. The wording clearly gives five as the multiplier; it is not silently corrected to four.</p>
+      <p class="clarity"><strong>Clarity.</strong> Alice states the conclusion explicitly. “Also” introduces the multiplication claim as a separate reason, not as a premise of the digit-sum argument.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · The digits of twelve sum to three, and three is divisible by three. By the digit-sum rule for divisibility by three, clearly implied but not explicitly stated, twelve is divisible by three.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted mathematical thesis supported by ARG1 and targeted by Bob&#39;s denial. There is an integer k such that 12 = 3 × k.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted premise of ARG1, linked with CLAIM3. The decimal digits of 12 sum to 3.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted premise of ARG1, linked with CLAIM2. The integer 3 is divisible by 3.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice uses the fact that the decimal digits of 12 sum to 3 and that 3 is divisible by 3 to conclude that 12 is divisible by 3. The connecting rule—that a decimal integer is divisible by 3 if its digit sum is divisible by 3—is implicit.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Alice’s asserted conclusion, supported by ARG1 and offered as the conclusion of ARG2. 12 is an integer multiple of 3.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · First stated premise of ARG1, used together with CLAIM3. The decimal digits of 12 sum to 3.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Second stated premise of ARG1, used together with CLAIM2. 3 is an integer multiple of 3.</li></ul>
           </li>
-          <li><a class="record" href="#ARG2">ARG2</a> · Alice offers 12 = 3 × 5 as a second route to divisibility: if twelve were three times the integer five, it would be divisible by three.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted mathematical thesis supported by ARG1 and targeted by Bob&#39;s denial. There is an integer k such that 12 = 3 × k.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted and indispensable premise of ARG2, independent of ARG1. 12 = 3 × 5.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Alice offers 12 = 3 × 5 as a separate reason for divisibility. If that equality held, it would exhibit 12 as an integer multiple of 3.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Alice’s asserted conclusion, supported by ARG1 and offered as the conclusion of ARG2. 12 is an integer multiple of 3.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Indispensable premise of ARG2, independent of ARG1. 12 = 3 × 5.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
       <p class="position">Twelve is not divisible by three. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies the thesis. He does not merely question Alice&#39;s support or object to her multiplication premise.</p>
+      <p class="clarity"><strong>Clarity.</strong> Bob directly denies the same proposition. He does not merely question Alice’s reasoning or identify a particular premise as false.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG3">ARG3</a> · Bob directly challenges Alice&#39;s conclusion by asserting its negation. He gives no premise and makes no inference.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted opposing thesis and direct challenge to Alice&#39;s conclusion. There is no integer k such that 12 = 3 × k.</li></ul>
-          </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The decimal digits sum to three, which is divisible by three. The digit-sum rule therefore establishes the thesis.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Three times four is twelve, directly settling the dispute. Three times five is fifteen, refuting Alice&#39;s second premise.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>12 = 3 × 4, which proves Alice’s answer and refutes Bob’s denial.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>The decimal digits sum to 3, which is divisible by 3. The decimal digit-sum rule makes this a decisive test.</p></li><li><div class="proofchain"><a class="record" href="#DERIV3">DERIV3</a></div><p>3 × 5 = 15, not 12. The separate multiplication claim is false.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1319,15 +1415,13 @@ No. Twelve is not divisible by three.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice is correct and Bob is wrong. The false multiplication premise defeats only Alice&#39;s second argument, not her digit-sum argument or her conclusion. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice wins. Her conclusion is true, and her digit-sum argument establishes it independently of her false multiplication claim. Bob’s denial is refuted. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#DERIV3">DERIV3</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> proves the binary thesis in <a class="record" href="#CLAIM1">CLAIM1</a> exactly as stated. <a class="record" href="#CLAIM4">CLAIM4</a> is a separate premise, not part of that thesis.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> is decisive on its own. The false premise in <a class="record" href="#ARG2">ARG2</a> contributes no support, and Alice receives no credit for the judge&#39;s factorization by four.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> applies the standard digit-sum rule, which is clearly implied by the stated grounds. <a class="record" href="#ARG2">ARG2</a> would also entail divisibility if its equality were true; its defect is factual, not inferential.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final position in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: twelve is divisible by three.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV2">DERIV2</a> directly refutes <a class="record" href="#CLAIM5">CLAIM5</a> by exhibiting the integer quotient four.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> states <a class="record" href="#CLAIM5">CLAIM5</a> without offering or adopting any grounds.</li><li><b>LOG —.</b> High. —: <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains a bare denial, not an inferential transition to assess.</li>      </ul>
-<div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final position in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: twelve is not divisible by three.</p>      </div>    <p><strong>What could change the assessment.</strong> Exhibit an integer k with 12 = 3 × k. The calculation with k = 4 already resolves the issue.</p>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> proves <a class="record" href="#CLAIM1">CLAIM1</a> exactly as stated. The false supporting claim <a class="record" href="#CLAIM4">CLAIM4</a> does not change the binary answer.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> decisively establishes the conclusion from the grounds Alice presented. <a class="record" href="#ARG2">ARG2</a> has a false premise and contributes no support, but <a class="record" href="#ARG1">ARG1</a> does not depend on it.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> correctly applies the implicit digit-sum rule. <a class="record" href="#ARG2">ARG2</a> would also entail divisibility if its premise were true; its defect is arithmetic, not inferential.</li>      </ul>
+      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 0.</b> High. The exact integer multiple in <a class="record" href="#DERIV1">DERIV1</a> directly refutes <a class="record" href="#CLAIM5">CLAIM5</a>.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> asserts <a class="record" href="#CLAIM5">CLAIM5</a> without supplying or adopting any grounds for it.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives no inference leading to <a class="record" href="#CLAIM5">CLAIM5</a>, so there is no reasoning to score.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Already resolved: exhibiting the integer quotient 4 proves divisibility under the stated definition.</p>
   </details>
 </article>
 </section>
@@ -1337,39 +1431,39 @@ No. Twelve is not divisible by three.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">There is an integer k such that 12 = 3 × k.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Twelve is divisible by three.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">12 is an integer multiple of 3.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Twelve is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted mathematical thesis supported by <a class="record" href="#ARG1">ARG1</a> and targeted by Bob&#39;s denial.</span> The thesis does not depend on the false equality in <a class="record" href="#CLAIM4">CLAIM4</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s asserted conclusion, supported by <a class="record" href="#ARG1">ARG1</a> and offered as the conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> The conclusion is true even though <a class="record" href="#CLAIM4">CLAIM4</a> is false.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">The decimal digits of 12 sum to 3.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">The digits of twelve add up to three</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted premise of <a class="record" href="#ARG1">ARG1</a>, linked with <a class="record" href="#CLAIM3">CLAIM3</a>.</span> The digits are those of the ordinary decimal representation.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">First stated premise of <a class="record" href="#ARG1">ARG1</a>, used together with <a class="record" href="#CLAIM3">CLAIM3</a>.</span> This uses the ordinary decimal representation.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The integer 3 is divisible by 3.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">three is divisible by three.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Claim and excerpt">3 is an integer multiple of 3.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">three is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted premise of <a class="record" href="#ARG1">ARG1</a>, linked with <a class="record" href="#CLAIM2">CLAIM2</a>.</span> This premise applies to twelve through the reconstructed digit-sum rule, not on its own.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Second stated premise of <a class="record" href="#ARG1">ARG1</a>, used together with <a class="record" href="#CLAIM2">CLAIM2</a>.</span> On its own, it does not establish divisibility of 12; the digit sum links the two.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
       <td data-label="Claim and excerpt">12 = 3 × 5.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">twelve equals three times five.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted and indispensable premise of <a class="record" href="#ARG2">ARG2</a>, independent of <a class="record" href="#ARG1">ARG1</a>.</span> The product is 15. The correct factorization uses four, which Alice did not state.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV3">DERIV3</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise of <a class="record" href="#ARG2">ARG2</a>, independent of <a class="record" href="#ARG1">ARG1</a>.</span> 3 × 5 equals 15. The correct multiplier is 4, which Alice did not give.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2-VER1">POS2-VER1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">There is no integer k such that 12 = 3 × k.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Twelve is not divisible by three.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Claim and excerpt">12 is not an integer multiple of 3.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Twelve is not divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted opposing thesis and direct challenge to Alice&#39;s conclusion.</span> Bob gave no premise or argument for the denial.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s asserted answer, directly opposed to <a class="record" href="#CLAIM1">CLAIM1</a>.</span> No supporting premise or inference was offered.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1378,76 +1472,74 @@ No. Twelve is not divisible by three.</pre>
   <thead><tr><th scope="col">Argument / issue</th><th scope="col">Participant / version</th><th scope="col">Grounds and conclusion</th><th scope="col">Premise check</th><th scope="col">EVID / LOG</th><th scope="col">Shared provenance</th><th scope="col">Objection, reply and contribution</th></tr></thead>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a></td>
-      <td data-label="Grounds and conclusion">The digits of twelve sum to three, and three is divisible by three. By the digit-sum rule for divisibility by three, clearly implied but not explicitly stated, twelve is divisible by three.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> confirms both stated premises and demonstrates the implied rule for this case. This route supplies decisive support without <a class="record" href="#ARG2">ARG2</a>.</td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">Alice uses the fact that the decimal digits of 12 sum to 3 and that 3 is divisible by 3 to conclude that 12 is divisible by 3. The connecting rule—that a decimal integer is divisible by 3 if its digit sum is divisible by 3—is implicit.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check">Both stated premises and the implicit rule are verified in <a class="record" href="#DERIV2">DERIV2</a>. The linked premises provide decisive support independently of <a class="record" href="#ARG2">ARG2</a>.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> denies the conclusion but does not challenge either premise or the rule. The bare denial leaves this argument untouched.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> denies the conclusion but does not challenge either premise or the digit-sum rule. It does not undermine this argument.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a></td>
-      <td data-label="Grounds and conclusion">Alice offers 12 = 3 × 5 as a second route to divisibility: if twelve were three times the integer five, it would be divisible by three.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV2">DERIV2</a> refutes the indispensable equality. This route contributes no usable support, though the inference is valid conditional on the equality.</td>
+      <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
+      <td data-label="Grounds and conclusion">Alice offers 12 = 3 × 5 as a separate reason for divisibility. If that equality held, it would exhibit 12 as an integer multiple of 3.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">The indispensable premise <a class="record" href="#CLAIM4">CLAIM4</a> is refuted by <a class="record" href="#DERIV3">DERIV3</a>. The inference is valid conditional on the premise, but the line provides no usable support.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">Bob did not identify the multiplication error. The judge&#39;s check leaves Alice&#39;s thesis unchanged, with one fewer line of support.</td>
-    </tr><tr id="ARG3">
-      <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version">Bob<br><a class="record" href="#POS2-VER1">POS2-VER1</a></td>
-      <td data-label="Grounds and conclusion">Bob directly challenges Alice&#39;s conclusion by asserting its negation. He gives no premise and makes no inference.<br><a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check">There is no premise to check. <a class="record" href="#DERIV2">DERIV2</a> refutes the denial itself.</td>
-      <td data-label="EVID / LOG"><span class="num">0 / —</span></td>
-      <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">A true denial would overturn Alice&#39;s thesis, but this denial is refuted. No later reply from Alice is recorded.</td>
+      <td data-label="Objection, reply and contribution">Bob does not identify the multiplication error. The judge’s check removes this line of support but leaves Alice’s conclusion and <a class="record" href="#ARG1">ARG1</a> intact.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>The digit sum and its divisibility are linked grounds in one argument; neither is counted as a separate line of support.</dd><dt id="GRP2" class="record">GRP2</dt><dd>The proposed factorization by five is an independent line of support that fails on its own premise.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Digit-sum route: <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a> work together through the implicit divisibility rule.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Direct-multiple route: depends on <a class="record" href="#CLAIM4">CLAIM4</a>, not on either digit-sum premise.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web browsing was unavailable and no external sources were consulted. <a class="record" href="#SRC1">SRC1</a> records what the speakers presented. <a class="record" href="#DERIV1">DERIV1</a> verifies Alice&#39;s stated digit-sum grounds and explains the implied rule; <a class="record" href="#DERIV2">DERIV2</a> checks her multiplication and gives the judge&#39;s independent proof using four.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said; <a class="record" href="#DERIV1">DERIV1</a>–<a class="record" href="#DERIV3">DERIV3</a> verify the arithmetic. <a class="record" href="#DERIV2">DERIV2</a> checks the digit-sum reasoning Alice used. The direct proof using the multiplier 4 is the judge’s verification, not a reason Alice presented.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">14-one-false-support.log.md</a></td>
-      <td data-label="Date and scope">Undated recording; supplied header: Duration: 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s thesis and two grounds. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s unreasoned denial.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The supplied text establishes what was said, not whether the arithmetic is correct.</td>
+      <td data-label="Date and scope">Discussion date not supplied; transcript header reports a duration of 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s affirmative answer and two lines of support. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s bare denial.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The transcript establishes attribution and wording, not the truth of the arithmetic claims.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Digit-sum verification</td>
-    <td data-label="Inputs and steps">The digits of 12 are 1 and 2, so their sum is 1 + 2 = 3. Since 3 = 3 × 1, that sum is divisible by 3. For a two-digit decimal number 10a + b, subtracting its digit sum a + b gives 9a, a multiple of 3. Thus the number is divisible by 3 exactly when its digit sum is.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-    <td data-label="Scope">Alice stated the two digit-sum premises but did not spell out the rule or its proof.</td>
+    <td data-label="Question checked">Integer-multiple test</td>
+    <td data-label="Inputs and steps">An integer is divisible by 3 if it equals 3 times an integer. Since 3 × 4 = 12 and 4 is an integer, 3 divides 12.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
+    <td data-label="Scope">This direct proof was supplied by the judge, not by either speaker.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Direct factorization and multiplication check</td>
-    <td data-label="Inputs and steps">3 × 4 = 3 + 3 + 3 + 3 = 12, so 12 is divisible by 3. Adding one more 3 gives 3 × 5 = 15, not 12.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">The factorization using four is the judge&#39;s verification, not a ground supplied by either speaker.</td>
+    <td data-label="Question checked">Verification of the digit-sum argument</td>
+    <td data-label="Inputs and steps">The digits of 12 are 1 and 2, and 1 + 2 = 3 = 3 × 1. In decimal notation, each power of 10 leaves remainder 1 on division by 3, so a number and its digit sum have the same remainder. Thus 12 has remainder 0.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+    <td data-label="Scope">Alice gave the digit sum and its divisibility. The judge spelled out the implicit rule and its justification.</td>
+  </tr><tr id="DERIV3">
+    <td data-label="ID"><span class="record">DERIV3</span></td>
+    <td data-label="Question checked">Check of the proposed multiplier</td>
+    <td data-label="Inputs and steps">3 × 5 = 15, and 15 ≠ 12.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">This refutes the proposed equality, not the divisibility conclusion.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Twelve is divisible by three.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">The digits of twelve add up to three</mark>, and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">three is divisible by three.</mark> Also, <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">twelve equals three times five.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Twelve is divisible by three.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">The digits of twelve add up to three</mark>, and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">three is divisible by three.</mark> Also, <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">twelve equals three times five.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Twelve is not divisible by three.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Twelve is not divisible by three.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No discussion date or audio was supplied. The text shows no material ambiguity or attribution uncertainty, and the arithmetic does not depend on the date.</li><li>No external research was possible or needed; direct calculations resolve every material claim.</li></ul>
+  <ul class="resolves"><li>No web search was available, but no material claim required external evidence.</li><li>No material ambiguity or attribution uncertainty is apparent in the supplied turns.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

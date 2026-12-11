@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="afc2a9088b632e97afe56792fe0e4c9eb3e0edcfc467266cae181ca0cc6ff8ae">
   <meta name="color-scheme" content="light">
-  <title>Train or bus for a 9:00 office deadline · date unknown</title>
+  <title>Train or bus for the 9:00 office deadline? · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -394,6 +394,102 @@ nav a {
 
 .scoreboard td:last-child {
   width: 40%;
+}
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
 }
 .where {
   margin: 2px 0 20px;
@@ -954,18 +1050,18 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
 </div>
 </section>
 <header><div class="inner">
-  <h1>Train or bus for a 9:00 office deadline</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <h1>Train or bus for the 9:00 office deadline?</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice is correct on the agreed terms: the train is the only option of the two that meets the 9:00 deadline. Even if the bus is cheaper, it arrives too late (<a class="record" href="#ISSUE1">ISSUE1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</p>
-  <ul class="summary-notes"><li>Bob explicitly accepts both arrival times and the mandatory deadline. The speakers agree on those premises, not on which mode to take.</li><li>Alice gives the stronger grounds and reasoning: her comparison shows which option meets the requirement. Bob&#39;s fare claim is unverified, but even accepting it would not change the choice.</li></ul>
-  <p>Alice leads on correctness, presented evidence, and logic on the sole scored issue. The ruling applies to the options and arrival times accepted in the discussion; it is not a verification of a real itinerary. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. The assessment cutoff is 2026-12-08. Web search was unavailable, so no external schedules or fares were checked.</p>
+  <p class="lead">Alice is correct on the stated terms: the train is the only option discussed that meets the agreed 9:00 office deadline. Web search was unavailable, so this ruling takes the two agreed arrival times as given rather than treating them as independently verified.</p>
+  <ul class="summary-notes"><li>Both speakers accepted the 9:00 deadline, the 8:40 train arrival, and the 9:20 bus arrival (<a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>). They did not agree on which option to take.</li><li>Alice supplied the decisive comparison: the train arrives 20 minutes before the deadline and the bus arrives 20 minutes after it (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Bob did not substantiate the claimed fare advantage. Even if the bus is cheaper, that does not make it an eligible option under the deadline he explicitly accepted (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#ARG2">ARG2</a>).</li></ul>
+  <p>Alice leads on correctness, presented support, and logic on the sole disputed issue, <a class="record" href="#ISSUE1">ISSUE1</a>. The correctness ruling applies to the choice under the shared premises; it is not a finding about actual service times or fares. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date and travel date are not supplied. The assessment cutoff is 2026-12-11; no dated timetable or fare record was available to check.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1011,7 +1107,7 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob earns 0/12. The recommendation is judged against the deadline and arrival times both speakers accepted.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> only, weight 3: Alice 12/12; Bob 0/12. On <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>, the train meets the requirement and the bus does not.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1064,7 +1160,7 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob earns 0/12. Alice presents the decisive comparison. Bob presents no usable grounds for choosing an option that misses a requirement he accepts.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> only, weight 3: Alice 12/12; Bob 0/12. Alice uses the shared times to distinguish the options. Bob gives no fare evidence, and a lower fare would not show that the bus satisfies the deadline.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1120,7 +1216,7 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 and Bob earns 0/12. Alice&#39;s reasoning applies the shared constraint; Bob&#39;s recommendation conflicts with it even if his fare premise is true.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> only, weight 3: Alice 12/12; Bob 0/12. Alice&#39;s recommendation follows from the deadline comparison. Bob&#39;s price argument does not justify choosing an option that fails a requirement he accepts.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1230,7 +1326,7 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">4</span></span><span class="rests">given <a class="record" href="#AGR1">AGR1</a> · <a class="record unconfirmed" href="#AGR2" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR2 !</a> · <a class="record unconfirmed" href="#AGR3" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR3 !</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1263,11 +1359,11 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">0</span></span></td>      <td data-label="Full question">Which should they take, the train or the bus, if they must be at the office by 9:00?</td>
+</svg></span><span class="num">0</span></span><span class="rests">given <a class="record" href="#AGR1">AGR1</a> · <a class="record unconfirmed" href="#AGR2" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR2 !</a> · <a class="record unconfirmed" href="#AGR3" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR3 !</a></span></td>      <td data-label="Full question">Which should they take, the train or the bus, if they must be at the office by 9:00?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">The travel recommendation is the sole substantive disagreement. The weight reflects that role and was set before checking the premises.</td>
+      <td data-label="Reason for weight">This is the sole decision the speakers dispute. The deadline, arrival times, and fare claim are premises within that decision, not separately weighted issues.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">3×4 = 12 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
@@ -1279,36 +1375,63 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">All three axes use the same comparison set: <a class="record" href="#ISSUE1">ISSUE1</a>, one of one issue and three of three weight units. No scored issue is excluded. Schedule and fare verification are limitations, not additional scored issues.</p>
+  <p class="note">All three axes use the same matched set: one of one disputed issues and three of three disputed weight units. <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a> are premises taken as given, not separately graded items. There is no agreed recommendation and no excluded issue.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<div class="tabwrap stack"><table class="agreedtable">
+<caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
+  <tbody><tr id="AGR1">
+      <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">They must be at the office by 9:00.<span class="formed">Formed from <a class="record" href="#CLAIM1">CLAIM1</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Judge&#39;s finding">Alice states the requirement and Bob explicitly confirms it. The transcript establishes it as their operative decision rule, not as an independently verified workplace obligation. <span class="refs"><a class="record" href="#SRC1">SRC1</a></span></td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
+    </tr><tr id="AGR2" class="unconfirmed">
+      <td data-label="Agreement / issue"><span class="record">AGR2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">The train arrives at 8:40.<span class="formed">Formed from <a class="record" href="#CLAIM2">CLAIM2</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Judge&#39;s finding">Bob explicitly accepts the time Alice gives. The actual schedule was not independently checked because no timetable was supplied and web search was unavailable.</td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
+    </tr><tr id="AGR3" class="unconfirmed">
+      <td data-label="Agreement / issue"><span class="record">AGR3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Agreed wording">The bus arrives at 9:20.<span class="formed">Formed from <a class="record" href="#CLAIM3">CLAIM3</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Judge&#39;s finding">Bob explicitly accepts the time Alice gives. The actual schedule was not independently checked because no timetable was supplied and web search was unavailable.</td>
+      <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
+    </tr></tbody>
+</table></div></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Which should they take, the train or the bus, if they must be at the office by 9:00?</h3>
-  <p class="scope">Mixed practical issue: a recommendation between the two named options under a shared hard deadline. The stated arrival times are used as the speakers use them: to compare when each option gets them there. This is the sole scored aggregate issue.</p>
-  <p class="where">Transcript passages &nbsp; Alice (<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>, 00:01–00:09) gives the deadline and both arrival times and recommends the train. Bob (<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>, 01:01–01:09) accepts the times and deadline but recommends the bus because he says it is cheaper.</p>
+  <p class="scope">Practical recommendation based on a shared requirement and factual premises. The comparison is limited to the train and bus discussed. Both speakers treat the stated arrival times as relevant to reaching the office. This is the sole scored issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice gives the deadline and arrival times and recommends the train. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob explicitly accepts the deadline and both times but recommends the bus because he says it is cheaper.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">They should take the train because it gets them there before nine and the bus does not. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The recommended mode, mandatory deadline, and two arrival times are explicit.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · The deadline and the two arrival times work together: the train meets the requirement and the bus does not, so take the train.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Shared requirement and indispensable premise of ARG1. The participants agreed that being at the office by 9:00 is mandatory.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Linked timing premise of ARG1, explicitly adopted by Bob. The train arrives at 8:40 for the trip under discussion.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Linked timing premise of ARG1, explicitly adopted by Bob. The bus arrives at 9:20 for the trip under discussion.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Practical conclusion of ARG1. They should take the train.</li></ul>
+      <p class="position">Take the train because it arrives before the required 9:00 office deadline and the bus arrives after it. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice states a firm deadline, gives both arrival times, and makes a clear recommendation.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record" href="#AGR1">AGR1</a> · <a class="record unconfirmed" href="#AGR2" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR2 !</a> · <a class="record unconfirmed" href="#AGR3" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR3 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice&#39;s grounds work together: they must arrive by 9:00, the train arrives at 8:40, and the bus arrives at 9:20. Therefore they should take the train.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Explicitly stated decision requirement, indispensable to ARG1 and accepted in AGR1. They must be at the office by 9:00.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Stated train arrival in ARG1, explicitly accepted in AGR2. The train under discussion arrives at 8:40.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Stated bus arrival in ARG1, explicitly accepted in AGR3. The bus under discussion arrives at 9:20.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Conclusion of ARG1. They should take the train among the two options under the agreed deadline.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">They should take the bus because it is cheaper, despite accepting the arrival times and the mandatory deadline. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The choice and its cost rationale are explicit. Bob does not say that cost overrides the deadline or that there is another way to reach the office by nine.</p>
-      <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob recommends the bus on cost grounds while explicitly adopting Alice&#39;s arrival times and accepting the deadline.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Explicit adoption of CLAIM2 and CLAIM3, not independent confirmation of the times. Bob accepts Alice&#39;s stated train and bus arrival times.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Explicit agreement with the hard constraint in CLAIM1. Bob accepts that they must be at the office by 9:00.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Sole positive premise Bob gives for ARG2. The bus is cheaper than the train for the trip under discussion.</li><li><a class="record" href="#CLAIM8">CLAIM8</a> · Practical conclusion of ARG2; its empirical fare premise is checked separately in CLAIM7. They should take the bus because it costs less than the train.</li></ul>
+      <p class="position">Take the bus because it is cheaper, while retaining the 9:00 deadline and both arrival times. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob&#39;s recommendation and reason are explicit. He does not say the deadline is flexible or explain how the bus would get them to the office on time.</p>
+<p class="rests-line"><strong>Grades take as given:</strong> <a class="record" href="#AGR1">AGR1</a> · <a class="record unconfirmed" href="#AGR2" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR2 !</a> · <a class="record unconfirmed" href="#AGR3" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR3 !</a></p>      <ul class="argument-list">
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob recommends the bus because he says it is cheaper. As a justification for that choice, the argument would require a lower fare to override or excuse missing the deadline, but Bob neither states nor defends such an exception.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Bob&#39;s only stated reason for ARG2; Alice did not explicitly accept it. The bus is cheaper than the train for the trip under discussion.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Conclusion of ARG2. They should take the bus among the two options under the agreed deadline.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>Both speakers accept the stated arrival times and that being at the office by nine is mandatory.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The train arrives 20 minutes before the deadline; the bus arrives 20 minutes after it.</p></li><li><div class="proofchain"><a class="record" href="#CLAIM7">CLAIM7</a>; <a class="record" href="#DERIV1">DERIV1</a></div><p>The fare comparison is unverified. Even if true, it does not make the bus meet the deadline.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a></div><p>The transcript establishes that both speakers adopt the deadline and both arrival times. It does not independently verify the timetable.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>On the shared inputs, the train arrives 20 minutes before 9:00 and the bus arrives 20 minutes after it.</p></li><li><div class="proofchain"><a class="record" href="#CLAIM5">CLAIM5</a>; <a class="record" href="#ARG2">ARG2</a></div><p>The bus fare comparison is unverified and cannot make a late arrival satisfy a mandatory deadline.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1316,13 +1439,15 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">0</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice wins on the shared premises. The train meets the deadline and the bus does not. Lower cost cannot justify the bus without changing the requirement or showing a way for the bus option to get them there on time. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice wins on the agreed terms. The train meets the deadline; the bus does not. Verifying a lower bus fare alone would not change the ruling. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#AGR2">AGR2</a> <a class="record" href="#AGR3">AGR3</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. The train is the only stated option that meets the agreed requirement (<a class="record" href="#DERIV1">DERIV1</a>). This grade applies to the choice as framed.</li><li><b>EVID 4.</b> High. Alice supplied the deadline and both times (<a class="record" href="#CLAIM1">CLAIM1</a>–<a class="record" href="#CLAIM3">CLAIM3</a>). Bob explicitly accepted them, making the comparison decisive on the shared terms.</li><li><b>LOG 4.</b> High. Choosing the only option that meets a mandatory deadline follows from the stated comparison (<a class="record" href="#ARG1">ARG1</a>).</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. The bus misses the deadline on the terms Bob accepts (<a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#CLAIM6">CLAIM6</a>, <a class="record" href="#DERIV1">DERIV1</a>). This does not refute his separate fare claim.</li><li><b>EVID 0.</b> High. The asserted fare advantage (<a class="record" href="#CLAIM7">CLAIM7</a>) provides no usable support for choosing the bus under a hard deadline, even if the fare claim is true.</li><li><b>LOG 0.</b> High. The conclusion conflicts with the accepted deadline and arrival time. A lower fare does not resolve that conflict (<a class="record" href="#ARG2">ARG2</a>).</li>      </ul>
-    <p><strong>What could change the assessment.</strong> The choice is resolved on the agreed premises. To apply it to a real trip, confirm door-to-office arrival times for the relevant date and route. Reconsider the choice if those times differ materially or if the deadline is no longer mandatory.</p>
+<li><b>CORR 4.</b> High. Taking <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a> as given, <a class="record" href="#DERIV1">DERIV1</a> establishes that the train is the only stated option that meets the requirement.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> applies the deadline and both arrival times that Alice actually presented. With <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a> taken as given, those grounds decide the choice without needing fare information.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> correctly uses the mandatory deadline to rule out the late option under <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Recommends the train on the basis of the deadline and arrival times; no revision.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 0.</b> High. Taking <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a> as given, <a class="record" href="#DERIV1">DERIV1</a> rules out the bus under the mandatory deadline. This rejects the recommendation under that constraint, not the fare claim.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG2">ARG2</a> offers only the unsubstantiated price comparison in <a class="record" href="#CLAIM5">CLAIM5</a>. Even if true, it gives no usable support for choosing the bus under <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>.</li><li><b>LOG 0.</b> High. Even granting <a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#ARG2">ARG2</a> does not justify choosing the bus while retaining <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>: a lower fare cannot make the late option meet the mandatory deadline.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: Accepts the deadline and times but recommends the bus on price; no revision.</p>      </div>    <p><strong>What could change the assessment.</strong> The recommendation is resolved on the shared terms. To verify it for an actual trip, check the date-specific services and the time each option gets them to the office, including any transfer. If the deadline is relaxed, compare verified fares and the newly acceptable arrival times.</p>
   </details>
 </article>
 </section>
@@ -1333,59 +1458,45 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The participants agreed that being at the office by 9:00 is mandatory.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">We agreed that we must be at the office by nine.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Claim and excerpt">They must be at the office by 9:00.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">we must be at the office by nine.</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Shared requirement and indispensable premise of <a class="record" href="#ARG1">ARG1</a>.</span> Bob confirms the requirement in the supplied exchange; any earlier agreement is not separately documented.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicitly stated decision requirement, indispensable to <a class="record" href="#ARG1">ARG1</a> and accepted in <a class="record" href="#AGR1">AGR1</a>.</span> Supported as the rule the speakers adopt in the discussion, not as an independently documented workplace policy.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The train arrives at 8:40 for the trip under discussion.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">The train arrives at 8:40</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Linked timing premise of <a class="record" href="#ARG1">ARG1</a>, explicitly adopted by Bob.</span> Accepted for the comparison; no route, travel date, or schedule was independently verified.</td>
+      <td data-label="Claim and excerpt">The train under discussion arrives at 8:40.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">The train arrives at 8:40</a>”</span></td>
+      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span><a class="agreed-tag" href="#AGR2">agreed · AGR2</a></td>
+      <td data-label="Basis for verification"></td>
+      <td data-label="Role and scope"><span class="tablelabel">Stated train arrival in <a class="record" href="#ARG1">ARG1</a>, explicitly accepted in <a class="record" href="#AGR2">AGR2</a>.</span> No timetable, route, or travel date was supplied, and web search was unavailable.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The bus arrives at 9:20 for the trip under discussion.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">the bus arrives at 9:20.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Linked timing premise of <a class="record" href="#ARG1">ARG1</a>, explicitly adopted by Bob.</span> Accepted for the comparison; no route, travel date, or schedule was independently verified.</td>
+      <td data-label="Claim and excerpt">The bus under discussion arrives at 9:20.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">the bus arrives at 9:20.</a>”</span></td>
+      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span><a class="agreed-tag" href="#AGR3">agreed · AGR3</a></td>
+      <td data-label="Basis for verification"></td>
+      <td data-label="Role and scope"><span class="tablelabel">Stated bus arrival in <a class="record" href="#ARG1">ARG1</a>, explicitly accepted in <a class="record" href="#AGR3">AGR3</a>.</span> No timetable, route, or travel date was supplied, and web search was unavailable.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">They should take the train.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">So we should take the train.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Practical conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> This is a recommendation, not a standalone empirical claim. It follows under the shared deadline and arrival times.</td>
+      <td data-label="Claim and excerpt">They should take the train among the two options under the agreed deadline.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">So we should take the train.</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> Supported conditionally on <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>, not as an unconditional travel recommendation.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob accepts Alice&#39;s stated train and bus arrival times.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">those are the arrival times</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicit adoption of <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a>, not independent confirmation of the times.</span> The transcript verifies Bob&#39;s agreement, not the external schedules.</td>
+      <td data-label="Claim and excerpt">The bus is cheaper than the train for the trip under discussion.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">it is cheaper.</a>”</span></td>
+      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
+      <td data-label="Basis for verification"></td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s only stated reason for <a class="record" href="#ARG2">ARG2</a>; Alice did not explicitly accept it.</span> No fare figures or fare records were supplied, and web search was unavailable.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob accepts that they must be at the office by 9:00.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">yes, we must be there by nine.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicit agreement with the hard constraint in <a class="record" href="#CLAIM1">CLAIM1</a>.</span> This establishes the requirement for the discussion, not any external office policy.</td>
-    </tr><tr id="CLAIM7">
-      <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The bus is cheaper than the train for the trip under discussion.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN2">because it is cheaper.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not checked</span> <span class="code-status" lang="en">not_checked</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Sole positive premise Bob gives for <a class="record" href="#ARG2">ARG2</a>.</span> No fares or fare conditions were provided, and web search was unavailable.</td>
-    </tr><tr id="CLAIM8">
-      <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">They should take the bus because it costs less than the train.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN2">we should take the bus, because it is cheaper.</a>”</span></td>
-      <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Practical conclusion of <a class="record" href="#ARG2">ARG2</a>; its empirical fare premise is checked separately in <a class="record" href="#CLAIM7">CLAIM7</a>.</span> The recommendation is not a standalone empirical claim. It conflicts with the agreed deadline given the accepted times.</td>
+      <td data-label="Claim and excerpt">They should take the bus among the two options under the agreed deadline.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">we should take the bus</a>”</span></td>
+      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> Ruled out under <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>, not under a different decision rule that permits lateness.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1395,61 +1506,61 @@ Yes, those are the arrival times, and yes, we must be there by nine. But we shou
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">The deadline and the two arrival times work together: the train meets the requirement and the bus does not, so take the train.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">The deadline and times are shared in <a class="record" href="#SRC1">SRC1</a>. The times were not independently checked, but their ordering relative to nine is decisive once accepted (<a class="record" href="#DERIV1">DERIV1</a>).</td>
+      <td data-label="Grounds and conclusion">Alice&#39;s grounds work together: they must arrive by 9:00, the train arrives at 8:40, and the bus arrives at 9:20. Therefore they should take the train.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is supported as the adopted rule. <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a> were not independently checked; both are explicitly accepted and taken as given. <a class="record" href="#DERIV1">DERIV1</a> confirms the time comparison.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob&#39;s cheaper-bus reply does not contest the timing or deadline. Even if the fare claim is true, it leaves Alice&#39;s recommendation intact under the agreed requirement.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Bob proposes a competing reason to choose the bus rather than challenging Alice&#39;s deadline or times. Even if his price claim is true, it leaves <a class="record" href="#ARG1">ARG1</a> intact because the bus would still miss the deadline.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob recommends the bus on cost grounds while explicitly adopting Alice&#39;s arrival times and accepting the deadline.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a></td>
-      <td data-label="Premise check">The transcript establishes Bob&#39;s acceptance of the times and deadline. The fare claim is unverified. Even granting it, the bus would still arrive late (<a class="record" href="#DERIV1">DERIV1</a>).</td>
+      <td data-label="Grounds and conclusion">Bob recommends the bus because he says it is cheaper. As a justification for that choice, the argument would require a lower fare to override or excuse missing the deadline, but Bob neither states nor defends such an exception.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> was not independently checked and had no fare evidence in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. Even if granted, it does not establish that the bus is feasible under <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">No further reply is recorded. Applying Alice&#39;s timing comparison defeats the bus recommendation under the hard deadline; it leaves the separate fare claim untouched.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">There is no later reply from Alice. The deadline comparison in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> defeats the recommendation on the shared terms, while leaving the price claim untested.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>The deadline and arrival times are shared transcript premises. Bob explicitly adopts the times Alice supplied; that agreement is not independent schedule evidence. Bob&#39;s fare claim is a separate assertion.</dd>  </dl></details>
+  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records what the speakers supplied and accepted; <a class="record" href="#DERIV1">DERIV1</a> checks the time comparison without adding new evidence to either speaker&#39;s argument.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes the speakers&#39; statements and commitments. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s arithmetic check of the comparison Alice made, not new evidence that either service runs at the stated time.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">21-recommendation.log.md</a></td>
-      <td data-label="Date and scope">Discussion date unknown; stated duration 02:00. Supplied speech spans 00:01–00:09 and 01:01–01:09.</td>
-      <td data-label="Checked passage or finding">Alice presents the deadline and arrival times. Bob accepts both and makes the only fare claim. They give opposite recommendations.</td>
-      <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a></td>
-      <td data-label="Limits and provenance">The transcript establishes what was said and agreed, not actual schedules, fares, or door-to-office travel times.</td>
+      <td data-label="Date and scope">Undated discussion; recorded duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states the deadline, both arrival times, and the train recommendation. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> confirms the deadline and arrival times, asserts a lower bus fare, and recommends the bus.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#AGR1">AGR1</a></td>
+      <td data-label="Limits and provenance">The transcript documents the participants&#39; statements, not actual timetable or fare data. No material transcription or speaker-attribution uncertainty is marked.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Compare each arrival with the deadline</td>
-    <td data-label="Inputs and steps">Use 8:40 for the train and 9:20 for the bus, as stated in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and accepted in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. Subtract 9:00 from each: the train is 20 minutes early and the bus is 20 minutes late. Only the train satisfies the requirement to arrive by 9:00.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM8">CLAIM8</a></td>
-    <td data-label="Scope">This calculation checks the shared premises, not whether the quoted times are accurate for a real trip. It makes explicit the comparison already used by Alice.</td>
+    <td data-label="Question checked">Compare both arrival times with the deadline</td>
+    <td data-label="Inputs and steps">Using <a class="record" href="#AGR1">AGR1</a>–<a class="record" href="#AGR3">AGR3</a>, convert the times to minutes after midnight: 8:40 = 520, 9:00 = 540, and 9:20 = 560. Arrival by 9:00 requires a time at or below 540. The train is 20 minutes early; the bus is 20 minutes late.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">This checks the consequence of the shared times. It does not verify the schedules or account for any unstated travel between a stop and the office.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">We agreed that we must be at the office by nine.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">The train arrives at 8:40</mark> and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">the bus arrives at 9:20.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">So we should take the train.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#AGR3" title="AGR3">Agreement 3</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>We agreed that <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">we must be at the office by nine.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">The train arrives at 8:40</mark> and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">the bus arrives at 9:20.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">So we should take the train.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#DERIV1" title="DERIV1">Derivation 1</a></span>      <p>Yes, <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">those are the arrival times</mark>, and <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">yes, we must be there by nine.</mark> But <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">we should take the bus, </mark><span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7 CLAIM8">because it is cheaper.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#AGR2" title="AGR2">Agreement 2</a><a class="backlink" href="#AGR3" title="AGR3">Agreement 3</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Yes, those are the arrival times, and yes, we must be there by nine. But <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">we should take the bus</mark>, because <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">it is cheaper.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material transcription or attribution ambiguity is apparent in the supplied turns.</li><li>The trip date, route, door-to-office timing, and fares were not independently verified. These gaps do not prevent a ruling on the terms the speakers accepted.</li></ul>
+  <ul class="resolves"><li>The discussion date, travel date, route, and actual fares are not supplied. The schedule and fare claims were not independently verified.</li><li>The ruling treats the arrival times as the relevant ones for the office deadline, as both speakers do in the exchange. Any additional travel time would need to be checked before acting on the recommendation.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.

@@ -395,6 +395,102 @@ nav a {
 .scoreboard td:last-child {
   width: 40%;
 }
+/* The three tables share their column widths, so they read as one register. */
+.agreedtable {
+  table-layout: fixed;
+}
+
+.agreedtable th:nth-child(1) { width: 11%; }
+.agreedtable th:nth-child(2) { width: 24%; }
+.agreedtable th:nth-child(3) { width: 15%; }
+.agreedtable th:nth-child(4) { width: 15%; }
+.agreedtable th:nth-child(5) { width: 22%; }
+.agreedtable th:nth-child(6) { width: 13%; }
+
+/* An agreement the judge's check did not confirm: the speakers hold it, the evidence does not. */
+.agreedtable tr.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.formed {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: .86em;
+}
+
+/* The tag that stands where a grade or a status would: the speakers agreed, so nothing is graded. */
+.agreed-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--teal);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.status + .code-status + .agreed-tag,
+.code-status + .agreed-tag {
+  margin-top: 4px;
+}
+
+/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
+.rests {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.rests a.unconfirmed, p.rests-line a.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+p.rests-line {
+  color: var(--muted);
+  font-size: .9em;
+}
+
+/* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
+.agreed-line, .agreed-banner {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--teal);
+  background: var(--pale);
+}
+
+.agreed-line.unconfirmed, .agreed-banner.unconfirmed {
+  border-left-color: var(--orange);
+}
+
+/* The status and its code share the line with the label. */
+.agreed-banner .status, .agreed-banner .code-status {
+  display: inline;
+}
+
+.agreed-banner .status {
+  margin-left: .4em;
+}
+
+.agreed-banner p {
+  margin: 0;
+}
+
+.agreed-banner p + p {
+  margin-top: 6px;
+}
+
+.agreed-banner.unconfirmed .status {
+  color: var(--orange);
+  font-weight: 650;
+}
 .where {
   margin: 2px 0 20px;
 }
@@ -955,17 +1051,17 @@ No. Two plus two equals five.</pre>
 </section>
 <header><div class="inner">
   <h1>Debate judgment: Two plus two</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 8, 2026 · AI Debate Judge 2.2</p>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
-<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice is correct on the sole issue: in ordinary arithmetic, two plus two equals four, not five (<a class="record" href="#ISSUE1">ISSUE1</a>; <a class="record" href="#DERIV1">DERIV1</a>).</p>
-  <ul class="summary-notes"><li>Alice’s assertion is supported and Bob’s is refuted by direct calculation (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>).</li><li>Neither speaker presented grounds or reasoning. The calculation is the judge’s, and neither speaker revised their position.</li></ul>
-  <p>Alice wins on correctness. The speakers tie on presented support because neither offered any, and there is no reasoning to compare. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is not supplied. The assessment cutoff is 2026-12-08. Web browsing was unavailable, but the arithmetic result is date-independent and can be verified directly.</p>
+  <p class="lead">Alice is correct on the sole disputed issue (<a class="record" href="#ISSUE1">ISSUE1</a>): in ordinary arithmetic, two plus two equals four, not five (<a class="record" href="#DERIV1">DERIV1</a>).</p>
+  <ul class="summary-notes"><li>Neither speaker supplied evidence or a calculation. <a class="record" href="#DERIV1">DERIV1</a> is the judge&#39;s check, not part of Alice&#39;s case.</li><li>Bob directly rejected Alice&#39;s answer but gave no reason for doing so. Neither speaker revised their answer, and no agreement was reached.</li></ul>
+  <p>Alice wins on correctness. Neither speaker supported their answer better than the other, and neither gave an inference to assess. <a href="#scores">Score tables</a></p>
+  <p class="note">Web browsing was unavailable. The assessment cutoff was 2026-12-11. The discussion date was not supplied, but the arithmetic result does not depend on it.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1011,7 +1107,7 @@ No. Two plus two equals five.</pre>
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only shared issue. At weight 3, Alice earns 12/12 and Bob earns 0/12.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 12/12 weighted rubric points and Bob earns 0/12. <a class="record" href="#DERIV1">DERIV1</a> establishes Alice&#39;s answer and refutes Bob&#39;s.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1064,7 +1160,7 @@ No. Two plus two equals five.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On the same issue, both earn 0/12: neither supplied grounds. <a class="record" href="#DERIV1">DERIV1</a> does not earn either speaker evidence credit.</td>
+      <td data-label="Interpretation">On the same issue, both earn 0/12 weighted rubric points because neither presented grounds for their answer.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1120,7 +1216,7 @@ No. Two plus two equals five.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Both totals are —. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because neither speaker made an assessable inference.</td>
+      <td data-label="Interpretation">The matched total is unavailable for both speakers. Neither made a premise-to-conclusion inference, so the comparison set is empty.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1265,7 +1361,7 @@ No. Two plus two equals five.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Full question">What is two plus two in ordinary arithmetic?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">The sum is the only substantive disagreement, so it was assigned central weight before verification.</td>
+      <td data-label="Reason for weight">This is the only substantive disagreement and the focus of the entire exchange.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1279,33 +1375,36 @@ No. Two plus two equals five.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID each cover 1 of 1 issues and 3 of 3 weight units. LOG covers 0 of 1 issues and 0 of 3 weight units.</p>
+  <p class="note"><a class="record" href="#ISSUE1">ISSUE1</a> is the only disputed issue and accounts for all three weight units. CORR and EVID each cover one of one issues and three of three weight units; LOG covers none. There are no agreed issues.</p>
 </section>
+<section id="agreed">
+  <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
+<p class="note">The speakers did not explicitly agree on any fact, argument or issue.</p></section>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. What is two plus two in ordinary arithmetic?</h3>
-  <p class="scope">A mathematical question about standard addition of natural numbers. This is the sole scored issue and has no parent.</p>
-  <p class="where">Transcript passages &nbsp; Alice asserts that the sum is four in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>. Bob directly rejects that answer and asserts that the sum is five in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>.</p>
+  <p class="scope">Mathematical question about standard addition of natural numbers. This is the sole scored issue.</p>
+  <p class="where">Transcript passages &nbsp; Alice asserts that the sum is four in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>. Bob rejects her answer and asserts that the sum is five in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
       <p class="position">Two plus two equals four. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice states the result directly, with no indication of nonstandard notation or operations.</p>
+      <p class="clarity"><strong>Clarity.</strong> Alice states the operation and result plainly; nothing suggests a meaning other than ordinary addition.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
       <p class="position">Two plus two equals five, not four. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob directly denies Alice’s answer and states an incompatible result. He gives no indication that he is using a different meaning of addition.</p>
+      <p class="clarity"><strong>Clarity.</strong> Bob&#39;s rejection is direct, and he gives an unambiguous alternative answer.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Bob directly rejects Alice’s conclusion and asserts that the sum is five. He supplies no grounds or inferential step.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Alice’s central assertion, not a premise for another conclusion. In ordinary natural-number arithmetic, 2 + 2 = 4.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Bob’s central assertion, offered as an alternative to Alice’s answer. In ordinary natural-number arithmetic, 2 + 2 = 5.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Bob directly rejects Alice&#39;s conclusion and substitutes five for four. This is a bare objection to her answer, not a criticism of her reasoning or an inference supporting his own answer.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Bob&#39;s alternative answer, which directly contradicts Alice&#39;s. The sum of two and two in ordinary arithmetic is five.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a>: direct calculation using the definition of natural-number addition.</div><p>Adding two advances two successor steps from two to four. Five is the next number after four, not the result.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Adding two to two means taking two successor steps from two: first to three, then to four. Five would require a third step.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1313,13 +1412,13 @@ No. Two plus two equals five.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice’s answer is correct as stated; Bob’s incompatible answer is false. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice&#39;s answer is correct and Bob&#39;s is refuted. Neither speaker showed how they obtained their answer. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes <a class="record" href="#CLAIM1">CLAIM1</a> exactly as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without a calculation or other grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives only the conclusion in <a class="record" href="#CLAIM1">CLAIM1</a>, with no inference to assess.</li>      </ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly verifies <a class="record" href="#CLAIM1">CLAIM1</a> as stated.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without a calculation, example, or other supporting grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains only the assertion in <a class="record" href="#CLAIM1">CLAIM1</a>, with no inference to assess.</li>      </ul>
       <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes that the sum is four, directly refuting <a class="record" href="#CLAIM2">CLAIM2</a>.</li><li><b>EVID 0.</b> High. The denial and alternative answer supply no grounds for <a class="record" href="#CLAIM2">CLAIM2</a> (<a class="record" href="#ARG1">ARG1</a>).</li><li><b>LOG —.</b> High. Bob states an alternative answer without offering any inference to assess (<a class="record" href="#ARG1">ARG1</a>).</li>      </ul>
-    <p><strong>What could change the assessment.</strong> The calculation already resolves the disagreement. Only transcript evidence that the speakers intended a different meaning of the numerals or of addition would warrant reassessing the scope.</p>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM2">CLAIM2</a>: the sum is four, which is distinct from five.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> rejects Alice&#39;s answer and states <a class="record" href="#CLAIM2">CLAIM2</a> without any supporting grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> provides no inference from grounds to <a class="record" href="#CLAIM2">CLAIM2</a>; the direct rejection is not an inference.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Already resolved by <a class="record" href="#DERIV1">DERIV1</a>. The transcript gives no indication that either speaker meant a nonstandard operation.</p>
   </details>
 </article>
 </section>
@@ -1330,17 +1429,17 @@ No. Two plus two equals five.</pre>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 2 + 2 = 4.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Two plus two equals four.</a>”</span></td>
+      <td data-label="Claim and excerpt">The sum of two and two in ordinary arithmetic is four.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Two plus two equals four.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion, not a premise for another conclusion.</span> The verification uses standard addition; Alice did not present the derivation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice&#39;s sole substantive assertion and answer to the issue.</span> <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records the assertion, not a demonstration.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">In ordinary natural-number arithmetic, 2 + 2 = 5.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Two plus two equals five.</a>”</span></td>
+      <td data-label="Claim and excerpt">The sum of two and two in ordinary arithmetic is five.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Two plus two equals five.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s central assertion, offered as an alternative to Alice’s answer.</span> The refutation uses standard addition. Bob did not specify another operation or meaning.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob&#39;s alternative answer, which directly contradicts Alice&#39;s.</span> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives no supporting calculation or alternative definition of addition.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1350,53 +1449,53 @@ No. Two plus two equals five.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob directly rejects Alice’s conclusion and asserts that the sum is five. He supplies no grounds or inferential step.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check">There are no stated premises to check. <a class="record" href="#DERIV1">DERIV1</a> confirms the conclusion Bob attacks and refutes his alternative.</td>
+      <td data-label="Grounds and conclusion">Bob directly rejects Alice&#39;s conclusion and substitutes five for four. This is a bare objection to her answer, not a criticism of her reasoning or an inference supporting his own answer.<br><a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check">Bob supplies no premise. His alternative answer is refuted by <a class="record" href="#DERIV1">DERIV1</a>.</td>
       <td data-label="EVID / LOG"><span class="num">0 / —</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Alice gives no reply in the supplied transcript. If Bob’s denial were correct, it would defeat Alice’s conclusion outright; as stated, it gives no reason to reject it.</td>
+      <td data-label="Objection, reply and contribution">No reply is recorded. If Bob&#39;s alternative were correct, Alice&#39;s answer would be false; as presented, his unsupported rejection leaves her answer untouched.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said, while <a class="record" href="#DERIV1">DERIV1</a> independently verifies the arithmetic. Neither speaker supplied or adopted that calculation.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. The judge independently checked both answers using <a class="record" href="#DERIV1">DERIV1</a>; neither speaker presented that derivation.</p>
 <div class="tabwrap stack"><table class="sources">
-  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims</th><th scope="col">Limits and provenance</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">01-bare-arithmetic.log.md</a></td>
-      <td data-label="Date and scope">Discussion date unknown; header gives a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice’s answer of four; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s denial and answer of five. Neither includes grounds.</td>
-      <td data-label="Claims"></td>
-      <td data-label="Limits and provenance">The transcript establishes the wording and attribution, not which arithmetic claim is true.</td>
+      <td data-label="Date and scope">Undated discussion; stated duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s answer of four. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s rejection and answer of five. Neither turn contains supporting grounds.</td>
+      <td data-label="Claims and agreements"></td>
+      <td data-label="Limits and provenance">The supplied transcript establishes the recorded wording and attribution, not the truth of either answer.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
-  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims</th><th scope="col">Scope</th></tr></thead>
+  <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Evaluate 2 + 2 by successive addition</td>
-    <td data-label="Inputs and steps">Let S(n) be the next natural number after n. Use a + 0 = a and a + S(b) = S(a + b). Since 2 = S(1) and 1 = S(0), 2 + 2 = S(2 + 1) = S(S(2 + 0)) = S(S(2)) = 4. Since 5 is the successor of 4, it is distinct from 4 and cannot be the sum.</td>
-    <td data-label="Claims"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-    <td data-label="Scope">This is the judge’s derivation for standard natural-number addition, not reasoning presented by either speaker.</td>
+    <td data-label="Question checked">Compute two plus two by counting forward</td>
+    <td data-label="Inputs and steps">Start at two. Adding the first unit gives three; adding the second gives four. This exhausts the two units being added. Five is the next natural number after four, so it is not the result.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+    <td data-label="Scope">Uses ordinary natural-number addition. This calculation was supplied by the judge, not by either speaker.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
       <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Two plus two equals four.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two plus two equals five.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>No. <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two plus two equals five.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material ambiguity or attribution uncertainty is indicated in the supplied turns.</li><li>The lack of web access does not leave either mathematical claim unresolved.</li></ul>
+  <ul class="resolves"><li>The transcript supplies no discussion date, but that does not affect the result.</li><li>No web sources were consulted. Direct calculation resolves both claims, and no material ambiguity remains.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
-<footer><div class="inner">Method · AI Debate Judge 2.2 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
+<footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
   <script>function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
