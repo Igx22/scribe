@@ -22,6 +22,8 @@ The DebateArt portion contains 100 complete one-on-one written debates with vali
 | `4395` | **Will robots improve quality of life?** Four speeches, 397 words. One debater points to the human contact a nurse provides. The other accepts this and argues that robots could take dangerous construction jobs. | Four voters. Pro wins overall and on argument. Source and language tie. |
 | `0750` | **Should high schools offer basic law as an elective?** Six speeches, 1,150 words. Both sides see value in teaching law. They dispute whether to require it and what counts as an elective. | Five voters. Pro wins overall and on argument. Source and language tie. |
 
+The [rubric comparison for case 4395](research-debatrix.md) traces the nursing, construction and recycling arguments through the DebateArt voting rules, the Debatrix prompts and Scribe's three axes.
+
 Open `data/DebateArt.tar.gz` inside the release. For either ID, `speech/debateart_<ID>.yml` contains the exchange and `motion/debateart_<ID>.yml` identifies the sides. Look up the numeric ID in `gold/final.csv` and `gold/dimension.csv`. The lengths above count whitespace-separated words in the speech content. [Download PanelBench](https://github.com/ljcleo/debatrix/releases/download/v0.1/PanelBench.tar.gz) · [Release page](https://github.com/ljcleo/debatrix/releases/tag/v0.1)
 
 ## CaSiNo — a negotiation with each move annotated
