@@ -50,8 +50,9 @@ local data lives. For one module's scope, read the first line of its docstring:
   are in `docs/USAGE.md`, `docs/specs/ai-debate-judge.md` and the README text in
   `tests/judge_rubric_cases.py`.
   `algorithm-deprecated.md` is a historical record: leave it as it is.
-  `research-objections.md` holds the reading and observations behind the rules on
-  objections and denials; the rules themselves are in `algorithm.md` and the framework.
+  `docs/specs/research-objections.md` holds the reading and observations behind the
+  rules on objections and denials; the rules themselves are in `algorithm.md` and the
+  framework.
   `docs/specs/research-second-model-review.md` holds the reading and the proposal for
   a second model that reviews a judgment and its fact-check; none of it is implemented.
 - The shape of a judgment: `src/judge/report.schema.json`, validated against the

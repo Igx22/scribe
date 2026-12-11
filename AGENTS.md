@@ -107,7 +107,7 @@
     `docs/agents/map.md`;
   - research, meaning the reading, experiments and observations behind a rule, in a
     Markdown file beside the documents it informs and linked from them; for the
-    judge, `src/judge/prompts/research-<topic>.md`;
+    judge, `docs/specs/research-<topic>.md`;
   - verification notes and unresolved limitations on the GitHub issue, in a short
     comment that links the research file when there is one. Everywhere, measured
     results stay distinguished from assumptions.

@@ -1,7 +1,7 @@
 # Objections, Denials and Partial Refutation: Research Note
 
 **Date:** 2026-12-08\
-**Status:** Research note behind the rules on objections and denials that method 2.2 adopted in [algorithm.md](algorithm.md). The work is tracked in [#25](https://github.com/Igx22/scribe/issues/25).
+**Status:** Research note behind the rules on objections and denials that method 2.2 adopted in [algorithm.md](../../src/judge/prompts/algorithm.md). The work is tracked in [#25](https://github.com/Igx22/scribe/issues/25).
 
 ## 1. The question
 
@@ -16,7 +16,7 @@ The owner's view frames it. A denial is a position: "the car is not the best tra
 
 ## 2. What method 2.1 does
 
-These are observations from single runs of tiny Alice and Bob disputes on 2026-12-08, judged by `gpt-6.2-sol` at medium effort without web search. They are not a benchmark. The disputes are rubric cases 33 to 42 in [judge_rubric_cases.py](../../../tests/judge_rubric_cases.py). The expected grades there describe the wanted behavior, so a case fails on method 2.1 wherever the grades below differ from it.
+These are observations from single runs of tiny Alice and Bob disputes on 2026-12-08, judged by `gpt-6.2-sol` at medium effort without web search. They are not a benchmark. The disputes are rubric cases 33 to 42 in [judge_rubric_cases.py](../../tests/judge_rubric_cases.py). The expected grades there describe the wanted behavior, so a case fails on method 2.1 wherever the grades below differ from it.
 
 Alice speaks first and makes the claim. Grades are CORR/EVID/LOG.
 
@@ -93,7 +93,7 @@ Rules 1 to 3 and 6 are what rubric cases 33 to 42 check. The expectations of fiv
 Open questions:
 
 - Whether an issue on which the speakers agree keeps its full weight in the EVID and LOG totals.
-- How to keep two different propositions out of one row of a broad issue without cutting issues finer, which [ADR 0002](../../../docs/adr/0002-debate-judge-decisions.md) rejects.
+- How to keep two different propositions out of one row of a broad issue without cutting issues finer, which [ADR 0002](../adr/0002-debate-judge-decisions.md) rejects.
 
 ## 5. What method 2.2 does
 
