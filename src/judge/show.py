@@ -48,14 +48,19 @@ def grade_rows(judge: model.Judgment) -> Iterator[GradeRow]:
 
 
 def grades_text(judge: model.Judgment) -> list[str]:
+    """Each issue with its grades by speaker; an agreed issue has none and names its agreement instead."""
     lines: list[str] = []
     current = None
     width = max((len(s["name"]) for s in judge.data["speakers"]), default=0)
     for issue, weight, question, name, grades in grade_rows(judge):
+        agreement = judge.agreed_issues.get(issue)
         if issue != current:
             lines.append(f"{issue} (weight {weight}): {question}")
+            if agreement:
+                lines.append(f"  agreed {agreement['id']}: no grades, outside the totals")
             current = issue
-        lines.append(f"  {name:<{width}}  " + "  ".join(f"{axis} {grade(grades[axis])}" for axis in model.AXES))
+        if not agreement:
+            lines.append(f"  {name:<{width}}  " + "  ".join(f"{axis} {grade(grades[axis])}" for axis in model.AXES))
     return lines
 
 

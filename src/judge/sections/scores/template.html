@@ -41,7 +41,7 @@
     {% for row in board.issues %}<tr>
       <td data-label="{{ cols[0] }}">{{ row.id|rich }}</td>
       {# One line per axis. CORR leads in plain full-size type; EVID and LOG follow, smaller, after their icons. #}
-      {% for grades in row.grades %}<td data-label="{{ board.speakers[loop.index0].name }}">{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}</td>{% endfor %}
+      {% for grades in row.grades %}{% set given = row.rests[loop.index0] %}<td data-label="{{ board.speakers[loop.index0].name }}">{% if row.agreement %}{{ t.agreed_tags([row.agreement]) }}{% else %}{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}{% if given %}<span class="rests">{{ l.rests }} {{ t.rests(given) }}</span>{% endif %}{% endif %}</td>{% endfor %}
       <td data-label="{{ cols[1] }}">{{ row.question }}</td>
       {# The weight multiplies the issue's grades in the totals, so it reads as a factor, in plain text that
          does not break after the sign. #}
@@ -49,12 +49,13 @@
       <td data-label="{{ cols[3] }}">{{ row.weight_reason|rich }}</td>
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
-  <p>{{ l.score_intro }} {{ l.dash }}</p>
+  <p>{{ l.score_intro }} {{ l.dash }}{% if board.agreed %} {{ l.agreed_outside.format(board.agreed|length, board.issues|length) }} {{ t.refs(board.agreed) }}.{% endif %}{% if board.issues|map(attribute="rests")|sum(start=[])|sum(start=[]) %} {{ l.rests_note }}{% endif %}</p>
   <details class="details"><summary>{{ l.formula }}</summary>
     {% for row in board.axes %}
       <h5>{{ row.axis }} · {{ l.axes[row.axis] }}</h5>
       {% for r in row.results %}<p>{{ r.name }} &nbsp; <span class="mono">{% if row.maximum %}{{ r.formula }} = {{ r.points }} {{ l.out_of }} {{ row.maximum }}{% else %}—{% endif %}</span></p>{% endfor %}
-      <p class="note">{{ l.coverage }} {{ row.eligible|length }}/{{ board.issues|length }} {{ l.issues_count }}, {{ row.weight }}/{{ board.budget }} {{ l.weight_units }}. {{ l.maximum }} 4 × {{ row.weight }} = {{ row.maximum }}.</p>
+      {# Coverage is measured against the disputed issues; when every issue is agreed there is nothing to divide by. #}
+      <p class="note">{% if board.disputed %}{{ l.coverage }} {{ row.eligible|length }}/{{ board.disputed }} {{ l.issues_count }}, {{ row.weight }}/{{ board.budget }} {{ l.weight_units }}. {{ l.maximum }} 4 × {{ row.weight }} = {{ row.maximum }}.{% else %}{{ l.coverage }} —: {{ l.no_disputed }}.{% endif %}</p>
     {% endfor %}
   </details>
   <details class="details"><summary>{{ l.rubric_title }}</summary>

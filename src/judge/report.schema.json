@@ -115,6 +115,12 @@
         "$ref": "#/$defs/group"
       }
     },
+    "agreements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/agreement"
+      }
+    },
     "source_note": {
       "type": "string"
     },
@@ -163,6 +169,7 @@
     "claims",
     "arguments",
     "groups",
+    "agreements",
     "source_note",
     "sources",
     "derivations",
@@ -365,6 +372,13 @@
             "string",
             "null"
           ]
+        },
+        "agreement_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The agreed facts and arguments whose truth this position's grades take as given; usually empty. Never an agreement of kind issue."
         }
       },
       "required": [
@@ -376,7 +390,8 @@
         "clarity",
         "scores",
         "versions",
-        "history_note"
+        "history_note",
+        "agreement_refs"
       ],
       "additionalProperties": false
     },
@@ -522,6 +537,97 @@
       "required": [
         "id",
         "description"
+      ],
+      "additionalProperties": false
+    },
+    "agreement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "argument",
+            "issue"
+          ]
+        },
+        "issue_id": {
+          "type": "string",
+          "description": "The issue the agreement belongs to; for kind issue, the agreed issue."
+        },
+        "record_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "For a fact, the claims it was formed from. For an argument, its one ARG record. For an issue, empty."
+        },
+        "speaker_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The speakers who explicitly share it, at least two."
+        },
+        "wording": {
+          "type": "string",
+          "description": "The final agreed wording; for kind issue, the shared answer to the issue's question."
+        },
+        "form": {
+          "type": "string",
+          "enum": [
+            "mutual",
+            "accepted",
+            "refined"
+          ],
+          "description": "mutual: each speaker stated it; accepted: one stated it and the other explicitly accepted it; refined: one stated it, the other changed the wording and the first accepted the changed wording."
+        },
+        "turn_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The turns where it was stated and accepted, at least one spoken by each listed speaker."
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "supported",
+            "supported_with_correction",
+            "refuted",
+            "conflicting_evidence",
+            "insufficient_evidence",
+            "not_verifiable_as_stated",
+            "not_checked"
+          ],
+          "description": "The judge's check of the agreed wording, with the statuses of a claim."
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "judge_note": {
+          "type": "string",
+          "description": "The judge's finding about the agreed wording, and for an agreed issue the history: who first erred and who supplied the correction."
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "issue_id",
+        "record_ids",
+        "speaker_ids",
+        "wording",
+        "form",
+        "turn_refs",
+        "verification_status",
+        "evidence_refs",
+        "judge_note"
       ],
       "additionalProperties": false
     },

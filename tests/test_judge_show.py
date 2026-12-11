@@ -58,6 +58,22 @@ class ShowTests(unittest.TestCase):
                 self.assertIn(f"{result['name']} {points}/{axis['maximum']}", text)
         self.assertIn("CORR  Alice 8/8  Bob 0/8  (issues counted: ISSUE7)", text)
 
+    def test_an_agreed_issue_shows_its_agreement_and_stays_out_of_the_totals(self):
+        report = test_judge.report(test_judge.agreed_example())
+        self.case = self.save("agreed", report)
+        text = self.show("--grades")
+        self.assertIn("ISSUE8 (weight 1): Is a pair two?\n  agreed AGR3: no grades, outside the totals\n", text)
+        self.assertNotRegex(text.split("ISSUE8")[1], r"Alice|Bob")
+        self.assertRegex(text, r"Alice\s+CORR 4  EVID 2  LOG —")
+        totals = self.show("--totals")
+        board = render.scoreboard(model.Judgment(report))
+        for axis in board["axes"]:
+            for result in axis["results"]:
+                points = "—" if result["points"] is None else result["points"]
+                self.assertIn(f"{result['name']} {points}/{axis['maximum']}", totals)
+        self.assertIn("CORR  Alice 8/8  Bob 0/8  (issues counted: ISSUE7)", totals)
+        self.assertIn("LOG  Alice —/0  Bob —/0  (issues counted: none)", totals)
+
     def test_turns_by_range(self):
         text = self.show("--turns", "TURN2-3")
         self.assertNotIn("TURN1 ", text)
@@ -156,6 +172,9 @@ class RunnerTests(unittest.TestCase):
         self.assertIn(f"{first}: the judgment was rejected: ValueError: bad answer", text)
         self.assertTrue((self.root / second / "report.json").is_file())
         self.assertIn(f"{second}: ", text.split(f"{first}: the judgment")[1])
+        # The run closes with the counts and names the cases to look at.
+        self.assertTrue(text.endswith("\n2 cases: 0 match, 1 differ, 1 without a judgment\n"
+                                      f"  differ: {second}\n  without a judgment: {first}\n"))
 
     def test_publish_refuses_only_and_jobs_must_be_positive(self):
         for argv in (["--check", str(self.root), "--publish", "--only", "01"],

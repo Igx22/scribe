@@ -1,0 +1,17 @@
+<section id="agreed">
+  <h2>{{ l.agreed }}</h2><p>{{ l.agreed_intro }}</p>
+  {% set h = l.agreed_cols %}
+  {% for kind in ["fact", "argument", "issue"] %}{% set rows = s.agreed[kind] %}{% if rows %}
+  {% call t.table(h[kind], "stack", "agreedtable", l.agreed_captions[kind]) %}
+    {% for a in rows %}<tr id="{{ a.id }}"{% if not a.confirmed %} class="unconfirmed"{% endif %}>
+      <td data-label="{{ h[kind][0] }}">{{ t.record(a.id) }}<br>{% if kind == "argument" %}{{ t.refs(a.record_ids) }}<br>{% endif %}{{ a.issue_id|rich }}</td>
+      <td data-label="{{ h[kind][1] }}">{{ a.wording|rich }}{% if kind == "fact" %}<span class="formed">{{ l.agreed_from }} {{ t.refs(a.record_ids) }}</span>{% endif %}</td>
+      <td data-label="{{ h[kind][2] }}">{{ a.speakers|join(", ") }}<br><span class="note">{{ l.agreement_forms[a.form] }}</span><br><span class="refs">{{ t.refs(a.turn_refs, " ") }}</span></td>
+      <td data-label="{{ h[kind][3] }}"><span class="status">{{ l.statuses[a.verification_status] }}</span> <span class="code-status" lang="en">{{ a.verification_status }}</span></td>
+      <td data-label="{{ h[kind][4] }}">{{ a.judge_note|rich }}{% set more = a.evidence_refs|unnamed(a.judge_note) %}{% if more %} <span class="refs">{{ t.refs(more, " ") }}</span>{% endif %}</td>
+      <td data-label="{{ h[kind][5] }}">{% if kind == "issue" %}{{ l.agreed_no_grades }}{% elif a.used_by %}{{ l.agreed_given_for }} {{ t.refs(a.used_by) }}{% else %}{{ l.agreed_unused }}{% endif %}</td>
+    </tr>{% endfor %}
+  {% endcall %}
+  {% endif %}{% endfor %}
+  {% if not (s.agreed.fact or s.agreed.argument or s.agreed.issue) %}<p class="note">{{ l.agreed_empty }}</p>{% endif %}
+</section>

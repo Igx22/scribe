@@ -57,7 +57,7 @@ def example():
                           "statement": ["Four.", "Five."][n - 1], "turn_refs": [f"TURN{n}"],
                           "clarity": "The number is explicit.", "versions": [], "history_note": None,
                           "scores": {a: {"value": v, "confidence": "High", "rationale": "Based on the quoted turn."}
-                                     for a, v in zip(model.AXES, grades)}})
+                                     for a, v in zip(model.AXES, grades)}, "agreement_refs": []})
     positions[0]["versions"] = [{"id": "POS1-VER1", "description": "TURN1 supplies a count."}]
     return {"header": {"language": "en", "title": "Alice and Bob", "conversation_date": None},
             "speakers": [{"id": "SPK1", "name": "Alice"}, {"id": "SPK2", "name": "Bob"}],
@@ -71,7 +71,7 @@ def example():
             "arguments": [{"id": "ARG6", "position_ref": "POS1", "claim_ids": ["CLAIM3"],
                            "statement": "Count by twos.", "premise_check": "Two objects per pair.", "evid": 2,
                            "logic": None, "group_ids": ["GRP1"], "reply": "Shares the definition."}],
-            "groups": [{"id": "GRP1", "description": "One count."}],
+            "groups": [{"id": "GRP1", "description": "One count."}], "agreements": [],
             "sources": [{"id": "SRC4", "kind": "transcript", "title": "Recording", "url": None, "period": "This talk",
                          "finding": "Confirms what was said.", "limitation": "The count needs checking."}],
             "source_note": "One transcript.", "derivations": [{"id": "DERIV9", "title": "Adding pairs",
@@ -90,6 +90,36 @@ def research_run(*web_urls):
 def report(data=None):
     return model.make_report(example() if data is None else data, model.snapshot("talk.log.md", TRANSCRIPT),
                              model.snapshot("algorithm.md", "**Version:** 2.0"), "2026-01-02", [research_run()])
+
+
+def agreed_example():
+    """ISSUE7 stays disputed and rests on an agreed fact the judge refuted and an agreed argument it confirmed;
+    ISSUE8 is agreed, so its positions have no grades."""
+    data = example()
+    data["issues"].append({**copy.deepcopy(data["issues"][0]), "id": "ISSUE8", "question": "Is a pair two?", "weight": 1,
+                           "passages": "TURN1", "ruling": "Both say a pair is two (AGR3).", "ruling_refs": ["AGR3"]})
+    for n, speaker in ((3, 1), (4, 2)):
+        data["positions"].append({
+            "id": f"POS{n}", "issue_id": "ISSUE8", "speaker_id": f"SPK{speaker}", "statement": "A pair is two.",
+            "turn_refs": [f"TURN{speaker}"], "clarity": "Explicit.", "versions": [], "history_note": None,
+            "scores": {a: {"value": None, "confidence": "High", "rationale": "The speakers agree (AGR3)."}
+                       for a in model.AXES}, "agreement_refs": []})
+    data["positions"][0]["agreement_refs"] = ["AGR1", "AGR2"]
+    data["positions"][1]["agreement_refs"] = ["AGR1"]
+    data["arguments"][0].update(evid=None, logic=None)
+    both = ["SPK1", "SPK2"]
+    data["agreements"] = [
+        {"id": "AGR1", "kind": "fact", "issue_id": "ISSUE7", "record_ids": ["CLAIM3"], "speaker_ids": both,
+         "wording": "Two pairs make five.", "form": "accepted", "turn_refs": ["TURN1", "TURN2"],
+         "verification_status": "refuted", "evidence_refs": ["DERIV9"], "judge_note": "Two pairs make four (DERIV9)."},
+        {"id": "AGR2", "kind": "argument", "issue_id": "ISSUE7", "record_ids": ["ARG6"], "speaker_ids": both,
+         "wording": "Count by twos.", "form": "refined", "turn_refs": ["TURN1", "TURN2"],
+         "verification_status": "supported", "evidence_refs": ["DERIV9"], "judge_note": "Valid counting."},
+        {"id": "AGR3", "kind": "issue", "issue_id": "ISSUE8", "record_ids": [], "speaker_ids": both,
+         "wording": "A pair is two.", "form": "mutual", "turn_refs": ["TURN1", "TURN2"],
+         "verification_status": "supported", "evidence_refs": ["DERIV9"],
+         "judge_note": "Bob says so in TURN2 as well."}]
+    return data
 
 
 def passage_report():
@@ -151,7 +181,12 @@ class JudgeTests(unittest.TestCase):
                 sections = render.section_data(judge)
                 html = render.render(judge, sections)
                 page = Markup(html)
-                self.assertEqual(page.sections, ["verdict", "scores", "questions", "claims", "arguments", "sources", "limits"])
+                self.assertEqual(page.sections, ["verdict", "scores", "agreed", "questions", "claims", "arguments", "sources",
+                                                 "limits"])
+                # Thirteen section views; the navigation leads to the eight main sections in page order.
+                self.assertEqual(len(render.SECTIONS), 13)
+                nav = re.findall(r'<a href="#(\w+)">', html.split("<nav")[1].split("</nav>")[0])
+                self.assertEqual(nav, page.sections)
                 self.assertEqual(len(page.ids), len(set(page.ids)))
                 self.assertLessEqual(set(page.links), set(page.ids))
                 self.assertEqual(set(sections), set(render.SECTIONS))
@@ -172,13 +207,15 @@ class JudgeTests(unittest.TestCase):
                    model.ScoreNotes: top["score_notes"], model.Limits: top["limits"], model.Speaker: defs["speaker"],
                    model.IssueCheck: defs["check"], model.Issue: defs["issue"], model.Score: defs["score"],
                    model.PositionVersion: defs["version"], model.Position: defs["position"], model.Claim: defs["claim"],
-                   model.Argument: defs["argument"], model.EvidenceGroup: defs["group"],
+                   model.Argument: defs["argument"], model.EvidenceGroup: defs["group"], model.Agreement: defs["agreement"],
                    model.JudgeSource: defs["source"], model.Derivation: defs["derivation"]}
         for typed, schema in objects.items():
             with self.subTest(typed.__name__):
                 self.assertEqual(typed.__required_keys__ | typed.__optional_keys__, set(schema["properties"]))
                 # At runtime a NotRequired key counts as required under `from __future__ import annotations`.
                 self.assertEqual(typed.__required_keys__, set(schema["required"]))
+                # The literal key order is the order of the schema: saved files and request hashes follow it.
+                self.assertEqual([k for k in typed.__annotations__ if k in schema["properties"]], list(schema["properties"]))
         # A position's scores are a mapping by criterion.
         self.assertEqual(set(model.AXES), set(defs["position"]["properties"]["scores"]["properties"]))
 
@@ -232,13 +269,15 @@ class JudgeTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is optional for offline JavaScript checks")
     def test_a_reader_returns_from_a_turn_to_the_links_that_cite_it(self):
-        for name, case in (("single turns", report()), ("passage", passage_report())):
+        for name, case, agreements in (("single turns", report(), 0), ("passage", passage_report(), 0),
+                                       ("agreements", report(agreed_example()), 3)):
             with self.subTest(name):
                 judge = model.Judgment(case)
                 result = subprocess.run([cast(str, shutil.which("node")), str(Path(__file__).with_name("judge_anchors_check.cjs"))],
                                         input=render.render(judge, render.section_data(judge)),
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f" and {agreements} agreements followed", result.stdout)
 
     def test_a_passage_covers_the_turns_between_its_ends(self):
         judge = model.Judgment(passage_report())
@@ -565,6 +604,231 @@ class JudgeTests(unittest.TestCase):
         data["claims"][0]["evidence_refs"].append("TURN99")
         with self.assertRaisesRegex(ValueError, "TURN99"):
             model.Judgment(report(data))
+
+    def test_agreement_records_are_checked_for_consistency(self):
+        def rejected(change, message, transcript=TRANSCRIPT):
+            data = agreed_example()
+            change(data)
+            case = report(data)
+            case["transcript"] = model.snapshot("talk.log.md", transcript)
+            with self.assertRaisesRegex(ValueError, message):
+                model.Judgment(case)
+
+        model.Judgment(report(agreed_example()))
+        # A claim's check may name an agreement it takes as given beside its sources; an agreement's own check may not.
+        resting = agreed_example()
+        resting["claims"][0]["evidence_refs"].append("AGR2")
+        judge = model.Judgment(report(resting))
+        claims = render.render(judge, render.section_data(judge)).split('<section id="claims">')[1].split("</section>")[0]
+        self.assertIn('href="#AGR2"', claims)
+        agreement = lambda n: (lambda data: data["agreements"][n - 1])
+        cases = {
+            "an unknown record": (lambda d: agreement(1)(d).update(record_ids=["CLAIM99"]), "CLAIM99"),
+            "an unknown turn": (lambda d: agreement(1)(d).update(turn_refs=["TURN1", "TURN99"]), "TURN99"),
+            "an unknown issue": (lambda d: agreement(1)(d).update(issue_id="ISSUE99"), "ISSUE99"),
+            "an argument that is a claim": (lambda d: agreement(2)(d).update(record_ids=["CLAIM3"]), "CLAIM3"),
+            "a speaker without a turn": (lambda d: agreement(1)(d).update(turn_refs=["TURN1"]), "no turn of SPK2"),
+            "one speaker": (lambda d: agreement(1)(d).update(speaker_ids=["SPK1"]), "at least two"),
+            "the same speaker twice": (lambda d: agreement(1)(d).update(speaker_ids=["SPK1", "SPK1"]), "at least two"),
+            "a grade on an agreed issue": (lambda d: d["positions"][3]["scores"]["LOG"].update(value=0),
+                                           "POS4: a position on an agreed issue has no grades"),
+            "a local grade on an agreed argument": (lambda d: d["arguments"][0].update(logic=3),
+                                                    "ARG6: an agreed argument has no local grades"),
+            "a check without evidence": (lambda d: agreement(1)(d).update(evidence_refs=[]), "needs an evidence"),
+            "unknown evidence": (lambda d: agreement(1)(d).update(evidence_refs=["SRC99"]), "SRC99"),
+            "an agreement as evidence of an agreement": (lambda d: agreement(1)(d).update(evidence_refs=["AGR2"]), "AGR2"),
+            "an unknown agreement behind a claim": (lambda d: d["claims"][0]["evidence_refs"].append("AGR9"), "AGR9"),
+            "an unknown agreement": (lambda d: d["positions"][0].update(agreement_refs=["AGR9"]), "AGR9"),
+            "grades resting on an agreed issue": (lambda d: d["positions"][0].update(agreement_refs=["AGR3"]),
+                                                  "not on an agreed issue"),
+            "an issue agreed twice": (lambda d: d["agreements"].append({**agreement(3)(d), "id": "AGR4"}),
+                                      "ISSUE8 is agreed twice"),
+            "an empty finding": (lambda d: agreement(1)(d).update(judge_note=" "), "missing wording or finding"),
+        }
+        for name, (change, message) in cases.items():
+            with self.subTest(name):
+                rejected(change, message)
+        # With a third speaker, a fact may be shared by two; the third cannot rest a grade on it.
+        carol = TRANSCRIPT + "\n[00:14–00:15] Carol\nFive pairs.\n"
+
+        def shared_by_alice_and_carol(data):
+            data["speakers"].append({"id": "SPK3", "name": "Carol"})
+            agreement(1)(data).update(speaker_ids=["SPK1", "SPK3"], turn_refs=["TURN1", "TURN4"])
+        with self.subTest("a speaker who does not share it"):
+            rejected(shared_by_alice_and_carol, "POS2: its speaker does not share AGR1", carol)
+        with self.subTest("an agreed issue a position holder does not share"):
+            rejected(lambda d: (shared_by_alice_and_carol(d), agreement(3)(d).update(speaker_ids=["SPK1", "SPK3"],
+                                                                                     turn_refs=["TURN1", "TURN4"])),
+                     "a speaker with a position on ISSUE8 does not share it", carol)
+
+    def test_totals_and_coverage_count_only_the_disputed_issues(self):
+        judge = model.Judgment(report(agreed_example()))
+        board = render.scoreboard(judge)
+        self.assertEqual((board["budget"], board["disputed"], board["agreed"]), (2, 1, ["ISSUE8"]))
+        self.assertEqual([(a["eligible"], a["maximum"]) for a in board["axes"]],
+                         [(["ISSUE7"], 8), (["ISSUE7"], 8), ([], 0)])
+        self.assertEqual([r["points"] for r in board["axes"][0]["results"]], [8, 0])
+        html = render.render(judge, render.section_data(judge))
+        self.assertIn("Coverage 1/1 issues, 2/2 weight units.", html)
+        self.assertIn("stay outside the totals (1 of 2): ", html)
+        # Every issue agreed: nothing is compared, every total is a dash and nothing is divided.
+        data = example()
+        for position in data["positions"]:
+            position["scores"] = {a: {"value": None, "confidence": "High", "rationale": "Agreed (AGR1)."}
+                                  for a in model.AXES}
+        data["agreements"] = [{"id": "AGR1", "kind": "issue", "issue_id": "ISSUE7", "record_ids": [],
+                               "speaker_ids": ["SPK1", "SPK2"], "wording": "Four.", "form": "accepted",
+                               "turn_refs": ["TURN1", "TURN2"], "verification_status": "supported",
+                               "evidence_refs": ["DERIV9"], "judge_note": "Two pairs make four."}]
+        judge = model.Judgment(report(data))
+        board = render.scoreboard(judge)
+        self.assertEqual((board["budget"], board["disputed"]), (0, 0))
+        self.assertTrue(all(a["maximum"] == 0 and {r["points"] for r in a["results"]} == {None} for a in board["axes"]))
+        for language, coverage in (("en", "Coverage —: no issue remains disputed."),
+                                   ("ru", "Охват —: спорных вопросов не осталось.")):
+            with self.subTest(language=language):
+                judge.data["header"]["language"] = language
+                html = render.render(judge, render.section_data(judge))
+                self.assertEqual(html.count(coverage), len(model.AXES))
+                self.assertNotIn("/0", html)
+                scoreboard = html.split('<table class="scoreboard">')[1].split("</table>")[0]
+                self.assertNotRegex(scoreboard, r'<span class="num">\d')
+
+    def test_agreed_section_tables_tags_and_marks(self):
+        judge = model.Judgment(report(agreed_example()))
+        sections = render.section_data(judge)
+        agreed = sections["agreed"]
+        self.assertEqual([[r["id"] for r in rows] for rows in (agreed["fact"], agreed["argument"], agreed["issue"])],
+                         [["AGR1"], ["AGR2"], ["AGR3"]])
+        self.assertEqual(sections["agreed"]["fact"][0]["used_by"], ["POS1", "POS2"])
+        html = render.render(judge, sections)
+        # Rendering is deterministic.
+        self.assertEqual(html, render.render(judge, render.section_data(judge)))
+        page = Markup(html)
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        self.assertLessEqual(set(page.links), set(page.ids))
+        agreed = html.split('<section id="agreed">')[1].split("</section>")[0]
+        self.assertEqual(re.findall(r"<caption>([^<]*)</caption>", agreed),
+                         ["Agreed facts", "Agreed arguments", "Agreed issues"])
+        self.assertIn('<tr id="AGR1" class="unconfirmed">', agreed)
+        self.assertIn('<tr id="AGR2">', agreed)
+        self.assertIn('<span class="code-status" lang="en">refuted</span>', agreed)
+        # The finding passes through the same filter as other prose: its IDs become links.
+        self.assertIn('Two pairs make four (<a class="record" href="#DERIV9">DERIV9</a>).', agreed)
+        # Evidence the finding names is not linked a second time; evidence it does not name follows it.
+        self.assertEqual(agreed.split('<tr id="AGR1"')[1].split("</tr>")[0].count('href="#DERIV9"'), 1)
+        self.assertIn('Valid counting. <span class="refs"><a class="record" href="#DERIV9">DERIV9</a></span>', agreed)
+        self.assertIn('data-turn="TURN2"', agreed)
+        # The agreed issue: a tag in place of the grades, and the shared answer where the ruling is.
+        index = html.split('<table class="issue-index">')[1].split("</table>")[0]
+        row = index.split('href="#ISSUE8"')[1].split("</tr>")[0]
+        self.assertEqual(row.count('<a class="agreed-tag" href="#AGR3">agreed · AGR3</a>'), 2)
+        self.assertNotIn("grade-line", row)
+        card = html.split('<article class="issue" id="ISSUE8">')[1].split("</article>")[0]
+        # The card says at once that the issue is agreed, and shows the judge's check of the answer by the ruling.
+        self.assertLess(card.index('class="agreed-line"'), card.index('<p class="scope">'))
+        self.assertLess(card.index('<table'), card.index('class="agreed-banner"'))
+        self.assertLess(card.index('class="agreed-banner"'), card.index('<p class="result">'))
+        self.assertEqual(card.count('<a class="agreed-tag" href="#AGR3">agreed · AGR3</a>'), 2)
+        self.assertIn("Bob says so in", card)
+        self.assertEqual(re.findall(r'<td data-label="[^"]*"><span class="num">(.*?)</span>', card), ["—"] * 6)
+        # A grade resting on an agreement carries a mark; the one the judge refuted is the stronger mark.
+        alice = index.split('href="#ISSUE7"')[1].split("</td>")[1]
+        self.assertIn('<span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed '
+                      "on it; the judge&#39;s check did not confirm it\">AGR1 !</a> · "
+                      '<a class="record" href="#AGR2">AGR2</a></span>', alice)
+        self.assertIn("“Given” lists the agreements", html)
+        self.assertIn('<p class="rests-line"><strong>Grades take as given:</strong>', html)
+        # Claims, arguments, sources and derivations name the agreements formed from them or citing them.
+        claim = html.split('<tr id="CLAIM3">')[1].split("</tr>")[0]
+        self.assertIn('<a class="agreed-tag" href="#AGR1">agreed · AGR1</a>', claim)
+        argument = html.split('<tr id="ARG6">')[1].split("</tr>")[0]
+        self.assertIn('<a class="agreed-tag" href="#AGR2">agreed · AGR2</a>', argument)
+        self.assertNotIn("— / —", argument)
+        self.assertEqual(sections["derivations"]["rows"][0]["claims"], ["CLAIM3", "AGR1", "AGR2", "AGR3"])
+        self.assertIn('<th scope="col">Claims and agreements</th>', html)
+        # A cited turn leads back to each agreement that cites it.
+        turns = {turn["id"]: turn for group in sections["transcript"]["groups"] for turn in group}
+        self.assertEqual(turns["TURN2"]["referrers"][:3], ["AGR1", "AGR2", "AGR3"])
+        self.assertIn('<a class="backlink" href="#AGR3" title="AGR3">Agreement 3</a>', html)
+        # A kind without agreements has no table.
+        data = agreed_example()
+        data["agreements"].pop(1)
+        data["positions"][0]["agreement_refs"] = ["AGR1"]
+        data["arguments"][0].update(evid=2)
+        judge = model.Judgment(report(data))
+        agreed = render.render(judge, render.section_data(judge)).split('<section id="agreed">')[1].split("</section>")[0]
+        self.assertEqual(re.findall(r"<caption>([^<]*)</caption>", agreed), ["Agreed facts", "Agreed issues"])
+
+    def test_a_report_without_agreements_keeps_the_section_with_one_line(self):
+        for language, line in (("en", "The speakers did not explicitly agree on any fact, argument or issue."),
+                               ("ru", "Участники не согласились явно ни по одному факту, аргументу или вопросу.")):
+            with self.subTest(language=language):
+                data = example()
+                data["header"]["language"] = language
+                judge = model.Judgment(report(data))
+                html = render.render(judge, render.section_data(judge))
+                agreed = html.split('<section id="agreed">')[1].split("</section>")[0]
+                self.assertIn(f'<p class="note">{line}</p>', agreed)
+                self.assertNotIn("<table", agreed)
+                self.assertNotIn('class="agreed-tag', html)
+                self.assertNotIn('class="rests', html)
+
+    def test_a_case_saved_before_agreements_loads_renders_and_stays_revisable(self):
+        old = report()
+        for position in old["analysis"]["positions"]:
+            del position["agreement_refs"]
+        del old["analysis"]["agreements"]
+        # A new answer from the model must carry the new fields.
+        with self.assertRaisesRegex(ValueError, "required constraint"):
+            model.Judgment(copy.deepcopy(old))
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "case"
+            cache.mkdir()
+            saved = json.dumps(old, ensure_ascii=False, indent=2) + "\n"
+            (cache / "report.json").write_text(saved, encoding="utf-8")
+            judge = bundle.load(cache)
+            self.assertEqual(judge.data["agreements"], [])
+            self.assertEqual([p["agreement_refs"] for p in judge.data["positions"]], [[], []])
+            self.assertEqual(judge.report, old)
+            self.assertIn("The speakers did not explicitly agree", render.render(judge, render.section_data(judge)))
+            receipt = {"model": "test", "effort": "low", "web_search_calls": 0, "web_urls": [], "usage": None}
+            edited = example()
+            edited["verdict"]["lead"] = "Two pairs."
+            args = judge_options(["revise", "--cache", str(cache), "--edit", "verdict.lead", "--instructions", "shorten"])
+            with patch.object(api, "call_once", return_value=(edited, receipt)) as post:
+                cli.execute(args)
+                self.assertEqual(json.loads(post.call_args.args[0]["input"])["prior_analysis"], example())
+            revised = bundle.load(cache)
+            self.assertEqual(revised.data["verdict"]["lead"], "Two pairs.")
+            self.assertEqual(revised.report["analysis"]["agreements"], [])
+            kept, = (cache / "revisions").iterdir()
+            self.assertEqual(kept.read_text(encoding="utf-8"), saved)
+
+    def test_a_revision_may_rewrite_an_agreements_finding_and_nothing_else_about_it(self):
+        judge = model.Judgment(report(agreed_example()))
+        self.assertEqual(api.edit_paths(judge, ["agreed"]), ["AGR1.judge_note", "AGR2.judge_note", "AGR3.judge_note"])
+        paths = api.edit_paths(judge, ["AGR1"])
+        self.assertEqual(paths, ["AGR1.judge_note"])
+        candidate = copy.deepcopy(judge.data)
+        candidate["agreements"][0].update(kind="issue", wording="Two pairs make four.", speaker_ids=["SPK2", "SPK1"],
+                                          turn_refs=["TURN2"], verification_status="supported", form="mutual",
+                                          judge_note="Rewritten (DERIV9).")
+        candidate["positions"][2]["scores"]["CORR"]["value"] = 4
+        candidate["positions"][1]["agreement_refs"] = []
+        merged = api.apply_edits(judge, candidate, paths)
+        expected = copy.deepcopy(judge.data)
+        expected["agreements"][0]["judge_note"] = "Rewritten (DERIV9)."
+        self.assertEqual(merged, expected)
+        model.Judgment(report(merged))
+        # A score edit cannot place a grade on an agreed issue.
+        for locked in ("POS3.scores.CORR", "AGR1.wording", "AGR1.verification_status", "POS1.agreement_refs"):
+            with self.subTest(locked=locked), self.assertRaisesRegex(ValueError, "locked"):
+                api.edit_paths(judge, [locked])
+        self.assertIn("POS1.scores.CORR", api.edit_paths(judge, ["POS1.scores.CORR"]))
+        candidate["agreements"].pop()
+        with self.assertRaisesRegex(ValueError, "agreements identifiers"):
+            api.apply_edits(judge, candidate, paths)
 
     def test_web_source_is_matched_to_the_search_trace_by_host_and_path(self):
         data = example()

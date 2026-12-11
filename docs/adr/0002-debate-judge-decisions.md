@@ -25,6 +25,10 @@ An issue groups the statements around one question as the participants actually 
 
 A participant who only objects to the support for a claim receives no grades on that issue: the objection is assessed on the argument it attacks, the issue's question stays on the thesis, and a denial remains a position graded at the scope of the thesis it denies. Before this rule the judge gave an objection full grades and a committed denial on the same kind of ground low ones, so the less a participant claimed the more he scored. Grading the objector on logic alone and showing his grades outside the totals were rejected: the first still lets a wrong answer be followed by a perfect logic total, and the second needs a new report field. The cost is accepted: a claim met only by an objection leaves the pairwise totals.
 
+### The judge grades the disagreement, not what the speakers share
+
+A fact, an argument or an answer that the speakers explicitly share is recorded as an agreement, checked like any claim and shown with the judge's finding, and nobody is graded on it: positions on an agreed issue have no grades and the issue leaves the totals, while on a disputed issue the grades take the agreed items as true even when the judge refuted them. Leaving agreements unchecked was rejected because it would hide that both speakers accepted something false, and grading correctness by the judge's check while taking agreements as given only for evidence and logic was rejected because it would score a matter nobody contested. The cost is accepted: a disputed position can earn a high correctness grade on a premise the judge refuted, which the report keeps visible on the agreement, on a mark beside each grade that rests on it and in the verdict.
+
 ### Thesis clarity is a written note, not a grade
 
 Beside each position the judge describes in words what the participant made clear about the thesis and what stays open. A numerical clarity axis was considered and rejected: a number says a thesis is unclear without saying what is unclear, and it would be tempting to add it to totals that are about correctness and support. CORR, EVID and LOG stay the only numerical axes.

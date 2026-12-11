@@ -30,6 +30,7 @@
   "nav": {
     "verdict": "Verdict",
     "scores": "Scores",
+    "agreed": "Agreed",
     "questions": "Issues",
     "claims": "Claims",
     "arguments": "Arguments",
@@ -54,6 +55,12 @@
   "participants": "Participants",
   "score_intro": "On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades.",
   "dash": "A dash means no grade can be given.",
+  "rests": "given",
+  "rests_long": "Grades take as given:",
+  "rests_note": "“Given” lists the agreements a position's grades take as given; an exclamation mark shows one that the judge's check did not confirm.",
+  "rests_unconfirmed": "The speakers agreed on it; the judge's check did not confirm it",
+  "agreed_outside": "Issues the speakers agreed on have no grades and stay outside the totals ({} of {}):",
+  "no_disputed": "no issue remains disputed",
   "issues_caption": "Grades by issue",
   "issues_cols": [
     "Issue",
@@ -98,6 +105,45 @@
     "LOG": "4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails."
   },
   "rubric_note": "A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.",
+  "agreed": "Agreed between the speakers",
+  "agreed_intro": "The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.",
+  "agreed_captions": {"fact": "Agreed facts", "argument": "Agreed arguments", "issue": "Agreed issues"},
+  "agreed_cols": {
+    "fact": [
+      "Agreement / issue",
+      "Agreed wording",
+      "Who agreed and where",
+      "Status",
+      "Judge's finding",
+      "Effect on grades"
+    ],
+    "argument": [
+      "Agreement / argument / issue",
+      "Agreed argument",
+      "Who agreed and where",
+      "Status",
+      "Judge's finding",
+      "Effect on grades"
+    ],
+    "issue": [
+      "Agreement / issue",
+      "Shared answer",
+      "Who agreed and where",
+      "Status",
+      "Judge's finding",
+      "Effect on grades"
+    ]
+  },
+  "agreement_forms": {"mutual": "Each stated it", "accepted": "One stated it, the other accepted", "refined": "The wording was changed and then accepted"},
+  "agreed_from": "Formed from",
+  "agreed_no_grades": "No grades for either position. The issue is outside the totals.",
+  "agreed_given_for": "No points of its own. Taken as given in the grades of",
+  "agreed_unused": "No points of its own. No disputed grade rests on it.",
+  "agreed_empty": "The speakers did not explicitly agree on any fact, argument or issue.",
+  "agreed_tag": "agreed",
+  "agreed_issue": "Agreed.",
+  "agreed_issue_note": "The speakers share this answer, so no grades are given.",
+  "agreed_check": "Judge's check of the shared answer.",
   "questions": "Issue analysis",
   "passages": "Transcript passages",
   "clarity": "Clarity.",
@@ -136,7 +182,7 @@
     "Source",
     "Date and scope",
     "Checked passage or finding",
-    "Claims",
+    "Claims and agreements",
     "Limits and provenance"
   ],
   "general_knowledge": "General knowledge; no source was consulted",
@@ -146,12 +192,12 @@
     "ID",
     "Question checked",
     "Inputs and steps",
-    "Claims",
+    "Claims and agreements",
     "Scope"
   ],
   "transcript": "Transcript by timestamp",
   "turn_intro": "Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",
-  "record_names": {"ISSUE": "Issue", "POS": "Position", "CLAIM": "Claim", "ARG": "Argument", "GRP": "Group", "SRC": "Source", "DERIV": "Derivation", "SPK": "Speaker"},
+  "record_names": {"ISSUE": "Issue", "POS": "Position", "CLAIM": "Claim", "ARG": "Argument", "GRP": "Group", "SRC": "Source", "DERIV": "Derivation", "SPK": "Speaker", "AGR": "Agreement"},
   "backlink_parts": {"version": "version {}", "reasons": "scores"},
   "turn_marks": "A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.",
   "excerpt_turn_intro": "Timestamps refer to the original recording and are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker.",

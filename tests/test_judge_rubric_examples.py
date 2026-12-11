@@ -112,5 +112,30 @@ class ConfidenceTests(unittest.TestCase):
                           "POS1.AX3: confidence is 'The confidence is high'"])
 
 
+
+class AgreementCheckTests(unittest.TestCase):
+    """The helpers of the rubric checks on agreements, applied to a hand-written judgment."""
+
+    def test_agreed_and_disputed_issues_are_told_apart(self):
+        report = test_judge.report(test_judge.agreed_example())
+        self.assertEqual([a["id"] for a in cases.agreements(report, "issue")], ["AGR3"])
+        self.assertEqual(cases.graded_agreed_issues(report), [])
+        self.assertEqual(cases.agreed_issues(report), ["ISSUE7: not recorded as agreed",
+                                                       "POS1.CORR=4: an agreed issue is graded",
+                                                       "POS1.EVID=2: an agreed issue is graded",
+                                                       "POS2.CORR=0: an agreed issue is graded",
+                                                       "POS2.EVID=1: an agreed issue is graded"])
+        report["analysis"]["positions"][2]["scores"]["CORR"]["value"] = 4
+        self.assertEqual(cases.graded_agreed_issues(report), ["POS3.CORR=4: an agreed issue is graded"])
+        self.assertEqual(cases.agreed_issue_leaves_the_totals(test_judge.report(test_judge.agreed_example())),
+                         ["Alice.CORR: got 4, want one of [0]", "Bob.CORR: got 0, want one of [4]"])
+
+    def test_a_judgment_saved_before_agreements_records_none(self):
+        report = test_judge.report()
+        del report["analysis"]["agreements"]
+        self.assertEqual(cases.agreements(report), [])
+        self.assertEqual(cases.no_agreement(report), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -121,3 +121,10 @@ check a claim.
 
 **Evidence group** (`GRP1`) is a set of arguments or sources that share one origin, so that a repeated
 point is counted once.
+
+**Agreement** (`AGR1`) is a fact, an argument or an answer to an issue that the speakers explicitly
+share: each stated it, or one stated it and the other accepted it. The judge checks it like a claim and
+reports what it found, but nobody is graded on it. An issue on which every speaker ends on the same
+answer is an agreed issue and stays outside the totals. Silence, a change of topic or an acceptance
+"for the sake of argument" is not an agreement.
+_Avoid_: consensus, concession (as names for the record)

@@ -14,7 +14,7 @@ from markupsafe import Markup, escape
 
 from . import model
 
-SECTIONS = ("heading", "verdict", "scores", "questions", "claims", "arguments", "sources",
+SECTIONS = ("heading", "verdict", "scores", "agreed", "questions", "claims", "arguments", "sources",
             "derivations", "transcript", "limits", "resolution", "footer")
 FORMAT_VERSION = 1
 TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
@@ -36,12 +36,20 @@ class Heading(model.ReportHeader):
     excerpt_turn_count: NotRequired[int]  # only for an excerpt
 
 
+class AgreementMark(TypedDict):
+    """An agreement that a position's grades take as given, and whether the judge's check confirmed it."""
+    id: str
+    confirmed: bool
+
+
 class ScoreboardIssue(TypedDict):
     id: str
     question: str
     weight: model.Weight
     weight_reason: str
     grades: list[list[model.Grade | None]]  # by speaker, then by criterion
+    rests: list[list[AgreementMark]]  # by speaker
+    agreement: str | None  # the agreement that leaves the issue ungraded and outside the totals
 
 
 class SpeakerTotal(TypedDict):
@@ -64,7 +72,9 @@ class Scoreboard(TypedDict):
     speakers: list[model.Speaker]
     issues: list[ScoreboardIssue]
     axes: list[CriterionTotal]
-    budget: int
+    budget: int  # the weight of the disputed issues
+    disputed: int  # the number of issues that are not agreed
+    agreed: list[str]  # the agreed issues, outside every total
     coverage_note: str
 
 
@@ -83,6 +93,7 @@ class ArgumentSummary(TypedDict):
 class PositionCard(model.Position):
     speaker: str
     arguments: list[ArgumentSummary]
+    rests: list[AgreementMark]
 
 
 class AbsentPosition(TypedDict):
@@ -95,6 +106,7 @@ class AbsentPosition(TypedDict):
 
 class IssueCard(model.Issue):
     positions: list[PositionCard | AbsentPosition]  # in speaker order
+    agreement: model.Agreement | None  # set when the speakers share the answer
 
 
 class QuestionsSection(TypedDict):
@@ -104,6 +116,7 @@ class QuestionsSection(TypedDict):
 class ClaimRow(model.Claim):
     issue_id: str
     speaker: str
+    agreements: list[str]  # the agreed facts formed from it
     quote_target: NotRequired[str]  # set on every row once its quotation is located
 
 
@@ -114,6 +127,7 @@ class ClaimsSection(TypedDict):
 class ArgumentRow(model.Argument):
     issue_id: str
     speaker: str
+    agreements: list[str]  # the agreement that leaves it without local grades
 
 
 class ArgumentsSection(TypedDict):
@@ -122,7 +136,7 @@ class ArgumentsSection(TypedDict):
 
 
 class SourceRow(model.JudgeSource):
-    claims: list[str]  # the claims citing it
+    claims: list[str]  # the claims and then the agreements citing it
     untraced: bool
 
 
@@ -132,7 +146,7 @@ class SourcesSection(TypedDict):
 
 
 class DerivationRow(model.Derivation):
-    claims: list[str]  # the claims citing it
+    claims: list[str]  # the claims and then the agreements citing it
 
 
 class DerivationsSection(TypedDict):
@@ -169,11 +183,25 @@ class ResolutionSection(TypedDict):
     rows: list[ResolutionRow]
 
 
+class AgreementRow(model.Agreement):
+    speakers: list[str]  # names, in the order of speaker_ids
+    confirmed: bool
+    used_by: list[str]  # the positions whose grades take it as given
+
+
+class AgreedSection(TypedDict):
+    """What the speakers share, one table per kind; a kind without rows has no table."""
+    fact: list[AgreementRow]
+    argument: list[AgreementRow]
+    issue: list[AgreementRow]
+
+
 class SectionData(TypedDict):
     """Everything the report shows, by section; each section is also saved as `sections/<name>.json`."""
     heading: Heading
     verdict: model.Verdict
     scores: Scoreboard
+    agreed: AgreedSection
     questions: QuestionsSection
     claims: ClaimsSection
     arguments: ArgumentsSection
@@ -213,23 +241,35 @@ def piece(points: int | None, leader: int | None) -> Piece | None:
     return next(name for floor, name in PIECES if 100 * points >= floor * leader)
 
 
+def marks(judge: model.Judgment, pos: model.Position | None) -> list[AgreementMark]:
+    """The agreements a position's grades take as given."""
+    return [{"id": key, "confirmed": cast(model.Agreement, judge.by_id[key])["verification_status"] in model.CONFIRMED}
+            for key in (pos["agreement_refs"] if pos else [])]
+
+
 def scoreboard(judge: model.Judgment) -> Scoreboard:
     data = judge.data
     issues, speakers = data["issues"], data["speakers"]
-    budget = sum(i["weight"] for i in issues)
+    # An agreed issue has no grades: it is outside every total and outside the budget coverage is measured against.
+    disputed = [i for i in issues if i["id"] not in judge.agreed_issues]
+    budget = sum(i["weight"] for i in disputed)
     rows: list[ScoreboardIssue] = []
     for issue in issues:
         positions = judge.by_issue[issue["id"]]
-        grades = []
+        grades, rests = [], []
         for speaker in speakers:
             pos = positions.get(speaker["id"])
             grades.append([pos["scores"][axis]["value"] if pos else None for axis in model.AXES])
-        # The issue's fields named here and its grades.
+            rests.append(marks(judge, pos))
+        agreement = judge.agreed_issues.get(issue["id"])
+        # The issue's fields named here, its grades and what they rest on.
         rows.append(cast(ScoreboardIssue, {**{k: issue[k] for k in ("id", "question", "weight", "weight_reason")},
-                                           "grades": grades}))
+                                           "grades": grades, "rests": rests,
+                                           "agreement": agreement["id"] if agreement else None}))
     axes: list[CriterionTotal] = []
     for index, axis in enumerate(model.AXES):
-        eligible = [r for r in rows if len(speakers) >= 2 and all(g[index] is not None for g in r["grades"])]
+        eligible = [r for r in rows if len(speakers) >= 2 and not r["agreement"]
+                    and all(g[index] is not None for g in r["grades"])]
         weight = sum(r["weight"] for r in eligible)
         results: list[SpeakerTotal] = []
         for n, speaker in enumerate(speakers):
@@ -243,8 +283,8 @@ def scoreboard(judge: model.Judgment) -> Scoreboard:
                 result["piece"] = piece(result["points"], leader)
         axes.append({"axis": axis, "eligible": [r["id"] for r in eligible], "weight": weight,
                      "maximum": weight * 4, "results": results, "interpretation": data["score_notes"][axis]})
-    return {"speakers": speakers, "issues": rows, "axes": axes, "budget": budget,
-            "coverage_note": data["score_notes"]["coverage"]}
+    return {"speakers": speakers, "issues": rows, "axes": axes, "budget": budget, "disputed": len(disputed),
+            "agreed": list(judge.agreed_issues), "coverage_note": data["score_notes"]["coverage"]}
 
 
 def referrers(judge: model.Judgment) -> defaultdict[str, list[str]]:
@@ -262,7 +302,12 @@ def referrers(judge: model.Judgment) -> defaultdict[str, list[str]]:
             for key in keys:
                 if key in judge.turns and place not in found[key]:
                     found[key].append(place)
-    for key, value in judge.data.items():
+    # The agreements are shown after the scores and before the issues.
+    data = cast(dict[str, object], judge.data)
+    order = [key for key in data if key != "agreements"]
+    order.insert(order.index("score_notes") + 1, "agreements")
+    for key in order:
+        value = data[key]
         if key == "positions":
             # An issue card shows a position in three places: its statement, its score reasons and its versions.
             for pos in cast(list[model.Position], value):
@@ -297,14 +342,16 @@ def section_data(judge: model.Judgment) -> SectionData:
         pos = judge.owners[claim["position_ref"]]
         # An SPK ID names a speaker, a CLAIM ID a claim and an ISSUE ID an issue.
         claims.append({**claim, "issue_id": pos["issue_id"],
-                       "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"]})
+                       "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"],
+                       "agreements": judge.agreed_about.get(claim["id"], [])})
         for key in claim["evidence_refs"]:
             citing_claims[key].append(claim["id"])
     pos_args: defaultdict[str, list[ArgumentSummary]] = defaultdict(list)
     for argument in data["arguments"]:
         pos = judge.owners[argument["position_ref"]]
         arguments.append({**argument, "issue_id": pos["issue_id"],
-                          "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"]})
+                          "speaker": cast(model.Speaker, judge.by_id[pos["speaker_id"]])["name"],
+                          "agreements": judge.agreed_about.get(argument["id"], [])})
         pos_args[pos["id"]].append({"id": argument["id"], "statement": argument["statement"],
                                     "claims": [cast(ClaimSummary, {k: cast(model.Claim, judge.by_id[c])[k]
                                                                    for k in ("id", "role", "statement")})
@@ -315,11 +362,20 @@ def section_data(judge: model.Judgment) -> SectionData:
         for speaker in data["speakers"]:
             pos = judge.by_issue[issue["id"]].get(speaker["id"])
             if pos:
-                positions.append({**pos, "speaker": speaker["name"], "arguments": pos_args[pos["id"]]})
+                positions.append({**pos, "speaker": speaker["name"], "arguments": pos_args[pos["id"]],
+                                  "rests": marks(judge, pos)})
             else:
                 positions.append({"id": None, "speaker_id": speaker["id"], "speaker": speaker["name"],
                                   "arguments": []})
-        issues.append({**issue, "positions": positions})
+        issues.append({**issue, "positions": positions, "agreement": judge.agreed_issues.get(issue["id"])})
+    agreed: AgreedSection = {"fact": [], "argument": [], "issue": []}
+    for agreement in data["agreements"]:
+        for key in agreement["evidence_refs"]:
+            citing_claims[key].append(agreement["id"])
+        agreed[agreement["kind"]].append({
+            **agreement, "speakers": [cast(model.Speaker, judge.by_id[key])["name"] for key in agreement["speaker_ids"]],
+            "confirmed": agreement["verification_status"] in model.CONFIRMED,
+            "used_by": [p["id"] for p in data["positions"] if agreement["id"] in p["agreement_refs"]]})
     # The research run opens the case and holds its search trace.
     untraced = {s["id"] for s in model.untraced_sources(judge, report["runs"][0]["web_urls"])}
     # Every supplied turn is shown. A claim's quotation is located in its turn so that the claim can
@@ -337,7 +393,7 @@ def section_data(judge: model.Judgment) -> SectionData:
         # A turn that has referrers without being cited lies inside a passage and is not named itself.
         spans[bucket].append({**turn, "cited": key in judge.cited_turns, "referrers": places[key],
                               "quotes": quoted[key]})
-    return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge),
+    return {"heading": heading, "verdict": data["verdict"], "scores": scoreboard(judge), "agreed": agreed,
             "questions": {"issues": issues}, "claims": {"rows": claims},
             "arguments": {"rows": arguments, "groups": data["groups"]},
             "sources": {"note": data["source_note"],
@@ -470,6 +526,8 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
     env.filters.update(rich=rich, speech=speech, passages=passages, backlink=backlink,
                        quoteref=lambda claim: turn_link(claim["turn_id"], target=claim["quote_target"]),
                        grade=lambda v: "—" if v is None else str(v),
+                       # The evidence a finding does not already name in its text, so that no link is repeated.
+                       unnamed=lambda refs, text: [r for r in refs if r not in {m["id"] for m in model.REFERENCE.finditer(text)}],
                        sentence=lambda v: v.rstrip() if v.rstrip().endswith((".", "?", "!", "…")) else v.rstrip() + ".",
                        confidence=lambda v: confidence.get(v.strip().rstrip(".").casefold(), v),
                        localdate=lambda v: format_date(v, lang, labels))

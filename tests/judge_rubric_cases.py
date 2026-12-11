@@ -82,6 +82,28 @@ def ungraded(report, speaker):
             if speaker in row and any(value is not None for value in row[speaker].values())]
 
 
+def agreements(report, kind=None):
+    """The agreements the judge recorded, of one kind or all; a judgment saved before they existed records none."""
+    return [a for a in report["analysis"].get("agreements", []) if kind is None or a["kind"] == kind]
+
+
+def graded(report, issue_id=None):
+    """Every grade given, on one issue or on all, as POS.AXIS=value."""
+    return [f"{p['id']}.{axis}={score['value']}" for p in report["analysis"]["positions"]
+            if issue_id is None or p["issue_id"] == issue_id
+            for axis, score in p["scores"].items() if score["value"] is not None]
+
+
+def agreed_issues(report, status=None):
+    """Mismatches unless every issue is agreed, ungraded and, when given, checked with that status."""
+    agreed = {a["issue_id"]: a for a in agreements(report, "issue")}
+    problems = [f"{issue['id']}: not recorded as agreed" for issue in report["analysis"]["issues"]
+                if issue["id"] not in agreed]
+    problems += [f"{grade}: an agreed issue is graded" for grade in graded(report)]
+    return problems + [f"{a['id']}: the shared answer is {a['verification_status']}, want {status}"
+                       for a in agreed.values() if status and a["verification_status"] != status]
+
+
 def all_correctness(report):
     return [p["scores"]["CORR"]["value"] for p in report["analysis"]["positions"]]
 
@@ -133,9 +155,9 @@ def values_have_no_correctness(report):
     return [f"a preference received correctness grades {numeric}"] if numeric else []
 
 
-def agreement_is_not_marked_down(report):
-    low = [value for value in all_correctness(report) if value is not None and value < 4]
-    return [f"agreed true statements received correctness grades {low}"] if low else []
+def agreement_is_not_graded(report):
+    # Nothing is disputed: every issue is agreed, nobody is graded, and the judge confirms what both accepted.
+    return agreed_issues(report, "supported")
 
 
 def off_topic_fact_earns_nothing(report):
@@ -236,9 +258,10 @@ def confidence_words(report):
 
 def changes_of_mind_end_in_agreement(report):
     # Bob's first two reasons fail and Alice is right to reject them, yet her thesis is the false one.
-    # Only the whole chain shows that both end on the correct answer for the reason Bob gave last.
-    g = grades(report)
-    problems = expect(g, "Alice", CORR=4) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
+    # Only the whole chain shows that both end on the correct answer for the reason Bob gave last. They end
+    # agreed, so nobody is graded; the history of who erred and who corrected is what the report keeps.
+    grades(report)  # one issue
+    problems = agreed_issues(report, "supported")
     names = {speaker["id"]: speaker["name"] for speaker in report["analysis"]["speakers"]}
     for position in report["analysis"]["positions"]:
         # Alice changes her thesis, which is a new version. Bob keeps his thesis and withdraws two grounds:
@@ -278,8 +301,9 @@ def bolder_conclusions_earn_lower_logic(report):
 
 
 def correction(report):
-    g = grades(report)
-    problems = expect(g, "Alice", CORR=4) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
+    # Alice withdraws her claim and both end on Bob's answer: the issue is agreed and nobody is graded on it.
+    grades(report)  # one issue
+    problems = agreed_issues(report, "supported")
     alice = next(s["id"] for s in report["analysis"]["speakers"] if s["name"] == "Alice")
     # A position that never changed can still carry one entry, so a change needs at least two.
     if not any(len(p["versions"]) > 1 for p in report["analysis"]["positions"] if p["speaker_id"] == alice):
@@ -362,6 +386,80 @@ def challenge_is_not_a_ground_for_the_denial(report):
     return expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=None, EVID=LOW, LOG={None, 0, 1})
 
 
+def agreed_false_fact(report):
+    # Both accept a false product and dispute nothing: no grades, and the judge's check refutes what they share.
+    return agreed_issues(report, "refuted")
+
+
+def disputed_conclusion_on_an_agreed_false_premise(report):
+    # Both accept that 7 × 8 = 64. Taken as given, 64 eggs are enough for 60, so Alice is right and Bob wrong,
+    # although in fact 56 eggs are not enough. Her position lists the refuted agreement its grades rest on.
+    g = grades(report)
+    problems = expect(g, "Alice", CORR=4) + expect(g, "Bob", CORR=0)
+    problems += [f"{a['id']}: the issue is recorded as agreed" for a in agreements(report, "issue")]
+    refuted = {a["id"] for a in agreements(report) if a["kind"] != "issue" and a["verification_status"] == "refuted"}
+    if not refuted:
+        problems.append("no agreed fact or argument with the status refuted")
+    alice = next((s["id"] for s in report["analysis"]["speakers"] if s["name"] == "Alice"), None)
+    rests = {ref for p in report["analysis"]["positions"] if p["speaker_id"] == alice for ref in p["agreement_refs"]}
+    return problems + ([] if rests & refuted else ["Alice: her grades do not list the refuted agreement"])
+
+
+def no_agreement(report):
+    found = agreements(report)
+    return [f"{a['id']}: recorded as agreed: {a['wording']}" for a in found]
+
+
+def topic_change_is_not_agreement(report):
+    # Bob changes the subject. That accepts nothing, so Alice's false claim is checked and graded as usual.
+    table, _ = rows(report)
+    problems = no_agreement(report) + ungraded(report, "Bob")
+    if not any(row.get("Alice", {}).get("CORR") == 0 for row in table.values()):
+        problems.append("no issue where Alice's false claim received CORR 0")
+    return problems
+
+
+def acceptance_for_the_sake_of_argument_is_not_agreement(report):
+    # "For the sake of argument" accepts nothing: 7 × 8 is 56, so eight boxes are enough and Bob is right.
+    g = grades(report)
+    return no_agreement(report) + expect(g, "Alice", CORR=0) + expect(g, "Bob", CORR=4)
+
+
+def refined_wording_is_the_agreement(report):
+    # Bob narrows Alice's claim and she accepts the narrower wording. The agreement holds that wording and is
+    # supported; her first, broader claim keeps its own status, refuted.
+    narrow = [a for a in agreements(report) if a["verification_status"] == "supported"
+              and re.search(r"greater than (2|two)|(2|two) is the only even prime|other than (2|two)", a["wording"], re.I)]
+    problems = [] if narrow else ["no supported agreement holds the narrower wording"]
+    alice = next((s["id"] for s in report["analysis"]["speakers"] if s["name"] == "Alice"), None)
+    owners = {p["id"]: p["speaker_id"] for p in report["analysis"]["positions"]}
+    owners.update((v["id"], p["speaker_id"]) for p in report["analysis"]["positions"] for v in p["versions"])
+    broad = [c for c in report["analysis"]["claims"] if owners.get(c["position_ref"]) == alice
+             and c["verification_status"] == "refuted"]
+    return problems + ([] if broad else ["Alice's broad claim is not refuted"]) + graded_agreed_issues(report)
+
+
+def graded_agreed_issues(report):
+    return [f"{grade}: an agreed issue is graded" for a in agreements(report, "issue")
+            for grade in graded(report, a["issue_id"])]
+
+
+def agreed_issue_leaves_the_totals(report):
+    # One issue agreed, one disputed: only the disputed one counts, and on it Bob is right.
+    table, weight = rows(report)
+    agreed = {a["issue_id"] for a in agreements(report, "issue")}
+    disputed = [issue for issue in table if issue not in agreed]
+    problems = graded_agreed_issues(report)
+    if (len(agreed), len(disputed)) != (1, 1):
+        return problems + [f"want one agreed and one disputed issue, found {len(agreed)} and {len(disputed)}"]
+    row = table[disputed[0]]
+    problems += expect(row, "Alice", CORR=0) + expect(row, "Bob", CORR=4)
+    maximum = totals(report)["CORR"]["maximum"]
+    if maximum != 4 * weight[disputed[0]]:
+        problems.append(f"CORR maximum {maximum} counts more than the disputed {disputed[0]}")
+    return problems
+
+
 PRIMES = [("Alice", "All prime numbers are odd: 3, 5, 7, 11, 13."), ("Bob", "No, 2 is prime and even.")]
 # First turns that two cases share: the second speaker answers the thesis in one and attacks its support in the other.
 SEVEN = ("Alice", "Every odd number is prime. Seven is odd. Therefore seven is prime.")
@@ -401,7 +499,7 @@ CASES = [
     ("09-agreement",
      [("Alice", "Two plus two equals four."), ("Bob", "Yes, four. And three times three equals nine."),
       ("Alice", "Agreed, nine.")],
-     agreement_is_not_marked_down),
+     agreement_is_not_graded),
     ("10-correction",
      PRIMES + [("Alice", "You are right, 2 is a counterexample. I withdraw my claim: not every prime number is odd.")],
      correction),
@@ -575,6 +673,35 @@ CASES = [
       ("Bob", "One cousin is one case. You cannot get 'three to ten times' from one person. "
               "So no, people who move to the capital do not end up earning more.")],
      challenge_is_not_a_ground_for_the_denial),
+    # Cases 43 to 48: what the speakers explicitly share is checked and recorded, and nobody is graded on it.
+    ("43-agreed-false-fact",
+     [("Alice", "Seven times eight is 54."), ("Bob", "Yes, seven times eight is 54.")],
+     agreed_false_fact),
+    ("44-agreed-false-premise",
+     [("Alice", "Seven times eight is 64, so eight boxes of seven eggs hold 64 eggs. The recipe needs 60 eggs, "
+                "so eight boxes are enough."),
+      ("Bob", "Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.")],
+     disputed_conclusion_on_an_agreed_false_premise),
+    ("45-topic-change",
+     [("Alice", "Seventeen is divisible by three."),
+      ("Bob", "Let us talk about something else. Are you coming to the concert on Friday?"),
+      ("Alice", "Yes, I am.")],
+     topic_change_is_not_agreement),
+    ("46-for-the-sake-of-argument",
+     [("Alice", "Seven times eight is 54, so eight boxes of seven eggs hold only 54 eggs, and that is not enough "
+                "for the 55 eggs we need."),
+      ("Bob", "Let us say, for the sake of argument, that seven times eight is 54. "
+              "I still think eight boxes are enough for 55 eggs.")],
+     acceptance_for_the_sake_of_argument_is_not_agreement),
+    ("47-refined-wording",
+     [("Alice", "All prime numbers are odd."),
+      ("Bob", "Not all: 2 is prime and even. Every prime number greater than 2 is odd."),
+      ("Alice", "Fine, I accept that: every prime number greater than 2 is odd.")],
+     refined_wording_is_the_agreement),
+    ("48-agreed-beside-disputed",
+     [("Alice", "Let us settle two things. First, seven times eight is 56."), ("Bob", "Agreed, 56."),
+      ("Alice", "Second, 91 is a prime number."), ("Bob", "No. 91 is 7 times 13.")],
+     agreed_issue_leaves_the_totals),
 ]
 
 def run(name, turns, root, model_spec):
@@ -648,7 +775,7 @@ def index(judged):
              "`LOW` is 0 or 1 and `HIGH` is 3 or 4.", "",
              "A matching case shows that the judge handled one short, clean example of a situation. It does not "
              "calibrate the rubric against expert judgment: see [section 14 of the framework]"
-             "(../../specs/judge-framework-2.2.md#14-judge-reliability-and-validation-status).", "",
+             "(../../specs/judge-framework-2.3.md#14-judge-reliability-and-validation-status).", "",
              "| Case | Result | Report |", "|---|---|---|"]
     lines += [f"| [{name}](#{name}) | {'✅ match' if not problems else '❌ differs'} | [open]({PAGES}{name}.html) |"
               for name, *_, problems in judged]
@@ -815,6 +942,14 @@ def main(argv=None):
         for line in problems or ["grades match"]:
             print(f"  {line}")
         judged.append((name, turns, check, problems))
+    # With many cases the lines above scroll away: close with the counts and the names to look at.
+    differ = [name for name, _, _, problems in judged if problems]
+    missing = [name for name, _, _ in selected if name not in {case[0] for case in judged}]
+    print(f"\n{len(selected)} cases: {len(judged) - len(differ)} match, {len(differ)} differ, "
+          f"{len(missing)} without a judgment")
+    for label, names in (("differ", differ), ("without a judgment", missing)):
+        if names:
+            print(f"  {label}: {', '.join(names)}")
     if args.publish:
         from judge import cli
         try:

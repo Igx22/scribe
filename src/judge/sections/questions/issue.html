@@ -1,5 +1,7 @@
 <article class="issue" id="{{ issue.id }}">
   <h3>{{ issue.id }}. {{ issue.question }}</h3>
+  {# An agreed issue says so at once, before the positions: the reader then knows why the card has no grades. #}
+  {% if issue.agreement %}{% set a = issue.agreement %}<p class="agreed-line{% if a.verification_status not in ['supported', 'supported_with_correction'] %} unconfirmed{% endif %}"><b>{{ l.agreed_issue }}</b> {{ t.agreed_tags([a.id]) }} {{ a.wording|rich }} <span class="note">{{ l.agreed_issue_note }}</span></p>{% endif %}
   <p class="scope">{{ issue.scope|rich }}</p>
   <p class="where">{{ l.passages }} &nbsp; {{ issue.passages|passages }}</p>
   {% for p in issue.positions %}
@@ -7,6 +9,7 @@
       <h4>{{ t.pos(p, true) }}</h4>
       <p class="position">{% if p.id %}{{ p.statement|rich }} <span class="refs">{{ t.refs(p.turn_refs, " ") }}</span>{% else %}{{ l.no_position }}{% endif %}</p>
       <p class="clarity"><strong>{{ l.clarity }}</strong> {{ p.clarity|rich if p.id else "—" }}</p>
+      {% if p.id and p.rests %}<p class="rests-line"><strong>{{ l.rests_long }}</strong> {{ t.rests(p.rests) }}</p>{% endif %}
       <ul class="argument-list">
         {% for arg in p.arguments %}
           <li>{{ arg.id|rich }} · {{ arg.statement|rich }}
@@ -26,6 +29,11 @@
       {% for axis in axes %}<td data-label="{{ h[loop.index] }}"><span class="num">{{ (p.scores[axis].value if p.id else none)|grade }}</span></td>{% endfor %}
     </tr>{% endfor %}
   {% endcall %}
+  {# An agreed issue: the judge's check of the shared answer stands where the ruling is, with its status on one line. #}
+  {% if issue.agreement %}{% set a = issue.agreement %}<div class="agreed-banner{% if a.verification_status not in ['supported', 'supported_with_correction'] %} unconfirmed{% endif %}">
+    <p><b>{{ l.agreed_check }}</b> {{ t.agreed_tags([a.id]) }} <span class="status">{{ l.statuses[a.verification_status] }}</span> <span class="code-status" lang="en">{{ a.verification_status }}</span></p>
+    <p>{{ a.judge_note|rich }}{% set more = a.evidence_refs|unnamed(a.judge_note) %}{% if more %} <span class="refs">{{ t.refs(more, " ") }}</span>{% endif %}</p>
+  </div>{% endif %}
   <p class="result"><b>{{ l.decision }}</b> {{ issue.ruling|rich }} <span class="refs">{{ t.refs(issue.ruling_refs, " ") }}</span></p>
   <details class="details"><summary>{{ l.reasons }}</summary>
     {% for p in issue.positions if p.id %}

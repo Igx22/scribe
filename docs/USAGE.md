@@ -524,7 +524,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Reading a judgment in the console.** `show` prints grades, weighted totals and token usage by default. Selectors limit or extend the output:
 
-- `--grades`: grades per issue and speaker; a dash is a grade that cannot be given, as in the report.
+- `--grades`: grades per issue and speaker; a dash is a grade that cannot be given, as in the report. An issue the speakers agreed on prints `agreed` with its agreement ID in place of grades.
 - `--totals`: weighted points per axis, counted by the same code as the report's scoreboard.
 - `--usage`: the returned token usage of each run and of all runs together.
 - `--turns 430-445` (or `--turns 12`): those transcript turns with their timestamps and speakers.
@@ -540,7 +540,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Output.** Every command takes `--cache DIR` and rebuilds `report.html` inside it. `--html FILE` also writes the same self-contained report to a file of your choice; an existing file is replaced only when it is an earlier report on the same transcript. `research` starts a new directory or continues its own case, and refuses a directory that holds other files. Relative paths are resolved from the caller's directory.
 
-**Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. The [framework](specs/judge-framework-2.2.md) is a reference document for people.
+**Instructions.** Both online commands send one instruction document, [algorithm.md](../src/judge/prompts/algorithm.md), and the [response schema](../src/judge/report.schema.json), and get back one complete analysis object. The [framework](specs/judge-framework-2.3.md) is a reference document for people.
 
 **Web sources.** `research` compares each cited web URL with the request's search trace by host and path. A source it does not find there is listed in a console warning and marked in red in the report's source table; the report is published all the same, so check such a link yourself. In the report text, a citation of a registered source becomes its `SRC` ID when the two URLs are equal up to the `#fragment`. A citation of any other page stays a plain link to that page.
 
@@ -576,18 +576,18 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Revision scope.** Repeat `--edit` to select more fields.
 
-- Select `heading`, `verdict`, `scores`, `questions`, `claims`, `arguments`, `sources`, `derivations`, `limits` or `resolution` to revise their editable prose.
-- Use a specific field such as `verdict.lead`, `CLAIM3.limitation`, `ARG2.reply` or `ISSUE1.would_resolve` for a narrow change.
-- Source findings, claim verification statuses, quotations, identifiers and weights are frozen.
-- To reconsider a position score against the existing evidence, name it explicitly, for example `--edit POS1.scores.CORR`. This also opens the issue ruling, that axis's interpretation, the verdict and the coverage notes. Totals are recalculated locally.
-- A question that needs new evidence belongs in a new research case.
+- Select `heading`, `verdict`, `scores`, `agreed`, `questions`, `claims`, `arguments`, `sources`, `derivations`, `limits` or `resolution` to revise their editable prose.
+- Use a specific field such as `verdict.lead`, `CLAIM3.limitation`, `ARG2.reply` or `ISSUE1.would_resolve` for a narrow change. `--edit agreed` or an agreement ID such as `--edit AGR1` opens only the judge's finding on agreements.
+- Source findings, claim verification statuses, quotations, identifiers and weights are frozen, and so are an agreement's kind, wording, speakers, turns and status.
+- To reconsider a position score against the existing evidence, name it explicitly, for example `--edit POS1.scores.CORR`. This also opens the issue ruling, that axis's interpretation, the verdict and the coverage notes. Totals are recalculated locally. A position on an agreed issue has no grade to reconsider.
+- A question that needs new evidence belongs in a new research case, and so does deciding again whether something was agreed.
 
 **Revision history.** A revision replaces `report.json`. The judgment it replaced stays in `revisions/` as `NNNN-<digest>.json`, where `NNNN` counts the runs that judgment contains, so `0001-…` is the original research. To return to an earlier judgment, copy its file over `report.json` and run `render`. Without the kept file, a repeated `revise` command requests a new revision.
 
 **Files.**
 
 - `report.json` is the editable master: the analysis, the transcript, the algorithm, their SHA-256 digests, the assessment date and the run history with API receipts. To make a manual correction survive renders, edit this file.
-- The twelve `sections/*.json` files are views derived from the master.
+- The thirteen `sections/*.json` files are views derived from the master.
 - The HTML includes every turn of the supplied transcript with the cited turns and quoted words marked, clickable record IDs and all the styles it needs to open locally. It names the methodology version; the methodology text stays in `report.json`.
 - `.judge.lock` serializes commands that use the same cache.
 - The report shell, labels, section templates and styles live under [src/judge](../src/judge).

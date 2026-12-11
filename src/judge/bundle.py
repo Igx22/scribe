@@ -44,7 +44,7 @@ def has_master(cache: Path) -> bool:
 def load(cache: Path) -> model.Judgment:
     if not has_master(cache):
         raise ValueError(f"No judgment in {cache}. Run research first.")
-    return model.Judgment(json.loads((cache / MASTER).read_bytes()))
+    return model.Judgment(json.loads((cache / MASTER).read_bytes()), from_cache=True)
 
 
 def serialized(judge: model.Judgment) -> str:
@@ -65,7 +65,7 @@ def superseded(cache: Path, judge_runs: int, sha256: str) -> model.Judgment | No
     path = superseded_path(cache, judge_runs, sha256)
     if path.is_symlink() or not path.is_file():
         return None
-    judge = model.Judgment(json.loads(path.read_bytes()))
+    judge = model.Judgment(json.loads(path.read_bytes()), from_cache=True)
     return judge if fingerprint(judge) == sha256 else None
 
 

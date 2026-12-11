@@ -20,8 +20,10 @@ type Weight = Literal[1, 2, 3]
 type VerificationStatus = Literal["supported", "supported_with_correction", "refuted", "conflicting_evidence",
                                   "insufficient_evidence", "not_verifiable_as_stated", "not_checked"]
 type SourceKind = Literal["transcript", "web", "general_knowledge"]
-type RecordCollection = Literal["speakers", "issues", "positions", "claims", "arguments", "groups", "sources",
-                                "derivations"]
+type AgreementKind = Literal["fact", "argument", "issue"]
+type AgreementForm = Literal["mutual", "accepted", "refined"]
+type RecordCollection = Literal["speakers", "issues", "positions", "claims", "arguments", "groups", "agreements",
+                                "sources", "derivations"]
 
 
 class TextSnapshot(TypedDict):
@@ -106,6 +108,7 @@ class Position(TypedDict):
     scores: dict[Criterion, Score]
     versions: list[PositionVersion]
     history_note: str | None
+    agreement_refs: list[str]  # the agreed facts and arguments its grades take as given
 
 
 class Claim(TypedDict):
@@ -135,6 +138,21 @@ class Argument(TypedDict):
 class EvidenceGroup(TypedDict):
     id: str
     description: str
+
+
+class Agreement(TypedDict):
+    """A fact, an argument or an issue's answer that the speakers explicitly share: checked, never graded."""
+    id: str
+    kind: AgreementKind
+    issue_id: str
+    record_ids: list[str]  # the claims of a fact, the one ARG of an argument, none for an issue
+    speaker_ids: list[str]
+    wording: str
+    form: AgreementForm
+    turn_refs: list[str]
+    verification_status: VerificationStatus
+    evidence_refs: list[str]
+    judge_note: str
 
 
 class JudgeSource(TypedDict):
@@ -171,13 +189,15 @@ class Analysis(TypedDict):
     claims: list[Claim]
     arguments: list[Argument]
     groups: list[EvidenceGroup]
+    agreements: list[Agreement]
     source_note: str
     sources: list[JudgeSource]
     derivations: list[Derivation]
     limits: Limits
 
 
-type AnalysisRecord = Speaker | Issue | Position | Claim | Argument | EvidenceGroup | JudgeSource | Derivation
+type AnalysisRecord = (Speaker | Issue | Position | Claim | Argument | EvidenceGroup | Agreement | JudgeSource
+                       | Derivation)
 type Record = Turn | AnalysisRecord | PositionVersion
 """Whatever an ID in the report names."""
 
@@ -216,8 +236,13 @@ SCHEMA = json.loads((ROOT / "report.schema.json").read_text(encoding="utf-8"))
 VALIDATOR = jsonschema.Draft202012Validator(SCHEMA)
 AXES: tuple[Criterion, ...] = ("CORR", "EVID", "LOG")
 COLLECTIONS: dict[RecordCollection, str] = {"speakers": "SPK", "issues": "ISSUE", "positions": "POS", "claims": "CLAIM",
-                                             "arguments": "ARG", "groups": "GRP", "sources": "SRC", "derivations": "DERIV"}
-REFERENCE = re.compile(r"\b(?P<id>(?:TURN|SPK|ISSUE|POS|ARG|CLAIM|SRC|DERIV|GRP)[0-9]+(?:-VER[0-9]+)?)(?P<end>\.end)?\b")
+                                             "arguments": "ARG", "groups": "GRP", "agreements": "AGR",
+                                             "sources": "SRC", "derivations": "DERIV"}
+REFERENCE = re.compile(r"\b(?P<id>(?:TURN|SPK|ISSUE|POS|ARG|CLAIM|SRC|DERIV|GRP|AGR)[0-9]+(?:-VER[0-9]+)?)(?P<end>\.end)?\b")
+# A status that rests on evidence names it; the judge's check confirmed an agreement with the first two.
+CHECKED: frozenset[VerificationStatus] = frozenset({"supported", "supported_with_correction", "refuted",
+                                                    "conflicting_evidence"})
+CONFIRMED: frozenset[VerificationStatus] = frozenset({"supported", "supported_with_correction"})
 STAMP = r"(?:\d{2,}:)?\d{2,}:\d{2}"
 TURN = re.compile(rf"^\[({STAMP})[–-]({STAMP})\][ \t]*([^\r\n]+)\r?$"
                   r"|^ADDITIONAL SPEECH — EXACT TIME AND SPEAKER UNRESOLVED\r?\nAudio chunk: [^\r\n]+", re.M)
@@ -309,6 +334,21 @@ def prose_values(value: object) -> Iterator[str]:
         yield value
 
 
+def with_agreements(analysis: object) -> object:
+    """An analysis saved before agreements were recorded, read as one that records none. Anything else unchanged."""
+    if not isinstance(analysis, dict) or "agreements" in analysis or not isinstance(analysis.get("positions"), list):
+        return analysis
+    upgraded: dict[str, object] = {}
+    for key, value in analysis.items():
+        if key == "positions":
+            value = [{**p, "agreement_refs": []} if isinstance(p, dict) else p for p in value]
+        upgraded[key] = value
+        if key == "groups":
+            upgraded["agreements"] = []
+    upgraded.setdefault("agreements", [])
+    return upgraded
+
+
 def validate_shape(analysis: object) -> None:
     try:
         VALIDATOR.validate(analysis)
@@ -319,7 +359,9 @@ def validate_shape(analysis: object) -> None:
 class Judgment:
     """A checked report plus indices shared by the renderer and the revision request."""
 
-    def __init__(self, report: JudgeReport) -> None:
+    def __init__(self, report: JudgeReport, *, from_cache: bool = False) -> None:
+        """`from_cache` marks a case read from its cache: one saved before agreements were recorded is read as
+        recording none. A new answer from the model is checked as returned."""
         self.report = report
         require(isinstance(report, dict) and report.get("schema_version") in (1, 2), "Unsupported report format.")
         self.method_key: Literal["framework", "algorithm"] = "framework" if report["schema_version"] == 1 else "algorithm"
@@ -341,12 +383,18 @@ class Judgment:
                 and all(isinstance(url, str) for url in report["runs"][0]["web_urls"]), "Invalid run history.")
         date.fromisoformat(report["assessed_on"])
         self.preamble, self.turns = read_turns(report["transcript"]["text"])
-        self.data = report["analysis"]
-        validate_shape(self.data)
+        # The master of an earlier case stays as it was saved; only this view adds the empty fields.
+        analysis = with_agreements(report["analysis"]) if from_cache else report["analysis"]
+        validate_shape(analysis)
+        self.data = cast(Analysis, analysis)  # validated above
         self.by_id: dict[str, Record] = dict(self.turns)
         self.owners: dict[str, Position] = {}
         self.by_issue: dict[str, dict[str, Position]] = {issue["id"]: {} for issue in self.data["issues"]}
         self.cited_turns: set[str] = set()
+        # What the speakers share: the agreement that leaves each agreed issue ungraded, and the agreements
+        # formed from each claim or argument.
+        self.agreed_issues: dict[str, Agreement] = {}
+        self.agreed_about: dict[str, list[str]] = {}
         self._index()
         self._validate()
 
@@ -390,6 +438,8 @@ class Judgment:
                         f"{pid}.{axis}: supply confidence and a rationale, including for null scores.")
         require(all(self.by_issue.values()), "Each scored issue needs an attributable position.")
         evidence = {r["id"] for field in ("sources", "derivations") for r in d[field]}
+        # A claim's check may also rest on an agreement it takes as given; the report then shows that it does.
+        premises = evidence | {a["id"] for a in d["agreements"]}
         for claim in d["claims"]:
             key = claim["id"]
             require(claim["statement"].strip() and claim["role"].strip(), f"{key}: missing claim statement or role.")
@@ -404,8 +454,8 @@ class Judgment:
                 if ref in self.turns:
                     self.cited_turns.add(ref)
                 else:
-                    require_ref(ref, evidence, key)
-            if claim["verification_status"] in {"supported", "supported_with_correction", "refuted", "conflicting_evidence"}:
+                    require_ref(ref, premises, key)
+            if claim["verification_status"] in CHECKED:
                 require(claim["evidence_refs"], f"{key}: a checked claim needs an evidence reference.")
         claim_ids = {item["id"] for item in d["claims"]}
         group_ids = {item["id"] for item in d["groups"]}
@@ -415,6 +465,7 @@ class Judgment:
                 require_ref(key, claim_ids, arg["id"])
             for key in arg["group_ids"]:
                 require_ref(key, group_ids, arg["id"])
+        self._validate_agreements(speakers, evidence)
         for source in d["sources"]:
             if source["kind"] == "web":
                 url = urlsplit(source["url"] or "")
@@ -435,6 +486,61 @@ class Judgment:
                     self.cited_turns.add(key)
                 elif match["end"]:
                     raise ValueError(f"{key}.end is only valid for a transcript turn.")
+
+    def _validate_agreements(self, speakers: dict[str, str], evidence: set[str]) -> None:
+        """Consistency only: the model decides what is agreed, and Python never infers an agreement."""
+        d = self.data
+        claim_ids = {claim["id"] for claim in d["claims"]}
+        arguments = {argument["id"]: argument for argument in d["arguments"]}
+        for agreement in d["agreements"]:
+            key, shared, records = agreement["id"], agreement["speaker_ids"], agreement["record_ids"]
+            require(agreement["wording"].strip() and agreement["judge_note"].strip(), f"{key}: missing wording or finding.")
+            require_ref(agreement["issue_id"], self.by_issue, key)
+            require(len(set(shared)) == len(shared) >= 2, f"{key}: an agreement needs at least two distinct speakers.")
+            for speaker_id in shared:
+                require_ref(speaker_id, speakers, key)
+            require(agreement["turn_refs"], f"{key}: supply the turns where it was stated and accepted.")
+            for ref in agreement["turn_refs"]:
+                require_ref(ref, self.turns, key)
+            voices = {self.turns[ref]["speaker"] for ref in agreement["turn_refs"]}
+            for speaker_id in shared:
+                require(speakers[speaker_id] in voices, f"{key}: no turn of {speaker_id} among turn_refs states or accepts it.")
+            for ref in agreement["evidence_refs"]:
+                if ref in self.turns:
+                    self.cited_turns.add(ref)
+                else:
+                    require_ref(ref, evidence, key)
+            if agreement["verification_status"] in CHECKED:
+                require(agreement["evidence_refs"], f"{key}: a checked agreement needs an evidence reference.")
+            if agreement["kind"] == "issue":
+                issue_id = agreement["issue_id"]
+                require(not records, f"{key}: an agreed issue names no other record.")
+                require(issue_id not in self.agreed_issues, f"{key}: {issue_id} is agreed twice.")
+                holders = self.by_issue[issue_id]
+                require(set(holders) <= set(shared), f"{key}: a speaker with a position on {issue_id} does not share it.")
+                for pos in holders.values():
+                    require(all(score["value"] is None for score in pos["scores"].values()),
+                            f"{pos['id']}: a position on an agreed issue has no grades.")
+                self.agreed_issues[issue_id] = agreement
+            elif agreement["kind"] == "argument":
+                require(len(records) == 1, f"{key}: an agreed argument names its one ARG record.")
+                require_ref(records[0], arguments, key)
+                argument = arguments[records[0]]
+                require(argument["evid"] is None and argument["logic"] is None,
+                        f"{records[0]}: an agreed argument has no local grades.")
+            else:
+                require(records, f"{key}: an agreed fact names the claims it was formed from.")
+                for ref in records:
+                    require_ref(ref, claim_ids, key)
+            for ref in records:
+                self.agreed_about.setdefault(ref, []).append(key)
+        agreements = {agreement["id"]: agreement for agreement in d["agreements"]}
+        for pos in d["positions"]:
+            for ref in pos["agreement_refs"]:
+                require_ref(ref, agreements, pos["id"])
+                require(agreements[ref]["kind"] != "issue",
+                        f"{pos['id']}: grades rest on agreed facts and arguments, not on an agreed issue.")
+                require(pos["speaker_id"] in agreements[ref]["speaker_ids"], f"{pos['id']}: its speaker does not share {ref}.")
 
     def _speaker_turn(self, key: str, speaker: str, owner: str) -> None:
         require_ref(key, self.turns, owner)

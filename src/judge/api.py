@@ -63,8 +63,10 @@ def research_input(transcript: model.TextSnapshot, language: model.Language, ass
             "filename": transcript["name"], "transcript_header": header, "turns": list(turns.values())}
 
 
-# Research findings, evidence links, transcript quotations and entity identity stay frozen.
+# Research findings, evidence links, transcript quotations and entity identity stay frozen. Of an agreement only
+# the judge's finding is prose: whether something was agreed, and its wording, speakers, turns and status, need research.
 EDITORIAL_FIELDS: dict[str, tuple[model.RecordCollection, tuple[str, ...]]] = {
+    "agreed": ("agreements", ("judge_note",)),
     "questions": ("issues", ("ruling", "ruling_refs", "would_resolve")),
     "claims": ("claims", ("role", "limitation")),
     "arguments": ("arguments", ("premise_check", "reply")),
@@ -93,7 +95,9 @@ def edit_paths(judge: model.Judgment, selectors: Iterable[str]) -> list[str]:
         options.update(paths)
     by_section["sources"] = by_section["sources"] | {"source_note"}
     by_section["resolution"] = {"limits.resolution_issue_ids"} | {i["id"] + ".would_resolve" for i in data["issues"]}
-    score_owners = {p["id"] + ".scores." + a: (p["issue_id"], a) for p in data["positions"] for a in model.AXES}
+    # A position on an agreed issue has no grades to reconsider: a revision cannot grade an agreed issue.
+    score_owners = {p["id"] + ".scores." + a: (p["issue_id"], a) for p in data["positions"]
+                    if p["issue_id"] not in judge.agreed_issues for a in model.AXES}
     options.update(score_owners)
     allowed: set[str] = set()
     for key in selectors:

@@ -1,7 +1,7 @@
 # AI Debate Judge: Framework
 
-**Version:** 2.2\
-**Date:** 2026-12-08\
+**Version:** 2.3\
+**Date:** 2026-12-11\
 **Status:** Research and design specification; the scoring rubric has not been empirically validated.
 
 ## 1. Purpose and document set
@@ -14,7 +14,7 @@ These documents describe the framework, its application and its history.
 
 | Document | Purpose |
 | --- | --- |
-| [judge-framework-2.2.md](judge-framework-2.2.md) | Explains the conceptual model, research foundations, scoring rules, and design tradeoffs. |
+| [judge-framework-2.3.md](judge-framework-2.3.md) | Explains the conceptual model, research foundations, scoring rules, and design tradeoffs. |
 | [algorithm.md](../../src/judge/prompts/algorithm.md) | Provides the current operational prompt, step-by-step workflow, scoring procedure, and required JSON response format. |
 | [judge_rubric_cases.py](../../tests/judge_rubric_cases.py) | Holds short disputes with known answers and checks the grades the judge gives them. |
 | [algorithm-deprecated.md](../../src/judge/prompts/algorithm-deprecated.md) | Preserves the earlier prompt that asked the model to generate an HTML report directly. |
@@ -33,6 +33,8 @@ Audio or video capture, MKV conversion, speech recognition, and speaker diarizat
 These axes are analytically distinct, although they are not statistically independent. They must not be combined into one purported measure of truth.
 
 A participant can be correct without having provided good reasons. Another can reason consistently from a false premise. A third can correctly show that an argument fails without establishing that its conclusion is false. The report must preserve all three possibilities.
+
+A grade says how one speaker's answer stands against another's. Where the speakers explicitly hold the same fact, argument or answer, there is nothing to compare, and nobody earns a grade for it. The judge still checks every such item and reports what it found. On the questions that remain disputed, grades are given as if the agreed items were true. The scoreboard therefore measures who was right about what the speakers argued over. It does not measure how much of the conversation was true.
 
 The judge evaluates claims and arguments, not a person's intelligence, moral worth, or general trustworthiness. Confidence, politeness, status, verbosity, and rhetorical skill do not establish truth.
 
@@ -106,6 +108,7 @@ Participants can also agree about the direction of an effect while disagreeing a
 | **Claim** | A proposition requiring verification, preserving its quantifiers, negation, conditions, timeframe, and attribution. |
 | **Source or evidence item** | Provenance; relevant content; what it supports or contradicts; dates; limitations; independence group. |
 | **Assessment** | Verdict; CORR/EVID/LOG values; confidence; reasons; decisive dependencies; unresolved questions; inclusion in totals. |
+| **Agreement** | A fact, an argument or an answer to an issue that the speakers explicitly share. It holds the agreed wording, who stated and who accepted it, and the judge's verification status and finding. |
 
 | Identifier | Record |
 |---|---|
@@ -118,6 +121,7 @@ Participants can also agree about the direction of an effect while disagreeing a
 | `DERIV1` | A reproducible calculation, proof or counterexample. |
 | `TURN1` | A transcript turn, used when a timestamp is unavailable. |
 | `GRP1` | A group of dependent arguments or evidence items with shared provenance. |
+| `AGR1` | An agreement: a fact, an argument or an answer to an issue that the speakers explicitly share. |
 
 Use a positive integer after each record prefix. Keep IDs unique within their record type throughout one report. Reuse the same ID whenever the same record appears again. The fields `CORR` (correctness), `EVID` (presented support) and `LOG` (logic) hold separate scores of 0–4 or `null`.
 
@@ -207,6 +211,10 @@ Searching the web for every small fact makes an assessment slower and costlier w
 
 A fact accepted this way is recorded as general knowledge, with a statement that no source was consulted. The risk this rule guards against is a confidently recalled error presented as a verified finding, so the label is what makes the shortcut honest: a reader can see which conclusions rest on general knowledge and check them.
 
+### Agreed statements
+
+An agreed wording is checked by the same procedure and receives the same verification status as a claim. The claims it was formed from keep their own status: a first, broader claim can be refuted while the agreed, narrower wording is supported.
+
 ### Temporal fairness
 
 Record the conversation date when known, the assessment date, and the period addressed by a claim. Later information can resolve an earlier factual question or forecast outcome. It must not be retroactively credited as support that the participant supplied or reasonably had available at the time.
@@ -268,6 +276,10 @@ LOG grades the route from a participant's own grounds to that participant's own 
 
 Assess deductive validity conditional on the stated premises. A false premise affects factual correctness and evidential support; it does not by itself lower LOG. This distinction does not excuse an unsupported causal, statistical, or probabilistic transition.
 
+### Agreed premises
+
+The rules above on a false premise apply to a premise the other participant contested or did not accept. An agreed fact or argument that a disputed position rests on is taken as given for CORR, EVID and LOG. What the judge found about it neither raises nor lowers a grade. The finding is shown on the agreement, and the grade carries a mark that leads to it.
+
 ### Confidence
 
 Report high, medium, or low confidence with a specific reason. Relevant uncertainty can arise from transcript interpretation, source quality, factual gaps, or the applicability of evidence. High confidence in an established mixed result is compatible with CORR = 2. Low confidence that a claim is true is not a reason to award CORR = 4.
@@ -318,7 +330,7 @@ For each axis, a direct comparison of participants uses the same issues: each in
 
 Show the included issue IDs, exclusions, issue-count coverage, and importance-weight coverage. Additional individual diagnostic scores may be shown separately, but scores computed over different issue sets must not be presented as a head-to-head result.
 
-Null contributes neither points nor maximum to an eligible-set calculation; the missing coverage remains visible. If no comparable issues remain, report the axis as not assessable instead of computing a percentage from a zero denominator. With more than two participants, use a common set for the named comparison group or explicitly labeled pairwise comparisons.
+Null contributes neither points nor maximum to an eligible-set calculation; the missing coverage remains visible. An agreed issue has no grades. It is outside all three totals and outside the budget that coverage is measured against. If no comparable issues remain, report the axis as not assessable instead of computing a percentage from a zero denominator. With more than two participants, use a common set for the named comparison group or explicitly labeled pairwise comparisons.
 
 An unresolved central issue blocks a global correctness winner. Scores on peripheral issues can still be reported as a partial result. If reasonable alternative weights or plausible interpretations change the overall lead, report that sensitivity rather than presenting a precise ranking as robust.
 
@@ -330,17 +342,17 @@ An objection is assessed on the argument it attacks. When it succeeds, it lowers
 
 The rule answers an inversion that the earlier method produced. A participant who only said that one example does not show a claim received full grades, because the judge rewrote the issue's question into whether the example establishes the claim. A participant who committed to a denial on the same kind of ground received low ones. The less a participant claimed, the more he scored, and a wrong answer on one issue could be followed by a perfect logic total earned from objections alone. The cost of the rule is accepted: a claim that is met only by an objection leaves the pairwise totals, and a correct objection shows on the scoreboard only as the other participant's lower grade. The [research note on objections](research-objections.md) holds the observations and the sources.
 
-Maintain a timeline of position versions. The main scorecard uses the final position explicitly adopted by the participant. Earlier versions remain visible, with diagnostic assessments where possible; they are not double-counted in totals. Silence, interruption, topic change, or absence of further objections is not a concession.
+Maintain a timeline of position versions. When every participant with a position on an issue ends on the same answer, the issue is agreed and nobody is graded on it. Report the history: the original error, the correction, and who supplied the decisive objection. On an issue that stays disputed, the scorecard uses the final position each participant explicitly adopted. Earlier versions remain visible, with diagnostic assessments where possible; they are not double-counted in totals. Silence, interruption, topic change, or absence of further objections is not a concession. An acceptance for the sake of argument, an acceptance in uncertain speech, and an acceptance the speaker later withdrew are not agreements.
 
 EVID and LOG must concern the grounds and reasoning actually used for the scored version. Do not indiscriminately mix withdrawn arguments into a later corrected position. Explicitly adopting another participant's evidence may support the final position, but preserve the evidence's origin and distinguish adoption from originating the argument.
 
-Do not award an automatic truth bonus for admitting a mistake. Instead report the original error, the correction, and who supplied the decisive objection. If both participants converge on a correct final position, report convergence and the history rather than manufacturing a final disagreement.
+Do not award an automatic truth bonus for admitting a mistake. Instead report the original error, the correction, and who supplied the decisive objection.
 
 ## 13. Reporting and interpretation
 
-Open with a concise ruling. For multiple scored issues, place the summary tables and comparison by axis immediately before the issue diagrams. Show the frozen weights, their reasons and paired calculations in that summary. In each diagram, show the speakers and their positions, their arguments and claims, then the judge’s sources, derivations and three unweighted scores. For a single issue, show the raw scores and their reasons. The operational algorithm specifies the model’s JSON response. The report specification defines the HTML layout. [Operational algorithm](../../src/judge/prompts/algorithm.md) · [Report sections in reading order](ai-debate-judge.md#report-sections-in-reading-order)
+Open with a concise ruling. For multiple scored issues, place the summary tables and comparison by axis immediately before the issue diagrams, followed by the agreements between the participants, each with the judge's finding, and then the analysis of each issue. Show the frozen weights, their reasons and paired calculations in that summary. In each diagram, show the speakers and their positions, their arguments and claims, then the judge’s sources, derivations and three unweighted scores. For a single issue, show the raw scores and their reasons. The operational algorithm specifies the model’s JSON response. The report specification defines the HTML layout. [Operational algorithm](../../src/judge/prompts/algorithm.md) · [Report sections in reading order](ai-debate-judge.md#report-sections-in-reading-order)
 
-The concise ruling answers the central question, distinguishes correctness from argumentative performance, summarizes the three score axes, and discloses unresolved issues and coverage. The audit trail contains issue cards, transcript anchors, verified claims, source provenance, inferential assessments, position changes, and reasons for every material score.
+The concise ruling answers the central question, distinguishes correctness from argumentative performance, summarizes the three score axes, and discloses unresolved issues and coverage. It names a winner on the disputed issues only and reports the common ground separately. The audit trail contains issue cards, transcript anchors, verified claims, source provenance, inferential assessments, position changes, and reasons for every material score.
 
 The language should be direct and specific. “Participant A's universal claim is refuted by CLAIM4” is preferable to a vague claim that both sides have valid perspectives. Equally, “not established from the available evidence” must not be rewritten as “false.”
 

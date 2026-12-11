@@ -189,4 +189,26 @@ for (const start of marked('.quotestart')) {
   quotations += 1;
 }
 assert.ok(quotations, 'no claim quotation is anchored in the transcript');
-console.log(`${returns} returns and ${quotations} quotations followed`);
+
+// An agreement names the turns where it was stated and accepted. The reader follows the first one into the
+// folded transcript, where its group opens, and comes back through the turn's link to that agreement.
+let agreements = 0;
+for (const row of marked('tr').filter(row => /^AGR\d+$/.test(row.id))) {
+  const link = row.querySelectorAll('a.turnref')[0];
+  assert.ok(link, `${row.id}: the agreement links to no turn`);
+  for (const group of marked('details')) group.open = false;
+  go('#' + row.id);
+  click(link);
+  const turn = document.getElementById(link.hash.slice(1)).closest('.turn');
+  assert.equal(turn.id, link.dataset.turn, `${row.id}: the link lands on another turn`);
+  shown(turn);
+  const back = turn.querySelectorAll('a.backlink').filter(chip => chip.hash === '#' + row.id);
+  assert.equal(back.length, 1, `${row.id}: ${turn.id} has no link back to the agreement`);
+  click(back[0]);
+  assert.equal(location.hash, '#' + row.id, `${row.id}: the link back leads elsewhere`);
+  const came = marked('a.came');
+  assert.ok(came.length && came.every(mark => mark.closest('tr') === row && leadsTo(mark, turn)),
+            `${row.id}: the way back marks no link to ${turn.id} in the agreement`);
+  agreements += 1;
+}
+console.log(`${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);
