@@ -1,6 +1,6 @@
 # Windows 11 port
 
-Proposed specification for running Scribe natively on Windows 11 x64. It is not implemented and not yet tracked in an issue. The [implementation plan](windows-port-plan.md) maps these decisions to the current code.
+Proposed specification for running Scribe natively on Windows 11 x64. It is not implemented and not yet tracked in an issue. The [implementation plan](research-windows-port-plan.md) maps these decisions to the current code.
 
 ## Problem Statement
 

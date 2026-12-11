@@ -1,6 +1,6 @@
 # Windows 11 port: implementation plan
 
-Working plan for the [Windows 11 port specification](windows-port.md). It maps the spec's decisions to the code as of commit `6e654f1`; line numbers go stale as the code changes. Nothing here is implemented, and no issue tracks it yet.
+Working plan for the [Windows 11 port specification](research-windows-port.md). It maps the spec's decisions to the code as of commit `6e654f1`; line numbers go stale as the code changes. Nothing here is implemented, and no issue tracks it yet.
 
 ## Context
 
