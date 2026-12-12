@@ -156,7 +156,7 @@ After the normal setup, register the action from the project folder:
 ./macos-register-finder-hooks --help
 ```
 
-Registration installs two workflows for the current user: `~/Library/Services/Scribe Local Conversion.workflow` and `~/Library/Services/Scribe Local Conversion and Judge.workflow`. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflows and adds the second one to an older installation. If something else sits at either path, registration refuses to overwrite it and changes neither workflow.
+Registration installs two workflows for the current user: `~/Library/Services/Scribe Local Conversion.workflow` and `~/Library/Services/Scribe Local Conversion and Judge.workflow`. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflows and adds the second one to an older installation. If something else sits at either path, registration refuses to overwrite it and changes neither workflow. After installing, it prints where the items appear, whether each is turned on in the Quick Actions menu, and where in System Settings to turn it on or allow Terminal.
 
 To use it, select one MKV in Finder, right-click and choose one of two items under **Quick Actions**:
 

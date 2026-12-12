@@ -261,7 +261,8 @@ class RegistrationTests(HookFixture):
         self.judge_bundle = self.services / 'Scribe Local Conversion and Judge.workflow'
 
     def register(self, operation='install_action', overrides='', env=None):
-        code = 'source "$1" || exit; native_refresh_services() { :; }; ' + overrides + '\n' + operation + ' "$2"'
+        code = ('source "$1" || exit; native_refresh_services() { :; }; native_services_status() { return 1; }; '
+                + overrides + '\n' + operation + ' "$2"')
         return subprocess.run(['/bin/bash', '-c', code, 'fixture', str(self.hook), str(self.services)],
                               env=env or self.environment(), text=True, capture_output=True, timeout=15)
 
@@ -297,6 +298,35 @@ class RegistrationTests(HookFixture):
             self.assertFalse(self.bundle.exists())
             self.assertFalse(self.judge_bundle.exists())
             self.assertEqual(self.unrelated.read_bytes(), b'unrelated service')
+
+    def status_override(self, data):
+        path = self.base / 'services-status.plist'
+        path.write_bytes(data)
+        return 'native_services_status() { cat ' + shlex.quote(str(path)) + '; }'
+
+    def test_install_prints_where_to_find_and_enable_both_actions(self):
+        result = self.register()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for text in ('Quick Actions', 'Scribe — Local conversion  [', 'Scribe — Local conversion + judge  [',
+                     'not set yet', 'Extensions', 'Automation', 'Relaunch', '--uninstall'):
+            self.assertIn(text, result.stdout)
+
+    def test_install_reports_each_action_quick_actions_state(self):
+        import plistlib
+        def key(identity, title):
+            return identity + ' - ' + title + ' - runWorkflowAsService'
+        status = {'NSServicesStatus': {
+            key('org.scribe.finder.local-conversion', 'Scribe — Local conversion'): {'presentation_modes': {'ContextMenu': True}},
+            key('org.scribe.finder.local-conversion-judge', 'Scribe — Local conversion + judge'): {'presentation_modes': {'ContextMenu': False}}}}
+        result = self.register(overrides=self.status_override(plistlib.dumps(status)))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Scribe — Local conversion  [Quick Actions: on]', result.stdout)
+        self.assertIn('Scribe — Local conversion + judge  [Quick Actions: OFF]', result.stdout)
+        for data in (b'not a plist', plistlib.dumps({'NSServicesStatus': ['unexpected']})):
+            with self.subTest(data=data[:20]):
+                result = self.register(overrides=self.status_override(data))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('not set yet', result.stdout)
 
     def test_native_refresh_invalidates_cached_services_before_rescan(self):
         pbs = self.base / 'fixture-pbs'

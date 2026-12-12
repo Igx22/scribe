@@ -271,14 +271,59 @@ except (OSError, ValueError, TypeError) as exc:
 PY
 }
 
+# Prints the user's Services settings as an XML plist; read-only.
+native_services_status() {
+    /usr/bin/defaults export pbs -
+}
+
+# Tells the user where the actions appear and how to turn them on.
+print_next_steps() {
+    local status
+    status=$(native_services_status 2>/dev/null) || status=''
+    "$PYTHON" -I -B - "$MENU_TITLE" "$JUDGE_MENU_TITLE" "$status" <<'PY'
+import plistlib, sys
+plain_title, judge_title, status = sys.argv[1:]
+items = [('org.scribe.finder.local-conversion', plain_title),
+         ('org.scribe.finder.local-conversion-judge', judge_title)]
+try:
+    settings = plistlib.loads(status.encode()).get('NSServicesStatus', {}) if status else {}
+except (ValueError, AttributeError):
+    settings = {}
+
+def state(identity, title):
+    try:
+        modes = settings[identity + ' - ' + title + ' - runWorkflowAsService']['presentation_modes']
+        enabled = modes['ContextMenu']
+    except (KeyError, TypeError):
+        return 'not set yet; macOS decides'
+    return 'on' if enabled else 'OFF'
+
+states = [(title, state(identity, title)) for identity, title in items]
+print()
+print('How to use: in Finder, right-click one MKV > Quick Actions > one of:')
+for title, value in states:
+    print('  ' + title + '  [Quick Actions: ' + value + ']')
+print('Finder > Services also lists them.')
+print()
+print('If an item is missing from Quick Actions:')
+print('  1. Open System Settings > Privacy & Security > Extensions (at the bottom) > Finder')
+print('     and turn the item on. If that pane crashes, use Finder > Services instead.')
+print('  2. Relaunch Finder: Option + right-click Finder in the Dock > Relaunch,')
+print('     or log out and back in.')
+print('On the first run, macOS asks to let Finder control Terminal: allow it.')
+print('  Denied by mistake: System Settings > Privacy & Security > Automation.')
+print('Details: docs/USAGE.md, section "Finder Quick Action (macOS)".')
+print('Remove: ./macos-register-finder-hooks --uninstall')
+PY
+}
+
 install_action() {
     manage_action install "$1" || return
     if ! native_refresh_services; then
         error 'Installed, but service discovery could not refresh. Log out and back in if Finder does not show the actions.'
         return 1
     fi
-    printf 'Finder > Services > %s\n' "$MENU_TITLE" "$JUDGE_MENU_TITLE"
-    printf 'For the Quick Actions submenu, enable both actions in System Settings > Privacy & Security > Extensions > Finder.\n'
+    print_next_steps
 }
 
 uninstall_action() {
