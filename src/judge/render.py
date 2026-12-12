@@ -416,11 +416,16 @@ def section_data(judge: model.Judgment) -> SectionData:
 
 
 TIP_LENGTH = 320  # characters of a record's text in its tip, cut at a word
+TURN_TIP_LENGTH = 600  # characters of a turn's words in its tip
 
 
 def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
-    """A tip for every record a link can name except turns, whose links already show their speaker and time."""
+    """A tip for every record a link can name and for every turn the report links to, its quotations included."""
     names = {speaker["id"]: speaker["name"] for speaker in judge.data["speakers"]}
+
+    def cut(text: str, limit: int = TIP_LENGTH) -> str:
+        text = " ".join(text.split())
+        return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0].rstrip(",;:") + " …"
 
     def plain(text: str) -> str:
         """The text without markup: a citation keeps its label and a turn becomes its time."""
@@ -430,14 +435,26 @@ def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
             turn = judge.turns.get(match["id"])
             time = turn["end" if match["end"] else "start"] if turn else None
             return time or match[0]
-        text = " ".join(LINKABLE.sub(readable, text).split())
-        return text if len(text) <= TIP_LENGTH else text[:TIP_LENGTH].rsplit(" ", 1)[0].rstrip(",;:") + " …"
+        return cut(LINKABLE.sub(readable, text))
+
+    def heard(text: str) -> str:
+        """A turn's words with each recognition marker replaced by the words it holds or the unheard label."""
+        return model.UNCERTAIN.sub(lambda match: match[2] or labels["unheard"], text)
+
+    def said(turn: model.Turn) -> str:
+        return turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
 
     def tip(name: str, text: str, status: model.VerificationStatus | None = None) -> RecordTip:
         return {"head": name, "text": plain(text), "status": labels["statuses"][status] if status else "",
                 "confirmed": status is None or status in model.CONFIRMED}
 
     tips: dict[str, RecordTip] = {}
+    # A turn is shown by its words; a link to a quotation shows the whole turn, the quotation in its context.
+    linked = {key for key, places in referrers(judge).items() if places}
+    linked |= {claim["turn_id"] for claim in judge.data["claims"]}
+    for key in sorted(linked, key=lambda turn: int(turn.removeprefix("TURN"))):
+        turn = judge.turns[key]
+        tips[key] = {"head": said(turn), "text": cut(heard(turn["text"]), TURN_TIP_LENGTH), "status": "", "confirmed": True}
     for key, row in judge.by_id.items():
         record = re.fullmatch(r"([A-Z]+)(\d+)(?:-VER(\d+))?", key)
         if not record or record[1] == "TURN":
@@ -494,12 +511,11 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
                   passage: tuple[str, str] | None = None) -> Markup:
         turn = judge.turns[key]
         timing = turn["end" if at_end else "start"] or labels["untimed"]
-        title = turn["speaker"] + (f" · {turn['start']}–{turn['end']}" if turn["start"] else "")
         # A link back from the transcript finds the links that lead to its turn by data-turn, and the
         # two ends of a passage that covers it by data-passage.
         covers = Markup(' data-passage="{}-{}"').format(*passage) if passage else ""
-        return Markup('<a class="turnref" href="#{}" data-turn="{}"{} title="{}">{}</a>').format(
-            target or key, key, covers, title, timing)
+        # The speaker, the time and the words come in the link's tip.
+        return Markup('<a class="turnref" href="#{}" data-turn="{}"{}>{}</a>').format(target or key, key, covers, timing)
 
     def backlink(place: str, arrow: str = "↩ ") -> Markup:
         """A link from the transcript back to a record or a section that refers to it."""

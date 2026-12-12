@@ -292,10 +292,15 @@ class JudgeTests(unittest.TestCase):
         # The judge's check of a claim or agreement comes with its text; a refuted one is not confirmed.
         self.assertEqual((tips["AGR1"]["status"], tips["AGR1"]["confirmed"]), ("Refuted", False))
         self.assertEqual(tips["POS1-VER1"]["head"], "Position 1 · version 1 · Alice")
-        # A long text is cut at a word; turns get no tip, as their links show speaker and time.
+        # A long text is cut at a word.
         self.assertTrue(tips["ISSUE7"]["text"].endswith("word …"))
         self.assertLessEqual(len(tips["ISSUE7"]["text"]), render.TIP_LENGTH + 2)
-        self.assertFalse(any(key.startswith("TURN") for key in tips))
+        # A turn's tip holds its speaker, time and words; a link to a quotation shows its turn.
+        turn = judge.turns["TURN2"]
+        self.assertEqual(tips["TURN2"]["head"], f"{turn['speaker']} · {turn['start']}–{turn['end']}")
+        self.assertEqual(tips["TURN2"]["text"], " ".join(turn["text"].split()))
+        self.assertFalse(any(key.endswith("-quote") for key in tips))
+        self.assertNotIn('class="turnref" href="#TURN2" data-turn="TURN2" title=', html)
         self.assertIn('<div class="tip" id="record-tip" role="tooltip">', html)
 
     def test_a_passage_covers_the_turns_between_its_ends(self):

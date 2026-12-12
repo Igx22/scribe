@@ -81,12 +81,13 @@ addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
 
-// Pointing at a link to a record or at an agreement tag, or moving the focus to it, shows the record's name and short text by the link.
-const TIPPED = "a.record, a.agreed-tag";
+// Pointing at a link to a record, a turn or a quotation, or at an agreement tag, or moving the focus to it, shows the record's name and short text by the link.
+const TIPPED = "a.record, a.agreed-tag, a.turnref";
 const tipBox = () => document.getElementById("record-tip");
 function showTip(event) {
   const link = event.target.closest ? event.target.closest(TIPPED) : null;
-  const tip = link && RECORD_TIPS[link.hash.slice(1)];
+  // A link to a quotation names its turn in data-turn.
+  const tip = link && RECORD_TIPS[link.dataset.turn || link.hash.slice(1)];
   if (!tip) return;
   const box = tipBox();
   const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);

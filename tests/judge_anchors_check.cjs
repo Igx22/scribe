@@ -213,13 +213,13 @@ for (const row of marked('tr').filter(row => /^AGR\d+$/.test(row.id))) {
             `${row.id}: the way back marks no link to ${turn.id} in the agreement`);
   agreements += 1;
 }
-// Pointing at a link to a record or at an agreement tag, or focusing it, shows that record's tip by the link; leaving it hides the tip.
+// Pointing at a link to a record, a turn or a quotation, or at an agreement tag, or focusing it, shows that record's tip by the link; leaving it hides the tip.
 const tip = document.getElementById('record-tip');
 const tipPart = part => tip.querySelectorAll('.tip-' + part)[0].textContent;
 const tips = vm.runInNewContext('RECORD_TIPS', context);
 let tipped = 0;
-for (const link of marked('a.record, a.agreed-tag').filter(link => link.hash)) {
-  const expected = tips[link.hash.slice(1)];
+for (const link of marked('a.record, a.agreed-tag, a.turnref').filter(link => link.hash)) {
+  const expected = tips[link.dataset.turn || link.hash.slice(1)];
   assert.ok(expected, `${link.hash}: a link to a record has no tip`);
   fire(tipped % 2 ? 'focusin' : 'mouseover', {target: link});
   assert.ok(tip.classList.contains('shown'), `${link.hash}: pointing at the link shows no tip`);

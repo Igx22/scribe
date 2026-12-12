@@ -39,7 +39,7 @@ local data lives. For one module's scope, read the first line of its docstring:
   to land.
 - `src/judge/anchors.js` is the report's only script: it opens folded groups, leads a
   link back from the transcript to the links that cite the turn, shows a
-  quotation's link back to its claim, and shows the tip of a link to a record from
+  quotation's link back to its claim, and shows the tip of a link to a record or a turn from
   `RECORD_TIPS`, which `render.record_tips` builds.
 - Tests: `tests/test_judge.py`. With Node.js installed it runs
   `tests/judge_anchors_check.cjs`, which follows a reader's clicks through a rendered
