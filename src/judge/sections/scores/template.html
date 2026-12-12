@@ -41,7 +41,7 @@
     {% for row in board.issues %}<tr>
       <td data-label="{{ cols[0] }}">{{ row.id|rich }}</td>
       {# One line per axis. CORR leads in plain full-size type; EVID and LOG follow, smaller, after their icons. #}
-      {% for grades in row.grades %}{% set given = row.rests[loop.index0] %}<td data-label="{{ board.speakers[loop.index0].name }}">{% if row.agreement %}{{ t.agreed_tags([row.agreement]) }}{% else %}{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}{% if given %}<span class="rests">{{ l.rests }} {{ t.rests(given) }}</span>{% endif %}{% endif %}</td>{% endfor %}
+      {% for grades in row.grades %}<td data-label="{{ board.speakers[loop.index0].name }}">{% if row.agreement %}{{ t.agreed_tags([row.agreement]) }}{% else %}{% for grade in grades %}{% set axis = axes[loop.index0] %}<span class="grade-line{% if axis != 'CORR' %} minor{% endif %}" title="{{ axis }} · {{ l.axes[axis] }}">{% if axis != "CORR" %}{{ icon(axis, true) }}{% endif %}<span class="num">{{ grade|grade }}</span></span>{% endfor %}{% endif %}</td>{% endfor %}
       <td data-label="{{ cols[1] }}">{{ row.question }}</td>
       {# The weight multiplies the issue's grades in the totals, so it reads as a factor, in plain text that
          does not break after the sign. #}
@@ -49,7 +49,7 @@
       <td data-label="{{ cols[3] }}">{{ row.weight_reason|rich }}</td>
     </tr>{% else %}{{ t.empty_row(headers) }}{% endfor %}
   {% endcall %}
-  <p>{{ l.score_intro }} {{ l.dash }}{% if board.agreed %} {{ l.agreed_outside.format(board.agreed|length, board.issues|length) }} {{ t.refs(board.agreed) }}.{% endif %}{% if board.issues|map(attribute="rests")|sum(start=[])|sum(start=[]) %} {{ l.rests_note }}{% endif %}</p>
+  <p>{{ l.score_intro }} {{ l.dash }}{% if board.agreed %} {{ l.agreed_outside.format(board.agreed|length, board.issues|length) }} {{ t.refs(board.agreed) }}.{% endif %}</p>
   <details class="details"><summary>{{ l.formula }}</summary>
     {% for row in board.axes %}
       <h5>{{ row.axis }} · {{ l.axes[row.axis] }}</h5>

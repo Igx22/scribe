@@ -42,16 +42,8 @@
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, .verify li.given a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
 }

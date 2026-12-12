@@ -756,16 +756,15 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(card.count('<a class="agreed-tag" href="#AGR3">agreed · AGR3</a>'), 2)
         self.assertIn("Bob says so in", card)
         self.assertEqual(re.findall(r'<td data-label="[^"]*"><span class="num">(.*?)</span>', card), ["—"] * 6)
-        # A grade resting on an agreement carries a mark; the one the judge refuted is the stronger mark.
-        alice = index.split('href="#ISSUE7"')[1].split("</td>")[1]
-        self.assertIn('<span class="rests">given <a class="record unconfirmed" href="#AGR1">AGR1 !</a> · '
-                      '<a class="record" href="#AGR2">AGR2</a></span>', alice)
-        self.assertIn("“Given” lists the agreements", html)
-        # The card's judge checks open with what each position's grades take as given.
+        # The scoreboard shows only grades; the card's judge checks open with what each position's grades take as
+        # given, and the agreement the judge refuted carries the stronger mark.
+        self.assertNotIn("AGR1", index.split('href="#ISSUE7"')[1].split("</tr>")[0])
+        self.assertNotIn("“Given” lists the agreements", html)
         checks = html.split('<article class="issue" id="ISSUE7">')[1].split('<div class="verify">')[1].split("</ul>")[0]
         self.assertTrue(checks.split("<li")[1].startswith(' class="given"><div class="proofchain"><strong>Given: the grades '
                                                           'take these as true</strong>'))
         self.assertIn('AGR1 !</a>', checks.split("<li")[1])
+        self.assertIn('<a class="record" href="#AGR2"', checks.split("<li")[1])
         self.assertNotIn("rests-line", html)
         # Claims, arguments, sources and derivations name the agreements formed from them or citing them.
         claim = html.split('<tr id="CLAIM3">')[1].split("</tr>")[0]
@@ -800,7 +799,7 @@ class JudgeTests(unittest.TestCase):
                 self.assertIn(f'<p class="note">{line}</p>', agreed)
                 self.assertNotIn("<table", agreed)
                 self.assertNotIn('class="agreed-tag', html)
-                self.assertNotIn('class="rests', html)
+                self.assertNotIn('class="given"', html)
 
     def test_a_case_saved_before_agreements_loads_renders_and_stays_revisable(self):
         old = report()

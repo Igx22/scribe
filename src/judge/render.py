@@ -48,7 +48,6 @@ class ScoreboardIssue(TypedDict):
     weight: model.Weight
     weight_reason: str
     grades: list[list[model.Grade | None]]  # by speaker, then by criterion
-    rests: list[list[AgreementMark]]  # by speaker
     agreement: str | None  # the agreement that leaves the issue ungraded and outside the totals
 
 
@@ -265,15 +264,12 @@ def scoreboard(judge: model.Judgment) -> Scoreboard:
     rows: list[ScoreboardIssue] = []
     for issue in issues:
         positions = judge.by_issue[issue["id"]]
-        grades, rests = [], []
-        for speaker in speakers:
-            pos = positions.get(speaker["id"])
-            grades.append([pos["scores"][axis]["value"] if pos else None for axis in model.AXES])
-            rests.append(marks(judge, pos))
+        grades = [[pos["scores"][axis]["value"] if (pos := positions.get(speaker["id"])) else None for axis in model.AXES]
+                  for speaker in speakers]
         agreement = judge.agreed_issues.get(issue["id"])
-        # The issue's fields named here, its grades and what they rest on.
+        # The issue's fields named here and its grades.
         rows.append(cast(ScoreboardIssue, {**{k: issue[k] for k in ("id", "question", "weight", "weight_reason")},
-                                           "grades": grades, "rests": rests,
+                                           "grades": grades,
                                            "agreement": agreement["id"] if agreement else None}))
     axes: list[CriterionTotal] = []
     for index, axis in enumerate(model.AXES):

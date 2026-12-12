@@ -28,8 +28,9 @@ local data lives. For one module's scope, read the first line of its docstring:
 
 - Wording: `src/judge/locales/{en,ru}.json`.
 - One report section: `src/judge/sections/<name>/template.html` and `style.css`. The section `agreed`
-  holds the agreements between the speakers; its tags and marks in the scores, issue cards, claims and
-  arguments come from macros `agreed_tags` and `rests` in `macros.html`.
+  holds the agreements between the speakers; its tags in the scores, issue cards, claims and arguments come
+  from macro `agreed_tags`, and the marks of what each position's grades take as given, at the head of the
+  issue card's judge checks, from macro `rests`, both in `macros.html`.
 - Shared layout: `src/judge/report.html`, `macros.html`, `base.css`, `responsive.css`.
 - The data each section receives: `src/judge/render.py`. The transcript is
   `sections/transcript/`, included from `sections/sources/template.html`.
