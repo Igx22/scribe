@@ -462,7 +462,7 @@ Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Keep the real `.env` pri
 ```text
 OPENAI_API_KEY=your-api-key
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
-# SCRIBE_JUDGE_MODEL=gpt-6.2-astra:xhigh
+# SCRIBE_JUDGE_MODEL=gpt-6.3-astra:max
 SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
@@ -485,14 +485,14 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 
 ```bash
 ./scribe.sh -f "meeting.mkv" --judge
-./scribe.sh -f "meeting.mkv" --judge --judge-model gpt-6.2-astra:high
+./scribe.sh -f "meeting.mkv" --judge --judge-model gpt-6.3-astra:high
 ```
 
 **What runs.** The judge reads the internal final transcript, the text the summary uses, and never an edited `.log.md`. It is one Responses API request with the hosted search tool, sent after the summary stages and before the summary is written. On a long recording at the default `xhigh` effort it can take many minutes. Its tokens and estimated cost appear as **Debate judge** in the summary's cost breakdown, without search tool fees.
 
 **Requirements.** The judge needs speaker-labelled turns and the API, so `--judge` is rejected with `--transcription-model gpt-transcribe-online` and with `--offline`. Its two Python packages are installed on the first `--judge` run, or ahead of time with `./scribe.sh --setup --judge`.
 
-**Model.** `--judge-model MODEL[:EFFORT]`, then `SCRIBE_JUDGE_MODEL`, then the built-in `gpt-6.2-astra:xhigh`. A bare model ID uses `medium`. `--summarize-model` does not affect the judge.
+**Model.** `--judge-model MODEL[:EFFORT]`, then `SCRIBE_JUDGE_MODEL`, then the built-in `gpt-6.3-astra:max`. A bare model ID uses `medium`. `--summarize-model` does not affect the judge.
 
 **Failure and retry.** A failed judgment does not cancel the other results. Scribe saves the log and the summary without the link, records the error in `meeting.summary.err` and reports the recording as failed. Repeat the same command to retry: only the judge runs.
 
@@ -564,19 +564,19 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 **Model.** Both online commands take `--judge-model MODEL[:EFFORT]`, the same option as in `./scribe.sh`:
 
 ```bash
-./judge.sh research --log talk.log.md --cache data/judgments/talk --judge-model gpt-6.2-astra:xhigh
-./judge.sh revise --cache data/judgments/talk --edit verdict.lead --instructions "Shorten." --judge-model gpt-6.2-astra:low
+./judge.sh research --log talk.log.md --cache data/judgments/talk --judge-model gpt-6.3-astra:max
+./judge.sh revise --cache data/judgments/talk --edit verdict.lead --instructions "Shorten." --judge-model gpt-6.3-astra:low
 ```
 
-- The default for both commands is `gpt-6.2-astra:xhigh`. The precedence is `--judge-model`, `SCRIBE_JUDGE_MODEL` in the process environment, the same variable in `.env`, then the default. `none` is an error: the judge always needs a model.
-- For a cheaper editorial pass, give `revise` a lower effort, for example `--judge-model gpt-6.2-astra:low`.
+- The default for both commands is `gpt-6.3-astra:max`. The precedence is `--judge-model`, `SCRIBE_JUDGE_MODEL` in the process environment, the same variable in `.env`, then the default. `none` is an error: the judge always needs a model.
+- For a cheaper editorial pass, give `revise` a lower effort, for example `--judge-model gpt-6.3-astra:low`.
 - `--max-output-tokens` defaults to the model's output limit. If a limit truncates the response, the run fails before publication.
 
 **Repeating a command.**
 
 - Repeating `research` on its cache reuses the saved result, also after revisions: the revised judgment stays in place. Repeating the latest `revise` command reuses its result too.
 - The model and effort are part of each request. `research` with another selection on an existing cache stops and reports a different judgment; `revise` with another selection requests a new revision.
-- Cases researched with the earlier default effort `high` need `--judge-model gpt-6.2-astra:high` to repeat. To reuse a revision made with the earlier default, pass `--judge-model gpt-6.2-astra:low`.
+- Cases researched with an earlier default need its selection to repeat: `--judge-model gpt-6.2-astra:xhigh`, or `gpt-6.2-astra:high` for older cases. To reuse a revision made with an earlier default, pass the selection that revision recorded, for example `--judge-model gpt-6.2-astra:low`.
 - A different transcript or research request needs a new cache directory. `render` and `revise` work on any case.
 
 **Recovery.** If local validation or rendering fails after a complete API response, the judge keeps the response in `.response.json` inside the cache. Repeating the same command replays validation and rendering with no new request, and successful publication removes the file. While it exists, a different online command on that cache stops before calling the API. To request a fresh answer after an attribution or source error, delete `.response.json` and repeat the command, or use a new cache directory.

@@ -1019,7 +1019,7 @@ class JudgeTests(unittest.TestCase):
                 self.assertTrue(params["text"]["format"]["strict"])
                 self.assertEqual(params["tools"], [{"type": "web_search"}])
                 self.assertEqual(params["instructions"], algorithm)
-                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.2-astra", {"effort": "xhigh"}))
+                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.3-astra", {"effort": "max"}))
                 self.assertEqual(len(json.loads(params["input"])["turns"]), 3)
                 cli.execute(parse(research))
                 call.assert_called_once()
@@ -1056,7 +1056,7 @@ class JudgeTests(unittest.TestCase):
                 params = call.call_args.args[0]
                 self.assertEqual(params["instructions"], algorithm)
                 self.assertNotIn("tools", params)
-                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.2-astra", {"effort": "xhigh"}))
+                self.assertEqual((params["model"], params["reasoning"]), ("gpt-6.3-astra", {"effort": "max"}))
                 content = json.loads(params["input"])
                 self.assertEqual(content["prior_analysis"], example())
                 self.assertEqual(content["allowed_paths"], ["verdict.lead"])
@@ -1098,8 +1098,8 @@ class JudgeTests(unittest.TestCase):
         research = ["research", "--log", "talk.log.md", "--cache", "case"]
         revise = ["revise", "--cache", "case", "--edit", "verdict", "--instructions", "shorten"]
         parse = cli.parser().parse_args
-        self.assertEqual(parse(research).judge_model, ("gpt-6.2-astra", "xhigh"))
-        self.assertEqual(parse(revise).judge_model, ("gpt-6.2-astra", "xhigh"))
+        self.assertEqual(parse(research).judge_model, ("gpt-6.3-astra", "max"))
+        self.assertEqual(parse(revise).judge_model, ("gpt-6.3-astra", "max"))
         self.assertEqual(parse(research + ["--judge-model", " gpt-6.2-sol:max "]).judge_model, ("gpt-6.2-sol", "max"))
         self.assertEqual(parse(revise + ["--judge-model", "gpt-6-luna"]).judge_model, ("gpt-6-luna", "medium"))
         for options in (["--judge-model", "gpt-6.2-astra:invalid"], ["--judge-model", ":xhigh"], ["--judge-model", "none"],

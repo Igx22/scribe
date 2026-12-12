@@ -15,8 +15,8 @@ import openai_api
 
 from . import model
 
-DEFAULT_MODEL = "gpt-6.2-astra"
-DEFAULT_EFFORT = "xhigh"
+DEFAULT_MODEL = "gpt-6.3-astra"
+DEFAULT_EFFORT = "max"
 
 
 class ResearchInput(TypedDict):

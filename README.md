@@ -231,7 +231,7 @@ Set defaults in `.env`:
 ```dotenv
 OPENAI_API_KEY=your-api-key
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
-# SCRIBE_JUDGE_MODEL=gpt-6.2-astra:xhigh
+# SCRIBE_JUDGE_MODEL=gpt-6.3-astra:max
 SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
@@ -244,7 +244,7 @@ A CLI option overrides an environment variable, which overrides `.env`, which ov
 | Local-file topics and participant roles | `gpt-6.2-sol:medium` | — |
 | YouTube comment screening | GPT-6 Luna Fast, no reasoning | — |
 | YouTube discussion digests and retellings | GPT-6 Luna, `medium` | — |
-| Debate judge | `gpt-6.2-astra:xhigh` | `--judge-model`, `SCRIBE_JUDGE_MODEL` |
+| Debate judge | `gpt-6.3-astra:max` | `--judge-model`, `SCRIBE_JUDGE_MODEL` |
 
 - A model is written as `MODEL[:EFFORT]`. Effort is `low`, `medium`, `high`, `xhigh` or `max`,
   if the model supports it. A bare model uses `medium`.
@@ -299,7 +299,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--summarize-model MODEL[:EFFORT]\|none` | `gpt-6.2-sol:xhigh` for summaries | Model and effort for summaries and final reconciliation. `none` disables reports; reconciliation still runs. |
 | `--report-tabs LEVEL [LEVEL ...]` | `SCRIBE_REPORT_TABS`, or `1,3,5,10` | Summary levels 1–10 in display order, separated by spaces or commas. Every HTML report also includes Transcript. |
 | `--judge` | Off | Also assess the conversation as a debate and write `NAME.judge.html` beside the summary. One research request with web search. Needs speaker-labelled turns and online mode. |
-| `--judge-model MODEL[:EFFORT]` | `SCRIBE_JUDGE_MODEL`, or `gpt-6.2-astra:xhigh` | Model and reasoning effort for `--judge`. |
+| `--judge-model MODEL[:EFFORT]` | `SCRIBE_JUDGE_MODEL`, or `gpt-6.3-astra:max` | Model and reasoning effort for `--judge`. |
 | `--offline` | Off | Recognize locally, with no summaries, API calls or downloads. For a saved YouTube video, use `-f`. |
 | `--output-dir DIR` | `./data`; with `--monitor-dir`: the watched folder | Folder for transcripts, reports, error files and YouTube downloads. |
 | `--force` | Off | Reprocess completed recordings and bypass the recognition and API caches. May repeat paid calls. |

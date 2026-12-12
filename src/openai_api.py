@@ -479,7 +479,7 @@ def split_text(text: str, limit: int = 60000) -> list[str]:
 
 def model_limits(model: str) -> tuple[int, int]:
     """Documented API profiles; unknown models use conservative fallback budgets."""
-    for name in ("gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6.1-terra",
+    for name in ("gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-sol", "gpt-6.1-terra",
                  "gpt-6-sol", "gpt-6-astra", "gpt-6-luna"):
         if model == name or re.fullmatch(re.escape(name) + r"-\d{4}-\d{2}-\d{2}", model):
             return 1050000, 128000

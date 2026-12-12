@@ -127,7 +127,7 @@ def parse_judge_model(value: str) -> tuple[str, str]:
             raise ValueError
         return openai_api.parse_model_spec(value)
     except ValueError:
-        raise argparse.ArgumentTypeError("Use MODEL[:EFFORT], e.g. gpt-6.2-astra:xhigh. Omit --judge to skip the judge.") from None
+        raise argparse.ArgumentTypeError("Use MODEL[:EFFORT], e.g. gpt-6.3-astra:max. Omit --judge to skip the judge.") from None
 
 
 class TextModelOverride(argparse.Action):

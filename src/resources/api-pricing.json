@@ -1,6 +1,7 @@
 {
   "checked": "2026-11-22",
   "text_usd_per_million": {
+    "gpt-6.3-astra": {"input": "8", "cached_input": "0.40", "output": "40"},
     "gpt-6.2-astra": {"input": "8", "cached_input": "0.40", "output": "40"},
     "gpt-6.2-sol": {"input": "2", "cached_input": "0.10", "output": "10"},
     "gpt-6.1-sol": {"input": "2", "cached_input": "0.10", "output": "10"},
