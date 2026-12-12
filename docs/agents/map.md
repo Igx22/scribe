@@ -38,8 +38,9 @@ local data lives. For one module's scope, read the first line of its docstring:
   without `rich` prints a raw `TURN` ID and leaves that turn's link back with nowhere
   to land.
 - `src/judge/anchors.js` is the report's only script: it opens folded groups, leads a
-  link back from the transcript to the links that cite the turn, and shows a
-  quotation's link back to its claim.
+  link back from the transcript to the links that cite the turn, shows a
+  quotation's link back to its claim, and shows the tip of a link to a record from
+  `RECORD_TIPS`, which `render.record_tips` builds.
 - Tests: `tests/test_judge.py`. With Node.js installed it runs
   `tests/judge_anchors_check.cjs`, which follows a reader's clicks through a rendered
   report; extend it when `anchors.js` or a link's markup changes.

@@ -58,7 +58,6 @@
   "rests": "given",
   "rests_long": "Given: the grades take these as true",
   "rests_note": "“Given” lists the agreements a position's grades take as given; an exclamation mark shows one that the judge's check did not confirm.",
-  "rests_unconfirmed": "The speakers agreed on it; the judge's check did not confirm it",
   "agreed_outside": "Issues the speakers agreed on have no grades and stay outside the totals ({} of {}):",
   "no_disputed": "no issue remains disputed",
   "issues_caption": "Grades by issue",

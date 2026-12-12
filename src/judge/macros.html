@@ -17,7 +17,7 @@
 {%- endmacro %}
 {# The agreements a position's grades take as given; one the judge did not confirm is marked. #}
 {% macro rests(marks) -%}
-{% for m in marks %}<a class="record{% if not m.confirmed %} unconfirmed{% endif %}" href="#{{ m.id }}"{% if not m.confirmed %} title="{{ l.rests_unconfirmed }}"{% endif %}>{{ m.id }}{% if not m.confirmed %} !{% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}
+{% for m in marks %}<a class="record{% if not m.confirmed %} unconfirmed{% endif %}" href="#{{ m.id }}">{{ m.id }}{% if not m.confirmed %} !{% endif %}</a>{% if not loop.last %} · {% endif %}{% endfor %}
 {%- endmacro %}
 {% macro agreed_tags(ids) -%}
 {% for id in ids %}<a class="agreed-tag" href="#{{ id }}">{{ l.agreed_tag }} · {{ id }}</a>{% endfor %}

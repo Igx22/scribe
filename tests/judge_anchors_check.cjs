@@ -18,7 +18,7 @@ function compound(node, text) {
 class Element {
   constructor(tag, attrs, parent) {
     Object.assign(this, {tagName: tag.toUpperCase(), attrs, parentElement: parent, children: [], id: attrs.id || '',
-                         open: 'open' in attrs, text: ''});
+                         open: 'open' in attrs, text: '', style: {}});
     const names = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
     this.classList = {add: name => names.add(name), remove: name => names.delete(name), contains: name => names.has(name),
       toggle: (name, on = !names.has(name)) => { names[on ? 'add' : 'delete'](name); return on; }};
@@ -32,6 +32,7 @@ class Element {
     return siblings[siblings.indexOf(this) + 1] || null;
   }
   scrollIntoView(options) { scrolls.push({node: this, options}); }
+  getBoundingClientRect() { return {left: 900, right: 940, top: 700, bottom: 720}; }
   matches(selector) {
     return selector.split(',').some(one => {
       const parts = one.trim().split(/\s+/);
@@ -95,7 +96,8 @@ const document = {
 const location = {hash: ''};
 const listeners = {};
 const timers = [];
-const context = {document, location, addEventListener: (type, handler) => (listeners[type] ||= []).push(handler),
+const context = {document, location, innerWidth: 1000, innerHeight: 800, scrollX: 0, scrollY: 2000,
+  addEventListener: (type, handler) => (listeners[type] ||= []).push(handler),
   setTimeout: handler => timers.push(handler), clearTimeout: number => { if (number) timers[number - 1] = null; }};
 for (const script of root.querySelectorAll('script')) vm.runInNewContext(script.text, context);
 
@@ -211,4 +213,26 @@ for (const row of marked('tr').filter(row => /^AGR\d+$/.test(row.id))) {
             `${row.id}: the way back marks no link to ${turn.id} in the agreement`);
   agreements += 1;
 }
-console.log(`${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);
+// Pointing at a link to a record or at an agreement tag, or focusing it, shows that record's tip by the link; leaving it hides the tip.
+const tip = document.getElementById('record-tip');
+const tipPart = part => tip.querySelectorAll('.tip-' + part)[0].textContent;
+const tips = vm.runInNewContext('RECORD_TIPS', context);
+let tipped = 0;
+for (const link of marked('a.record, a.agreed-tag').filter(link => link.hash)) {
+  const expected = tips[link.hash.slice(1)];
+  assert.ok(expected, `${link.hash}: a link to a record has no tip`);
+  fire(tipped % 2 ? 'focusin' : 'mouseover', {target: link});
+  assert.ok(tip.classList.contains('shown'), `${link.hash}: pointing at the link shows no tip`);
+  assert.deepEqual([tipPart('head'), tipPart('status'), tipPart('text')], [expected.head, expected.status, expected.text],
+                   `${link.hash}: the tip shows another record`);
+  assert.equal(tip.querySelectorAll('.tip-status')[0].classList.contains('unconfirmed'), !expected.confirmed,
+               `${link.hash}: the tip marks the judge's check wrongly`);
+  // The tip stays inside the window: below the link when there is room, otherwise above it.
+  assert.ok(parseFloat(tip.style.left) <= 1000 - 8 && parseFloat(tip.style.top) >= 2000, `${link.hash}: the tip leaves the window`);
+  fire(tipped % 2 ? 'focusout' : 'mouseout', {target: link});
+  assert.ok(!tip.classList.contains('shown'), `${link.hash}: the tip stays after the reader leaves the link`);
+  tipped += 1;
+}
+assert.ok(tipped, 'no link names a record');
+
+console.log(`${tipped} tips, ${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);

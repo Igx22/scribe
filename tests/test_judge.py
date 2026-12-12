@@ -279,6 +279,25 @@ class JudgeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn(f" and {agreements} agreements followed", result.stdout)
 
+    def test_a_link_to_a_record_has_a_tip_with_its_short_text(self):
+        data = agreed_example()
+        data["arguments"][0]["statement"] = "Count by twos from TURN2 to TURN2.end, as [the guide](https://example.org/g) says."
+        data["issues"][0]["question"] = "word " * 100
+        judge = model.Judgment(report(data))
+        html = render.render(judge, render.section_data(judge))
+        tips = json.loads(html.split("const RECORD_TIPS = ")[1].split(";\n")[0])
+        # A record is named with its speaker; turns become times and a citation keeps its label.
+        self.assertEqual(tips["ARG6"], {"head": "Argument 6 · Alice", "text": "Count by twos from 00:01 to 00:10, as the guide says.",
+                                        "status": "", "confirmed": True})
+        # The judge's check of a claim or agreement comes with its text; a refuted one is not confirmed.
+        self.assertEqual((tips["AGR1"]["status"], tips["AGR1"]["confirmed"]), ("Refuted", False))
+        self.assertEqual(tips["POS1-VER1"]["head"], "Position 1 · version 1 · Alice")
+        # A long text is cut at a word; turns get no tip, as their links show speaker and time.
+        self.assertTrue(tips["ISSUE7"]["text"].endswith("word …"))
+        self.assertLessEqual(len(tips["ISSUE7"]["text"]), render.TIP_LENGTH + 2)
+        self.assertFalse(any(key.startswith("TURN") for key in tips))
+        self.assertIn('<div class="tip" id="record-tip" role="tooltip">', html)
+
     def test_a_passage_covers_the_turns_between_its_ends(self):
         judge = model.Judgment(passage_report())
         sections = render.section_data(judge)
@@ -734,8 +753,7 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(re.findall(r'<td data-label="[^"]*"><span class="num">(.*?)</span>', card), ["—"] * 6)
         # A grade resting on an agreement carries a mark; the one the judge refuted is the stronger mark.
         alice = index.split('href="#ISSUE7"')[1].split("</td>")[1]
-        self.assertIn('<span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed '
-                      "on it; the judge&#39;s check did not confirm it\">AGR1 !</a> · "
+        self.assertIn('<span class="rests">given <a class="record unconfirmed" href="#AGR1">AGR1 !</a> · '
                       '<a class="record" href="#AGR2">AGR2</a></span>', alice)
         self.assertIn("“Given” lists the agreements", html)
         # The card's judge checks open with what each position's grades take as given.

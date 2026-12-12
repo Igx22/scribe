@@ -226,6 +226,15 @@ class Labels(TypedDict):
     nav: dict[str, str]
     record_names: dict[str, str]
     backlink_parts: dict[str, str]
+    statuses: dict[str, str]
+
+
+class RecordTip(TypedDict):
+    """What pointing at a link to a record shows: its name, a short text and the judge's check, if any."""
+    head: str
+    text: str
+    status: str
+    confirmed: bool
 
 
 # The lowest share, in percent of the leader's CORR points, that earns each piece below the king.
@@ -406,6 +415,53 @@ def section_data(judge: model.Judgment) -> SectionData:
             "footer": {"method": method, judge.method_key + "_sha256": judge.method["sha256"]}}
 
 
+TIP_LENGTH = 320  # characters of a record's text in its tip, cut at a word
+
+
+def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
+    """A tip for every record a link can name except turns, whose links already show their speaker and time."""
+    names = {speaker["id"]: speaker["name"] for speaker in judge.data["speakers"]}
+
+    def plain(text: str) -> str:
+        """The text without markup: a citation keeps its label and a turn becomes its time."""
+        def readable(match: re.Match[str]) -> str:
+            if match["url"]:
+                return str(match["label"])
+            turn = judge.turns.get(match["id"])
+            time = turn["end" if match["end"] else "start"] if turn else None
+            return time or match[0]
+        text = " ".join(LINKABLE.sub(readable, text).split())
+        return text if len(text) <= TIP_LENGTH else text[:TIP_LENGTH].rsplit(" ", 1)[0].rstrip(",;:") + " …"
+
+    def tip(name: str, text: str, status: model.VerificationStatus | None = None) -> RecordTip:
+        return {"head": name, "text": plain(text), "status": labels["statuses"][status] if status else "",
+                "confirmed": status is None or status in model.CONFIRMED}
+
+    tips: dict[str, RecordTip] = {}
+    for key, row in judge.by_id.items():
+        record = re.fullmatch(r"([A-Z]+)(\d+)(?:-VER(\d+))?", key)
+        if not record or record[1] == "TURN":
+            continue
+        name = f"{labels['record_names'][record[1]]} {record[2]}"
+        if record[3]:
+            name += " · " + labels["backlink_parts"]["version"].format(record[3])
+        owner = judge.owners.get(key)
+        if record[1] in ("ARG", "CLAIM"):
+            owner = judge.owners[cast(model.Argument | model.Claim, row)["position_ref"]]
+        if owner:
+            name += " · " + names[owner["speaker_id"]]
+        if record[3]:
+            tips[key] = tip(name, cast(model.PositionVersion, row)["description"])
+        elif record[1] in ("CLAIM", "AGR"):
+            text = cast(model.Claim, row)["statement"] if record[1] == "CLAIM" else cast(model.Agreement, row)["wording"]
+            tips[key] = tip(name, text, cast(model.Claim | model.Agreement, row)["verification_status"])
+        else:
+            field = {"SPK": "name", "ISSUE": "question", "POS": "statement", "ARG": "statement",
+                     "SRC": "title", "DERIV": "title", "GRP": "description"}[record[1]]
+            tips[key] = tip(name, cast(dict[str, str], row)[field])
+    return tips
+
+
 def format_date(value: str | None, lang: model.Language, labels: Labels) -> str:
     if not value:
         return labels["undated"]
@@ -535,7 +591,7 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
            model.ROOT / "responsive.css"]
     styles = "\n".join(p.read_text(encoding="utf-8").strip() for p in css if p.is_file())
     return env.get_template("report.html").render(s=sections, l=labels, axes=model.AXES, css=Markup(styles),
-                                                  format_version=FORMAT_VERSION)
+                                                  format_version=FORMAT_VERSION, tips=record_tips(judge, labels))
 
 
 def marked_text(text: str, pattern: re.Pattern[str], replacement: Callable[[re.Match[str]], Markup]) -> Markup:

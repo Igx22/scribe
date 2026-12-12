@@ -22,6 +22,9 @@
     {% include "sections/limits/template.html" %}
   </main>
   {% include "sections/footer/template.html" %}
-  <script>{% include "anchors.js" %}</script>
+  {# The tip a link to a record shows while pointed at or focused; the script fills it from RECORD_TIPS. #}
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {{ tips|tojson }};
+{% include "anchors.js" %}</script>
 </body>
 </html>
