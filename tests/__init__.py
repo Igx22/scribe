@@ -97,3 +97,9 @@ def seed_final(source, args, text="Reviewed conversation."):
     core.save_json(recording_pipeline.output_state_path(cache, log), {**request, "final": reference,
                       "pipeline_complete": True, "transcript_sha256": hashlib.sha256(transcript.encode()).hexdigest()})
     return transcript
+
+
+def fixed_anchors(payload):
+    """The SOURCE B anchors one reconciliation part request asks the model to return."""
+    ids = set(payload["output_scope"]["fixed_anchor_ids"])
+    return [a for a in payload["source_b_anchors"] if a["id"] in ids]

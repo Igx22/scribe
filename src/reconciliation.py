@@ -147,16 +147,18 @@ SINGLE_SOURCE_PROMPT = FUSION_PROMPT.replace(
     "Return empty unassigned_text: all original speech already belongs to the fixed anchors.")
 
 FULL_CONTEXT_PROMPT = """
-The request includes the ENTIRE recording, including all SOURCE A chunks and all
-SOURCE B anchors. Use distant introductions, terminology and later clarifications
-throughout the recording when interpreting the requested speech.
-output_scope identifies the source interval assigned to this response. Return all
-source_b_fixed_anchors exactly once, in order, retaining their entire speech even
-when an assigned anchor straddles an output_scope boundary. source_b_context_anchors contain
-the rest of the recording and are read-only. SOURCE A chunks marked primary may
-be several adjacent chunks: account for unassigned speech from those chunks only.
-All other SOURCE A chunks and additional_local_source are context, never extra
-speech to copy into the output. Name evidence may cite any supplied anchor.
+The request includes the ENTIRE recording: all SOURCE A chunks and all SOURCE B
+anchors in source_b_anchors. Use distant introductions, terminology and later
+clarifications throughout the recording when interpreting the requested speech.
+output_scope assigns this response its share of the recording. The primary anchors
+are the source_b_anchors whose IDs output_scope.fixed_anchor_ids lists: return
+each of them exactly once, in order, retaining its entire speech even when it
+straddles an output_scope boundary. All other source_b_anchors are context anchors
+and read-only. The PRIMARY SOURCE A chunks are those lying within output_scope,
+from its start to its end; there may be several adjacent ones. Account for
+unassigned speech from those chunks only. All other SOURCE A chunks and
+additional_local_source are context, never extra speech to copy into the output.
+Name evidence may cite any supplied anchor.
 The original fixed voice IDs, times and uncertainty rules still apply.
 """
 
@@ -226,9 +228,24 @@ class WindowInput(TypedDict):
     additional_source_note: NotRequired[str]
 
 
-class PartInput(WindowInput):
-    """Request input of one full-context reconciliation output part; its cache key hashes it."""
-    output_scope: OutputScope
+class PartScope(OutputScope):
+    """The share of the recording one reconciliation output part answers for: its interval and primary anchors."""
+    fixed_anchor_ids: list[int]
+
+
+class PartInput(TypedDict):
+    """Request input of one full-context reconciliation output part; its cache key hashes it.
+
+    Every part of a plan shares the keys before `output_scope`, so a later part
+    reuses the provider's prompt cache of the earlier one.
+    """
+    source_a_chunks: list[SourceAChunk]
+    source_b_anchors: list[Anchor]
+    speaker_context: SpeakerContext
+    additional_local_source: NotRequired[Sequence[SourceTurn]]  # the MLX comparison turns
+    additional_source_note: NotRequired[str]
+    output_scope: PartScope
+    established_speaker_names: dict[str, str]  # voice letter -> name
 
 
 type ReconciliationWindow = tuple[int, SourceAChunk, list[Anchor], list[Anchor], list[ContextChunk], WindowInput]
@@ -251,10 +268,10 @@ class PlanPart(TypedDict):
     chunk: OutputScope
     primary: list[Anchor]
     context_anchors: list[Anchor]
-    context: list[ContextChunk]
+    context: list[SourceAChunk]  # every SOURCE A chunk
     payload: PartInput
     max_output_tokens: int  # visible answer and reasoning
-    input_tokens: int  # UTF-8 upper-bound estimate
+    input_tokens: int  # offline upper-bound estimate
     stop: int
     policy: ReconciliationPolicy
 
@@ -511,25 +528,37 @@ def reconciliation_inputs(chunks: Sequence[SourceAChunk], local_turns: Sequence[
 
 def reconciliation_policy(model: str) -> ReconciliationPolicy:
     context, output = openai_api.model_limits(model)
-    return {"version": 1, "context_tokens": context, "output_tokens": output,
-            "input_estimator": "utf8-upper-bound", "output_expansion": 1.35,
+    return {"version": 2, "context_tokens": context, "output_tokens": output,
+            "input_estimator": "latin-cyrillic-char-else-utf8-upper-bound", "output_expansion": 1.35,
             "reasoning_reserve": min(25000, output // 4), "context_reserve": min(8192, context // 8)}
 
 
+# Characters outside ASCII, the Latin-1 and Latin Extended-A blocks and the Cyrillic block.
+MULTI_TOKEN_RUN = re.compile("[^\x00-\u017f\u0400-\u04ff]+")
+
+
+def token_upper_bound(text: str) -> int:
+    """Offline token upper bound: one per Latin or Cyrillic character, one per UTF-8 byte of any other.
+
+    Text tokenizers keep each of those letters whole or merge several into one token,
+    so counting locally needs no tokenizer assets, extra API calls or model-name guesses.
+    Other scripts and emoji may split into byte tokens, so they keep the byte count.
+    """
+    return len(text) + sum(len(run.encode("utf-8")) - len(run) for run in MULTI_TOKEN_RUN.findall(text))
+
+
 def reconciliation_input_tokens(payload: Mapping[str, object], prompt: str) -> int:
-    # A UTF-8 byte is a conservative token upper bound for text BPEs. Counting
-    # locally avoids tokenizer downloads, extra API calls and model-name guesses.
-    return sum(len(value.encode("utf-8")) for value in
+    return sum(token_upper_bound(value) for value in
                (openai_api.compact_json(payload), prompt, openai_api.compact_json(fusion_schema()))) + 1024
 
 
-def reconciliation_output_tokens(primary: Sequence[Anchor], source_chunks: Iterable[ContextChunk],
+def reconciliation_output_tokens(primary: Sequence[Anchor], primary_chunks: Iterable[SourceAChunk],
                                  policy: ReconciliationPolicy) -> int:
     sample = {"turns": [{"id": a["id"], "text": a["text"]} for a in primary],
               "unassigned_text": "", "speaker_names": []}
-    visible = len(openai_api.compact_json(sample).encode("utf-8"))
-    anchor_text = sum(len(a["text"].encode("utf-8")) for a in primary)
-    source_text = sum(len(c["text"].encode("utf-8")) for c in source_chunks if c["primary"])
+    visible = token_upper_bound(openai_api.compact_json(sample))
+    anchor_text = sum(token_upper_bound(a["text"]) for a in primary)
+    source_text = sum(token_upper_bound(c["text"]) for c in primary_chunks)
     return math.ceil((visible + max(0, source_text - anchor_text)) * policy["output_expansion"]) + policy["reasoning_reserve"]
 
 
@@ -545,19 +574,21 @@ def plan_reconciliation(chunks: Sequence[SourceAChunk], local_turns: Sequence[So
                 "text": t["text"]} for i, t in enumerate(local_turns)]
     roster = units[0][-1]["speaker_context"]
 
+    sources = [SourceAChunk(start=c["start"], end=c["end"], text=c["text"]) for c in chunks]
+    # The request prefix every part shares; group() completes it with the part-specific keys.
+    shared: PartInput = cast(PartInput, {"source_a_chunks": sources, "source_b_anchors": anchors, "speaker_context": roster})
+    if additional_turns is not None:
+        shared["additional_local_source"] = additional_turns
+        shared["additional_source_note"] = "Independent MLX words for comparison only; never change fixed SOURCE B anchors."
+
     def group(start: int, stop: int) -> PlanPart:
         primary = [a for unit in units[start:stop] for a in unit[2]]
         primary_ids = {a["id"] for a in primary}
         context_anchors = [a for a in anchors if a["id"] not in primary_ids]
-        sources: list[ContextChunk] = [{**c, "primary": start <= i < stop} for i, c in enumerate(chunks)]
         scope: OutputScope = {"start": chunks[start]["start"], "end": chunks[stop - 1]["end"]}
-        payload: PartInput = {"source_a_chunks": sources, "source_b_fixed_anchors": primary,
-                   "source_b_context_anchors": context_anchors, "speaker_context": roster,
-                   "established_speaker_names": {}, "output_scope": scope}
-        if additional_turns is not None:
-            payload["additional_local_source"] = additional_turns
-            payload["additional_source_note"] = "Independent MLX words for comparison only; never change fixed SOURCE B anchors."
-        budget = reconciliation_output_tokens(primary, sources, policy)
+        payload: PartInput = {**shared, "output_scope": {**scope, "fixed_anchor_ids": [a["id"] for a in primary]},
+                              "established_speaker_names": {}}
+        budget = reconciliation_output_tokens(primary, sources[start:stop], policy)
         size = reconciliation_input_tokens(payload, prompt)
         return {"chunk": scope, "primary": primary, "context_anchors": context_anchors,
                 "context": sources, "payload": payload, "max_output_tokens": budget,
@@ -572,7 +603,7 @@ def plan_reconciliation(chunks: Sequence[SourceAChunk], local_turns: Sequence[So
         return [whole]
     if whole["input_tokens"] + policy["context_reserve"] >= policy["context_tokens"]:
         raise core.AppError(f"Full-recording reconciliation context is too large for {model}: "
-                       f"input estimate {whole['input_tokens']} tokens (UTF-8 upper bound), "
+                       f"input estimate {whole['input_tokens']} tokens (offline upper bound), "
                        f"context limit {policy['context_tokens']}. Source text retained; no context was truncated.")
     parts: list[PlanPart] = []
     start = 0
@@ -603,14 +634,14 @@ def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns:
     parts = plan_reconciliation(chunks, local_turns, additional_turns, model, prompt)
     if parts:
         core.say(f"  Reconciliation plan: full recording context, {len(parts)} output part(s); "
-            f"input estimate <= {max(p['input_tokens'] for p in parts)} tokens (UTF-8 upper bound), "
+            f"input estimate <= {max(p['input_tokens'] for p in parts)} tokens (offline upper bound), "
             f"output budget up to {max(p['max_output_tokens'] for p in parts)} tokens including reasoning.")
     corrected: dict[int, str] = {}
     supplements: list[Supplement] = []
     name_candidates: list[SpeakerNameCandidate] = []
     for position, part in enumerate(parts):
         # The values of these keys, in this order.
-        chunk, primary, context_anchors, context = cast(tuple[OutputScope, list[Anchor], list[Anchor], list[ContextChunk]],
+        chunk, primary, context_anchors, context = cast(tuple[OutputScope, list[Anchor], list[Anchor], list[SourceAChunk]],
             (part[k] for k in ("chunk", "primary", "context_anchors", "context")))
         payload: PartInput = {**part["payload"], "established_speaker_names": resolve_speaker_names(name_candidates)}
         signature = hashlib.sha256(json.dumps(
@@ -639,7 +670,7 @@ def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns:
                     request = dict(payload)
                     if failure:
                         request["validation_feedback"] = {"error": failure[:2000],
-                            "instruction": "Correct this validation failure using the original sources. Return all primary anchors."}
+                            "instruction": "Correct this validation failure using the original sources. Return every anchor output_scope.fixed_anchor_ids lists."}
                     token = openai_api.CURRENT_RESPONSES.set(responses)
                     try:
                         if (reconciliation_input_tokens(request, prompt) + part["max_output_tokens"]

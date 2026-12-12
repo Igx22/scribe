@@ -13,7 +13,7 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-from tests import parse_options
+from tests import parse_options, fixed_anchors
 
 
 class ReconciliationModeTests(unittest.TestCase):
@@ -37,7 +37,7 @@ class ReconciliationModeTests(unittest.TestCase):
             if api_failure:
                 raise core.AppError('Reconciliation unavailable')
             payload = json.loads(text); payloads.append((prompt, payload, model, effort))
-            anchors = payload['source_b_fixed_anchors']
+            anchors = fixed_anchors(payload)
             known = [a for a in anchors if a['speaker'] != 'UNKNOWN SPEAKER']
             names = []
             if known:

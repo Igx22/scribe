@@ -17,7 +17,7 @@ import reconciliation
 import recording_pipeline
 import report_html
 import summarization
-from tests import parse_options, seed_final, summary_answers
+from tests import parse_options, seed_final, summary_answers, fixed_anchors
 
 if TYPE_CHECKING:
     import whisperx.asr
@@ -91,7 +91,7 @@ class RecoveryTests(unittest.TestCase):
         requests = []
         def call(*args, **kwargs):
             payload = json.loads(args[4]); requests.append(payload)
-            anchors = payload['source_b_fixed_anchors']
+            anchors = fixed_anchors(payload)
             if anchors[0]['id'] == 1:
                 return '{bad JSON'
             return json.dumps(dict(turns=[dict(id=a['id'], text='Corrected ' + str(a['id'])) for a in anchors],
@@ -229,7 +229,7 @@ class ErrorHistoryTests(unittest.TestCase):
             chunks = reconciliation.transcript_chunks(turns)
             local = dict(duration=1202, turns=turns, voices=[dict(start=0, end=1202, speaker=1)], words=[])
             def reply(*a, **k):
-                anchors = json.loads(a[4])['source_b_fixed_anchors']
+                anchors = fixed_anchors(json.loads(a[4]))
                 return json.dumps(dict(turns=[] if anchors[0]['id'] == 1 else [dict(id=t['id'], text='Corrected') for t in anchors],
                                        unassigned_text='', speaker_names=[]))
             with patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)), \

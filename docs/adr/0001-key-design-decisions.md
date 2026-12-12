@@ -99,8 +99,10 @@ the summary default is still open in
 Every reconciliation request carries all sources and all anchors as context, and
 output is split into parts only when the answer budget requires it. The plan does
 not follow the ten-minute audio upload windows, so names can rest on distant
-evidence. Budgets use a conservative offline size estimate, which may produce extra
-parts but needs no tokenizer assets or additional API requests.
+evidence. Budgets use an offline upper bound of one token per Latin or Cyrillic
+character and one per UTF-8 byte of other scripts, which may produce extra parts but
+needs no tokenizer assets or additional API requests; every part sends the same
+request prefix with its output scope last, so later parts reuse the prompt cache.
 
 ## The recording monitor is a foreground loop
 

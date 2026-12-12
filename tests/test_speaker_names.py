@@ -14,7 +14,7 @@ import reconciliation
 import recording_pipeline
 import report_html
 import summarization
-from tests import parse_options, summary_answers
+from tests import parse_options, summary_answers, fixed_anchors
 
 
 class SpeakerNameTests(unittest.TestCase):
@@ -81,7 +81,7 @@ class SpeakerNameTests(unittest.TestCase):
         def reply(key, model, effort, prompt, data, **kwargs):
             payload = json.loads(data); seen.append(payload)
             return json.dumps({"turns": [{"id": a["id"], "text": a["text"]}
-                                         for a in payload["source_b_fixed_anchors"]],
+                                         for a in fixed_anchors(payload)],
                                "unassigned_text": "", "speaker_names": []})
         with tempfile.TemporaryDirectory() as tmp:
             fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=reply)
@@ -137,7 +137,7 @@ class SpeakerNameTests(unittest.TestCase):
         def fake(key, model, effort, prompt, data, **kwargs):
             payload = json.loads(data)
             calls.append(payload)
-            primary = payload["source_b_fixed_anchors"]
+            primary = fixed_anchors(payload)
             claims = [self.claim("B", "Bob", (1, "Bob, can you introduce yourself?"),
                                  (2, "Yes, I'm Bob."), kind="address_response")] if primary[0]["id"] == 0 else []
             return json.dumps({"turns": [{"id": a["id"], "text": a["text"]} for a in primary],
@@ -147,8 +147,8 @@ class SpeakerNameTests(unittest.TestCase):
                 fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
                 self.assertEqual([t.get("speaker_name") for t in fused], ["Bob", None, "Bob", "Bob"])
         self.assertEqual(len(calls), 1)
-        self.assertEqual([a["id"] for a in calls[0]["source_b_fixed_anchors"]], [0, 1, 2, 3])
-        self.assertEqual(calls[0]["source_b_context_anchors"], [])
+        self.assertEqual([a["id"] for a in fixed_anchors(calls[0])], [0, 1, 2, 3])
+        self.assertEqual([a["id"] for a in calls[0]["source_b_anchors"]], [0, 1, 2, 3])
 
     def test_conflicts_keep_letters_unless_a_later_explicit_correction_resolves_them(self):
         turns = [self.turn(0, 1, "I'm Alice."), self.turn(2, 1, "Actually, my name is Bob.")]

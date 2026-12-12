@@ -15,7 +15,7 @@ import reconciliation
 import recording_pipeline
 import urllib.error
 import urllib.request
-from tests import partial_options
+from tests import partial_options, fixed_anchors
 
 
 class ReconciliationBudgetTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
             payload = json.loads(args[4])
             calls.append((payload, kwargs))
             return json.dumps(dict(turns=[dict(id=a['id'], text=a['text'])
-                                         for a in payload['source_b_fixed_anchors']],
+                                         for a in fixed_anchors(payload)],
                                    unassigned_text='', speaker_names=[]))
         return reply
 
@@ -41,9 +41,10 @@ class ReconciliationBudgetTests(unittest.TestCase):
             result, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL,
                                                 'medium', call=self.echo(calls), single_source=True)
         self.assertEqual(len(calls), 1)
-        self.assertEqual([a['id'] for a in calls[0][0]['source_b_fixed_anchors']], list(range(8)))
+        self.assertEqual([a['id'] for a in fixed_anchors(calls[0][0])], list(range(8)))
         self.assertEqual(len(calls[0][0]['source_a_chunks']), 8)
-        self.assertTrue(all(c['primary'] for c in calls[0][0]['source_a_chunks']))
+        self.assertEqual(calls[0][0]['output_scope'], dict(start=chunks[0]['start'], end=chunks[-1]['end'],
+                                                          fixed_anchor_ids=list(range(8))))
         self.assertGreater(calls[0][1]['max_output_tokens'], 20000)
         self.assertEqual(result, original)
         self.assertEqual(turns, original)
@@ -59,12 +60,13 @@ class ReconciliationBudgetTests(unittest.TestCase):
         self.assertEqual(len(calls), 3)
         returned = []
         for i, (payload, options) in enumerate(calls):
-            ids = [a['id'] for a in payload['source_b_fixed_anchors']]
+            ids = [a['id'] for a in fixed_anchors(payload)]
             returned.extend(ids)
             self.assertEqual(ids, [i])
-            self.assertEqual({a['id'] for a in payload['source_b_context_anchors']}, {0, 1, 2} - {i})
+            self.assertEqual([a['id'] for a in payload['source_b_anchors']], [0, 1, 2])
             self.assertEqual([c['text'] for c in payload['source_a_chunks']], [c['text'] for c in chunks])
-            self.assertEqual([c['primary'] for c in payload['source_a_chunks']], [j == i for j in range(3)])
+            self.assertEqual((payload['output_scope']['start'], payload['output_scope']['end']),
+                             (chunks[i]['start'], chunks[i]['end']))
             self.assertEqual(payload['additional_local_source'], turns)
             self.assertLessEqual(options['max_output_tokens'], 2500)
         self.assertEqual(returned, [0, 1, 2])
@@ -155,7 +157,41 @@ class ReconciliationBudgetTests(unittest.TestCase):
         payload = {'text': 'Привет 🌍'}
         with patch.object(urllib.request, 'urlopen', side_effect=AssertionError('No network allowed')):
             size = reconciliation.reconciliation_input_tokens(payload, 'Instructions')
-        self.assertGreaterEqual(size, len(openai_api.compact_json(payload).encode('utf-8')))
+        self.assertGreaterEqual(size, reconciliation.token_upper_bound(openai_api.compact_json(payload)))
+
+    def test_latin_and_cyrillic_count_per_character_and_other_scripts_per_byte(self):
+        self.assertEqual(reconciliation.token_upper_bound('Hello, Привет! Ёлка, café, Łódź'), 31)
+        self.assertEqual(reconciliation.token_upper_bound('漢字'), 6)
+        self.assertEqual(reconciliation.token_upper_bound('Мир 🌍 世界'), 3 + 1 + 4 + 1 + 6)
+        self.assertEqual(reconciliation.token_upper_bound(''), 0)
+
+    def test_hour_of_cyrillic_speech_fits_one_request(self):
+        text = 'Слово ' * 2000
+        turns: list[reconciliation.SourceTurn] = [dict(start=i * 600, end=i * 600 + 2, speaker=1, text=text)
+                                                  for i in range(6)]
+        chunks = reconciliation.transcript_chunks(turns)
+        prompt = reconciliation.FUSION_PROMPT + reconciliation.FULL_CONTEXT_PROMPT
+        # A UTF-8 byte count would reserve more than the 128k answer limit for this text.
+        self.assertGreater(len(text.encode('utf-8')) * 6 * 1.35, 128000)
+        parts = reconciliation.plan_reconciliation(chunks, turns, None, reconciliation.DEFAULT_MODEL, prompt)
+        self.assertEqual(len(parts), 1)
+        self.assertLessEqual(parts[0]['max_output_tokens'], 128000)
+        self.assertGreaterEqual(parts[0]['max_output_tokens'], len(text) * 6)
+
+    def test_output_parts_share_the_request_prefix_before_their_scope(self):
+        turns, chunks = self.sources(width=1000)
+        calls = []
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)):
+            reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL, 'medium',
+                                            additional_turns=turns, call=self.echo(calls))
+        self.assertEqual(len(calls), 3)
+        for payload, _ in calls:
+            self.assertEqual(list(payload)[-2:], ['output_scope', 'established_speaker_names'])
+        texts = [openai_api.compact_json(payload) for payload, _ in calls]
+        prefixes = {text[:text.index('"output_scope"')] for text in texts}
+        self.assertEqual(len(prefixes), 1)
+        self.assertGreater(len(prefixes.pop()), 3000)
 
     def test_large_answer_budget_increases_http_timeout_without_changing_small_requests(self):
         response = dict(status='completed', output=[dict(type='message',
