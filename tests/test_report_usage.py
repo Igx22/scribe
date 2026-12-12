@@ -19,7 +19,7 @@ class ReportUsageTests(unittest.TestCase):
         pricing = json.loads(report_usage.PRICING_FILE.read_text(encoding="utf-8"))
         run = cast(core.DiagnosticRun, {
             "text_usage": [
-                {"stage": "summary level 1", "model": "gpt-6.2-astra-2026-11-18",
+                {"stage": "summary level 1", "model": "gpt-6.3-astra-2026-11-18",
                  "service_tier": "default", "status": "incomplete",
                  "usage": {"input_tokens": 300_000, "output_tokens": 1_000,
                            "input_tokens_details": {"cached_tokens": 200_000, "cache_write_tokens": 50_000,
@@ -37,7 +37,7 @@ class ReportUsageTests(unittest.TestCase):
         footer = report_usage.render_usage(run)
         for text in ("3 requests", "301,000", "2,000", "≈ 2.230", "120 s reported", "Cost breakdown",
                      "Model / reasoning", "gpt-transcribe<small>Reasoning not applicable",
-                     "gpt-6.2-astra-2026-11-18<small>Reasoning not recorded"):
+                     "gpt-6.3-astra-2026-11-18<small>Reasoning not recorded"):
             self.assertIn(text, footer)
 
     def test_model_effort_pairs_stay_with_their_stage(self):
@@ -58,11 +58,11 @@ class ReportUsageTests(unittest.TestCase):
 
     def test_missing_prices_and_usage_keep_the_estimate_partial(self):
         run = cast(core.DiagnosticRun, {"text_usage": [
-            {"stage": "summary level 1", "model": "gpt-6.2-astra", "service_tier": "default",
+            {"stage": "summary level 1", "model": "gpt-6.3-astra", "service_tier": "default",
              "usage": {"input_tokens": 1_000, "output_tokens": 1_000}},
             {"stage": "report header", "model": "custom-model", "service_tier": "default",
              "usage": {"input_tokens": 4_000, "output_tokens": 500}},
-            {"stage": "reconciliation", "model": "gpt-6.2-astra", "usage": None},
+            {"stage": "reconciliation", "model": "gpt-6.3-astra", "usage": None},
         ]})
         footer = report_usage.render_usage(run)
         self.assertIn("5,000", footer)
@@ -79,7 +79,7 @@ class ReportUsageTests(unittest.TestCase):
             source.write_bytes(b"recording")
             args = parse_options([
                 "--summary-only", "--report-tabs", "1", "--output-dir", str(root),
-                "--summarize-model", "gpt-6.2-astra:xhigh"])
+                "--summarize-model", "gpt-6.3-astra:xhigh"])
             args.cache_dir = root / "cache"
             seed_final(source, args)
             _, summary = recording_pipeline.output_paths(source, args.output_dir)
@@ -101,7 +101,7 @@ class ReportUsageTests(unittest.TestCase):
                 html = summary.read_text(encoding="utf-8")
                 self.assertIn("≈ 0.039", html)
                 self.assertIn("<details><summary>Cost breakdown</summary>", html)
-                self.assertIn("gpt-6.2-astra-2026-11-18<small>Reasoning: high", html)
+                self.assertIn("gpt-6.3-astra-2026-11-18<small>Reasoning: high", html)
                 self.assertIn("gpt-6.2-sol<small>Reasoning: medium", html)
                 self.assertFalse(summary.with_suffix(".err").exists())
                 recording_pipeline.process_file(source, args, "test-key")

@@ -420,7 +420,7 @@ class LegacyCacheTests(unittest.TestCase):
         words = cast(list[recognition.Word], [dict(start=.2, end=1., text='Original words.', unclear=False)])
         voices: list[recognition.VoiceInterval] = [dict(start=0., end=2., speaker=1)]
         local = cast(recognition.LocalRecognition, dict(duration=2., words=words, voices=voices, turns=recognition.assign_speakers(words, voices)))
-        selection: recording_pipeline.RequestSelection = {'transcription_model': 'whisperx', 'fusion': {'model': 'gpt-6.2-astra', 'effort': 'xhigh',
+        selection: recording_pipeline.RequestSelection = {'transcription_model': 'whisperx', 'fusion': {'model': 'gpt-6.3-astra', 'effort': 'xhigh',
             'version': 3, 'prompt': hashlib.sha256((reconciliation.FUSION_PROMPT + reconciliation.SINGLE_SOURCE_PROMPT).encode()).hexdigest()}}
         reply = json.dumps(dict(turns=[dict(id=0, text='Corrected words.')], unassigned_text='', speaker_names=[]))
         # Build actual historical requests, rather than labelling the current

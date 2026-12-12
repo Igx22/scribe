@@ -23,7 +23,7 @@ from tests import judge_options, parse_options, seed_final, test_judge  # Skips 
 from judge import api, cli
 
 DEBATE = "[00:00–00:02] Alice\nTwo pairs make four.\n\n[00:02–00:04] Bob\nI counted five."
-RECEIPT = {"model": "gpt-6.2-astra", "effort": "xhigh", "response_id": "rsp", "service_tier": "default",
+RECEIPT = {"model": "gpt-6.3-astra", "effort": "xhigh", "response_id": "rsp", "service_tier": "default",
            "usage": {"input_tokens": 10, "output_tokens": 20}, "web_search_calls": 0, "web_urls": []}
 
 
@@ -175,19 +175,19 @@ class JudgeStageTests(unittest.TestCase):
             source, _ = self.case(Path(tmp))
             run = ["-f", str(source), "--output-dir", str(Path(tmp) / "data")]
             with patch.object(core, "load_env"), patch.object(recording_pipeline, "process_files") as process:
-                for options in (["--judge", "--offline"], ["--judge-model", "gpt-6.2-astra:low"],
+                for options in (["--judge", "--offline"], ["--judge-model", "gpt-6.3-astra:low"],
                                 ["--judge", "--judge-model", "none"],
                                 ["--judge", "--transcription-model", core.ONLINE_MODE]):
                     with self.subTest(options=options), contextlib.redirect_stderr(io.StringIO()):
                         with self.assertRaises(SystemExit):
                             app.main(run + options)
-                os.environ[cli.MODEL_ENV] = "gpt-6.2-astra:fastest"
+                os.environ[cli.MODEL_ENV] = "gpt-6.3-astra:fastest"
                 with self.assertRaisesRegex(core.AppError, cli.MODEL_ENV):
                     app.main(run + ["--judge"])
                 process.assert_not_called()
-                os.environ[cli.MODEL_ENV] = "gpt-6.2-astra:high"
+                os.environ[cli.MODEL_ENV] = "gpt-6.3-astra:high"
                 app.main(run + ["--judge"])
-                self.assertEqual(process.call_args.args[1].judge_model, ("gpt-6.2-astra", "high"))
+                self.assertEqual(process.call_args.args[1].judge_model, ("gpt-6.3-astra", "high"))
                 app.main(run + ["--judge", "--judge-model", "gpt-6.2-sol"])
                 self.assertEqual(process.call_args.args[1].judge_model, ("gpt-6.2-sol", "medium"))
 
@@ -208,8 +208,8 @@ class JudgeStageTests(unittest.TestCase):
 
             self.assertEqual(selected(), ("gpt-6-luna", "high"))
             self.assertEqual(selected(**{cli.MODEL_ENV: "gpt-6.2-sol:low"}), ("gpt-6.2-sol", "low"))
-            self.assertEqual(selected("--judge-model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
-                             ("gpt-6.2-astra", "max"))
+            self.assertEqual(selected("--judge-model", "gpt-6.3-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
+                             ("gpt-6.3-astra", "max"))
 
     def test_summary_link_is_relative_and_encoded(self):
         page = report_html.summary_html(Path("a talk.mkv"), {1: "Text."}, transcript="[00:00–00:02] A\nHi.",

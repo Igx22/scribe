@@ -149,6 +149,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
         self.assertEqual(result['turns'], turns)
 
     def test_profiles_and_non_ascii_budget_use_local_conservative_estimates(self):
+        self.assertEqual(openai_api.model_limits('gpt-6.3-astra'), (1050000, 128000))
         self.assertEqual(openai_api.model_limits('gpt-6.2-astra'), (1050000, 128000))
         self.assertEqual(openai_api.model_limits('gpt-6.2-sol'), (1050000, 128000))
         self.assertEqual(openai_api.model_limits('gpt-6.1-sol'), (1050000, 128000))

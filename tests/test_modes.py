@@ -152,9 +152,9 @@ class ModeTests(unittest.TestCase):
             defaults = parse_options([])
             self.assertEqual(defaults.summarize_model, ("gpt-6.2-sol", "xhigh"))
             self.assertEqual(reconciliation.reconciliation_model(defaults), ("gpt-6.2-sol", "medium"))
-        with patch.dict(os.environ, {"SCRIBE_SUMMARIZE_MODEL": "gpt-6.2-astra:high"}):
+        with patch.dict(os.environ, {"SCRIBE_SUMMARIZE_MODEL": "gpt-6.3-astra:high"}):
             configured = app.build_parser()
-            self.assertEqual(reconciliation.reconciliation_model(configured.parse_args([], namespace=app.Options())), ("gpt-6.2-astra", "high"))
+            self.assertEqual(reconciliation.reconciliation_model(configured.parse_args([], namespace=app.Options())), ("gpt-6.3-astra", "high"))
             explicit = configured.parse_args(["--summarize-model", "gpt-6.2-sol:xhigh"], namespace=app.Options())
             self.assertEqual(explicit.summarize_model, ("gpt-6.2-sol", "xhigh"))
             self.assertEqual(reconciliation.reconciliation_model(explicit), ("gpt-6.2-sol", "xhigh"))

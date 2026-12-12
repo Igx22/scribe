@@ -242,7 +242,7 @@ class ReportHeaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"fixture")
             args = parse_options(["--summary-only", "--report-tabs", "1",
-                "--summarize-model", "gpt-6.2-astra:xhigh",
+                "--summarize-model", "gpt-6.3-astra:xhigh",
                 "--output-dir", str(root / "output")])
             args.cache_dir = root / "cache"
             log, summary = recording_pipeline.output_paths(source, args.output_dir)
@@ -253,7 +253,7 @@ class ReportHeaderTests(unittest.TestCase):
                 recording_pipeline.process_file(source, args, "key")
             metadata.assert_called_once()
             self.assertEqual(metadata.call_args.args[2:4], ("gpt-6.2-sol", "medium"))
-            self.assertEqual(summarize.call_args.args[2:4], ("gpt-6.2-astra", "xhigh"))
+            self.assertEqual(summarize.call_args.args[2:4], ("gpt-6.3-astra", "xhigh"))
             self.assertEqual(summary.suffix, ".html")
             self.assertIn("Deployment planning.", summary.read_text())
             self.assertIn('(platform engineer)', summary.read_text())

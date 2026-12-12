@@ -1102,8 +1102,8 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(parse(revise).judge_model, ("gpt-6.3-astra", "max"))
         self.assertEqual(parse(research + ["--judge-model", " gpt-6.2-sol:max "]).judge_model, ("gpt-6.2-sol", "max"))
         self.assertEqual(parse(revise + ["--judge-model", "gpt-6-luna"]).judge_model, ("gpt-6-luna", "medium"))
-        for options in (["--judge-model", "gpt-6.2-astra:invalid"], ["--judge-model", ":xhigh"], ["--judge-model", "none"],
-                        ["--judge-model", "gpt-6.2-astra", "--effort", "high"]):
+        for options in (["--judge-model", "gpt-6.3-astra:invalid"], ["--judge-model", ":xhigh"], ["--judge-model", "none"],
+                        ["--judge-model", "gpt-6.3-astra", "--effort", "high"]):
             for command in (research, revise):
                 with self.subTest(options=options, command=command[0]), self.assertRaises(SystemExit), \
                         patch.object(sys, "stderr", io.StringIO()) as errors:
@@ -1145,8 +1145,8 @@ class JudgeTests(unittest.TestCase):
 
             self.assertEqual(requested("file"), ("gpt-6-luna", "high"))
             self.assertEqual(requested("process", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}), ("gpt-6.2-sol", "low"))
-            self.assertEqual(requested("option", "--judge-model", "gpt-6.2-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
-                             ("gpt-6.2-astra", "max"))
+            self.assertEqual(requested("option", "--judge-model", "gpt-6.3-astra:max", **{cli.MODEL_ENV: "gpt-6.2-sol:low"}),
+                             ("gpt-6.3-astra", "max"))
 
     def test_report_language_follows_the_transcript_unless_requested(self):
         russian = TRANSCRIPT.replace("Two pairs make [speaker uncertain; low-confidence speech: four].",
