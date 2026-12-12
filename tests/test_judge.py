@@ -738,7 +738,12 @@ class JudgeTests(unittest.TestCase):
                       "on it; the judge&#39;s check did not confirm it\">AGR1 !</a> · "
                       '<a class="record" href="#AGR2">AGR2</a></span>', alice)
         self.assertIn("“Given” lists the agreements", html)
-        self.assertIn('<p class="rests-line"><strong>Grades take as given:</strong>', html)
+        # The card's judge checks open with what each position's grades take as given.
+        checks = html.split('<article class="issue" id="ISSUE7">')[1].split('<div class="verify">')[1].split("</ul>")[0]
+        self.assertTrue(checks.split("<li")[1].startswith(' class="given"><div class="proofchain"><strong>Given: the grades '
+                                                          'take these as true</strong>'))
+        self.assertIn('AGR1 !</a>', checks.split("<li")[1])
+        self.assertNotIn("rests-line", html)
         # Claims, arguments, sources and derivations name the agreements formed from them or citing them.
         claim = html.split('<tr id="CLAIM3">')[1].split("</tr>")[0]
         self.assertIn('<a class="agreed-tag" href="#AGR1">agreed · AGR1</a>', claim)

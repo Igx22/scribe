@@ -9,7 +9,6 @@
       <h4>{{ t.pos(p, true) }}</h4>
       <p class="position">{% if p.id %}{{ p.statement|rich }} <span class="refs">{{ t.refs(p.turn_refs, " ") }}</span>{% else %}{{ l.no_position }}{% endif %}</p>
       <p class="clarity"><strong>{{ l.clarity }}</strong> {{ p.clarity|rich if p.id else "—" }}</p>
-      {% if p.id and p.rests %}<p class="rests-line"><strong>{{ l.rests_long }}</strong> {{ t.rests(p.rests) }}</p>{% endif %}
       <ul class="argument-list">
         {% for arg in p.arguments %}
           <li>{{ arg.id|rich }} · {{ arg.statement|rich }}
@@ -20,6 +19,9 @@
     </div>
   {% endfor %}
   <div class="verify"><h4>{{ l.checks }}</h4><ul>
+    {# First, what the grades take as given: the agreements each position rests on, read before the judge's findings. #}
+    {% set given = issue.positions|selectattr("id")|selectattr("rests")|list %}
+    {% if given %}<li class="given"><div class="proofchain"><strong>{{ l.rests_long }}</strong></div>{% for p in given %}<p>{{ t.pos(p) }}: {{ t.rests(p.rests) }}</p>{% endfor %}</li>{% endif %}
     {% for check in issue.checks %}<li><div class="proofchain">{{ check.basis|rich }}</div><p>{{ check.finding|rich }}</p></li>{% else %}<li>{{ l.empty }}</li>{% endfor %}
   </ul></div>
   {% set h = [l.position, "CORR · " ~ l.axes.CORR, "EVID · " ~ l.axes.EVID, "LOG · " ~ l.axes.LOG] %}

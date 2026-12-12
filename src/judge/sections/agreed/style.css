@@ -51,14 +51,9 @@
   white-space: nowrap;
 }
 
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+.rests a.unconfirmed, .verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
