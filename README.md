@@ -133,6 +133,7 @@ Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default mod
 To process recordings from Finder, run `./macos-register-finder-hooks` once after setup.
 Then right-click an MKV and choose **Quick Actions → Scribe — Local conversion**.
 Scribe processes it in Terminal and opens the HTML report in your default browser.
+**Scribe — Local conversion + judge** also runs `--judge` and opens the debate judge report as well.
 See [Finder setup and permissions](docs/USAGE.md#finder-quick-action-macos).
 
 | Command | Models prepared (approximate download) |

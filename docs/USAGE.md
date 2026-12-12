@@ -156,37 +156,44 @@ After the normal setup, register the action from the project folder:
 ./macos-register-finder-hooks --help
 ```
 
-Registration installs `~/Library/Services/Scribe Local Conversion.workflow` for the current user. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflow. If something else sits at that path, registration refuses to overwrite it.
+Registration installs two workflows for the current user: `~/Library/Services/Scribe Local Conversion.workflow` and `~/Library/Services/Scribe Local Conversion and Judge.workflow`. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflows and adds the second one to an older installation. If something else sits at either path, registration refuses to overwrite it and changes neither workflow.
 
-To use it, select one MKV in Finder, right-click and choose **Quick Actions → Scribe — Local conversion**. Folders, other file types and multiple selections are rejected with a message, although macOS may still show the menu item for them.
+To use it, select one MKV in Finder, right-click and choose one of two items under **Quick Actions**:
+
+- **Scribe — Local conversion** runs the conversion and opens the summary.
+- **Scribe — Local conversion + judge** runs the same conversion with [`--judge`](#debate-judge-in-the-pipeline) and opens the summary and the debate judge report `NAME.judge.html` in two browser tabs. The judge adds one paid web-search request and needs speaker-labelled turns. On a recording that is already complete it adds only the judge report, and the summary keeps no link to it.
+
+Folders, other file types and multiple selections are rejected with a message, although macOS may still show the menu items for them.
 
 - A Terminal window runs `scribe.sh -f FILE --output-dir FILE_DIR` in the project folder. The log and the report appear beside the recording, and console logs go to the project's `data/log/`.
 - This is the ordinary pipeline: local WhisperX recognition, then GPT reconciliation and summaries through the API. "Local conversion" describes recognition only. The action adds neither `--offline` nor `--force`, and your `.env` settings apply.
-- On success the report opens in your default browser, also for a recording that was already complete. A browser picker such as Velja stays in control.
+- On success the reports open in your default browser, also for a recording that was already complete. A browser picker such as Velja stays in control.
 - After a failure or Ctrl+C no old report opens and nothing is retried. Terminal stays open with the output.
-- If a successful run produced no HTML, the launcher prints the expected path and returns an error. If the browser cannot open, use the printed report path.
+- If a successful run produced no HTML, or the judge item is missing either report, the launcher prints the expected paths, opens nothing and returns an error. If the browser cannot open, use the printed report paths.
 
-To change the menu title or the command, edit the top of `macos-register-finder-hooks`:
+To change the menu titles or the command, edit the top of `macos-register-finder-hooks`:
 
 ```bash
 MENU_TITLE="Scribe — Local conversion"
+JUDGE_MENU_TITLE="Scribe — Local conversion + judge"
 
 run_conversion() {
     local file="$1"
     local file_dir="$2"
-    "$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir"
+    shift 2
+    "$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir" "$@"
 }
 ```
 
-A changed command applies to the next run. Register again after changing the title or moving the project. Keep the normal output names so that the launcher can find the report.
+Both items use `run_conversion`; the judge item passes `--judge` as the extra argument. A changed command applies to the next run. Register again after changing a title or moving the project. Keep the normal output names so that the launcher can find the reports.
 
 ### Finder permissions and troubleshooting
 
-- **The action is disabled or missing.** On macOS 14 Sonoma, enable it under **System Settings → Privacy & Security → Extensions → Finder**. If it is not listed, register again from the current project location, then log out and back in if it still does not appear. Finder may also show the action under **Finder → Services**.
+- **An action is disabled or missing.** Each item is enabled separately. On macOS 14 Sonoma, enable it under **System Settings → Privacy & Security → Extensions → Finder**. If it is not listed, register again from the current project location, then log out and back in if it still does not appear. Finder may also show the action under **Finder → Services**.
 - **Not authorized to send Apple events to Terminal (-1743).** Open **System Settings → Privacy & Security → Automation**, expand the requesting application (Finder, Automator or WorkflowServiceRunner, as macOS names it) and allow **Terminal** under it. Until then the conversion does not start. [Apple's Automation instructions](https://support.apple.com/en-au/guide/mac-help/mchl07817563/mac).
 - **The project was moved or removed.** The workflow reports its missing target. Register again from the new location.
 
-Remove the action; other services stay untouched:
+Remove both actions; other services stay untouched:
 
 ```bash
 ./macos-register-finder-hooks --uninstall

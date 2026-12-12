@@ -28,6 +28,7 @@ class HookFixture(unittest.TestCase):
         self.source = self.base / "запись ' \" $(touch INJECTED); [a].MKV"
         self.source.write_bytes(b'synthetic MKV')
         self.report = self.source.with_suffix('.summary.html')
+        self.judge_report = self.source.with_suffix('.judge.html')
         self.calls = self.project / 'calls.jsonl'
         self.opened = self.project / 'opened.jsonl'
         self.config = self.project / 'fixture.json'
@@ -40,6 +41,8 @@ with (p / 'calls.jsonl').open('a') as out:
 src = pathlib.Path(sys.argv[sys.argv.index('-f') + 1])
 if config.get('html', True):
     src.with_suffix('.summary.html').write_text('fixture report')
+if '--judge' in sys.argv and config.get('judge_html', True):
+    src.with_suffix('.judge.html').write_text('fixture judge report')
 if config.get('legacy'):
     src.with_suffix('.summary.md').write_text('legacy report')
 src.with_suffix('.log.md').write_text('completed output')
@@ -119,7 +122,9 @@ class RunnerTests(HookFixture):
 
     def test_rejects_invalid_arguments_and_inputs(self):
         invalid = [('--run',), ('--run', self.source, self.source), ('--run', self.base / 'missing.mkv'),
-                   ('--run', self.base), ('--run', self.config), ('--unknown',), ('--help', 'extra'), ('--uninstall', 'extra')]
+                   ('--run', self.base), ('--run', self.config), ('--unknown',), ('--help', 'extra'), ('--uninstall', 'extra'),
+                   ('--run-judge',), ('--run-judge', self.source, self.source), ('--run-judge', self.base / 'missing.mkv'),
+                   ('--run-judge', self.config)]
         for args in invalid:
             with self.subTest(args=args):
                 result = self.run_hook(*args)
@@ -186,14 +191,54 @@ class RunnerTests(HookFixture):
                 self.assertEqual(len(self.records(self.calls)), before + 1)
                 self.assertEqual(self.records(self.opened), [])
 
-    def test_editable_conversion_is_used_on_next_run(self):
-        text = self.hook.read_text()
-        text = text.replace('"$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir"',
-                            '"$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir" --edited')
-        self.hook.write_text(text)
+    def test_judge_run_adds_judge_and_opens_both_reports(self):
+        result = self.run_hook('--run-judge', self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        call, = self.records(self.calls)
+        self.assertEqual(call['argv'], ['-f', str(self.source), '--output-dir', str(self.base), '--judge'])
+        self.assertEqual(call['cwd'], str(self.project))
+        self.assertEqual(self.records(self.opened),
+                         [['/Applications/Chosen Browser.app', str(self.report), str(self.judge_report)]])
+        self.assertFalse((self.base / 'INJECTED').exists())
+
+    def test_plain_run_never_passes_judge_or_opens_judge_report(self):
+        self.judge_report.write_text('existing judge report')
         result = self.run_hook('--run', self.source)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.records(self.calls)[0]['argv'][-1], '--edited')
+        self.assertNotIn('--judge', self.records(self.calls)[0]['argv'])
+        self.assertEqual(self.records(self.opened), [['/Applications/Chosen Browser.app', str(self.report)]])
+
+    def test_judge_run_missing_a_report_opens_nothing(self):
+        for values, missing in (({'judge_html': False}, self.judge_report), ({'html': False}, self.report)):
+            with self.subTest(values=values):
+                self.report.unlink(missing_ok=True)
+                self.judge_report.unlink(missing_ok=True)
+                self.configure(**values)
+                result = self.run_hook('--run-judge', self.source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(str(missing), result.stderr)
+                self.assertEqual(self.records(self.opened), [])
+
+    def test_judge_failure_never_opens_stale_reports(self):
+        self.configure(status=5, html=False, judge_html=False)
+        self.report.write_text('old report')
+        self.judge_report.write_text('old judge report')
+        result = self.run_hook('--run-judge', self.source)
+        self.assertEqual(result.returncode, 5)
+        self.assertEqual(self.records(self.opened), [])
+        self.assertEqual(self.judge_report.read_text(), 'old judge report')
+
+    def test_editable_conversion_is_used_on_next_run(self):
+        text = self.hook.read_text()
+        old = '"$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir" "$@"'
+        self.assertIn(old, text)
+        self.hook.write_text(text.replace(old, old + ' --edited'))
+        for args in (('--run', self.source), ('--run-judge', self.source)):
+            with self.subTest(args=args):
+                result = self.run_hook(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.records(self.calls)[-1]['argv'][-1], '--edited')
+        self.assertIn('--judge', self.records(self.calls)[-1]['argv'])
 
     def test_help_executes_directly_and_sourcing_has_no_side_effects(self):
         result = subprocess.run([str(self.hook), '--help'], text=True, capture_output=True, timeout=10)
@@ -213,22 +258,23 @@ class RegistrationTests(HookFixture):
         self.unrelated = self.services / 'unrelated.workflow'
         self.unrelated.write_bytes(b'unrelated service')
         self.bundle = self.services / 'Scribe Local Conversion.workflow'
+        self.judge_bundle = self.services / 'Scribe Local Conversion and Judge.workflow'
 
     def register(self, operation='install_action', overrides='', env=None):
         code = 'source "$1" || exit; native_refresh_services() { :; }; ' + overrides + '\n' + operation + ' "$2"'
         return subprocess.run(['/bin/bash', '-c', code, 'fixture', str(self.hook), str(self.services)],
                               env=env or self.environment(), text=True, capture_output=True, timeout=15)
 
-    def info(self):
+    def info(self, bundle=None):
         import plistlib
-        return plistlib.loads((self.bundle / 'Contents/Info.plist').read_bytes())
+        return plistlib.loads(((bundle or self.bundle) / 'Contents/Info.plist').read_bytes())
 
-    def workflow(self):
+    def workflow(self, bundle=None):
         import plistlib
-        return plistlib.loads((self.bundle / 'Contents/document.wflow').read_bytes())
+        return plistlib.loads(((bundle or self.bundle) / 'Contents/document.wflow').read_bytes())
 
-    def transport(self):
-        return self.workflow()['actions'][0]['action']['ActionParameters']['COMMAND_STRING']
+    def transport(self, bundle=None):
+        return self.workflow(bundle)['actions'][0]['action']['ActionParameters']['COMMAND_STRING']
 
     def test_install_update_rename_and_uninstall_preserve_unrelated_service(self):
         for title in (None, None, 'Renamed & <Scribe>'):
@@ -236,15 +282,20 @@ class RegistrationTests(HookFixture):
                 self.hook.write_text(self.hook.read_text().replace('Scribe — Local conversion', title))
             result = self.register()
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(sorted(p.name for p in self.services.iterdir()), ['Scribe Local Conversion.workflow', 'unrelated.workflow'])
+            self.assertEqual(sorted(p.name for p in self.services.iterdir()),
+                             ['Scribe Local Conversion and Judge.workflow', 'Scribe Local Conversion.workflow', 'unrelated.workflow'])
             self.assertEqual(self.info()['CFBundleIdentifier'], 'org.scribe.finder.local-conversion')
             self.assertEqual(self.info()['NSServices'][0]['NSMenuItem']['default'], title or 'Scribe — Local conversion')
+            self.assertEqual(self.info(self.judge_bundle)['CFBundleIdentifier'], 'org.scribe.finder.local-conversion-judge')
+            self.assertEqual(self.info(self.judge_bundle)['NSServices'][0]['NSMenuItem']['default'],
+                             (title or 'Scribe — Local conversion') + ' + judge')
             self.assertEqual(self.unrelated.read_bytes(), b'unrelated service')
             self.assert_no_work()
         for _ in range(2):
             result = self.register('uninstall_action')
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertFalse(self.bundle.exists())
+            self.assertFalse(self.judge_bundle.exists())
             self.assertEqual(self.unrelated.read_bytes(), b'unrelated service')
 
     def test_native_refresh_invalidates_cached_services_before_rescan(self):
@@ -259,12 +310,14 @@ class RegistrationTests(HookFixture):
 
     def test_workflow_advertises_finder_quick_action(self):
         self.assertEqual(self.register().returncode, 0)
-        metadata = self.workflow()['workflowMetaData']
-        self.assertTrue(self.info()['NSServices'][0].get('NSIconName'))
-        self.assertEqual(self.info()['NSServices'][0].get('NSBackgroundColorName'), 'background')
-        self.assertEqual(metadata['presentationMode'], 15)
-        self.assertEqual(metadata['inputTypeIdentifier'], 'com.apple.Automator.fileSystemObject')
-        self.assertEqual(metadata['applicationBundleIDsByPath'], {'/System/Library/CoreServices/Finder.app': 'com.apple.finder'})
+        for bundle in (self.bundle, self.judge_bundle):
+            with self.subTest(bundle=bundle.name):
+                metadata = self.workflow(bundle)['workflowMetaData']
+                self.assertTrue(self.info(bundle)['NSServices'][0].get('NSIconName'))
+                self.assertEqual(self.info(bundle)['NSServices'][0].get('NSBackgroundColorName'), 'background')
+                self.assertEqual(metadata['presentationMode'], 15)
+                self.assertEqual(metadata['inputTypeIdentifier'], 'com.apple.Automator.fileSystemObject')
+                self.assertEqual(metadata['applicationBundleIDsByPath'], {'/System/Library/CoreServices/Finder.app': 'com.apple.finder'})
 
     def test_workflow_round_trip_and_relocation(self):
         for moved in (False, True):
@@ -275,16 +328,17 @@ class RegistrationTests(HookFixture):
                 self.hook = dest / HOOK.name
             result = self.register()
             self.assertEqual(result.returncode, 0, result.stderr)
-            transport = self.transport()
+            transports = {'--launch': self.transport(), '--launch-judge': self.transport(self.judge_bundle)}
             # Replace the target only after serializing; execute the actual shell transport.
             original = self.hook.read_bytes()
-            self.hook.write_text(f'#!{sys.executable}\nimport json, sys\nprint(json.dumps(sys.argv[1:]))\n')
             # Workflow explicitly uses Bash, so capture shell arguments with a Bash fixture.
             self.hook.write_text('#!/bin/bash\n"' + sys.executable + '" -c \'import json,sys;print(json.dumps(sys.argv[1:]))\' "$@"\n')
-            run = subprocess.run(['/bin/bash', '-c', transport, 'workflow', str(self.source)], capture_output=True, text=True)
+            runs = {mode: subprocess.run(['/bin/bash', '-c', transport, 'workflow', str(self.source)], capture_output=True, text=True)
+                    for mode, transport in transports.items()}
             self.hook.write_bytes(original)
-            self.assertEqual(run.returncode, 0, run.stderr)
-            self.assertEqual(json.loads(run.stdout), ['--launch', str(self.source)])
+            for mode, run in runs.items():
+                self.assertEqual(run.returncode, 0, run.stderr)
+                self.assertEqual(json.loads(run.stdout), [mode, str(self.source)])
             self.assert_no_work()
 
     def test_missing_installed_target_reports_reregistration(self):
@@ -317,22 +371,48 @@ class RegistrationTests(HookFixture):
             self.assertEqual((target / 'marker').read_bytes(), b'protected')
         self.assert_no_work()
 
+    def test_foreign_judge_bundle_blocks_both_actions(self):
+        self.assertEqual(self.register().returncode, 0)
+        before = self.bundle.joinpath('Contents/document.wflow').read_bytes()
+        shutil.rmtree(self.judge_bundle)
+        self.judge_bundle.mkdir()
+        foreign = self.judge_bundle / 'foreign'
+        foreign.write_bytes(b'foreign')
+        for operation in ('install_action', 'uninstall_action'):
+            result = self.register(operation)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(str(self.judge_bundle), result.stderr)
+            self.assertEqual(foreign.read_bytes(), b'foreign')
+            self.assertEqual(self.bundle.joinpath('Contents/document.wflow').read_bytes(), before)
+        self.assert_no_work()
+
+    def test_older_single_action_install_gains_judge_action(self):
+        self.assertEqual(self.register().returncode, 0)
+        shutil.rmtree(self.judge_bundle)
+        result = self.register()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.info(self.judge_bundle)['CFBundleIdentifier'], 'org.scribe.finder.local-conversion-judge')
+
     def test_unwritable_destination_fails_without_writes(self):
         self.services.chmod(0o555)
         self.addCleanup(self.services.chmod, 0o755)
         result = self.register()
         self.assertNotEqual(result.returncode, 0, result.stdout)
         self.assertFalse(self.bundle.exists())
+        self.assertFalse(self.judge_bundle.exists())
         self.assertEqual(self.unrelated.read_bytes(), b'unrelated service')
         self.assert_no_work()
 
-    def test_invalid_replacement_keeps_previous_owned_workflow(self):
+    def test_invalid_replacement_keeps_previous_owned_workflows(self):
         self.assertEqual(self.register().returncode, 0)
-        before = {str(p.relative_to(self.bundle)): p.read_bytes() for p in self.bundle.rglob('*') if p.is_file()}
-        result = self.register(overrides="MENU_TITLE=$'bad\\001title'")
-        self.assertNotEqual(result.returncode, 0)
-        after = {str(p.relative_to(self.bundle)): p.read_bytes() for p in self.bundle.rglob('*') if p.is_file()}
-        self.assertEqual(after, before)
+        def snapshot():
+            return {str(p.relative_to(self.services)): p.read_bytes() for p in self.services.rglob('*') if p.is_file()}
+        before = snapshot()
+        for variable in ('MENU_TITLE', 'JUDGE_MENU_TITLE'):
+            with self.subTest(variable=variable):
+                result = self.register(overrides=variable + "=$'bad\\001title'")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(snapshot(), before)
         self.assert_no_work()
 
     def test_prepared_runtime_with_minimal_path_and_missing_python(self):
@@ -378,8 +458,19 @@ class LaunchTests(HookFixture):
         self.assertEqual(json.loads(self.opened.read_text()), ['--run', str(self.source)])
         self.assertEqual(self.records(self.calls), [])
 
+    def test_judge_terminal_command_runs_judge_mode(self):
+        result = self.run_hook('--launch-judge', self.source.name, overrides=self.launch_override())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assert_no_work()
+        command = (self.base / 'terminal-command').read_text()
+        self.hook.write_text('#!/bin/bash\n"$FIXTURE_PYTHON" -c \'import json,sys; open(sys.argv[1], "w").write(json.dumps(sys.argv[2:]))\' "$FIXTURE_OPENED" "$@"\n')
+        run = subprocess.run(['/bin/bash', '-c', command], env=self.environment(), cwd=self.base, text=True, capture_output=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(self.opened.read_text()), ['--run-judge', str(self.source)])
+
     def test_invalid_selection_never_launches_terminal(self):
-        for args in [('--launch',), ('--launch', self.source, self.source), ('--launch', self.base), ('--launch', self.config)]:
+        for args in [('--launch',), ('--launch', self.source, self.source), ('--launch', self.base), ('--launch', self.config),
+                     ('--launch-judge',), ('--launch-judge', self.source, self.source), ('--launch-judge', self.config)]:
             result = self.run_hook(*args, overrides=self.launch_override())
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((self.base / 'terminal-command').exists())
