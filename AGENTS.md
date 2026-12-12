@@ -70,9 +70,10 @@
   and again after `data/.venv` is recreated.
 - Run the mocked unit suite from the project root for pipeline changes; it needs
   no paid API calls:
-  `./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t . -v`.
+  `./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t .`.
   Keep `-t .`: under `-I` the `tests` package loads only through the explicit
-  top-level directory. For one test file, add `-p 'test_judge.py'` to the same
+  top-level directory. Leave out `-v`: failures print in full without it, and
+  the per-test lines only fill the context. For one test file, add `-p 'test_judge.py'` to the same
   command. Documentation-only work does not require model downloads or a
   transcription run.
 - After changing the judging method in `src/judge/prompts/`, run the live rubric
