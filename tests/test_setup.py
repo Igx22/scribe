@@ -84,8 +84,14 @@ class SetupTests(unittest.TestCase):
                             str(environment)], check=True, capture_output=True)
             (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
 
-            # On Linux the window needs a graphical session; DISPLAY stands for one.
-            env = {**os.environ, "DISPLAY": ":0"}
+            # On Linux the window needs a graphical session, which DISPLAY stands for, and a compiler
+            # and pkg-config before scribe.sh attempts the build.
+            tools = root / "tools"
+            tools.mkdir()
+            for name in ("cc", "pkg-config"):
+                (tools / name).write_text("#!/bin/sh\nexit 0\n")
+                (tools / name).chmod(0o755)
+            env = {**os.environ, "DISPLAY": ":0", "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}"}
 
             def run(*arguments):
                 return subprocess.run(["/bin/bash", str(launcher), *arguments], cwd=root, env=env,

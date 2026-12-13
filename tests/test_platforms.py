@@ -265,6 +265,7 @@ class FollowUpTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "nltk"
             (target / "tokenizers").mkdir(parents=True)
+            target.chmod(0o755)  # Linux's umask 002 would make it the first folder to fix
             (target / "tokenizers").chmod(0o775)
             with patch.object(Path, "chmod", side_effect=PermissionError(1, "Operation not permitted")), \
                     self.assertRaisesRegex(core.AppError, f"^Cannot remove group and world write permission from "
