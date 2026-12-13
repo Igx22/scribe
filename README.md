@@ -51,10 +51,20 @@ GPT processing needs an OpenAI API key; `--offline` runs without one.
 New here? [Install](#install) first.
 
 ```bash
+# Install dependencies and download the models
 ./scribe.sh --setup
+
+# Summarize a YouTube video
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
+
+# Summarize an OBS recording or any other MKV, MP4 or WebM video
 ./scribe.sh -f ./talk.mp4
-./scribe.sh -f ./talk.mp4 --judge   # also write the debate judge report
+
+# Also write the AI debate judge report
+./scribe.sh -f ./talk.mp4 --judge
+
+# Or watch a folder and summarize each OBS recording once it is finished
+./scribe.sh --monitor-dir ~/Movies
 ```
 
 With `--youtube`:
