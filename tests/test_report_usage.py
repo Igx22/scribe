@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -39,6 +41,10 @@ class ReportUsageTests(unittest.TestCase):
                      "Model / reasoning", "gpt-transcribe<small>Reasoning not applicable",
                      "gpt-6.3-astra-2026-11-18<small>Reasoning not recorded"):
             self.assertIn(text, footer)
+        self.assertEqual(report_usage.console_line(run),
+                         "API usage: 3 requests · 301,000 input · 2,000 output tokens · 120 s of audio · ≈ $2.230 est.")
+        only_audio = cast(core.DiagnosticRun, {"audio_usage": run["audio_usage"]})
+        self.assertEqual(report_usage.console_line(only_audio), "API usage: 1 request · 120 s of audio · ≈ $0.009 est.")
 
     def test_web_searches_add_their_fee_to_the_request_that_made_them(self):
         pricing = report_usage.load_pricing()
@@ -66,6 +72,8 @@ class ReportUsageTests(unittest.TestCase):
         self.assertIn("≈ 2.640", footer)
         self.assertIn("<td>$2.6400<small>incl. $0.2400 for 24 web searches</small></td>", footer)
         self.assertIn("A web search has a fee per call", footer)
+        self.assertEqual(report_usage.console_line(run),
+                         "API usage: 2 requests · 200,000 input · 20,000 output tokens · 24 web searches · ≈ $2.640 est.")
 
     def test_model_effort_pairs_stay_with_their_stage(self):
         first = {"stage": "summary level 1", "model": "gpt-6.2-sol", "effort": "xhigh"}
@@ -98,6 +106,12 @@ class ReportUsageTests(unittest.TestCase):
         self.assertIn("partial est.", footer)
         self.assertIn("Unavailable", footer)
         self.assertIn("No new API usage recorded", report_usage.render_usage(cast(core.DiagnosticRun, {})))
+        self.assertEqual(report_usage.console_line(run),
+                         "API usage: 3 requests · 5,000 input · 1,500 output tokens · ≈ $0.048 partial est.")
+        unpriced = cast(core.DiagnosticRun, {"text_usage": [run["text_usage"][1]]})
+        self.assertEqual(report_usage.console_line(unpriced),
+                         "API usage: 1 request · 4,000 input · 500 output tokens · cost unavailable")
+        self.assertEqual(report_usage.console_line(cast(core.DiagnosticRun, {})), "")
 
     def test_process_file_renders_run_usage_and_excludes_reused_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -124,16 +138,43 @@ class ReportUsageTests(unittest.TestCase):
 
             with patch.object(summarization, "summarize", side_effect=summarize) as call, \
                     patch.object(openai_api, "api_request", side_effect=header_request) as header_call:
-                recording_pipeline.process_file(source, args, "test-key")
+                with contextlib.redirect_stdout(io.StringIO()) as console:
+                    recording_pipeline.process_file(source, args, "test-key")
+                # The console ends the recording with the same total as the report footer.
+                self.assertEqual(console.getvalue().splitlines()[-1],
+                                 "  API usage: 2 requests · 3,000 input · 600 output tokens · ≈ $0.039 est.")
                 html = summary.read_text(encoding="utf-8")
                 self.assertIn("≈ 0.039", html)
                 self.assertIn("<details><summary>Cost breakdown</summary>", html)
                 self.assertIn("gpt-6.3-astra-2026-11-18<small>Reasoning: high", html)
                 self.assertIn("gpt-6.2-sol<small>Reasoning: medium", html)
                 self.assertFalse(summary.with_suffix(".err").exists())
-                recording_pipeline.process_file(source, args, "test-key")
+                with contextlib.redirect_stdout(io.StringIO()) as console:
+                    recording_pipeline.process_file(source, args, "test-key")
+                self.assertEqual(console.getvalue().splitlines()[-1], "  API usage: no new requests.")
                 call.assert_called_once()
                 header_call.assert_called_once()
                 html = summary.read_text(encoding="utf-8")
                 self.assertIn("Recorded summary", html)
                 self.assertIn("No new API usage recorded", html)
+
+    def test_a_failed_run_still_prints_what_its_paid_requests_cost(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "meeting.mkv"
+            source.write_bytes(b"recording")
+            args = parse_options(["--summary-only", "--report-tabs", "1", "--output-dir", str(root),
+                                  "--summarize-model", "gpt-6.3-astra:xhigh"])
+            args.cache_dir = root / "cache"
+            seed_final(source, args)
+
+            def summarize(transcript, key, model, effort, *, levels):
+                openai_api.record_text_usage({"service_tier": "default",
+                                       "usage": {"input_tokens": 2_000, "output_tokens": 500}}, model, effort)
+                raise core.AppError("The summary request failed.")
+
+            with patch.object(summarization, "summarize", side_effect=summarize), \
+                    contextlib.redirect_stdout(io.StringIO()) as console, self.assertRaises(core.AppError):
+                recording_pipeline.process_file(source, args, "test-key")
+            self.assertEqual(console.getvalue().splitlines()[-1],
+                             "  API usage: 1 request · 2,000 input · 500 output tokens · ≈ $0.036 est.")

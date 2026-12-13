@@ -20,6 +20,7 @@ import recognition
 import reconciliation
 import recording_monitor
 import report_html
+import report_usage
 import stage_progress
 import summarization
 import youtube_comments
@@ -450,9 +451,14 @@ def process_file(source: Path, args: scribe.Options, key: str, *, prepare_models
         except BaseException as exc:
             diagnostics.event(diagnostics.stage, str(exc) or type(exc).__name__, **diagnostics.details)
             diagnostics.finish("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
+            # A run that failed after paid requests still says what they cost.
+            if spent := report_usage.console_line(diagnostics.run):
+                core.say("  " + spent)
             raise
         else:
             diagnostics.finish("partial" if diagnostics.partial else "complete")
+            if spent := report_usage.console_line(diagnostics.run) or ("" if args.offline else "API usage: no new requests."):
+                core.say("  " + spent)
             return result
         finally:
             stage_progress.CURRENT_TIMING.reset(timing_token)

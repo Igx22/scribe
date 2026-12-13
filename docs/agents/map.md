@@ -109,7 +109,8 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Template: `src/resources/summary.html`. Rendering and header metadata:
   `src/report_html.py`. API usage footer: `src/report_usage.py` with
   `src/resources/api-pricing.json`. `report_usage.request_cost` prices one request for
-  this footer and for the judge report's usage block.
+  this footer and for the judge report's usage block. `report_usage.console_line` is the
+  one-line total that `recording_pipeline.process_file` prints when a recording ends.
 - Tests: `tests/test_summary_html.py`, which runs `tests/report_theme_check.cjs` when
   Node.js is installed, and `tests/test_report_*.py`.
 

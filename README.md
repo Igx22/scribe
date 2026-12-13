@@ -186,6 +186,7 @@ For `meeting.mkv`, Scribe writes these files to `./data`, to the watched folder 
 - Stage results are cached in `data/.cache/<source-sha256>/`. A rerun, a rename or a new output folder reuses them.
 - The log and HTML are exports: Scribe keeps your manual edits to the log but never reads them back.
 - If reconciliation keeps failing on a part, Scribe keeps the raw text for it and marks the result as partial.
+- The console ends each recording with one line of the API usage and estimated cost of that run.
 - Each run writes its console output to `./data/log/`.
 
 ```bash

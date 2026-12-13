@@ -488,6 +488,14 @@ Detail levels run from 1 to 10; the defaults are 1, 3, 5 and 10. Level 1 keeps t
 
 **Cost footer.** The footer shows the API input and output tokens and the estimated USD cost of the run that exported the HTML. **Cost breakdown** lists them by stage, with each stage's models and reasoning efforts. A stage that searched the web adds the fee of its search calls to its estimate and names it.
 
+The console ends each recording with the same totals on one line, the judge's request included:
+
+```text
+  API usage: 12 requests · 90,754 input · 35,775 output tokens · 24 web searches · ≈ $4.861 est.
+```
+
+A run that reused every checkpoint prints `API usage: no new requests.`; `--offline` prints no line. A run that failed after paid requests still prints what they used.
+
 - The estimate covers reconciliation, summaries, report metadata, YouTube comments and cloud transcription. GPT-Transcribe is priced by audio duration; text by model, service tier, context length and prompt caching.
 - A reused checkpoint costs nothing new, so a `--summary-only` report has no **Transcript reconciliation** row.
 - Missing usage or prices leave the estimate partial or unavailable. The footer shows the date of the bundled rates.

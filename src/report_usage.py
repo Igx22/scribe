@@ -172,16 +172,41 @@ def summarize_usage(run: core.DiagnosticRun, pricing: Pricing) -> defaultdict[st
     return groups
 
 
-def render_usage(run: core.DiagnosticRun | None) -> str:
-    if run is None:
-        return ""
+def priced_usage(run: core.DiagnosticRun) -> tuple[Pricing, defaultdict[str, StageUsage]]:
+    """The run's usage by stage with the price list that priced it."""
     try:
         # A committed resource; malformed rates fail in summarize_usage and fall back to no prices.
         pricing: Pricing = load_pricing()
-        groups = summarize_usage(run, pricing)
+        return pricing, summarize_usage(run, pricing)
     except (ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
-        pricing = {}
-        groups = summarize_usage(run, pricing)
+        return {}, summarize_usage(run, {})
+
+
+def console_line(run: core.DiagnosticRun) -> str:
+    """One line on what the run's API requests used and cost, for the console; empty when it made none."""
+    stages = priced_usage(run)[1]
+    requests = sum(stage.requests for stage in stages.values())
+    if not requests:
+        return ""
+    audio = stages.get("Cloud transcription", StageUsage())
+    parts = [f'{requests} request{"" if requests == 1 else "s"}']
+    if requests > audio.requests:
+        parts += [f"{sum(stage.input_tokens for stage in stages.values()):,} input",
+                  f"{sum(stage.output_tokens for stage in stages.values()):,} output tokens"]
+    if audio.requests:
+        parts.append(f"{audio.audio_seconds:g} s of audio")
+    if searches := sum(stage.web_search_calls for stage in stages.values()):
+        parts.append(f'{searches} web search{"" if searches == 1 else "es"}')
+    priced = sum(stage.priced for stage in stages.values())
+    cost = sum(stage.cost for stage in stages.values())
+    parts.append(f'≈ ${cost:.3f} {"est." if priced == requests else "partial est."}' if priced else "cost unavailable")
+    return "API usage: " + " · ".join(parts)
+
+
+def render_usage(run: core.DiagnosticRun | None) -> str:
+    if run is None:
+        return ""
+    pricing, groups = priced_usage(run)
     requests = sum(group.requests for group in groups.values())
     priced = sum(group.priced for group in groups.values())
     if not requests:
