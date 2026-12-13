@@ -239,7 +239,11 @@ Check a rendered report yourself before showing it:
    `/Applications/Firefox.app/Contents/MacOS/firefox --headless --no-remote --profile <scratch>/profile --window-size=1300,1250 --screenshot <scratch>/shot.png "file://<absolute path>.html"`.
    The screenshot covers one window height. To see one section, screenshot a scratch
    copy with injected CSS that hides the others, for example
-   `main>section:not(#scores){display:none}`.
+   `main>section:not(#scores){display:none}`. For a README gallery image at double
+   density, inject `html{zoom:2}` into the scratch copy and double the window size:
+   the headless screenshot ignores `layout.css.devPixelsPerPx`. Crop the scrollbar
+   strip at the right edge. The gallery files are `docs/examples/<name>.png` and an
+   800 px wide `<name>-preview.webp`.
 3. Links, folded groups and hover show in no screenshot. Check them along the
    reader's path: start from the page, click the link, then click the link back. A
    URL fragment typed by hand skips the click and proves nothing about it. Serve the

@@ -5,7 +5,7 @@ It handles English, Russian and mixed conversations and reads only the first aud
 
 ## Example report
 
-Download the [example HTML report](docs/examples/youtube-report.html) and open it in a browser.
+Open the [example HTML report](https://igx22.github.io/scribe/examples/youtube-report.html) in a browser.
 
 **Local file (MKV supported)** · [Video summary](docs/examples/youtube-report.png)
 
@@ -26,11 +26,31 @@ Download the [example HTML report](docs/examples/youtube-report.html) and open i
 
 **Debate judge (`--judge`, sample)** · [Verdict and scores by axis](docs/examples/judge-report.png)
 
+This is the "Hello, World!" of debates. The whole conversation is two lines:
+
+> **Alice:** Two pairs make four.\
+> **Bob:** I counted five.
+
+The report turns them into one question, "How many?", and grades each answer. The sample judgment was written by hand to show the report's layout.
+
 <p>
   <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a sample Alice and Bob conversation, showing the verdict and scores by axis"></a>
 </p>
 
 **Debate judge rubric cases** · [48 judged examples](docs/examples/judge-rubric/): tiny disputes with known answers, each with the grades expected, the grades received and the judge's full report.
+
+**Debate judge on a YouTube recording** · [The Full Russell-Copleston Debate on the Existence of God (1948)](https://www.youtube.com/watch?v=gdoVwHesSHk), a 56-minute debate · [Open the full report](https://igx22.github.io/scribe/examples/judge-russell-copleston.html) · [Verdict and total points](docs/examples/judge-russell-copleston.png)
+
+<p>
+  <a href="docs/examples/judge-russell-copleston.png"><img src="docs/examples/judge-russell-copleston-preview.webp" width="400" align="top" alt="Debate judge report for the 1948 Russell-Copleston debate on the existence of God, showing the verdict and the total points by criterion"></a>
+</p>
+
+This debate was chosen only because it is a famously hard discussion between two strong philosophers. The report is not the author's position on the existence of God and does not take a side. It is here to show what the judge framework does with such a conversation:
+
+- whether it cuts the debate into sensible questions;
+- whether the CORR / EVID / LOG axes make the dispute easier to follow or only add noise.
+
+In short, whether the report makes it less work to understand what the two speakers disagree about and to follow their reasoning.
 
 ## Requirements
 
