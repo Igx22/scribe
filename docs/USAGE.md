@@ -486,7 +486,7 @@ Detail levels run from 1 to 10; the defaults are 1, 3, 5 and 10. Level 1 keeps t
 ./scribe.sh -f "recording.mkv" --summary-only
 ```
 
-**Cost footer.** The footer shows the API input and output tokens and the estimated USD cost of the run that exported the HTML. **Cost breakdown** lists them by stage, with each stage's models and reasoning efforts.
+**Cost footer.** The footer shows the API input and output tokens and the estimated USD cost of the run that exported the HTML. **Cost breakdown** lists them by stage, with each stage's models and reasoning efforts. A stage that searched the web adds the fee of its search calls to its estimate and names it.
 
 - The estimate covers reconciliation, summaries, report metadata, YouTube comments and cloud transcription. GPT-Transcribe is priced by audio duration; text by model, service tier, context length and prompt caching.
 - A reused checkpoint costs nothing new, so a `--summary-only` report has no **Transcript reconciliation** row.
@@ -539,7 +539,7 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 ./scribe.sh -f "meeting.mkv" --judge --judge-model gpt-6.3-astra:high
 ```
 
-**What runs.** The judge reads the internal final transcript, the text the summary uses, and never an edited `.log.md`. It is one Responses API request with the hosted search tool, sent after the summary stages and before the summary is written. On a long recording at the default `xhigh` effort it can take many minutes. Its tokens and estimated cost appear as **Debate judge** in the summary's cost breakdown, without search tool fees.
+**What runs.** The judge reads the internal final transcript, the text the summary uses, and never an edited `.log.md`. It is one Responses API request with the hosted search tool, sent after the summary stages and before the summary is written. On a long recording at the default `xhigh` effort it can take many minutes. Its tokens and estimated cost, with the fee of its web searches, appear as **Debate judge** in the summary's cost breakdown. The judge report ends with the [same figures](#standalone-debate-judge) for the judgment alone.
 
 **Requirements.** The judge needs speaker-labelled turns and the API, so `--judge` is rejected with `--transcription-model gpt-transcribe-online` and with `--offline`. Its two Python packages are installed on the first `--judge` run, or ahead of time with `./scribe.sh --setup --judge`.
 
@@ -632,6 +632,13 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 **Recovery.** If local validation or rendering fails after a complete API response, the judge keeps the response in `.response.json` inside the cache. Repeating the same command replays validation and rendering with no new request, and successful publication removes the file. While it exists, a different online command on that cache stops before calling the API. To request a fresh answer after an attribution or source error, delete `.response.json` and repeat the command, or use a new cache directory.
 
+**Cost.** The report ends with an **API usage** block for the judgment alone: the requests saved in the case, which are the research and every revision. No other Scribe stage is counted.
+
+- The first line gives the requests, the input and output tokens, the web searches and the estimated USD total. **Cost breakdown** opens one row per request with its model and reasoning effort, the tokens written to and read from the prompt cache, the reasoning tokens and the web search calls.
+- The estimate is made when the report is rendered, from the usage each response returned and the rates in [api-pricing.json](../src/resources/api-pricing.json). The block names the date the rates were checked. Rendering a case again after the rates change gives the estimate at the new rates.
+- A web search has a fee per call, and what it read is billed as input tokens. Every search call the response lists is counted.
+- A request whose model or service tier has no rate, or that returned no usage, shows **Unavailable**, and the total becomes a partial estimate. A request that failed before its answer was saved is not in the case and not in the block.
+
 **Revision scope.** Repeat `--edit` to select more fields.
 
 - Select `heading`, `verdict`, `scores`, `agreed`, `questions`, `claims`, `arguments`, `sources`, `derivations`, `limits` or `resolution` to revise their editable prose.
@@ -645,7 +652,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 **Files.**
 
 - `report.json` is the editable master: the analysis, the transcript, the algorithm, their SHA-256 digests, the assessment date and the run history with API receipts. To make a manual correction survive renders, edit this file.
-- The thirteen `sections/*.json` files are views derived from the master.
+- The fourteen `sections/*.json` files are views derived from the master.
 - The HTML includes every turn of the supplied transcript with the cited turns and quoted words marked, clickable record IDs and all the styles it needs to open locally. It names the methodology version; the methodology text stays in `report.json`.
 - `.judge.lock` serializes commands that use the same cache.
 - The report shell, labels, section templates and styles live under [src/judge](../src/judge).

@@ -11,6 +11,10 @@ decision changes. Terms follow the [glossary](../../GLOSSARY.md).
 
 A standalone judgment snapshots the selected transcript, methodology and structured findings so its HTML and section data can be rebuilt offline. Each online run returns one complete analysis. A revision reuses the evidence cutoff, applies only the selected decisions and their dependent interpretations, and replaces the judgment in its cache directory while keeping the one it replaced.
 
+### A judge report prices its requests when it is rendered
+
+The usage block estimates the cost of the saved runs from the price list of the day the report is rendered, and names the date of those rates. Saving the rates in each run was rejected for now: it changes `report.json`, and a rate changes only when the provider reprices a model that keeps its name. A rebuilt report can therefore show another estimate for the same judgment, and a model must stay in the price list for as long as cases that used it are rendered.
+
 ### The debate judge is an opt-in stage with a separate report
 
 `--judge` runs the judge on the internal final transcript and publishes `NAME.judge.html` beside the summary, which links to it. A tab embedded in the summary was rejected: the judge's tables need a wider page, and an embedded copy would go stale after a revision. The judgment is the costliest request, so it never runs by default, its failure never cancels the log or summary, and a completed pair gains a judge report without being rewritten.

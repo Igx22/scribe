@@ -352,14 +352,18 @@ def http_error_code(exc: urllib.error.HTTPError) -> str | None:
     return code if isinstance(code, str) else None
 
 
-def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None) -> None:
+def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None,
+                      web_search_calls: int = 0) -> None:
     if (run := core.CURRENT_RUN.get()) is not None:
         if isinstance(reasoning := result.get("reasoning"), dict):
             effort = reasoning.get("effort") or effort
-        run.run.setdefault("text_usage", []).append({
+        row: core.TextUsage = {
             "stage": run.stage, "model": result.get("model") or model, "effort": effort,
             "response_id": result.get("id"), "usage": result.get("usage"),
-            "status": result.get("status"), "service_tier": result.get("service_tier") or service_tier})
+            "status": result.get("status"), "service_tier": result.get("service_tier") or service_tier}
+        if web_search_calls:
+            row["web_search_calls"] = web_search_calls
+        run.run.setdefault("text_usage", []).append(row)
 
 
 def record_report_models(models: set[str] | None, settings: Mapping[str, object], responses: Iterable[object]) -> None:

@@ -178,7 +178,7 @@ For `meeting.mkv`, Scribe writes these files to `./data`, to the watched folder 
 | --- | --- |
 | `meeting.log.md` | Final transcript with speakers |
 | `meeting.summary.html` | Report: summary levels, transcript, source views, API usage and estimated cost |
-| `meeting.judge.html` | Debate judge report, only with `--judge` |
+| `meeting.judge.html` | Debate judge report with its own API usage and estimated cost, only with `--judge` |
 | `meeting.summary.err` | Errors and recovery warnings, credentials redacted |
 
 - The input recording is never modified. If its content changes during processing, Scribe does not publish and keeps the cached work.

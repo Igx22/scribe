@@ -40,6 +40,33 @@ class ReportUsageTests(unittest.TestCase):
                      "gpt-6.3-astra-2026-11-18<small>Reasoning not recorded"):
             self.assertIn(text, footer)
 
+    def test_web_searches_add_their_fee_to_the_request_that_made_them(self):
+        pricing = report_usage.load_pricing()
+        usage = {"input_tokens": 100_000, "output_tokens": 10_000}
+        cost = report_usage.request_cost("gpt-6.2-astra", "default", usage, 24, pricing)
+        assert cost is not None
+        self.assertEqual(cost, (Decimal("0.8"), Decimal("0.4"), Decimal("0.24")))
+        self.assertEqual(cost.total, Decimal("1.44"))
+        # A price list without the fee leaves a request that searched without a price.
+        self.assertIsNone(report_usage.request_cost("gpt-6.2-astra", "default", usage, 24,
+                                                    {**pricing, "tool_usd_per_call": {}}))
+        with tempfile.TemporaryDirectory() as tmp:
+            diagnostics = core.RunDiagnostics(Path(tmp) / "talk.mkv", Path(tmp) / "talk.summary.html", "key")
+        token = core.CURRENT_RUN.set(diagnostics)
+        try:
+            core.processing_stage("debate judge")
+            response = cast(openai_api.Response, {"usage": usage, "status": "completed"})
+            openai_api.record_text_usage(response, "gpt-6.2-astra", "max", "default", 24)
+            openai_api.record_text_usage(response, "gpt-6.2-astra", "max", "default")
+        finally:
+            core.CURRENT_RUN.reset(token)
+        run = diagnostics.run
+        self.assertEqual([row.get("web_search_calls") for row in run["text_usage"]], [24, None])
+        footer = report_usage.render_usage(run)
+        self.assertIn("≈ 2.640", footer)
+        self.assertIn("<td>$2.6400<small>incl. $0.2400 for 24 web searches</small></td>", footer)
+        self.assertIn("A web search has a fee per call", footer)
+
     def test_model_effort_pairs_stay_with_their_stage(self):
         first = {"stage": "summary level 1", "model": "gpt-6.2-sol", "effort": "xhigh"}
         run = cast(core.DiagnosticRun, {"text_usage": [

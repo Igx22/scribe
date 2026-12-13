@@ -183,8 +183,8 @@ class JudgeTests(unittest.TestCase):
                 page = Markup(html)
                 self.assertEqual(page.sections, ["verdict", "scores", "agreed", "questions", "claims", "arguments", "sources",
                                                  "limits"])
-                # Thirteen section views; the navigation leads to the eight main sections in page order.
-                self.assertEqual(len(render.SECTIONS), 13)
+                # Fourteen section views; the navigation leads to the eight main sections in page order.
+                self.assertEqual(len(render.SECTIONS), 14)
                 nav = re.findall(r'<a href="#(\w+)">', html.split("<nav")[1].split("</nav>")[0])
                 self.assertEqual(nav, page.sections)
                 self.assertEqual(len(page.ids), len(set(page.ids)))
@@ -200,6 +200,47 @@ class JudgeTests(unittest.TestCase):
                 self.assertNotIn("download=", html)
                 self.assertNotIn("data:text/plain", html)
                 self.assertEqual([t["id"] for t in judge.cited_rows()], ["TURN1", "TURN2", "TURN3"])
+
+    def test_usage_block_prices_every_saved_request_by_the_current_price_list(self):
+        pricing = {"checked": "2026-01-01", "tool_usd_per_call": {"web_search": "0.01"},
+                   "text_usd_per_million": {"gpt-6.2-astra": {"input": "8", "cached_input": "0.40", "output": "40"}}}
+        research = {**research_run(), "model": "gpt-6.2-astra-2026-01-01", "effort": "max", "service_tier": "default",
+                    "web_search_calls": 24,
+                    "usage": {"input_tokens": 243_055, "output_tokens": 59_533,
+                              "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 28_817,
+                                  "cache_write_tokens_details": {"ttl_30m_tokens": 28_817, "ttl_12h_tokens": 0}},
+                              "output_tokens_details": {"reasoning_tokens": 18_638}}}
+        # A revision saved before the service tier was recorded has usage and no price.
+        revision = {**research_run(), "mode": "revise", "model": "gpt-6.2-astra", "effort": "high",
+                    "usage": {"input_tokens": 1_000, "output_tokens": 500}}
+        expected = {"en": ("requests: 2", "<strong>244,055</strong> input · $2.002", "web searches: <strong>24</strong> · $0.240",
+                           "<strong>≈ $4.623</strong> partial est.", "<small>28,817 written to cache</small>",
+                           "<small>18,638 for reasoning</small>", "Revision 1</th>", "<td>Unavailable</td>",
+                           "<td>$4.6234</td>", "Rates checked 2026-01-01."),
+                    "ru": ("запросов: 2", "<strong>244\u00a0055</strong> входных · $2.002", "Правка 1</th>",
+                           "частичная оценка", "<small>18\u00a0638 на рассуждение</small>")}
+        for language, texts in expected.items():
+            with self.subTest(language=language), patch.object(render.report_usage, "load_pricing", return_value=pricing):
+                data = example()
+                data["header"]["language"] = language
+                case = report(data)
+                case["runs"] = [research, revision]
+                judge = model.Judgment(case)
+                sections = render.section_data(judge)
+                html = render.render(judge, sections)
+                block = html.split('<aside class="usage" id="usage"')[1].split("</aside>")[0]
+                for text in texts:
+                    self.assertIn(text, block)
+                self.assertEqual(sections["usage"]["priced"], 1)
+                self.assertEqual(sections["usage"]["cost"], "4.623394")
+                self.assertEqual(block.count("<tfoot>"), 1)
+        # One request without usage: its tokens and price are unknown, and one row needs no total.
+        judge = model.Judgment(report())
+        block = render.render(judge, render.section_data(judge)).split('<aside class="usage"')[1].split("</aside>")[0]
+        self.assertIn("requests: 1", block)
+        self.assertIn("Cost unavailable", block)
+        self.assertNotIn("<tfoot>", block)
+        self.assertNotIn("web searches:", block)
 
     def test_analysis_types_name_the_fields_of_the_response_schema(self):
         top, defs = model.SCHEMA["properties"], model.SCHEMA["$defs"]

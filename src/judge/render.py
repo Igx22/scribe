@@ -4,6 +4,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import date
+from decimal import Decimal
 import json
 import re
 from typing import Literal, NotRequired, TypedDict, cast
@@ -12,10 +13,12 @@ from urllib.parse import urldefrag
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 
+import report_usage
+
 from . import model
 
 SECTIONS = ("heading", "verdict", "scores", "agreed", "questions", "claims", "arguments", "sources",
-            "derivations", "transcript", "limits", "resolution", "footer")
+            "derivations", "transcript", "limits", "resolution", "usage", "footer")
 FORMAT_VERSION = 1
 TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
 # A passage written as its first and last turn covers every turn between them.
@@ -195,6 +198,41 @@ class AgreedSection(TypedDict):
     issue: list[AgreementRow]
 
 
+class UsageRun(TypedDict):
+    """One saved request of the case: the usage it returned and its price by the current price list.
+
+    A token count the response did not report is None. Dollars are decimal strings, None when the
+    request has no price.
+    """
+    mode: Literal["research", "revise"]
+    model: str
+    effort: str
+    input_tokens: int | None
+    cached_tokens: int  # read from the prompt cache, part of the input
+    cache_write_tokens: int  # written to the prompt cache, part of the input
+    output_tokens: int | None
+    reasoning_tokens: int  # part of the output
+    web_search_calls: int
+    input_cost: str | None
+    output_cost: str | None
+    web_search_cost: str | None
+    cost: str | None
+
+
+class UsageSection(TypedDict):
+    """What the judgment's own requests used. The totals add the reported tokens and the priced requests."""
+    runs: list[UsageRun]
+    input_tokens: int
+    output_tokens: int
+    web_search_calls: int
+    input_cost: str
+    output_cost: str
+    web_search_cost: str
+    cost: str
+    priced: int  # the requests that have a price
+    rates_checked: str | None  # the date of the price list
+
+
 class SectionData(TypedDict):
     """Everything the report shows, by section; each section is also saved as `sections/<name>.json`."""
     heading: Heading
@@ -209,6 +247,7 @@ class SectionData(TypedDict):
     transcript: TranscriptSection
     limits: LimitsSection
     resolution: ResolutionSection
+    usage: UsageSection
     # "method" and "<method key>_sha256": the key follows the report's schema version.
     footer: dict[str, str]
 
@@ -293,6 +332,37 @@ def scoreboard(judge: model.Judgment) -> Scoreboard:
                      "maximum": weight * 4, "results": results, "interpretation": data["score_notes"][axis]})
     return {"speakers": speakers, "issues": rows, "axes": axes, "budget": budget, "disputed": len(disputed),
             "agreed": list(judge.agreed_issues), "coverage_note": data["score_notes"]["coverage"]}
+
+
+def usage(report: model.JudgeReport) -> UsageSection:
+    """The saved runs with their prices. A rebuilt report prices them again by the price list of that day."""
+    pricing = report_usage.load_pricing()
+    runs: list[UsageRun] = []
+    spent = report_usage.RequestCost(Decimal(0), Decimal(0), Decimal(0))
+    for run in report["runs"]:
+        returned = report_usage.object_fields(run.get("usage"))
+        read = report_usage.object_fields(returned.get("input_tokens_details"))
+        thought = report_usage.object_fields(returned.get("output_tokens_details"))
+        searches = run.get("web_search_calls", 0)
+        cost = report_usage.request_cost(run["model"], run.get("service_tier"), returned, searches, pricing)
+        if cost:
+            spent = report_usage.RequestCost(*(total + part for total, part in zip(spent, cost)))
+        runs.append({
+            "mode": run["mode"], "model": run["model"], "effort": run["effort"],
+            "input_tokens": report_usage.token_count(returned.get("input_tokens")),
+            "cached_tokens": report_usage.token_count(read.get("cached_tokens")) or 0,
+            "cache_write_tokens": report_usage.token_count(read.get("cache_write_tokens")) or 0,
+            "output_tokens": report_usage.token_count(returned.get("output_tokens")),
+            "reasoning_tokens": report_usage.token_count(thought.get("reasoning_tokens")) or 0,
+            "web_search_calls": searches,
+            "input_cost": str(cost.input) if cost else None, "output_cost": str(cost.output) if cost else None,
+            "web_search_cost": str(cost.tools) if cost else None, "cost": str(cost.total) if cost else None})
+    return {"runs": runs, "input_tokens": sum(run["input_tokens"] or 0 for run in runs),
+            "output_tokens": sum(run["output_tokens"] or 0 for run in runs),
+            "web_search_calls": sum(run["web_search_calls"] for run in runs),
+            "input_cost": str(spent.input), "output_cost": str(spent.output), "web_search_cost": str(spent.tools),
+            "cost": str(spent.total), "priced": sum(run["cost"] is not None for run in runs),
+            "rates_checked": pricing.get("checked")}
 
 
 def referrers(judge: model.Judgment) -> defaultdict[str, list[str]]:
@@ -411,6 +481,7 @@ def section_data(judge: model.Judgment) -> SectionData:
             "transcript": {"groups": list(spans.values())}, "limits": {"notes": data["limits"]["notes"]},
             "resolution": {"rows": [{"issue_id": key, "test": cast(model.Issue, judge.by_id[key])["would_resolve"]}
                                     for key in data["limits"]["resolution_issue_ids"]]},
+            "usage": usage(report),
             "footer": {"method": method, judge.method_key + "_sha256": judge.method["sha256"]}}
 
 
@@ -625,7 +696,10 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
                        unnamed=lambda refs, text: [r for r in refs if r not in {m["id"] for m in model.REFERENCE.finditer(text)}],
                        sentence=lambda v: v.rstrip() if v.rstrip().endswith((".", "?", "!", "…")) else v.rstrip() + ".",
                        confidence=lambda v: confidence.get(v.strip().rstrip(".").casefold(), v),
-                       localdate=lambda v: format_date(v, lang, labels))
+                       localdate=lambda v: format_date(v, lang, labels),
+                       # Thousands are set apart by a comma in English and by a no-break space in Russian.
+                       count=lambda v: f"{v:,}".replace(",", "\u00a0" if lang == "ru" else ","),
+                       usd=lambda v, places=4: f"${Decimal(v):.{places}f}")
     css = [model.ROOT / "base.css", *(model.ROOT / "sections" / s / "style.css" for s in SECTIONS),
            model.ROOT / "responsive.css"]
     styles = "\n".join(p.read_text(encoding="utf-8").strip() for p in css if p.is_file())

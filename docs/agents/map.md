@@ -34,6 +34,9 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Shared layout: `src/judge/report.html`, `macros.html`, `base.css`, `responsive.css`.
 - The data each section receives: `src/judge/render.py`. The transcript is
   `sections/transcript/`, included from `sections/sources/template.html`.
+- The API usage block under the last section is `sections/usage/`, with its wording under
+  `usage` in the locale files. `render.usage` builds its data from the runs in `report.json`
+  and prices them with `report_usage.request_cost`, the function the summary footer uses.
 - A prose field reaches the reader through the `rich` filter, which turns record and
   turn IDs into links. `render.referrers` reads every prose field, so a field shown
   without `rich` prints a raw `TURN` ID and leaves that turn's link back with nowhere
@@ -105,7 +108,8 @@ local data lives. For one module's scope, read the first line of its docstring:
 
 - Template: `src/resources/summary.html`. Rendering and header metadata:
   `src/report_html.py`. API usage footer: `src/report_usage.py` with
-  `src/resources/api-pricing.json`.
+  `src/resources/api-pricing.json`. `report_usage.request_cost` prices one request for
+  this footer and for the judge report's usage block.
 - Tests: `tests/test_summary_html.py`, which runs `tests/report_theme_check.cjs` when
   Node.js is installed, and `tests/test_report_*.py`.
 

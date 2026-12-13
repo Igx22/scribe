@@ -9,7 +9,7 @@ import json
 import math
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, NamedTuple, NotRequired, TypedDict, cast
 
 if TYPE_CHECKING:
     import core
@@ -31,6 +31,8 @@ class Pricing(TypedDict):
     checked: NotRequired[str]
     text_usd_per_million: NotRequired[dict[str, TextRates]]
     audio_usd_per_minute: NotRequired[dict[str, str]]
+    # By tool type, the fee of one call; the tokens a tool reads are billed as model input.
+    tool_usd_per_call: NotRequired[dict[str, str]]
 
 
 @dataclass
@@ -43,11 +45,24 @@ class StageUsage:
     output_cost: Decimal = Decimal(0)
     audio_seconds: Decimal = Decimal(0)
     audio_cost: Decimal = Decimal(0)
+    web_search_calls: int = 0
+    tool_cost: Decimal = Decimal(0)
     models: set[tuple[str, str]] = field(default_factory=set)
 
     @property
     def cost(self) -> Decimal:
-        return self.input_cost + self.output_cost + self.audio_cost
+        return self.input_cost + self.output_cost + self.audio_cost + self.tool_cost
+
+
+class RequestCost(NamedTuple):
+    """The estimated price of one text request in US dollars."""
+    input: Decimal
+    output: Decimal
+    tools: Decimal  # the per-call fees; what a tool read is part of the input
+
+    @property
+    def total(self) -> Decimal:
+        return self.input + self.output + self.tools
 
 
 def token_count(value: object) -> int | None:
@@ -58,16 +73,31 @@ def object_fields(value: object) -> dict[str, object]:
     return cast(dict[str, object], value) if isinstance(value, dict) else {}  # JSON objects have string keys
 
 
-def text_cost(row: core.TextUsage, counts: tuple[int | None, int | None],
-              pricing: Pricing) -> tuple[Decimal, Decimal] | None:
-    model = re.sub(r"-\d{4}-\d{2}-\d{2}$", "", str(row.get("model") or ""))
-    tier = TIER_FACTOR.get(str(row.get("service_tier")))
-    rates = pricing.get("text_usd_per_million", {}).get(model)
-    if tier is None or rates is None or None in counts:
+def load_pricing() -> Pricing:
+    """The committed price list; empty when the file cannot be read as a JSON object."""
+    try:
+        loaded = json.loads(PRICING_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return cast(Pricing, loaded) if isinstance(loaded, dict) else {}
+
+
+def request_cost(model: str, service_tier: str | None, usage: object, web_search_calls: int,
+                 pricing: Pricing) -> RequestCost | None:
+    """Price one Responses API request from the usage it returned.
+
+    None when the usage is incomplete or the price list has no rate for the model, the service tier or
+    the web searches. Every report prices its requests here, so the same request costs the same in each.
+    """
+    fields = object_fields(usage)
+    counts = token_count(fields.get("input_tokens")), token_count(fields.get("output_tokens"))
+    tier = TIER_FACTOR.get(str(service_tier))
+    rates = pricing.get("text_usd_per_million", {}).get(re.sub(r"-\d{4}-\d{2}-\d{2}$", "", model))
+    fee = pricing.get("tool_usd_per_call", {}).get("web_search")
+    if tier is None or rates is None or None in counts or (web_search_calls and fee is None):
         return None
     counts = cast(tuple[int, int], counts)  # neither is None (checked above)
-    # Both counts came from this usage, so it is a dict.
-    detail = object_fields(cast(dict[str, object], row["usage"]).get("input_tokens_details"))
+    detail = object_fields(fields.get("input_tokens_details"))
     writes = object_fields(detail.get("cache_write_tokens_details"))
     cached = token_count(detail.get("cached_tokens", 0))
     written = token_count(detail.get("cache_write_tokens", 0))
@@ -87,7 +117,8 @@ def text_cost(row: core.TextUsage, counts: tuple[int | None, int | None],
         output_rate *= Decimal("1.5")
     input_cost = ((counts[0] - cached - written) * input_rate + cached * cached_rate
                   + short * input_rate * Decimal("1.25") + long * input_rate * Decimal("2.5"))
-    return input_cost / 1_000_000, counts[1] * output_rate / 1_000_000
+    return RequestCost(input_cost / 1_000_000, counts[1] * output_rate / 1_000_000,
+                       web_search_calls * Decimal(fee or 0))
 
 
 def stage_name(stage: str) -> str:
@@ -130,10 +161,14 @@ def summarize_usage(run: core.DiagnosticRun, pricing: Pricing) -> defaultdict[st
         counts = token_count(usage.get("input_tokens")), token_count(usage.get("output_tokens"))
         group.input_tokens += counts[0] or 0
         group.output_tokens += counts[1] or 0
-        if (cost := text_cost(row, counts, pricing)) is not None:
+        searches = token_count(row.get("web_search_calls", 0)) or 0
+        group.web_search_calls += searches
+        cost = request_cost(str(row.get("model") or ""), row.get("service_tier"), usage, searches, pricing)
+        if cost is not None:
             group.priced += 1
-            group.input_cost += cost[0]
-            group.output_cost += cost[1]
+            group.input_cost += cost.input
+            group.output_cost += cost.output
+            group.tool_cost += cost.tools
     return groups
 
 
@@ -141,10 +176,10 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
     if run is None:
         return ""
     try:
-        # A committed resource; a malformed file fails in summarize_usage and falls back to no prices.
-        pricing: Pricing = cast(Pricing, json.loads(PRICING_FILE.read_text(encoding="utf-8")))
+        # A committed resource; malformed rates fail in summarize_usage and fall back to no prices.
+        pricing: Pricing = load_pricing()
         groups = summarize_usage(run, pricing)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
+    except (ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
         pricing = {}
         groups = summarize_usage(run, pricing)
     requests = sum(group.requests for group in groups.values())
@@ -158,7 +193,7 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
     outputs = sum(group.output_tokens for group in groups.values())
     input_cost = sum(group.input_cost for group in groups.values())
     output_cost = sum(group.output_cost for group in groups.values())
-    cost = input_cost + output_cost + audio.audio_cost
+    cost = input_cost + output_cost + audio.audio_cost + sum(group.tool_cost for group in groups.values())
     request_label = "request" if requests == 1 else "requests"
     price_label = "est." if priced == requests else "partial est."
     total = (f'<span class="api-usage-amount" aria-hidden="true">$</span>'
@@ -173,6 +208,9 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
         row_total = f"${row.cost:.4f}" if row.priced else "Unavailable"
         if 0 < row.priced < row.requests:
             row_total += " (partial)"
+        if row.web_search_calls:
+            searches = f'{row.web_search_calls} web search{"" if row.web_search_calls == 1 else "es"}'
+            row_total += f'<small>incl. ${row.tool_cost:.4f} for {searches}</small>' if row.priced else f'<small>{searches}</small>'
         if stage == "Cloud transcription":
             metrics = f'<td colspan="2">{row.audio_seconds:g} s reported</td>'
         else:
@@ -183,6 +221,8 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
                     f'<td class="api-usage-model">{models}</td>{metrics}<td>{row_total}</td></tr>')
     limited = (" Usage or pricing is unavailable for some requests. Totals include reported tokens and priced requests."
                if priced < requests else "")
+    searched = (" A web search has a fee per call; what it read is part of the input."
+                if any(group.web_search_calls for group in groups.values()) else "")
     date = f' Rates checked {escape(pricing["checked"])}.' if pricing.get("checked") else ""
     return (
         '<section class="api-usage" aria-label="API usage for this run"><div class="api-usage-line">'
@@ -197,6 +237,6 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
         '<th scope="col">Output tokens</th><th scope="col">Estimated cost</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div>'
         '<p>Estimates use recorded API responses from this run. Reused Scribe checkpoints carry no new cost.'
-        f' Output includes reasoning tokens.{limited}{date} '
+        f' Output includes reasoning tokens.{searched}{limited}{date} '
         '<a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>'
         '</details></section>')

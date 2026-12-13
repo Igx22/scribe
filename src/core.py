@@ -124,6 +124,7 @@ class TextUsage(TypedDict):
     usage: object
     status: str | None
     service_tier: str | None
+    web_search_calls: NotRequired[int]  # set when the request searched the web: each call has a fee
 
 
 class DiagnosticRun(TypedDict):

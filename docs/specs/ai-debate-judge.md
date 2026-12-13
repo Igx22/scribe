@@ -39,11 +39,11 @@ The default model is `gpt-6.3-astra` with `max` effort for research and revision
 
 The report language is English or Russian. Research detects it from the transcript as the language whose script, Latin or Cyrillic, holds at least 51% of the letters spoken in the turns. `--language en` or `--language ru` overrides detection. When neither script reaches 51% and no language is given, research stops before calling the API. The detected and the explicit language produce the same request. Setup and all options are in the [usage guide](../USAGE.md#standalone-debate-judge).
 
-### How one answer becomes thirteen files
+### How one answer becomes fourteen files
 
 <a id="d001"></a>
 
-**D001. From one judgment to thirteen section files and one HTML report**
+**D001. From one judgment to fourteen section files and one HTML report**
 
 ```plantuml
 @startuml
@@ -54,7 +54,7 @@ rectangle "OpenAI Responses API\nOne complete analysis" as api #FFFFFF
 package "Local AI Debate Judge" {
   component "Accept and validate\nthe judgment" as accept #DBEAFE
   artifact "report.json" as master #DBEAFE
-  component "Build 13 section views\nin memory" as views #DBEAFE
+  component "Build 14 section views\nin memory" as views #DBEAFE
   artifact "sections/*.json" as files #DBEAFE
   component "Render HTML" as render #DBEAFE
   artifact "Section templates\nand CSS" as templates #DBEAFE
@@ -76,7 +76,7 @@ endlegend
 
 The model's answer becomes the `analysis` field inside `report.json`. Python adds the transcript, methodology, dates and run history around it. A section file is a view prepared for a particular part of the page. For example, an issue card needs a speaker's position, its arguments, the claims in each argument and the speaker's scores. Python joins those records by ID for `questions.json`. It uses the same scores and the issue weights to calculate `scores.json`.
 
-The renderer uses those views in memory to write both the thirteen small JSON files and the HTML. It looks up turn anchors and the methodology version in the validated case. Only `report.json` is needed to regenerate the outputs with the installed renderer. Durable content edits belong in that master or in a new revision. The next render overwrites edits made directly to a generated section or the case HTML.
+The renderer uses those views in memory to write both the fourteen small JSON files and the HTML. It looks up turn anchors and the methodology version in the validated case. Only `report.json` is needed to regenerate the outputs with the installed renderer. Durable content edits belong in that master or in a new revision. The next render overwrites edits made directly to a generated section or the case HTML.
 
 ## User Stories
 
@@ -249,7 +249,7 @@ A revision replaces `report.json` in the cache. The master it replaced is first 
 
 ### Report sections in reading order
 
-The approved local report `judge-report1-good2.html` supplied the visual reference. There are thirteen section views and eight main navigation targets. The shell places the heading and footer around those targets. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles and the link-handling script.
+The approved local report `judge-report1-good2.html` supplied the visual reference. There are fourteen section views and eight main navigation targets. The shell places the heading before those targets and the usage block and footer after them. Sources contains Derivations and Transcript. Limitations contains Resolution. Each view has its own JSON, Jinja HTML template and stylesheet. Shared CSS defines type, spacing and tables. Section rules and responsive and print rules complete the design. The templates escape model-authored text and resolve record IDs to links. The exported HTML embeds the styles and the link-handling script.
 
 | View | Data and fixed contents |
 | --- | --- |
@@ -265,6 +265,7 @@ The approved local report `judge-report1-good2.html` supplied the visual referen
 | `transcript` | Every supplied turn, in source order within ten-minute groups, with a separate group for unresolved time. A cited turn is marked, a turn inside a passage written as its first and last turn is marked more faintly, and the words a claim quotes are underlined. A passage that spans the whole transcript marks nothing. Following a link opens the enclosing disclosure and highlights the claim's quoted words, or the whole turn for a reference without a quotation. Turn numbers are not displayed. Pointing at a cited turn shows links back to the agreements, issues, positions (their statement, version or score reasons), claims and other records or sections that refer to it, and pointing at quoted words shows a link back to their claim. The original speaker and uncertainty markers are visible. |
 | `limits` | Coverage, gaps, ambiguities and open questions that affect interpretation. |
 | `resolution` | Selected central issues paired with their recorded `would_resolve` tests. |
+| `usage` | The API usage of the judgment's own saved runs, under the last navigation target: one line with the requests, tokens, web searches and estimated cost, and a folded table with one row per request. Python prices the runs with the installed price list when it renders. |
 | `footer` | Name and version of the methodology and a link back to the score tables. |
 
 Every issue card follows the same sequence by design.

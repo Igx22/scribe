@@ -1,0 +1,48 @@
+{% set u = s.usage %}
+{% set w = l.usage %}
+{% set priced = u.priced > 0 %}
+<aside class="usage" id="usage" aria-label="{{ w.label }}">
+  <div class="usage-line">
+    <span><strong>{{ w.title }}</strong> · {{ w.requests }} {{ u.runs|length }}</span>
+    <span><strong>{{ u.input_tokens|count }}</strong> {{ w.input }}{% if priced %} · {{ u.input_cost|usd(3) }}{% endif %}</span>
+    <span><strong>{{ u.output_tokens|count }}</strong> {{ w.output }}{% if priced %} · {{ u.output_cost|usd(3) }}{% endif %}</span>
+    {% if u.web_search_calls %}
+    <span>{{ w.searches }} <strong>{{ u.web_search_calls|count }}</strong>{% if priced %} · {{ u.web_search_cost|usd(3) }}{% endif %}</span>
+    {% endif %}
+    <span class="usage-total">{% if priced %}<strong>≈ {{ u.cost|usd(3) }}</strong> {{ w.estimate if u.priced == u.runs|length else w.partial }}{% else %}{{ w.unavailable }}{% endif %}</span>
+  </div>
+  <details>
+    <summary>{{ w.breakdown }}</summary>
+    <div class="tabwrap"><table>
+      <thead><tr>{% for col in w.cols %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for run in u.runs %}
+        <tr>
+          <th scope="row">{{ w.research if run.mode == "research" else w.revision.format(loop.index0) }}</th>
+          <td>{{ run.model }}<small>{{ w.reasoning }} {{ run.effort }}</small></td>
+          <td>{{ run.input_tokens|count if run.input_tokens is not none else "—" }}
+            {%- if run.input_cost is not none %}<small>{{ run.input_cost|usd }}</small>{% endif %}
+            {%- if run.cache_write_tokens %}<small>{{ w.cache_written.format(run.cache_write_tokens|count) }}</small>{% endif %}
+            {%- if run.cached_tokens %}<small>{{ w.cache_read.format(run.cached_tokens|count) }}</small>{% endif %}</td>
+          <td>{{ run.output_tokens|count if run.output_tokens is not none else "—" }}
+            {%- if run.output_cost is not none %}<small>{{ run.output_cost|usd }}</small>{% endif %}
+            {%- if run.reasoning_tokens %}<small>{{ w.reasoning_tokens.format(run.reasoning_tokens|count) }}</small>{% endif %}</td>
+          <td>{% if run.web_search_calls %}{{ run.web_search_calls|count }}
+            {%- if run.web_search_cost is not none %}<small>{{ run.web_search_cost|usd }}</small>{% endif %}{% else %}—{% endif %}</td>
+          <td>{{ run.cost|usd if run.cost is not none else w.unpriced }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      {% if u.runs|length > 1 %}
+      <tfoot><tr>
+        <th scope="row">{{ w.total }}</th><td></td>
+        <td>{{ u.input_tokens|count }}{% if priced %}<small>{{ u.input_cost|usd }}</small>{% endif %}</td>
+        <td>{{ u.output_tokens|count }}{% if priced %}<small>{{ u.output_cost|usd }}</small>{% endif %}</td>
+        <td>{% if u.web_search_calls %}{{ u.web_search_calls|count }}{% if priced %}<small>{{ u.web_search_cost|usd }}</small>{% endif %}{% else %}—{% endif %}</td>
+        <td>{{ u.cost|usd if priced else w.unpriced }}</td>
+      </tr></tfoot>
+      {% endif %}
+    </table></div>
+    <p>{{ w.note }}{% if u.priced < u.runs|length %} {{ w.partial_note }}{% endif %}{% if u.rates_checked %} {{ w.rates_checked.format(u.rates_checked) }}{% endif %} <a href="https://developers.openai.com/api/docs/pricing">{{ w.pricing }}</a></p>
+  </details>
+</aside>
