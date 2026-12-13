@@ -52,6 +52,8 @@ This debate was chosen only because it is a famously hard discussion between two
 
 In short, whether the report makes it less work to understand what the two speakers disagree about and to follow their reasoning.
 
+In this example the label of the first voice was changed by hand from `A` to "Father Copleston", as Russell calls him in the recording; the run itself named only Lord Russell.
+
 ## Requirements
 
 macOS 14+ on Apple Silicon, or Linux x86_64 on the CPU; Python 3.12–3.13.

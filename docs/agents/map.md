@@ -244,6 +244,11 @@ Check a rendered report yourself before showing it:
    the headless screenshot ignores `layout.css.devPixelsPerPx`. Crop the scrollbar
    strip at the right edge. The gallery files are `docs/examples/<name>.png` and an
    800 px wide `<name>-preview.webp`.
+   `docs/examples/judge-russell-copleston.html` is not a plain copy of its cache case:
+   voice `A` is shown as "Father Copleston". It was rendered from the case's
+   `report.json` after replacing that label in `analysis.speakers`, in the verdict lead,
+   in one limitation note and in the transcript's turn headers, with the transcript
+   hash recomputed. `judge.sh render` on the case writes the report with `A` again.
 3. Links, folded groups and hover show in no screenshot. Check them along the
    reader's path: start from the page, click the link, then click the link back. A
    URL fragment typed by hand skips the click and proves nothing about it. Serve the
