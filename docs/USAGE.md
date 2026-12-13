@@ -100,7 +100,7 @@ Pass the watch or share URL of one completed video:
 - The video, the transcript and the report share the output folder. If yt-dlp downloads picture and sound separately, FFmpeg merges them without re-encoding.
 - Scribe records the source and the verified file hash in `.scribe-youtube` inside the output folder. Keep it beside the media so that a repeat run reuses the download. An interrupted download is never reused.
 - A completed video is skipped. A missing report resumes from the saved stages, and a failed report leaves the verified video in place.
-- A new report opens in the default browser and links to the video. Its header shows the YouTube title and publication date; `--summary-only` can look up a missing date without downloading again.
+- A new report opens in the default browser and links to the video. With `--judge`, a new debate judge report opens with it. Its header shows the YouTube title and publication date; `--summary-only` can look up a missing date without downloading again.
 - For a saved video with no API calls or downloads, use `./scribe.sh -f ./saved-video.webm --offline`.
 
 Scribe always tries anonymously first. If YouTube asks you to sign in, sign in in your browser with an account that can view the video, then pass one cookie source:
@@ -197,6 +197,57 @@ Remove both actions; other services stay untouched:
 
 ```bash
 ./macos-register-finder-hooks --uninstall
+```
+
+## YouTube Services item (macOS)
+
+After the normal setup, register the item from the project folder:
+
+```bash
+./macos-register-youtube-service
+./macos-register-youtube-service --help
+```
+
+Registration installs `~/Library/Services/Scribe YouTube.workflow` for the current user, under the same rules as the [Finder Quick Action](#finder-quick-action-macos): no administrator access, no setup, download or API call, and nothing else at that path is overwritten.
+
+To use it, select a YouTube video URL in any application, right-click and choose **Services → Scribe**. The application menu lists it under **Services** as well. An address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted; any other selection gets a message and starts nothing.
+
+A dialog shows the URL and two options. Click one, Command-click to select both or to clear one, then press **Run**:
+
+- **Run the debate judge** adds [`--judge`](#debate-judge-in-the-pipeline).
+- **Use BROWSER cookies if YouTube requires sign-in** adds `--cookies-from-browser`. Scribe still tries anonymously first and reads the cookies only when YouTube asks to sign in; see [Download one YouTube video](#download-one-youtube-video).
+
+The dialog remembers the last choice. **Cancel** starts nothing.
+
+- The cookie browser is the application you called the item from when it is a supported browser, otherwise the default browser, otherwise the first installed of Chrome, Brave, Edge, Chromium, Vivaldi, Opera, Firefox and Safari. A Chromium-family browser passes the profile of its last used window. With no supported browser the cookie option is not offered.
+- A Terminal window runs `scribe.sh --youtube URL --output-dir ~/Movies/Scribe` in the project folder, with your `.env` settings. The video, the log and the reports go to that folder.
+- Scribe opens the new reports in your default browser. A video that is already complete is skipped and nothing opens.
+- After a failure or Ctrl+C, Terminal stays open with the output.
+
+To change the menu title, the output folder, the cookie browser or the command, edit the top of `macos-register-youtube-service`:
+
+```bash
+MENU_TITLE="Scribe"
+OUTPUT_DIR="$HOME/Movies/Scribe"
+COOKIE_BROWSER=""    # for example "chrome:Profile 1" or "firefox"
+
+run_youtube() {
+    local url="$1"
+    shift
+    "$PROJECT_DIR/scribe.sh" --youtube "$url" --output-dir "$OUTPUT_DIR" "$@"
+}
+```
+
+Register again after changing the title or moving the project; other edits apply to the next run.
+
+- **The item is missing.** Turn it on under **System Settings → Keyboard → Keyboard Shortcuts → Services → Text**, where you can also give it a keyboard shortcut. Then quit and reopen the application.
+- **Not authorized to send Apple events to Terminal (-1743).** Allow **Terminal** for the requesting application under **System Settings → Privacy & Security → Automation**.
+- **The cookies are read from the wrong browser or profile.** Set `COOKIE_BROWSER`.
+
+Remove the item and its remembered choice; other services stay untouched:
+
+```bash
+./macos-register-youtube-service --uninstall
 ```
 
 ## Monitor growing OBS recordings

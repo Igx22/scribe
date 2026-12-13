@@ -1024,14 +1024,20 @@ def process_youtube(video_id: str, args: scribe.Options) -> int:
             source, args.youtube_metadata = media_input.obtain_youtube(
                 video_id, args.output_dir, state, args, say=core.say, read_json=core.read_json,
                 save_json=core.save_json, digest_file=core.digest_file)
-            _, report = output_paths(source, args.output_dir)
-            previous = core.source_snapshot(report) if report.is_file() else None
+            reports = [output_paths(source, args.output_dir)[1]]
+            if args.judge:
+                reports.append(judge_report_path(source, args.output_dir))
+            previous = {report: core.source_snapshot(report) for report in reports if report.is_file()}
             result = process_files([source], args)
-            if result == 0 and report.is_file() and core.source_snapshot(report) != previous:
+            # Only the reports this run wrote; the last one ends up in front.
+            fresh = [str(report) for report in reports
+                     if report.is_file() and core.source_snapshot(report) != previous.get(report)]
+            if result == 0 and fresh:
                 try:
-                    subprocess.run(["/usr/bin/open", str(report)], check=True, capture_output=True)
+                    subprocess.run(["/usr/bin/open", *fresh], check=True, capture_output=True)
                 except (OSError, subprocess.CalledProcessError):
-                    core.say(f"  Open this report in your browser: {report}")
+                    for report in fresh:
+                        core.say(f"  Open this report in your browser: {report}")
             return result
     except (media_input.MediaError, OSError) as exc:
         raise core.AppError(str(exc)) from None

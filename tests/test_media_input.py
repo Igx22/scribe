@@ -11,6 +11,7 @@ import core
 import media_input
 import openai_api
 import os
+import platform
 import recording_pipeline
 import report_html
 import scribe as app
@@ -202,6 +203,30 @@ class DownloadTests(unittest.TestCase):
         process.assert_called_once()
         open_report.assert_called_once()
         self.assertEqual(open_report.call_args.args[0][0], "/usr/bin/open")
+
+    def test_judge_run_opens_new_summary_and_judge_report_together(self):
+        written = []
+
+        def publish(source, args, key, *, prepare_models):
+            summary = recording_pipeline.output_paths(source, self.output)[1]
+            judge = recording_pipeline.judge_report_path(source, self.output)
+            for path in (*recording_pipeline.output_paths(source, self.output), judge):
+                path.write_text("finished")
+            written.extend([str(summary), str(judge)])
+
+        flags = ["--output-dir", str(self.output), "--judge"]
+        with patch.object(core, "load_env"), patch.dict(os.environ, {}), \
+                patch.object(platform, "system", return_value="Darwin"), \
+                patch.object(platform, "machine", return_value="arm64"), \
+                patch.object(platform, "mac_ver", return_value=("14.0", (), "")), \
+                patch.object(self.media, "verify_video", side_effect=self.playable), \
+                patch.object(self.media, "download_attempt", side_effect=self.downloaded), \
+                patch.object(recording_pipeline, "process_file", side_effect=publish), \
+                patch.object(subprocess, "run") as open_report:
+            self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
+            self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
+        open_report.assert_called_once()
+        self.assertEqual(open_report.call_args.args[0], ["/usr/bin/open", *written])
 
     def test_concurrent_runs_share_one_verified_download(self):
         from concurrent.futures import ThreadPoolExecutor

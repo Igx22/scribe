@@ -89,6 +89,18 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Tests: `tests/test_judge_stage.py`.
 - Documented in USAGE "Debate judge in the pipeline" and "Standalone debate judge".
 
+### macOS Services launchers
+
+- Finder Quick Actions for one MKV: `macos-register-finder-hooks`, tests
+  `tests/test_finder_hooks.py`, USAGE "Finder Quick Action (macOS)".
+- Services item for a selected YouTube URL: `macos-register-youtube-service`, tests
+  `tests/test_youtube_service.py`, USAGE "YouTube Services item (macOS)".
+- Each script is self-contained: it registers its workflows in `~/Library/Services`
+  and is also the launcher those workflows call. The tests source the script and
+  replace its `native_*` functions, the only places that touch macOS.
+- With `--youtube`, the pipeline opens the new reports itself:
+  `recording_pipeline.process_youtube`, tested in `tests/test_media_input.py`.
+
 ### Summary report
 
 - Template: `src/resources/summary.html`. Rendering and header metadata:

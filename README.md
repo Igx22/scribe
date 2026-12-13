@@ -146,6 +146,11 @@ Scribe processes it in Terminal and opens the HTML report in your default browse
 **Scribe — Local conversion + judge** also runs `--judge` and opens the debate judge report as well.
 See [Finder setup and permissions](docs/USAGE.md#finder-quick-action-macos).
 
+To process a YouTube video from any application, run `./macos-register-youtube-service` once.
+Then select a video URL, right-click and choose **Services → Scribe**.
+A dialog offers the debate judge and the browser cookies for videos that require sign-in.
+See [YouTube Services item](docs/USAGE.md#youtube-services-item-macos).
+
 | Command | Models prepared (approximate download) |
 | --- | --- |
 | `./scribe.sh --setup` | WhisperX Turbo + Nemotron 3 (**3.38 GB**) |
