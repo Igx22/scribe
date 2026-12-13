@@ -406,6 +406,15 @@ class DownloadTests(unittest.TestCase):
 
 
 class FFmpegSetupTests(unittest.TestCase):
+    def test_scribe_sh_can_run_the_module_as_an_isolated_script(self):
+        import subprocess
+        import sys
+        # scribe.sh runs `python -I -B src/media_input.py --prepare-ffmpeg`; an unknown argument
+        # exits 1 at once, after the module and its imports have loaded.
+        result = subprocess.run([sys.executable, "-I", "-B", str(core.SOURCE_DIR / "media_input.py"), "--unknown"],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual((result.returncode, result.stderr), (1, ""))
+
     def test_compatible_system_ffmpeg_is_remembered_for_limited_path(self):
         import os
         with tempfile.TemporaryDirectory() as tmp:

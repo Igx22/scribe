@@ -23,6 +23,9 @@ from typing import TYPE_CHECKING, Literal, NoReturn, NotRequired, Self, TypedDic
 import unicodedata
 from urllib.parse import parse_qs, urlsplit
 
+if __name__ == "__main__":
+    # scribe.sh runs this file with -I, which leaves the file's own folder off sys.path.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core
 
 if TYPE_CHECKING:
