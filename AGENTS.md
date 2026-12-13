@@ -25,9 +25,10 @@
   Ownership is not license to widen scope: fix what the request covers and
   propose the rest.
 - Keep code, comments, CLI messages, and repository documentation in English.
-- Check rendered report HTML yourself with a headless Firefox screenshot: see
-  "Report preview" in [docs/agents/map.md](docs/agents/map.md). To show a page to
-  the user, name the browser, for example
+- Check rendered HTML yourself in any browser available to you, for example a
+  built-in browser or a headless Firefox screenshot: see "Report preview" in
+  [docs/agents/map.md](docs/agents/map.md). To show a page to the user, always
+  open Firefox by name, for example
   `open -a Firefox "/absolute/path/report.summary.html"`: this avoids the system
   browser chooser.
 - When listing supported languages, put English before any other language. Use Alice, Bob,
