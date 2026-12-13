@@ -140,17 +140,6 @@ Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default mod
 ./scribe.sh --setup
 ```
 
-To process recordings from Finder, run `./macos-register-finder-hooks` once after setup.
-Then right-click an MKV and choose **Quick Actions → Scribe — Local conversion**.
-Scribe processes it in Terminal and opens the HTML report in your default browser.
-**Scribe — Local conversion + judge** also runs `--judge` and opens the debate judge report as well.
-See [Finder setup and permissions](docs/USAGE.md#finder-quick-action-macos).
-
-To process a YouTube video from any application, run `./macos-register-youtube-service` once.
-Then select a video URL, right-click and choose **Services → Scribe**.
-A dialog offers the debate judge and the browser cookies for videos that require sign-in.
-See [YouTube Services item](docs/USAGE.md#youtube-services-item-macos).
-
 | Command | Models prepared (approximate download) |
 | --- | --- |
 | `./scribe.sh --setup` | WhisperX Turbo + Nemotron 3 (**3.38 GB**) |
@@ -169,6 +158,19 @@ Setup makes no paid API calls, and a repeat run reuses valid downloads.
 
 Scribe uses FFmpeg to verify media, merge tracks and extract audio. It does not need ffprobe.
 For installation without Homebrew and for Community-1 setup, see [the usage guide](docs/USAGE.md#setup-from-github-start-here).
+
+### macOS integration
+
+Two optional scripts add Scribe to the macOS menus.
+Run a script once after setup to install its items; run it with `--uninstall` to remove them.
+
+| Script | What it adds | Guide |
+| --- | --- | --- |
+| `./macos-register-finder-hooks` | Finder Quick Actions for one MKV: right-click it and choose **Quick Actions → Scribe — Local conversion**, or **Scribe — Local conversion + judge** to run `--judge` as well. The results go beside the recording. | [Finder Quick Action](docs/USAGE.md#finder-quick-action-macos) |
+| `./macos-register-youtube-service` | A Services item for any application: select a YouTube video URL, right-click and choose **Services → Scribe**. A dialog offers the debate judge and the browser cookies for videos that require sign-in. The results go to `~/Movies/Scribe`. | [YouTube Services item](docs/USAGE.md#youtube-services-item-macos) |
+
+Each item runs Scribe in a Terminal window, and the reports open in your default browser.
+If an item is missing from the menu or macOS does not let it start Terminal, see its guide.
 
 ## Outputs
 
