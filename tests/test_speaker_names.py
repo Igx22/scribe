@@ -205,6 +205,50 @@ class SpeakerNameTests(unittest.TestCase):
         fused, _ = self.fuse(turns, [name])
         self.assertNotIn("speaker_name", fused[1])
 
+    def reference_case(self):
+        turns = [self.turn(0, 1, "The budget is fixed."),
+                 self.turn(2, 2, "I reject Alice's claim that the budget is fixed."),
+                 self.turn(4, 2, "As Professor Carol has shown, costs rise.")]
+        return turns, (0, turns[0]["text"]), (1, "Alice's claim that the budget is fixed")
+
+    def test_two_voice_third_person_reference_names_the_interlocutor(self):
+        turns, said, reference = self.reference_case()
+        fused, _ = self.fuse(turns, [self.claim("A", "Alice", said, reference, kind="interlocutor_reference")])
+        self.assertEqual([t.get("speaker_name") for t in fused], ["Alice", None, None])
+        turns = [self.turn(0, 1, "Бюджет утверждён."), self.turn(2, 2, "Я не согласен с тезисом Алисы.")]
+        fused, _ = self.fuse(turns, [self.claim("A", "Алиса", (0, turns[0]["text"]), (1, "с тезисом Алисы"),
+                                                kind="interlocutor_reference")])
+        self.assertEqual([t.get("speaker_name") for t in fused], ["Алиса", None])
+
+    def test_third_person_reference_needs_exactly_two_voices(self):
+        turns, said, reference = self.reference_case()
+        turns.append(self.turn(6, 3, "Can I help?"))
+        fused, _ = self.fuse(turns, [self.claim("A", "Alice", said, reference, kind="interlocutor_reference")])
+        self.assertTrue(all("speaker_name" not in t for t in fused))
+
+    def test_third_person_reference_needs_the_name_in_the_other_voices_quote(self):
+        turns, said, reference = self.reference_case()
+        absent = self.claim("A", "Carol", said, reference, kind="interlocutor_reference")
+        fused, _ = self.fuse(turns, [absent])
+        self.assertTrue(all("speaker_name" not in t for t in fused))
+        turns[0]["text"] = "Alice says the budget is fixed."
+        own = self.claim("A", "Alice", (0, turns[0]["text"]), (1, "the budget is fixed"), kind="interlocutor_reference")
+        fused, _ = self.fuse(turns, [own])
+        self.assertTrue(all("speaker_name" not in t for t in fused))
+
+    def test_third_person_reference_needs_both_voices_in_evidence(self):
+        turns, said, reference = self.reference_case()
+        for evidence in ((said,), (reference,), (reference, (2, turns[2]["text"]))):
+            fused, _ = self.fuse(turns, [self.claim("A", "Alice", *evidence, kind="interlocutor_reference")])
+            self.assertTrue(all("speaker_name" not in t for t in fused))
+
+    def test_direct_evidence_outranks_a_third_person_reference(self):
+        turns, said, reference = self.reference_case()
+        turns.append(self.turn(6, 1, "My name is Erin."))
+        direct = self.claim("A", "Erin", (3, "My name is Erin."))
+        fused, _ = self.fuse(turns, [self.claim("A", "Alice", said, reference, kind="interlocutor_reference"), direct])
+        self.assertEqual([t.get("speaker_name") for t in fused], ["Erin", None, None, "Erin"])
+
     def test_names_reach_saved_log_and_summary_with_one_fusion_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

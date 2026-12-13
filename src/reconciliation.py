@@ -69,6 +69,8 @@ Accept a name-to-speaker mapping only from:
   "I'm Alice, and this is Bob" identifies its speaker as Alice, but identifies
   Bob's voice only when later dialogue reliably connects Bob to a fixed ID.
 - An explicit self-correction resolving an earlier name (self_correction).
+- In a two-voice conversation only, a third-person reference by one voice to the
+  person it is talking with (interlocutor_reference), as described below.
 
 Use speaker_context for the observed voice roster of the ENTIRE recording, not
 just the current chunk. This is automatically supplied, not a host introduction
@@ -85,6 +87,21 @@ in the reply can identify the initiator without waiting for another reply.
 An explicit denial of the addressed identity or an identity correction is
 counterevidence and takes precedence over this heuristic.
 
+Under the same two-voice condition, a name may also rest on a third-person
+reference to the interlocutor (interlocutor_reference). One voice names the person
+it is talking with in the third person, for example while summing up for an
+audience, and attributes to that person a statement, argument, position, question
+or act that the other voice actually made in this conversation. Example: A said
+"The budget is fixed." B later says "I reject Alice's claim that the budget is
+fixed." This supports A = Alice. Cite both the referring turn, quoting the name,
+and the other voice's own turn containing what is attributed to it.
+This does not cover an absent person, a cited author or authority, quoted or
+hypothetical speech, or a bare mention that attributes nothing the other voice
+said or did in this conversation: "As Professor Carol has shown, costs rise" names
+nobody present. If the attributed content is not in the other voice's turns, omit
+the mapping. A name established for a voice by direct evidence takes precedence
+over a third-person reference to it.
+
 For three participants, a named request and a clearly connected answer may also
 establish the responding voice's name, without a formal introduction. However,
 do not assume that the next voice is the named addressee or that reciprocal thanks
@@ -97,7 +114,7 @@ voices or unknown speech, use only the general unambiguous-evidence rules above.
 
 Use all supplied context, including early introductions and later confirmations.
 Never assign names from a list alone, order of introduction or first voice
-appearance, third-person references, absent people, quoted or hypothetical speech,
+appearance, any other third-person reference, absent people, quoted or hypothetical speech,
 jokes, an isolated name, elimination, gender, occupation, or outside knowledge.
 Distinguish genuine introductions from reported dialogue. Uncertain voice
 attribution cannot be the sole evidence. Do not change voice attribution based
@@ -127,7 +144,8 @@ Quotes must be short exact excerpts of the original or reconciled anchor text;
 corrected quotes must also be supported by SOURCE A. Include both sides of a
 supporting exchange, including the named speaker's own turn; in a two-person
 reciprocal exchange that turn can precede the name in the response. Include both
-the introduction and confirmation for confirmed_introduction. Do not cite speech
+the introduction and confirmation for confirmed_introduction, and both the
+referring turn and the named voice's own turn for interlocutor_reference. Do not cite speech
 inside an uncertainty marker as reliable evidence. The caller applies one global
 name table to the whole recording, including earlier turns. Do not insert names
 into spoken text or rewrite introductions. Return [] when no mapping is reliable.
@@ -166,7 +184,8 @@ The original fixed voice IDs, times and uncertainty rules still apply.
 type NameType = Literal["human_name", "nickname"]
 """Whether a speaker name is a person's name or a nickname or handle."""
 
-type EvidenceKind = Literal["self_introduction", "address_response", "confirmed_introduction", "self_correction"]
+type EvidenceKind = Literal["self_introduction", "address_response", "confirmed_introduction", "self_correction",
+                            "interlocutor_reference"]
 """How the conversation establishes a speaker name; FUSION_PROMPT defines each kind."""
 
 
@@ -374,7 +393,7 @@ def fusion_schema() -> dict[str, object]:
                         "speaker_id": {"type": "string"}, "name": {"type": "string"},
                         "name_type": {"type": "string", "enum": ["human_name", "nickname"]},
                         "evidence_kind": {"type": "string", "enum": ["self_introduction", "address_response",
-                            "confirmed_introduction", "self_correction"]},
+                            "confirmed_introduction", "self_correction", "interlocutor_reference"]},
                         "evidence": {"type": "array", "items": {
                             "type": "object", "additionalProperties": False,
                             "properties": {"anchor_id": {"type": "integer"}, "quote": {"type": "string"}},
@@ -395,6 +414,11 @@ def supported_speaker_names(rows: object, anchors: Sequence[Anchor], corrected: 
     def certain_text(text: str) -> str:
         # Evidence must not borrow words inside a voice/speech uncertainty span.
         return re.sub(r"\[[^\]\n]*\]", " ", text)
+    def mentions(quote: str, name: str) -> bool:
+        # Every word of the name starts a word of the quote, allowing an inflected ending: "Alice's", "Алисы".
+        words = re.findall(r"\w+", quote)
+        return all(any(word.startswith(part[:max(3, len(part) - 2)]) for word in words)
+                   for part in re.findall(r"\w+", normalized(name)))
     supported: list[SpeakerNameCandidate] = []
     cloud = normalized(cloud_text)
     for row in rows:
@@ -409,11 +433,12 @@ def supported_speaker_names(rows: object, anchors: Sequence[Anchor], corrected: 
         if (not name or len(name) > 120 or not any(c.isalpha() for c in name)
                 or any(not (unicodedata.category(c)[0] in "LMN" or c in " .-'’") for c in name)):
             continue
-        if kind not in ("self_introduction", "address_response", "confirmed_introduction", "self_correction"):
+        if kind not in ("self_introduction", "address_response", "confirmed_introduction", "self_correction",
+                        "interlocutor_reference"):
             continue
         if not isinstance(evidence, list) or not evidence:
             continue
-        citations, valid = [], True
+        citations, quotes, valid = [], [], True
         for item in evidence:
             if not isinstance(item, dict) or set(item) != {"anchor_id", "quote"}:
                 valid = False; break
@@ -427,12 +452,16 @@ def supported_speaker_names(rows: object, anchors: Sequence[Anchor], corrected: 
             reconciled = normalized(certain_text(corrected.get(anchor_id, "")))
             if phrase not in original and not (phrase in reconciled and phrase in cloud):
                 valid = False; break
-            citations.append(anchor)
+            citations.append(anchor); quotes.append(phrase)
         if not valid or not any(a["speaker"] == label for a in citations):
             continue
         if kind in ("self_introduction", "self_correction") and any(a["speaker"] != label for a in citations):
             continue
         if kind in ("address_response", "confirmed_introduction") and not any(a["speaker"] != label for a in citations):
+            continue
+        # Only in a two-voice roster is the person the other voice names its interlocutor; that voice must say the name.
+        if kind == "interlocutor_reference" and (len(labels) != 2 or not any(
+                a["speaker"] != label and mentions(quote, name) for a, quote in zip(citations, quotes))):
             continue
         supported.append(cast(SpeakerNameCandidate,  # every key and citation validated above
                               {**row, "name": name, "last_anchor": max(a["id"] for a in citations)}))
@@ -451,6 +480,8 @@ def resolve_speaker_names(candidates: Iterable[SpeakerNameCandidate]) -> dict[st
     for label, rows in grouped.items():
         # A later casual handle must not override or invalidate an established name.
         rows = [row for row in rows if row["name_type"] == "human_name"] or rows
+        # Nor may a third-person reference override or invalidate a name the voice was given directly.
+        rows = [row for row in rows if row["evidence_kind"] != "interlocutor_reference"] or rows
         corrections = [row for row in rows if row["evidence_kind"] == "self_correction"]
         last_correction = max((row["last_anchor"] for row in corrections), default=-1)
         choices = [row for row in rows if row["last_anchor"] >= last_correction]

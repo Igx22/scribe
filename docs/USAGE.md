@@ -545,6 +545,8 @@ Sizes are estimated conservatively, so Scribe can choose more parts than strictl
 In online modes with local voice labels, GPT reconciliation can name speakers from introductions or clear named exchanges, with no separate API request.
 
 - A name needs quoted evidence. Ambiguous or conflicting claims leave the anonymous label, and a human name takes precedence over a nickname. These checks cannot guarantee a correct interpretation.
+- In a recording with exactly two voices, a name can also come from one speaker referring to the other in the third person, such as "I reject Alice's claim that the budget is fixed", when the other speaker did say what is attributed. A name from an introduction or a named exchange takes precedence over such a reference.
+- A person who is only mentioned gets no label, and a name never comes from the file name, the video title or outside knowledge.
 - A confirmed name keeps its original language and script and applies throughout the log and the summaries.
 - Unnamed voices keep their letters and unassigned speech stays unknown. Voices that share a name show their letter as well, such as `Alice (A)`.
 - Offline logs, failed-reconciliation fallback logs and API-only mode get no names.

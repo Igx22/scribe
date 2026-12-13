@@ -40,9 +40,12 @@ that erased uncertain speech.
 ## Speaker names come only from validated transcript evidence
 
 Names are display metadata attached to fixed voices, established by cited
-introductions or address/response exchanges across the whole recording. Conflicting
-or uncertain evidence leaves the anonymous labels A, B, C. External knowledge is
-never used, because a confident wrong name is worse than an anonymous label.
+introductions or address/response exchanges across the whole recording; with exactly
+two voices, one voice's third-person reference to the other also counts when it
+attributes something that voice said, and yields to any direct evidence. Conflicting
+or uncertain evidence leaves the anonymous labels A, B, C. External knowledge, a file
+name or title included, is never used, because a confident wrong name is worse than
+an anonymous label.
 
 ## Checkpoints are keyed by recording content
 
