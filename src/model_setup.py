@@ -154,15 +154,40 @@ def private_directories(target: Path, members: list[core.ArchiveMember]) -> None
                                     "Make the folder yours (or run chmod go-w on it), then run ./scribe.sh again.") from None
 
 
+def model_groups(transcription_model: str, diarization_model: str) -> set[str]:
+    """The manifest groups a local run with these models needs."""
+    groups = {"mlx" if transcription_model == "mlx" else "whisperx", diarization_model}
+    if transcription_model == core.ALL_MODE:
+        groups.add("mlx")
+    return groups
+
+
+def missing_download_size(models_dir: Path, *, transcription_model: str = "whisperx",
+                          diarization_model: str = "nemotron") -> int:
+    """Bytes the next run would download: the selected files that are absent or have the wrong size."""
+    if transcription_model == core.ONLINE_MODE:
+        return 0
+    groups = model_groups(transcription_model, diarization_model)
+    current = core.require_platform()
+    total = 0
+    for item in core.model_manifest()["files"]:
+        target = models_dir / item["path"]
+        if item.get("group") and item["group"] not in groups:
+            continue
+        if "platform" in item and item["platform"] != current:
+            continue  # another platform's native runtime
+        if not target.is_file() or target.stat().st_size != item["size"]:
+            total += item.get("download_size", item["size"])
+    return total
+
+
 def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False, *,
                   transcription_model: str = "whisperx", diarization_model: str = "nemotron") -> None:
     if transcription_model == core.ONLINE_MODE:
         return
     manifest = core.model_manifest()
     recognizer = "mlx" if transcription_model == "mlx" else "whisperx"
-    groups = {recognizer, diarization_model}
-    if transcription_model == core.ALL_MODE:
-        groups.add("mlx")
+    groups = model_groups(transcription_model, diarization_model)
     if not offline and "community-1" in groups and not os.getenv("HF_TOKEN", "").strip():
         gated_missing = any(i.get("group") == "community-1" and
             (not (models_dir / i["path"]).is_file() or (models_dir / i["path"]).stat().st_size != i["size"]

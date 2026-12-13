@@ -12,6 +12,7 @@ from unittest.mock import Mock, patch
 
 import core
 import launcher
+import model_setup
 import recording_pipeline
 import scribe as app
 from tests import LAUNCHER_NATIVES, partial_options
@@ -126,6 +127,15 @@ class ChoiceTests(unittest.TestCase):
         state = launcher.initial_state(None, "https://example.com/x", data, [])
         self.assertEqual((state["mode"], state["url"], state["error"]), ("youtube", "https://example.com/x", launcher.URL_INVALID))
 
+    def test_notice_gives_the_model_download_size_until_the_models_are_in_place(self):
+        self.assertEqual(launcher.models_notice(0), "")
+        self.assertEqual(launcher.models_notice(3_380_000_000), "The first run downloads about 3.4 GB of speech models.")
+        self.assertIn("about 110 MB of", launcher.models_notice(110_000_000))
+        self.assertIn("about 1 MB of", launcher.models_notice(1))
+        data = self.root / "data"
+        self.assertEqual(launcher.initial_state(None, None, data, [])["notice"], "")
+        self.assertIn("3.4 GB", launcher.initial_state(None, None, data, [], 3_380_000_000)["notice"])
+
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
@@ -171,12 +181,16 @@ class ApiTests(unittest.TestCase):
 class RunTests(unittest.TestCase):
     """launcher.run from the window's answer to the console window."""
 
-    def start(self, options, outcome="started"):
+    notice = ""  # what the window showed in the last start()
+
+    def start(self, options, outcome="started", missing=0):
         def show(api):
+            self.notice = api.state()["notice"]
             if options is not None:
                 self.assertEqual(api.run(options), {})
 
-        with patch.object(launcher, "native_browser_installed", return_value=False), \
+        with patch.object(model_setup, "missing_download_size", side_effect=[missing]) as size, \
+                patch.object(launcher, "native_browser_installed", return_value=False), \
                 patch.object(launcher, "native_default_browser", return_value=None), \
                 patch.object(launcher, "native_show_window", side_effect=show), \
                 patch.object(launcher, "native_open_console", return_value=outcome) as console, \
@@ -185,6 +199,7 @@ class RunTests(unittest.TestCase):
                 patch.object(core, "say") as say:
             status = launcher.run(url=URL)
         leave.assert_called_once_with(status)
+        size.assert_called_once_with(core.APP_DATA / "models", transcription_model=core.DEFAULT_TRANSCRIPTION_MODEL)
         return status, console, here, "\n".join(str(call.args[0]) for call in say.call_args_list)
 
     def test_cancel_starts_nothing(self):
@@ -192,6 +207,15 @@ class RunTests(unittest.TestCase):
         self.assertEqual(status, 0)
         console.assert_not_called()
         self.assertIn("Cancelled.", output)
+
+    def test_window_shows_the_notice_only_while_default_models_are_missing(self):
+        self.start(None)
+        self.assertEqual(self.notice, "")
+        self.start(None, missing=3_380_000_000)
+        self.assertIn("3.4 GB", self.notice)
+        # A manifest or platform problem belongs to the run, not to the window.
+        status, _, _, _ = self.start(None, missing=core.AppError("models-manifest.json is missing"))
+        self.assertEqual((status, self.notice), (0, ""))
 
     def test_run_prints_and_starts_the_command_from_the_scribe_folder(self):
         status, console, here, output = self.start({"mode": "youtube", "url": URL, "judge": True})

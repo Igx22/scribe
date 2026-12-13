@@ -53,7 +53,7 @@ GPT processing needs an OpenAI API key; `--offline` runs without one.
 New here? [Install](#install) first.
 
 ```bash
-# Install dependencies and download the models
+# Install dependencies and download the models (optional: otherwise the first run does both)
 ./scribe.sh --setup
 
 # Open the Scribe window: choose a video file or paste a YouTube link
@@ -156,6 +156,11 @@ Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default mod
 ```bash
 ./scribe.sh --setup
 ```
+
+Setup is optional while you are online. Without it, the first `./scribe.sh` command prepares the
+same environment before it does anything else, and the first run that recognizes locally
+downloads its models; the Scribe window shows the size of that download. Only
+[`--offline`](docs/USAGE.md#fully-offline-mode) needs setup beforehand.
 
 Setup also installs the libraries of the Scribe window (about 13 MB). An existing installation
 gets them the first time it opens the window, which then takes a few seconds longer.

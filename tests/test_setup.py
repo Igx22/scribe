@@ -39,6 +39,33 @@ class SetupTests(unittest.TestCase):
                     self.assertEqual(media.call_count, 0 if offline else 1)
                     process.assert_not_called()
 
+    def test_missing_download_size_counts_what_the_next_run_would_download(self):
+        def item(group, size, **extra):
+            return {"group": group, "path": f"{group}/{size}.bin", "url": "https://example.test/", "size": size,
+                    "sha256": "", **extra}
+        archive = item("nemotron", 40, download_size=30)
+        files = [item("whisperx", 1000), item("whisperx", 200), archive, item("mlx", 5000), item("community-1", 7),
+                 item("nemotron", 50, platform="macos-arm64"), item("nemotron", 60, platform="linux-x86_64")]
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(core, "model_manifest", return_value={"files": files}), \
+                patch.object(core, "require_platform", return_value="linux-x86_64"), \
+                patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
+            models = Path(temporary)
+            size = model_setup.missing_download_size
+            # The selected groups, this platform's runtime, and an archive by its own size.
+            self.assertEqual(size(models), 1000 + 200 + 30 + 60)
+            self.assertEqual(size(models, transcription_model="mlx"), 5000 + 30 + 60)
+            self.assertEqual(size(models, transcription_model="all", diarization_model="community-1"), 1000 + 200 + 5000 + 7)
+            self.assertEqual(size(models, transcription_model=core.ONLINE_MODE), 0)
+            for entry in files:
+                path = models / entry["path"]
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(b"x" * entry["size"])
+            self.assertEqual(size(models), 0)
+            (models / files[1]["path"]).write_bytes(b"partial")
+            (models / archive["path"]).unlink()
+            self.assertEqual(size(models), 200 + 30)
+
     def test_ready_venv_runs_without_a_bundled_python_or_pip_and_stale_one_is_rejected_offline(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

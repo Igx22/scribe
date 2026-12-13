@@ -72,6 +72,13 @@ Setup prepares:
 
 Download sizes are in the [README table](../README.md#install). Setup needs no recording, API key or Hugging Face token. A repeat run reuses valid files; `--verify-models` also checks their hashes.
 
+Setup is optional while you are online. Without it:
+
+- the first `./scribe.sh` command, whatever its arguments, creates `data/.venv`, installs the libraries and prepares FFmpeg before it does anything else. The [launcher window](#the-launcher-window) appears only when that has finished;
+- the models are downloaded later, by the first run that recognizes locally, in its model preparation step: about 3.4 GB for the default models, with the progress in the console. Until then the launcher window shows the size of that download.
+
+Only [`--offline`](#fully-offline-mode) needs setup beforehand: it installs and downloads nothing.
+
 After an update that changes `requirements.txt`, the next online run installs the packages again once. Until then `--offline` stops with `Offline environment is not ready`; run `./scribe.sh --setup` online first. The update that added Linux support is such an update, on macOS too.
 
 For Community-1 in place of Nemotron, run `./scribe.sh --setup --diarization-model community-1`. Its first download needs you to accept the [model conditions](https://huggingface.co/pyannote/speaker-diarization-community-1) and set `HF_TOKEN` in `.env`.
@@ -201,6 +208,8 @@ The value is an example, not a measured requirement. Run `wsl --shutdown` in Pow
 - **Run AI judge** adds [`--judge`](#debate-judge-in-the-pipeline).
 - **Saves to** shows the `data` folder inside Scribe: every run from the window saves there.
 
+While the default models are not yet in `data/models`, a line under the form gives the size of their download, for example `The first run downloads about 3.4 GB of speech models.` The run started from the window downloads them in its console window before recognition; [`./scribe.sh --setup`](#3-prepare-dependencies-and-models) does it ahead of time.
+
 Both options start unchecked each time; the window remembers nothing. **Run** checks the choice and shows a hint under the form when a file is missing or not a video, or the link does not name one YouTube video. Otherwise the window closes and a new Terminal window runs the ordinary command from the Scribe folder, for example:
 
 ```bash
@@ -211,7 +220,7 @@ The terminal you started the window from prints this command, so you can repeat 
 
 `--ui` opens the same window with its source filled in: `./scribe.sh --ui -f FILE` on the File tab, `./scribe.sh --ui --youtube URL` on the YouTube tab. The Finder and Services items use it. `--ui` accepts one source and no other option, so the window has no second, hidden set of settings. A filled-in value is not checked beforehand: the window opens with it and shows the same hint Run would.
 
-The window's libraries come with `./scribe.sh --setup`. An installation made before the window existed installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f` and `--youtube` keep working without the window.
+The window's libraries come with `./scribe.sh --setup`. An installation without them, made before the window existed or by a run without `--setup`, installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f` and `--youtube` keep working without the window.
 
 On the first Run, macOS asks to let Scribe, or the application that started it, control Terminal: allow it. If it was denied, allow **Terminal** under **System Settings → Privacy & Security → Automation**, or run the printed command yourself.
 

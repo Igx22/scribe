@@ -22,6 +22,7 @@ import webbrowser
 
 import core
 import media_input
+import model_setup
 import recording_monitor
 
 PAGE = core.SOURCE_DIR / "launcher.html"
@@ -100,6 +101,7 @@ class WindowState(TypedDict):
     data_dir: str
     browsers: list[BrowserChoice]
     error: str
+    notice: str
 
 
 class Choice(TypedDict):
@@ -229,12 +231,21 @@ def scribe_arguments(choice: Choice, data_dir: Path) -> list[str]:
     return [*arguments, "--output-dir", str(data_dir)]
 
 
+def models_notice(size: int) -> str:
+    """What the window says while a run would first download models; nothing once they are in place."""
+    if not size:
+        return ""
+    amount = f"{size / 1000**3:.1f} GB" if size >= 1000**3 else f"{max(1, round(size / 1000**2))} MB"
+    return f"The first run downloads about {amount} of speech models."
+
+
 def initial_state(file: str | None, url: str | None, data_dir: Path,
-                  browsers: list[BrowserChoice]) -> WindowState:
+                  browsers: list[BrowserChoice], missing_models: int = 0) -> WindowState:
     """A filled-in source is shown as given, with the hint Run would show for it."""
     state: WindowState = {"mode": "youtube" if url is not None else "file",
                           "file": file_info(file) if file else None, "url": url or "",
-                          "data_dir": str(data_dir), "browsers": browsers, "error": ""}
+                          "data_dir": str(data_dir), "browsers": browsers, "error": "",
+                          "notice": models_notice(missing_models)}
     if file is not None or url is not None:
         state["error"] = choice_error({"mode": state["mode"], "file": file or "", "url": url or "",
                                        "judge": False, "cookies": False, "browser": ""}, browsers)
@@ -312,7 +323,13 @@ def run(file: str | None = None, url: str | None = None) -> int:
     """Show the window; after Run, start the scribe.sh command in a new console window."""
     system = current_system()
     browsers = browser_choices(system, Path.home(), native_browser_installed, native_default_browser())
-    api = Api(initial_state(file, url, core.APP_DATA, browsers))
+    # A run from the window uses the default models, which it downloads itself when they are missing.
+    try:
+        missing = model_setup.missing_download_size(core.APP_DATA / "models",
+                                                    transcription_model=core.DEFAULT_TRANSCRIPTION_MODEL)
+    except core.AppError:
+        missing = 0  # The notice is only a hint; the run itself reports a broken installation.
+    api = Api(initial_state(file, url, core.APP_DATA, browsers, missing))
     native_show_window(api)
     arguments = api._result()
     if arguments is None:

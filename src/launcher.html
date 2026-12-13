@@ -103,7 +103,11 @@
   .dest svg { width: 14px; height: 14px; }
   .dest b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
 
-  .error { color: var(--danger); font-size: 12px; min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
+  /* One line under the form: the error, or the notice while there is no error. */
+  .status { font-size: 12px; min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
+  .error { color: var(--danger); }
+  .notice { color: var(--text-2); }
+  .error:not(:empty) + .notice { display: none; }
   .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
   .btn { height: 30px; min-width: 88px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--btn); cursor: default; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   .btn:hover { background: var(--btn-hover); }
@@ -176,7 +180,10 @@
     </div>
   </div>
 
-  <div class="error" id="error" role="alert"></div>
+  <div class="status">
+    <div class="error" id="error" role="alert"></div>
+    <div class="notice" id="notice"></div>
+  </div>
   <div class="buttons">
     <button class="btn" id="cancel">Cancel</button>
     <button class="btn primary" id="run">Run</button>
@@ -292,6 +299,7 @@ async function start() {
   $("url").value = state.url;
   setMode(state.mode);
   $("error").textContent = state.error;
+  $("notice").textContent = state.notice;
 }
 
 if (window.pywebview && window.pywebview.api) start();
