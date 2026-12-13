@@ -77,7 +77,7 @@ Commands then run from the development machine over SSH. Code is synchronized ov
 
 - `stage_progress.run_native`: a reader thread and a queue instead of `selectors`; one implementation for both systems.
 - `console_log.mirror`: a Windows branch with two pipes and two threads, console output through `sys.stdout`, the log through the existing `LogStream` and `DailyRunLog`. On Windows the supervisor marker counts by presence, without the `getppid` comparison.
-- Live progress: the supervisor passes the worker an "interactive console" hint, read by `core.console_line` (`core.py:46`) and `stage_progress.py:175` in place of a bare `isatty()`.
+- Live progress needs no port work: stages print plain lines at `core.PROGRESS_INTERVAL`, with no `isatty()` check and no in-place redraw.
 - The Windows worker runs with `-X utf8 -u`. Add `errors="replace"` to `text=True` at `recognition.py:57` and `media_input.py:60,130,145`, and `encoding="utf-8"` at `media_input.py:75,104`.
 
 ### 4. Launcher

@@ -142,19 +142,27 @@ class ProgressTests(unittest.TestCase):
         self.assertNotIn('Done', output.getvalue())
         self.assertNotIn('100% of stage', output.getvalue())
 
-    def test_tty_refresh_and_heartbeat_timer_do_not_require_inference_progress(self):
+    def test_terminal_gets_plain_throttled_lines_and_heartbeat_needs_no_inference_progress(self):
         clock, output = FakeClock(), Terminal()
         with patch.object(time, 'monotonic', clock), contextlib.redirect_stdout(output):
             progress = stage_progress.StageProgress('Stage', 100, cast(stage_progress.TimingKey, {}))
             progress.tick(force=True)
             initial = output.getvalue()
-            clock.now = .5; progress.tick()
-            self.assertEqual(initial, output.getvalue())
+            self.assertTrue(initial.startswith('  Stage · Starting · elapsed '))
             clock.now = 1; progress.tick()
-            self.assertGreater(len(output.getvalue()), len(initial))
-            self.assertIn('\r', output.getvalue())
-            core.say('Another message')
-            self.assertTrue(output.getvalue().endswith('Another message\n'))
+            clock.now = core.PROGRESS_INTERVAL - .5; progress.tick()
+            self.assertEqual(initial, output.getvalue())
+            clock.now = core.PROGRESS_INTERVAL; progress.tick()
+            self.assertEqual(output.getvalue().count('\n'), 2)
+            clock.now += 1; progress.phase('Transcribing')
+            self.assertTrue(output.getvalue().endswith('\n'))
+            self.assertIn('  Stage · Transcribing · elapsed ', output.getvalue())
+            clock.now += 1; progress.tick(force=True, ending='Done')
+            self.assertTrue(output.getvalue().endswith('\n'))
+            self.assertIn('  Stage · Done · elapsed ', output.getvalue())
+            self.assertEqual(output.getvalue().count('\n'), 4)
+            self.assertNotIn('\r', output.getvalue())
+            self.assertNotIn('\033', output.getvalue())
         progress.stop = Mock(); progress.stop.wait.side_effect = [False, False, True]
         with patch.object(progress, 'tick') as tick:
             progress.heartbeat()

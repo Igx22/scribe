@@ -9,7 +9,6 @@ import re
 import selectors
 import statistics
 import subprocess
-import sys
 import threading
 import time
 from collections.abc import Mapping, Sequence
@@ -225,12 +224,10 @@ class StageProgress:
     def tick(self, force: bool = False, ending: ProgressEnding | None = None) -> None:
         with self.lock:
             now = time.monotonic()
-            interval = 1 if sys.stdout.isatty() else 15
-            if not force and now - self.last_output < interval:
+            if not force and now - self.last_output < core.PROGRESS_INTERVAL:
                 return
             elapsed = max(0, now - self.started)
-            spinner = "|/-\\"[int(elapsed) % 4] if not ending else ""
-            text = f"  {spinner + ' ' if spinner else ''}{self.label} · {ending or self.phase_name} · elapsed {core.clock(elapsed)}"
+            text = f"  {self.label} · {ending or self.phase_name} · elapsed {core.clock(elapsed)}"
             if self.percent is not None and not ending:
                 text += (f" · {int(self.percent)}% of stage segments" if self.percent < 100
                          else " · segments processed; awaiting finalization")
@@ -252,7 +249,7 @@ class StageProgress:
                     text += f" · remaining ~{approximate_time(remaining)} ({origin})"
                 if self.note:
                     text += " · runtime: " + self.note
-            core.console_line(text, refresh=not bool(ending))
+            core.say(text)
             self.last_output = now
 
     def complete(self, record: bool = True) -> None:

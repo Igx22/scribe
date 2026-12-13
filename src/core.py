@@ -207,7 +207,8 @@ CURRENT_LEGACY: ContextVar[LegacyContext | None] = ContextVar("scribe_legacy", d
 # Artifact file name -> payload SHA-256 for every artifact the current final depends on.
 CURRENT_ARTIFACTS: ContextVar[dict[str, str] | None] = ContextVar("scribe_artifacts", default=None)
 OUTPUT_LOCK = threading.RLock()
-PROGRESS_LINE = False
+# Seconds between progress lines of a long step; quieter steps look hung, louder ones flood the log.
+PROGRESS_INTERVAL = 15
 
 
 class AppError(Exception):
@@ -218,19 +219,10 @@ class ContextBudgetError(AppError):
     pass
 
 
-def console_line(message: object, refresh: bool = False) -> None:
-    global PROGRESS_LINE
-    with OUTPUT_LOCK:
-        tty = sys.stdout.isatty()
-        if tty and (refresh or PROGRESS_LINE):
-            sys.stdout.write("\r\033[2K")
-        sys.stdout.write(str(message) + ("" if tty and refresh else "\n"))
-        sys.stdout.flush()
-        PROGRESS_LINE = tty and refresh
-
-
 def say(message: object) -> None:
-    console_line(message)
+    with OUTPUT_LOCK:
+        sys.stdout.write(str(message) + "\n")
+        sys.stdout.flush()
 
 
 def load_env(path: Path = APP_DIR / ".env") -> None:

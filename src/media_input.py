@@ -23,6 +23,8 @@ from typing import TYPE_CHECKING, Literal, NoReturn, NotRequired, Self, TypedDic
 import unicodedata
 from urllib.parse import parse_qs, urlsplit
 
+import core
+
 if TYPE_CHECKING:
     import argparse
 
@@ -276,7 +278,7 @@ class DownloadProgress:
         self.thread.join()
 
     def heartbeat(self) -> None:
-        while not self.finished.wait(8):
+        while not self.finished.wait(core.PROGRESS_INTERVAL):
             elapsed = int(time.monotonic() - self.started)
             self.say(f"  {self.label} · elapsed {elapsed}s{self.detail}")
 

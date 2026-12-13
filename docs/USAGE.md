@@ -363,9 +363,9 @@ data/log/2026-11-08_151005-345678_4162_c3d4e5f6.log
 Before recognition, Scribe prints the recording's duration, the local stages it will compute or reuse and, once it has timing history, an approximate time range for local processing. The range excludes extraction, model setup, API calls and reports, so it is not the time for the whole run.
 
 - **WhisperX** reports recognition and word alignment separately. A percentage is the share of that stage, not of the pipeline. Done/100% appears only after the stage has passed its checks.
-- **Nemotron** shows an activity indicator and elapsed time, and no percentage: its runtime has no verified progress counter. A heartbeat means the process is running, not that more audio was processed.
+- **Nemotron** shows elapsed time and no percentage: its runtime has no verified progress counter. A heartbeat means the process is running, not that more audio was processed.
 - **Remaining time** starts from history and follows the observed WhisperX speed. If a stage overruns its estimate without progress, the remaining time becomes unknown.
-- In a terminal, one line refreshes in place. Redirected output gets a line about every 15 seconds.
+- A stage prints a line about every 15 seconds, and at once when its phase changes and when it ends; a terminal and redirected output get the same lines.
 
 **OpenAI text requests**, including the judge, print a line every 15 seconds with the elapsed time, input, output and reasoning tokens, and the number of web tool calls.
 

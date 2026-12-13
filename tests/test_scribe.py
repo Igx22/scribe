@@ -304,7 +304,7 @@ class AppTests(unittest.TestCase):
             return self.stream({"status": "incomplete", "usage": {"output_tokens": 90,
                                "output_tokens_details": {"reasoning_tokens": 70}}})
         with patch.object(urllib.request, "urlopen", side_effect=connect), patch.object(core, "say", record), \
-                patch.object(openai_api, "PROGRESS_INTERVAL", .02):
+                patch.object(core, "PROGRESS_INTERVAL", .02):
             with self.assertRaisesRegex(core.AppError, "incomplete"):
                 openai_api.api_request("test-key", "test", "low", "Prompt", "Text")
         self.assertIn("input tokens pending", lines[0])
@@ -317,7 +317,7 @@ class AppTests(unittest.TestCase):
         body = self.stream({"status": "completed", "output": [
             {"type": "message", "content": [{"type": "output_text", "text": "Done."}]}]}, deltas=["Do", "ne."])
         with patch.object(urllib.request, "urlopen", return_value=body), \
-                patch.object(openai_api, "PROGRESS_INTERVAL", 3600), \
+                patch.object(core, "PROGRESS_INTERVAL", 3600), \
                 patch.object(core, "say", side_effect=lines.append):
             self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text"), "Done.")
         self.assertFalse([line for line in lines if "OpenAI progress" in line])

@@ -153,8 +153,6 @@ class StreamEvent(TypedDict):
 # The responses a stage collects while it runs, saved with its result for report labels.
 CURRENT_RESPONSES: ContextVar[list[Response] | None] = ContextVar("scribe_responses", default=None)
 
-# Seconds between streamed-progress lines; long answers otherwise look hung.
-PROGRESS_INTERVAL = 15
 TERMINAL_EVENTS = ("response.completed", "response.incomplete", "response.failed")
 
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
@@ -174,7 +172,7 @@ class StreamProgress:
     """Print observed tool activity and distinguish API usage from wire-size estimates."""
 
     def __init__(self, interval: float | None = None, *, request_bytes: int | None = None) -> None:
-        self.interval = PROGRESS_INTERVAL if interval is None else interval
+        self.interval = core.PROGRESS_INTERVAL if interval is None else interval
         self.request_bytes = request_bytes
         self.started = self.last_event = time.monotonic()
         self.first_delta: float | None = None
