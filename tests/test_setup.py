@@ -84,8 +84,12 @@ class SetupTests(unittest.TestCase):
                             str(environment)], check=True, capture_output=True)
             (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
 
+            # On Linux the window needs a graphical session; DISPLAY stands for one.
+            env = {**os.environ, "DISPLAY": ":0"}
+
             def run(*arguments):
-                return subprocess.run(["/bin/bash", str(launcher), *arguments], cwd=root, capture_output=True, text=True)
+                return subprocess.run(["/bin/bash", str(launcher), *arguments], cwd=root, env=env,
+                                      capture_output=True, text=True)
 
             result = run("-f", "talk.mkv")
             self.assertEqual((result.returncode, result.stdout.strip()), (0, "READY -f talk.mkv"))

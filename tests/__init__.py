@@ -43,6 +43,16 @@ if TYPE_CHECKING:
     import scribe
 
 
+def apple_silicon():
+    """Run a test as on macOS 14 with Apple Silicon, whatever the host: the MLX modes exist only there.
+
+    Use it as a decorator on a test of the mlx or all mode, so that the test also passes on Linux.
+    """
+    import platform
+    return patch.multiple(platform, system=lambda: "Darwin", machine=lambda: "arm64",
+                          mac_ver=lambda: ("14.0", ("", "", ""), ""))
+
+
 def parse_options(argv) -> scribe.Options:
     """scribe.sh options parsed as scribe.main parses them."""
     import scribe

@@ -23,7 +23,7 @@ import recording_pipeline
 import scribe as app
 import urllib.error
 import urllib.request
-from tests import parse_options
+from tests import apple_silicon, parse_options
 
 
 class WhisperXTests(unittest.TestCase):
@@ -59,6 +59,7 @@ class WhisperXTests(unittest.TestCase):
                 model_setup.ensure_whisperx_tokenizers(root, manifest, False)
             self.assertFalse((root / 'nltk/bad-hash').exists())
 
+    @apple_silicon()
     def test_five_modes_defaults_and_offline_priority(self):
         parser = app.build_parser()
         default = parser.parse_args([])
@@ -74,6 +75,7 @@ class WhisperXTests(unittest.TestCase):
             with self.subTest(mode=mode), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 parser.parse_args(["--transcription-model", mode])
 
+    @apple_silicon()
     def test_old_mlx_export_without_reconstructable_json_is_not_summary_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -16,7 +16,7 @@ import reconciliation
 import recording_pipeline
 import report_html
 import summarization
-from tests import parse_options, summary_answers
+from tests import apple_silicon, parse_options, summary_answers
 from tests.test_summary_html import Elements
 
 
@@ -100,6 +100,7 @@ class SourceReportTests(unittest.TestCase):
                 'tab-transcript', 'tab-source-gpt', 'tab-source-whisperx', 'tab-source-diarization'])
             self.assertTrue(all(a.get('class') == 'source-tab' for a in tabs[-3:]))
 
+    @apple_silicon()
     def test_only_models_used_by_the_selected_mode_are_displayed(self):
         for mode, expected in [(core.ONLINE_MODE, ['gpt']), ('whisperx', ['whisperx', 'diarization']),
                                ('mlx', ['mlx', 'diarization'])]:
@@ -124,6 +125,7 @@ class SourceReportTests(unittest.TestCase):
                                  ['panel-source-' + key for key in expected])
                 self.assertNotIn('FINAL_RECONCILED', log.read_text())
 
+    @apple_silicon()
     def test_summary_only_reuses_frozen_sources_despite_different_current_options_and_cache_contents(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args = self.pipeline(Path(tmp))

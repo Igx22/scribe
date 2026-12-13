@@ -20,7 +20,7 @@ import report_html
 import summarization
 import urllib.error
 import urllib.request
-from tests import parse_options, test_all_mode, summary_answers
+from tests import apple_silicon, parse_options, summary_answers, test_all_mode
 from tests.test_source_reports import PanelText
 
 
@@ -71,6 +71,7 @@ class ContentCacheTests(unittest.TestCase):
                 signature = core.source_signature(source)
             self.assertEqual(signature, {'size': 9, 'sha256': hashlib.sha256(b'recording').hexdigest()})
 
+    @apple_silicon()
     def test_metadata_change_after_hashing_does_not_block_cache_access(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -87,6 +88,7 @@ class ContentCacheTests(unittest.TestCase):
                 self.run_pipeline(source, args)
             self.assertTrue(recording_pipeline.output_paths(source, args.output_dir)[0].is_file())
 
+    @apple_silicon()
     def test_metadata_update_during_extraction_continues_processing(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -98,6 +100,7 @@ class ContentCacheTests(unittest.TestCase):
                 self.run_pipeline(source, args)
             self.assertTrue(recording_pipeline.output_paths(source, args.output_dir)[0].is_file())
 
+    @apple_silicon()
     def test_timestamp_and_ctime_only_updates_do_not_block_log_publication(self):
         for change in ('mtime', 'ctime'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
@@ -123,6 +126,7 @@ class ContentCacheTests(unittest.TestCase):
                 saved = recording_pipeline.final_reference(cache, cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_final'], required=True)
                 self.assertTrue(saved['payload']['pipeline_complete'])
 
+    @apple_silicon()
     def test_metadata_update_during_report_generation_publishes_html(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp))
@@ -136,6 +140,7 @@ class ContentCacheTests(unittest.TestCase):
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             self.assertEqual(PanelText(report.read_text()).text['panel-transcript'], log.read_text())
 
+    @apple_silicon()
     def test_same_size_content_changes_and_replacements_still_block_exports(self):
         for change in ('content', 'replacement'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
@@ -158,6 +163,7 @@ class ContentCacheTests(unittest.TestCase):
                 self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[0].exists())
                 self.assertTrue(list(cache.glob('reconciliation.final-transcript.*.json')))
 
+    @apple_silicon()
     def test_replacement_before_content_rehash_does_not_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -184,6 +190,7 @@ class ContentCacheTests(unittest.TestCase):
                     self.run_pipeline(source, args)
             self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[0].exists())
 
+    @apple_silicon()
     def test_content_change_during_metadata_revalidation_blocks_publication(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -209,6 +216,7 @@ class ContentCacheTests(unittest.TestCase):
                     self.run_pipeline(source, args)
             self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[0].exists())
 
+    @apple_silicon()
     def test_same_bytes_rename_date_and_output_change_reuse_final_and_refresh_display(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -229,6 +237,7 @@ class ContentCacheTests(unittest.TestCase):
             self.assertEqual(manifest['filenames'], ['meeting.mkv', source.name])
             self.assertEqual(cache.name, core.digest_file(source))
 
+    @apple_silicon()
     def test_same_filename_different_bytes_have_different_content_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -240,6 +249,7 @@ class ContentCacheTests(unittest.TestCase):
             self.assertNotEqual(cache.name, core.digest_file(other))
             self.assertTrue((args.cache_dir / core.digest_file(other) / 'manifest.json').is_file())
 
+    @apple_silicon()
     def test_processing_artifacts_are_flat_json_and_configuration_variants_survive(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -265,6 +275,7 @@ class ContentCacheTests(unittest.TestCase):
             for stage in self.run_pipeline(source, args)[:5]:
                 stage.assert_not_called()
 
+    @apple_silicon()
     def test_summary_only_uses_internal_json_with_present_edited_deleted_or_moved_exports(self):
         for change in ('present', 'edited', 'deleted', 'moved'):
             with self.subTest(change=change), tempfile.TemporaryDirectory() as tmp:
@@ -293,6 +304,7 @@ class ContentCacheTests(unittest.TestCase):
                 else:
                     self.assertEqual(current_log.read_text(), original)
 
+    @apple_silicon()
     def test_summary_model_and_force_preserve_the_selected_reconciliation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -311,6 +323,7 @@ class ContentCacheTests(unittest.TestCase):
             saved = recording_pipeline.final_reference(cache, original_ref, required=True)
             self.assertEqual(saved['settings']['request']['selection']['fusion']['model'], reconciliation.DEFAULT_MODEL)
 
+    @apple_silicon()
     def test_export_alone_missing_invalid_and_ambiguous_internal_results_fail_without_inference(self):
         for problem in ('export-only', 'missing', 'corrupt', 'ambiguous', 'manifest'):
             with self.subTest(problem=problem), tempfile.TemporaryDirectory() as tmp:
@@ -336,6 +349,7 @@ class ContentCacheTests(unittest.TestCase):
                         recording_pipeline.process_file(source, args, 'key')
                 for stage in (extract, fusion, local, cloud): stage.assert_not_called()
 
+    @apple_silicon()
     def test_materialization_rebuilds_without_inference_and_summary_levels_reuse(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.fixture(Path(tmp))
@@ -347,6 +361,7 @@ class ContentCacheTests(unittest.TestCase):
             for stage in stages: stage.assert_not_called()
             self.assertEqual(paths[0].read_bytes(), original)
 
+    @apple_silicon()
     def test_corrupt_word_artifact_recomputes_only_affected_backend(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -360,6 +375,7 @@ class ContentCacheTests(unittest.TestCase):
             cloud.assert_not_called(); voice.assert_not_called()
             self.assertEqual([call.args[-1] for call in words.call_args_list], ['whisperx'])
 
+    @apple_silicon()
     def test_content_lock_blocks_duplicate_work_in_other_output_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.fixture(Path(tmp), '--transcribe-only')
@@ -382,6 +398,7 @@ class ContentCacheTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), before)
             self.assertEqual(list(cache.iterdir()), [path])
 
+    @apple_silicon()
     def test_source_changed_during_extraction_stops_before_any_recognition(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -394,6 +411,7 @@ class ContentCacheTests(unittest.TestCase):
                 recording_pipeline.process_file(source, args, 'key')
             cloud.assert_not_called(); local.assert_not_called()
 
+    @apple_silicon()
     def test_edited_lone_export_and_unknown_or_symlink_outputs_remain_protected(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.fixture(Path(tmp), '--transcribe-only')
@@ -540,6 +558,7 @@ class WhisperXRawCacheTests(unittest.TestCase):
                 self.assertEqual(raw.read_bytes(), before)
                 self.assertEqual(len(list(cache.glob('recognition.whisperx-turbo.*.json'))), 1)
 
+    @apple_silicon()
     def test_offline_final_reuses_without_models_network_or_html(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -593,6 +612,7 @@ class LegacySummaryCacheTests(unittest.TestCase):
 
 
 class BatchPreparationTests(unittest.TestCase):
+    @apple_silicon()
     def test_cached_first_recording_does_not_skip_preparation_for_next_uncached_input(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

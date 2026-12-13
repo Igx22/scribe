@@ -23,7 +23,7 @@ import scribe as app
 import stage_progress
 import urllib.error
 import urllib.request
-from tests import parse_options
+from tests import apple_silicon, parse_options
 
 
 def wav(path, seconds=4):
@@ -180,6 +180,7 @@ class NemotronTests(unittest.TestCase):
                 with self.assertRaisesRegex(core.AppError, "bad weights"):
                     recognition.diarize(audio, models)
 
+    @apple_silicon()
     def test_old_voice_cache_is_invalidated_while_words_and_new_voices_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"source")

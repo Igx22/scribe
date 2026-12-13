@@ -29,7 +29,7 @@ import scribe as app
 import summarization
 import time
 import urllib.request
-from tests import parse_options, runtime_paths, seed_final, summary_answers
+from tests import apple_silicon, parse_options, runtime_paths, seed_final, summary_answers
 
 
 class AppTests(unittest.TestCase):
@@ -357,6 +357,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(result, {1: "Outcome.", 10: "Detailed outcome."})
         self.assertEqual(calls, [(summarization.summary_batch_prompt([1, 10]), text)])
 
+    @apple_silicon()
     def test_resume_api_failure_uses_internal_final(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); source = root / "meeting.mkv"; source.write_bytes(b"input")

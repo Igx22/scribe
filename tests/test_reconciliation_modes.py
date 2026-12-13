@@ -13,7 +13,7 @@ import recognition
 import reconciliation
 import recording_pipeline
 import report_html
-from tests import parse_options, fixed_anchors
+from tests import apple_silicon, fixed_anchors, parse_options
 
 
 class ReconciliationModeTests(unittest.TestCase):
@@ -56,6 +56,7 @@ class ReconciliationModeTests(unittest.TestCase):
             recording_pipeline.process_file(source, args, 'fixture-key')
         return source, args, payloads, first_count, api.call_count, local.call_count, audio.call_count
 
+    @apple_silicon()
     def test_all_local_and_combined_modes_apply_names_globally_and_preserve_raw_sources(self):
         for mode in ['all', 'whisperx', 'mlx', core.COMBINED_MODE]:
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
@@ -94,6 +95,7 @@ class ReconciliationModeTests(unittest.TestCase):
             self.assertEqual(payloads[0][1]['speaker_context']['speaker_ids'], [])
             self.assertEqual(report_html.final_transcript_badge(text), 'GPT-6.2-sol')
 
+    @apple_silicon()
     def test_explicit_offline_still_skips_gpt_and_name_discovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _, first, repeated, _, audio = self.run_case(Path(tmp), 'all', offline=True)

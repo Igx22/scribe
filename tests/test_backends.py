@@ -17,7 +17,7 @@ import scribe as app
 import summarization
 import urllib.error
 import urllib.request
-from tests import parse_options, summary_answers
+from tests import apple_silicon, parse_options, summary_answers
 
 
 class BackendTests(unittest.TestCase):
@@ -85,6 +85,7 @@ class BackendTests(unittest.TestCase):
             self.assertIn("Local source text.", log.read_text())
             self.assertFalse(summary.exists())
 
+    @apple_silicon()
     def test_backend_switch_does_not_leave_a_stale_summary(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, local = self.make_pipeline(Path(tmp))
@@ -102,6 +103,7 @@ class BackendTests(unittest.TestCase):
             self.assertFalse(summary.exists())
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.html")))
 
+    @apple_silicon()
     def test_different_output_directory_has_separate_ownership_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -128,6 +130,7 @@ class BackendTests(unittest.TestCase):
                 self.assertIn("Local source text.", summarize.call_args.args[0])
             self.assertTrue(any(args.cache_dir.glob("*/reconciliation.final-transcript.*.json")))
 
+    @apple_silicon()
     def test_local_recognizers_reconcile_text_without_uploading_audio(self):
         for model in ["whisperx", "mlx"]:
             with self.subTest(model=model), tempfile.TemporaryDirectory() as tmp:

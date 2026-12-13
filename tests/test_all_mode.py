@@ -18,7 +18,7 @@ import report_html
 import summarization
 import urllib.error
 import urllib.request
-from tests import parse_options, summary_answers
+from tests import apple_silicon, parse_options, summary_answers
 from tests.test_source_reports import PanelText
 from tests.test_summary_html import Elements
 
@@ -60,6 +60,7 @@ class AllModeTests(unittest.TestCase):
             recording_pipeline.process_file(source, args, 'fixture-key')
         return extract, cloud, asr, diarize, fuse, summarize
 
+    @apple_silicon()
     def test_all_runs_three_recognizers_once_uses_one_diarization_and_embeds_every_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.setup_case(Path(tmp))
@@ -87,6 +88,7 @@ class AllModeTests(unittest.TestCase):
                 stage.assert_not_called()
             self.assertEqual(before, [(p.read_bytes(), p.stat().st_mtime_ns) for p in (log, report)])
 
+    @apple_silicon()
     def test_force_reruns_three_recognizers_but_diarizes_only_once(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp))
@@ -96,6 +98,7 @@ class AllModeTests(unittest.TestCase):
             cloud.assert_called_once(); diarize.assert_called_once(); fuse.assert_called_once()
             self.assertEqual([c.args[-1] for c in asr.call_args_list], ['whisperx', 'mlx'])
 
+    @apple_silicon()
     def test_summary_only_keeps_all_sources_without_running_any_recognizer(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp))
@@ -110,6 +113,7 @@ class AllModeTests(unittest.TestCase):
             self.assertEqual(summary.call_count, 0)
             self.assertEqual(PanelText(report.read_text()).text, original)
 
+    @apple_silicon()
     def test_changed_mlx_identity_invalidates_only_mlx_words(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
@@ -122,6 +126,7 @@ class AllModeTests(unittest.TestCase):
             cloud.assert_not_called(); diarize.assert_not_called()
             self.assertEqual([c.args[-1] for c in asr.call_args_list], ['mlx'])
 
+    @apple_silicon()
     def test_pre_speech_detection_whisperx_cache_invalidates_only_words(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
@@ -134,6 +139,7 @@ class AllModeTests(unittest.TestCase):
             cloud.assert_not_called(); diarize.assert_not_called()
             self.assertEqual([c.args[-1] for c in asr.call_args_list], ['whisperx'])
 
+    @apple_silicon()
     def test_both_word_caches_resume_independently_in_new_output_and_single_model_modes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -146,6 +152,7 @@ class AllModeTests(unittest.TestCase):
                 self.assertEqual(extract.call_count, 0 if mode == "all" else 1)
                 cloud.assert_not_called(); asr.assert_not_called(); diarize.assert_not_called()
 
+    @apple_silicon()
     def test_all_reuses_a_single_model_artifact_without_overwriting_it(self):
         for backend in ('whisperx', 'mlx'):
             with self.subTest(backend=backend), tempfile.TemporaryDirectory() as tmp:
@@ -161,6 +168,7 @@ class AllModeTests(unittest.TestCase):
                 diarize.assert_not_called()
                 self.assertEqual(path.read_bytes(), old)
 
+    @apple_silicon()
     def test_failed_cloud_retains_both_local_views_and_retries_only_missing_stage(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.setup_case(Path(tmp), '--transcribe-only')
@@ -177,6 +185,7 @@ class AllModeTests(unittest.TestCase):
             cloud.assert_called_once(); asr.assert_not_called(); diarize.assert_not_called()
             self.assertTrue(cast(recording_pipeline.OutputState, core.read_json(state_path))['pipeline_complete'])
 
+    @apple_silicon()
     def test_failed_mlx_resumes_cached_gpt_whisperx_and_voice_stages(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, _ = self.setup_case(Path(tmp), '--transcribe-only')
@@ -186,6 +195,7 @@ class AllModeTests(unittest.TestCase):
             cloud.assert_not_called(); diarize.assert_not_called()
             self.assertEqual([c.args[-1] for c in asr.call_args_list], ['mlx'])
 
+    @apple_silicon()
     def test_old_all_mode_log_is_protected_from_new_comparison_semantics(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, cache = self.setup_case(Path(tmp), '--transcribe-only')
