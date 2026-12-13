@@ -344,8 +344,12 @@ def check_platform_mode(mode: str) -> None:
 
 
 def configure_mode(args: scribe.Options) -> None:
-    """Offline has priority over every API-related option; MLX modes exist only on Apple Silicon."""
-    check_platform_mode(args.transcription_model)
+    """Offline has priority over every API-related option; MLX modes exist only on Apple Silicon.
+
+    --summary-only runs no recognizer, so it may name a mode this platform cannot run.
+    """
+    if not args.summary_only:
+        check_platform_mode(args.transcription_model)
     if args.offline:
         if args.summary_only:
             raise core.AppError("--summary-only cannot be combined with --offline: offline mode creates no summary.")
@@ -1086,9 +1090,7 @@ def process_files(files: Sequence[Path], args: scribe.Options) -> int:
     os.environ["TIKTOKEN_CACHE_DIR"] = str(args.cache_dir / "tiktoken")
     os.environ["MPLCONFIGDIR"] = str(args.cache_dir / "matplotlib")
     if not args.summary_only and args.transcription_model != core.ONLINE_MODE:
-        system = core.platform_id()
-        if system is None:
-            raise core.AppError("Local recognition requires macOS 14+ on Apple Silicon (M1 or newer) or Linux x86_64.")
+        system = core.require_platform()
         check_platform_mode(args.transcription_model)
         if system == "macos-arm64" and tuple(map(int, platform.mac_ver()[0].split(".")[:1])) < (14,):
             raise core.AppError("macOS 14 or newer is required.")

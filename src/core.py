@@ -552,6 +552,14 @@ def platform_id() -> PlatformId | None:
     return None
 
 
+def require_platform() -> PlatformId:
+    """The platform for local recognition and its models; an AppError on any other system."""
+    current = platform_id()
+    if current is None:
+        raise AppError("Local recognition requires macOS 14+ on Apple Silicon (M1 or newer) or Linux x86_64.")
+    return current
+
+
 def model_manifest() -> ModelManifest:
     """The pinned models with the Nemotron runtime of this platform.
 

@@ -259,6 +259,16 @@ class WhisperXTests(unittest.TestCase):
         with patch.dict(sys.modules,modules), self.assertRaisesRegex(core.AppError,'invalid word timing'):
             recognition.recognize(cast(recognition.Audio,[0.]*32000),Path('/models'),'en','')
 
+    def test_torchcodec_warning_is_hidden_before_whisperx_loads_pyannote(self):
+        import numpy  # loaded outside patch.dict, which would unload it again
+        modules,*_=self.fake_whisperx()
+        order=[]
+        modules['whisperx.asr'].load_model.side_effect=lambda *a,**k: order.append('load') or modules['whisperx.asr'].load_model.return_value
+        with patch.dict(sys.modules,modules), \
+                patch.object(recognition,'quiet_torchcodec_warning',side_effect=lambda: order.append('quiet')):
+            recognition.recognize(cast(recognition.Audio,[.1]*32000),Path('/models'),'en','')
+        self.assertEqual(order[:2],['quiet','load'])
+
     def test_unsupported_language_hint_offers_mlx_only_on_apple_silicon(self):
         import numpy  # loaded outside patch.dict, which would unload it again
         for platform_id,hint in (('macos-arm64','Use --transcription-model mlx or gpt-transcribe-online.'),

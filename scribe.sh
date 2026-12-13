@@ -130,26 +130,47 @@ prepare_launcher() {
         fi
         return
     fi
+    # PyGObject builds from source on Linux: without a compiler and pkg-config the build cannot
+    # start, so skip pip's wall of build errors and the minutes it spends on every --setup.
+    if [[ "$SYSTEM" == Linux ]] && ! linux_build_tools; then
+        linux_launcher_unavailable "The launcher window is not installed: no C compiler (cc or gcc) or no pkg-config in PATH."
+        return
+    fi
     echo "Installing the launcher window (internet required on the first run)..."
     if "$VENV_PYTHON" -I -B -m pip install --disable-pip-version-check --no-input \
         --cache-dir "$DATA_DIR/.cache/pip" -r "$LAUNCHER_REQUIREMENTS"; then
         return
     fi
     if [[ "$SYSTEM" == Linux ]]; then
-        # PyGObject builds from source on Linux; the command line works without the window.
-        echo "Cannot install the launcher window: building PyGObject needs the system GTK, WebKitGTK and" >&2
-        echo "compiler packages. On Ubuntu: sudo apt install build-essential pkg-config python3-dev" >&2
-        echo "libcairo2-dev libgirepository1.0-dev gir1.2-gtk-3.0 gir1.2-webkit2-4.1" >&2
-        echo "Then run ./scribe.sh --setup again." >&2
-        if ! $LAUNCHER; then
-            echo "WARNING: Setup continues without the window; pass -f FILE or --youtube URL to run Scribe." >&2
-            return
-        fi
-        echo "Until then, pass -f FILE or --youtube URL to run without the window." >&2
-        exit 2
+        linux_launcher_unavailable "Cannot install the launcher window." \
+            "If those packages are installed, connect to the internet."
+        return
     fi
     echo "Cannot install the launcher window. Connect to the internet and run ./scribe.sh --setup," >&2
     echo "or pass -f FILE or --youtube URL to run without the window." >&2
+    exit 2
+}
+
+linux_build_tools() {
+    { command -v cc || command -v gcc; } >/dev/null 2>&1 && command -v pkg-config >/dev/null 2>&1
+}
+
+# The command line works without the window: --setup goes on, the window itself cannot open.
+# $1 says what happened; an optional $2 adds a cause to check before running --setup again.
+linux_launcher_unavailable() {
+    echo "$1" >&2
+    echo "The window on Linux builds PyGObject, which needs the system GTK, WebKitGTK and compiler packages." >&2
+    echo "On Ubuntu: sudo apt install build-essential pkg-config python3-dev libcairo2-dev" >&2
+    echo "libgirepository1.0-dev gir1.2-gtk-3.0 gir1.2-webkit2-4.1" >&2
+    if [[ -n "${2:-}" ]]; then
+        echo "$2" >&2
+    fi
+    echo "Then run ./scribe.sh --setup again." >&2
+    if ! $LAUNCHER; then
+        echo "WARNING: Setup continues without the window; pass -f FILE or --youtube URL to run Scribe." >&2
+        return
+    fi
+    echo "Until then, pass -f FILE or --youtube URL to run without the window." >&2
     exit 2
 }
 

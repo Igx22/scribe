@@ -146,7 +146,12 @@ def private_directories(target: Path, members: list[core.ArchiveMember]) -> None
     for folder in sorted(folders):
         mode = folder.stat().st_mode & 0o7777
         if mode & 0o022:
-            folder.chmod(mode & ~0o022)
+            try:
+                folder.chmod(mode & ~0o022)
+            except OSError as exc:
+                raise core.AppError(f"Cannot remove group and world write permission from {folder}: {exc.strerror}. "
+                                    "NLTK refuses tokenizer data that another account could change. "
+                                    "Make the folder yours (or run chmod go-w on it), then run ./scribe.sh again.") from None
 
 
 def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False, *,
@@ -165,7 +170,7 @@ def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False,
         if gated_missing:
             raise core.AppError("Community-1 download requires HF_TOKEN and accepted model conditions. "
                            "Use --diarization-model nemotron for token-free setup.")
-    current = core.platform_id()
+    current = core.require_platform()
     for item in manifest["files"]:
         if item.get("group") and item["group"] not in groups:
             continue

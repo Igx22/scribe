@@ -22,6 +22,7 @@ import webbrowser
 
 import core
 import media_input
+import recording_monitor
 
 PAGE = core.SOURCE_DIR / "launcher.html"
 TITLE = "Scribe"
@@ -282,7 +283,12 @@ class Api:
         return self._state
 
     def choose_file(self, current: str = "") -> FileInfo | None:
-        folder = Path(current).parent if current else Path.home() / "Movies"
+        try:
+            # The folder -f searches for bare names and --monitor-dir watches by default.
+            videos = recording_monitor.default_monitor_directory()
+        except core.AppError:
+            videos = Path.home()
+        folder = Path(current).parent if current else videos
         path = self._choose(str(folder if folder.is_dir() else Path.home()))
         return file_info(path) if path else None
 

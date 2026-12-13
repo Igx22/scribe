@@ -168,8 +168,8 @@ def build_parser() -> argparse.ArgumentParser:
                    default=core.DEFAULT_TRANSCRIPTION_MODEL,
                    help="All modes use final GPT text reconciliation unless --offline. "
                         "gpt-transcribe-online: API words only; whisperx: local WhisperX Turbo; "
-                        "mlx: local MLX Turbo; gpt-transcribe+whisperx: both sources + GPT reconciliation; "
-                        "all: GPT-Transcribe, WhisperX and MLX followed by GPT reconciliation")
+                        "mlx: local MLX Turbo, Apple Silicon only; gpt-transcribe+whisperx: both sources + GPT reconciliation; "
+                        "all: GPT-Transcribe, WhisperX and MLX followed by GPT reconciliation, Apple Silicon only")
     p.add_argument("--diarization-model", choices=("nemotron", "community-1"), default="nemotron",
                    help="Local automatic voice model; Community-1 needs gated HF access for download. Ignored for API-only recognition")
     p.add_argument("--output-dir", type=Path, help="Output directory; defaults to the monitor folder in monitor mode, otherwise ./data in the launch directory")

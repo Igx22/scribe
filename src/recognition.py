@@ -12,6 +12,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+import warnings
 import wave
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from contextvars import ContextVar
@@ -407,9 +408,21 @@ def diarization_spec(backend: str) -> core.DiarizationModels:
     return core.model_manifest()["diarization" if backend == "nemotron" else "community_diarization"]
 
 
+def quiet_torchcodec_warning() -> None:
+    """Hide the warning pyannote.audio prints on import when torchcodec finds no FFmpeg libraries.
+
+    That happens on Linux, where Scribe brings an FFmpeg executable but no FFmpeg shared libraries.
+    Scribe passes decoded audio to WhisperX and pyannote in memory and never asks pyannote to decode
+    a file, so torchcodec is never used. Only this one warning is hidden.
+    """
+    warnings.filterwarnings("ignore", message=r"\s*torchcodec is not installed correctly", category=UserWarning,
+                            module=r"pyannote\.audio\.core\.io")
+
+
 def diarize_community(wav_path: Path, models_dir: Path) -> list[VoiceInterval]:
     import numpy as np
     import torch
+    quiet_torchcodec_warning()
     from whisperx.diarize import DiarizationPipeline
     spec = diarization_spec("community-1")
     torch.set_num_threads(4)
@@ -539,6 +552,7 @@ def recognize_whisperx(audio: Audio, models_dir: Path, language: str, vocabulary
         progress.phase("Loading libraries")
         import nltk
         import torch
+        quiet_torchcodec_warning()
         from whisperx.asr import load_model
         from whisperx.alignment import load_align_model, align
         torch.set_num_threads(4)
