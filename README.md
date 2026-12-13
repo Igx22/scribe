@@ -24,17 +24,17 @@ Open the [example HTML report](https://igx22.github.io/scribe/examples/youtube-r
   <a href="docs/examples/youtube-smartest-comments.png"><img src="docs/examples/youtube-smartest-comments-preview.webp" width="400" align="top" alt="Smartest comments on the same video, showing the first two entries and their original-comment buttons"></a>
 </p>
 
-**Debate judge (`--judge`, sample)** · [Verdict and scores by axis](docs/examples/judge-report.png)
+**Debate judge (`--judge`, sample)** · [Open the full report](https://igx22.github.io/scribe/examples/judge-rubric/01-bare-arithmetic.html) · [Conversation, verdict and scores](docs/examples/judge-report.png)
 
 This is the "Hello, World!" of debates. The whole conversation is two lines:
 
-> **Alice:** Two pairs make four.\
-> **Bob:** I counted five.
+> **Alice:** Two plus two equals four.\
+> **Bob:** No. Two plus two equals five.
 
-The report turns them into one question, "How many?", and grades each answer. The sample judgment was written by hand to show the report's layout.
+The judge turns them into one question, "What is two plus two in ordinary arithmetic?", and grades each answer. This is the first of the rubric cases below, judged by `gpt-6.2-sol` at medium effort without web search; the screenshot starts with the transcript the judge received.
 
 <p>
-  <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a sample Alice and Bob conversation, showing the verdict and scores by axis"></a>
+  <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a two-line Alice and Bob dispute about two plus two, showing the transcript the judge received, the verdict and the scores"></a>
 </p>
 
 **Debate judge rubric cases** · [48 judged examples](docs/examples/judge-rubric/): tiny disputes with known answers, each with the grades expected, the grades received and the judge's full report.
