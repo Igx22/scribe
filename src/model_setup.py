@@ -148,9 +148,12 @@ def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False,
         if gated_missing:
             raise core.AppError("Community-1 download requires HF_TOKEN and accepted model conditions. "
                            "Use --diarization-model nemotron for token-free setup.")
+    current = core.platform_id()
     for item in manifest["files"]:
         if item.get("group") and item["group"] not in groups:
             continue
+        if "platform" in item and item["platform"] != current:
+            continue  # another platform's native runtime
         target = models_dir / item["path"]
         valid = target.is_file() and target.stat().st_size == item["size"]
         if valid and verify:

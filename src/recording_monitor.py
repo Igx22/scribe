@@ -175,7 +175,7 @@ def default_monitor_directory() -> Path:
     system = platform.system()
     if system == "Darwin":
         return Path.home() / "Movies"
-    if system in ("Linux", "Windows"):
+    if system == "Linux":
         return Path.home() / "Videos"
     raise core.AppError(f"No video-folder preset for {system}. Specify --monitor-dir DIR explicitly.")
 

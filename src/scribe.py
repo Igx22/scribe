@@ -71,18 +71,22 @@ class Options(argparse.Namespace):
 
 
 def collect_files(file_args: Sequence[str], cwd: Path) -> list[Path]:
-    """Resolve -f values: a bare name is searched in cwd/data and ~/Movies, a path is relative to cwd."""
+    """Resolve -f values: a bare name is searched in cwd/data and the video folder, a path is relative to cwd.
+
+    The video folder is ~/Movies on macOS and ~/Videos on Linux, the folder --monitor-dir watches by default.
+    """
     data_dir = cwd / "data"
     paths = []
     for value in file_args:
         if "/" not in value:
-            candidates = [data_dir / value, Path.home() / "Movies" / value]
+            videos = recording_monitor.default_monitor_directory()
+            candidates = [data_dir / value, videos / value]
             matches = list(dict.fromkeys(p.resolve() for p in candidates if p.is_file()))
             if not matches:
                 raise core.AppError(f"File not found: {value}. Searched: "
                                + ", ".join(str(p) for p in candidates))
             if len(matches) > 1:
-                raise core.AppError(f"Ambiguous filename: {value}. Found in both ./data and ~/Movies. "
+                raise core.AppError(f"Ambiguous filename: {value}. Found in both ./data and ~/{videos.name}. "
                                "Pass an explicit path with -f: "
                                + ", ".join(str(p) for p in matches))
             paths.append(matches[0])
@@ -141,7 +145,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="scribe: media to a speaker-labeled transcript and an OpenAI summary. "
                     "Select --youtube, -f files, or --monitor-dir for OBS; without arguments, or with --ui, "
                     "a window chooses the source and the options. "
-                    "Bare -f names search ./data and ~/Movies. "
+                    "Bare -f names search ./data and ~/Movies on macOS or ~/Videos on Linux. "
                     "Outputs default to the monitored folder in monitor mode, otherwise ./data relative to the launch directory. "
                     "After a successful -f or --youtube run the reports open in the default browser.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -156,7 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
     cookies.add_argument("--cookies", type=Path, metavar="FILE",
                          help="Use a Netscape cookie file if a YouTube download requires sign-in")
     inputs.add_argument("--monitor-dir", type=Path, metavar="DIR", nargs="?", const=True,
-                        help="Monitor growing MKVs; omit DIR for ~/Movies on macOS or ~/Videos on Linux/Windows; wait for OBS finalization and 30s stability")
+                        help="Monitor growing MKVs; omit DIR for ~/Movies on macOS or ~/Videos on Linux; wait for OBS finalization and 30s stability")
     p.add_argument("--ui", action="store_true",
                    help="Open the launcher window, as running without arguments does; one -f FILE or one --youtube URL "
                         "fills in its source, and no other option is accepted")

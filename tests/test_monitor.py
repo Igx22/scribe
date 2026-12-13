@@ -73,7 +73,7 @@ class MonitorTests(unittest.TestCase):
     def test_bare_monitor_flag_selects_os_video_folder_and_same_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
-            for system, folder in [("Darwin", "Movies"), ("Linux", "Videos"), ("Windows", "Videos")]:
+            for system, folder in [("Darwin", "Movies"), ("Linux", "Videos")]:
                 for extra in ([], ["--offline"]):
                     with self.subTest(system=system, extra=extra), patch.object(core, "load_env"), \
                             patch.object(platform, "system", return_value=system), \
@@ -101,8 +101,14 @@ class MonitorTests(unittest.TestCase):
                         self.assertEqual(args.output_dir, Path("relative-results").resolve() if output else expected_monitor)
 
     def test_presets_are_lazy_and_unknown_os_allows_explicit_monitor_path(self):
+        # Native Windows is not supported (WSL2 reports Linux), so it has no preset either.
+        for system in ("Unknown", "Windows"):
+            with self.subTest(system=system):
+                self.check_unknown_os(system)
+
+    def check_unknown_os(self, system):
         with tempfile.TemporaryDirectory() as tmp, patch.object(core, "load_env"), \
-                patch.object(platform, "system", return_value="Unknown"), \
+                patch.object(platform, "system", return_value=system), \
                 patch.object(recording_monitor, "monitor_directory", return_value=0) as monitor, \
                 patch.object(recording_pipeline, "process_files", return_value=0) as batch, \
                 patch.object(app, "collect_files", return_value=[]):

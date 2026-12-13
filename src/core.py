@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 import os
+import platform
 import re
 import ssl
 import sys
@@ -146,12 +147,17 @@ class DiagnosticsDocument(TypedDict):
     runs: list[DiagnosticRun]
 
 
+type PlatformId = Literal["macos-arm64", "linux-x86_64"]
+"""A supported system and processor; WSL2 is linux-x86_64."""
+
+
 class ModelFile(TypedDict):
     path: str
     size: int
     sha256: str
     url: str
     group: str
+    platform: NotRequired[PlatformId]  # only this platform downloads the file
     hf_auth: NotRequired[bool]
     license: NotRequired[str]
     license_url: NotRequired[str]
@@ -188,9 +194,18 @@ class WhisperxModels(RecognizerModels):
     nltk: Archive
 
 
+class PlatformRuntime(TypedDict):
+    """The native runtime of one platform other than macOS, and the identity values that name it."""
+    runtime_version: str
+    runtime_sha256: str
+    runtime: Archive
+
+
 class DiarizationModels(RecognizerModels):
     model: str
     runtime: NotRequired[Archive]
+    # Read by model_manifest only, which replaces the macOS runtime with this platform's one.
+    platforms: NotRequired[dict[PlatformId, PlatformRuntime]]
 
 
 class ModelManifest(TypedDict):
@@ -527,11 +542,37 @@ def ssl_context() -> ssl.SSLContext:
         return ssl.create_default_context()
 
 
+def platform_id() -> PlatformId | None:
+    """The supported platform this process runs on, or None. WSL2 is ordinary linux-x86_64."""
+    system, machine = platform.system(), platform.machine()
+    if system == "Darwin" and machine == "arm64":
+        return "macos-arm64"
+    if system == "Linux" and machine == "x86_64":
+        return "linux-x86_64"
+    return None
+
+
 def model_manifest() -> ModelManifest:
+    """The pinned models with the Nemotron runtime of this platform.
+
+    The file describes the macOS runtime in `diarization`; another platform's entry under
+    `diarization.platforms` replaces the runtime and the two runtime fields of the identity,
+    in place, so the macOS identity and every checkpoint key built from it stay as they were.
+    """
     manifest = read_json(RESOURCE_DIR / "models-manifest.json")
     if not manifest:
         raise AppError("src/resources/models-manifest.json is missing. Restore it from the repository.")
-    return cast(ModelManifest, manifest)  # a committed, reviewed resource
+    resolved = cast(ModelManifest, manifest)  # a committed, reviewed resource
+    diarization = resolved.get("diarization")
+    if diarization is not None:  # test manifests omit diarization
+        platforms = diarization.pop("platforms", {})
+        current = platform_id()
+        if current is not None and current in platforms:
+            variant = platforms[current]
+            diarization["identity"]["runtime_version"] = variant["runtime_version"]
+            diarization["identity"]["runtime_sha256"] = variant["runtime_sha256"]
+            diarization["runtime"] = variant["runtime"]
+    return resolved
 
 
 def clock(seconds: float) -> str:

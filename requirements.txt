@@ -1,6 +1,7 @@
 # Installed by scribe.sh into data/.venv on first setup; keep this file in Git.
-mlx-whisper==0.4.3
-mlx==0.32.4
+# MLX runs only on Apple Silicon; Linux uses WhisperX alone.
+mlx-whisper==0.4.3; sys_platform == "darwin"
+mlx==0.32.4; sys_platform == "darwin"
 numpy==2.5.4
 scipy==1.18.1
 numba==0.68.1

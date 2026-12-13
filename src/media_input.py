@@ -30,6 +30,8 @@ if TYPE_CHECKING:
 
 
 MEDIA_EXTENSIONS = {".mkv", ".mp4", ".webm"}
+# The FFmpeg executable the imageio-ffmpeg wheel of each platform carries.
+BUNDLED_FFMPEG = {"macos-arm64": "ffmpeg-macos-aarch64-*", "linux-x86_64": "ffmpeg-linux-x86_64-*"}
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_OFFLINE_ERROR = "--youtube requires online mode. Use -f with the saved video in --offline mode."
 
@@ -187,10 +189,13 @@ def system_ffmpeg() -> str | None:
 
 
 def bundled_ffmpeg() -> str | None:
+    pattern = BUNDLED_FFMPEG.get(core.platform_id() or "")
+    if pattern is None:
+        return None
     try:
         import imageio_ffmpeg
         binaries = Path(imageio_ffmpeg.__file__).with_name("binaries")
-        binary = next(binaries.glob("ffmpeg-macos-aarch64-*"), None)
+        binary = next(binaries.glob(pattern), None)
         if binary and ffmpeg_version(binary):
             return str(binary)
     except ImportError:

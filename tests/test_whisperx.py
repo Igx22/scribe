@@ -5,6 +5,7 @@ import http.client
 import io
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -227,6 +228,16 @@ class WhisperXTests(unittest.TestCase):
         modules,*_=self.fake_whisperx(aligned={'segments':[{'start':0.,'end':2.,'words':[{'word':'bad','start':-1,'end':1}]}]})
         with patch.dict(sys.modules,modules), self.assertRaisesRegex(core.AppError,'invalid word timing'):
             recognition.recognize(cast(recognition.Audio,[0.]*32000),Path('/models'),'en','')
+
+    def test_unsupported_language_hint_offers_mlx_only_on_apple_silicon(self):
+        import numpy  # loaded outside patch.dict, which would unload it again
+        for platform_id,hint in (('macos-arm64','Use --transcription-model mlx or gpt-transcribe-online.'),
+                                 ('linux-x86_64','Use --transcription-model gpt-transcribe-online.')):
+            modules,*_=self.fake_whisperx(language='de')
+            with self.subTest(platform=platform_id), patch.dict(sys.modules,modules), \
+                    patch.object(core,'platform_id',return_value=platform_id), \
+                    self.assertRaisesRegex(core.AppError,re.escape(hint)+'$'):
+                recognition.recognize(cast(recognition.Audio,[.1]*32000),Path('/models'),'auto','',voice_intervals=cast(list[recognition.VoiceInterval],[dict(start=0,end=2)]))
 
     def test_model_switch_invalidates_words_but_diarizer_switch_preserves_them(self):
         with tempfile.TemporaryDirectory() as tmp:

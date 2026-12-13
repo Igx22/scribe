@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import platform
 import tarfile
 import tempfile
 import threading
@@ -76,7 +77,7 @@ class AppTests(unittest.TestCase):
             local, movie, explicit = data / "local.mkv", movies / "movie.mkv", cwd / "current.mkv"
             for path in (local, movie, explicit):
                 path.touch()
-            with patch.object(Path, "home", return_value=home):
+            with patch.object(Path, "home", return_value=home), patch.object(platform, "system", return_value="Darwin"):
                 self.assertEqual(app.collect_files(["local.mkv", "movie.mkv", "local.mkv"], cwd), [local, movie])
                 self.assertEqual(app.collect_files(["./current.mkv", "data/local.mkv"], cwd), [explicit, local])
                 with self.assertRaisesRegex(core.AppError, "Searched:.*data.*Movies"):
@@ -147,6 +148,7 @@ class AppTests(unittest.TestCase):
                     patch.object(core, "load_env"), \
                     patch.object(Path, "cwd", return_value=cwd), \
                     patch.object(Path, "home", return_value=home), \
+                    patch.object(platform, "system", return_value="Darwin"), \
                     patch.object(recording_pipeline, "process_file") as process:
                 self.assertEqual(app.main(["-f", "recording.mkv", "--summary-only"]), 0)
                 process.assert_called_once()

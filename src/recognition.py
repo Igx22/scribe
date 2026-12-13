@@ -579,8 +579,9 @@ def recognize_whisperx(audio: Audio, models_dir: Path, language: str, vocabulary
         return []
     detected = result["language"]  # ty: ignore[possibly-unresolved-reference]  # bound in either saved branch
     if detected not in spec["alignment"]:
+        alternatives = "mlx or gpt-transcribe-online" if core.platform_id() == "macos-arm64" else core.ONLINE_MODE
         raise core.AppError(f"WhisperX word alignment is prepared for English and Russian, not '{detected}'. "
-                       "Use --transcription-model mlx or gpt-transcribe-online.")
+                       f"Use --transcription-model {alternatives}.")
     with stage_progress.StageProgress("WhisperX alignment", duration,
                        stage_progress.recognition_timing_key("whisperx.align", "whisperx", detected, vocabulary)) as progress:
         try:

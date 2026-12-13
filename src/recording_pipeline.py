@@ -336,8 +336,16 @@ def publish_judgment(source: Path, final: FinalTranscript, transcript: str, tran
     core.say(f"  Saved: {path}")
 
 
+def check_platform_mode(mode: str) -> None:
+    """MLX runs only on Apple Silicon: refuse its modes elsewhere before any model download."""
+    if mode in ("mlx", core.ALL_MODE) and core.platform_id() != "macos-arm64":
+        raise core.AppError(f"--transcription-model {mode} needs MLX, which runs only on macOS with Apple Silicon. "
+                            f"Available here: whisperx, {core.ONLINE_MODE}, {core.COMBINED_MODE}.")
+
+
 def configure_mode(args: scribe.Options) -> None:
-    """Offline has priority over every API-related option."""
+    """Offline has priority over every API-related option; MLX modes exist only on Apple Silicon."""
+    check_platform_mode(args.transcription_model)
     if args.offline:
         if args.summary_only:
             raise core.AppError("--summary-only cannot be combined with --offline: offline mode creates no summary.")
@@ -1078,9 +1086,11 @@ def process_files(files: Sequence[Path], args: scribe.Options) -> int:
     os.environ["TIKTOKEN_CACHE_DIR"] = str(args.cache_dir / "tiktoken")
     os.environ["MPLCONFIGDIR"] = str(args.cache_dir / "matplotlib")
     if not args.summary_only and args.transcription_model != core.ONLINE_MODE:
-        if platform.system() != "Darwin" or platform.machine() != "arm64":
-            raise core.AppError("Scribe requires macOS 14+ on Apple Silicon (M1 or newer).")
-        if tuple(map(int, platform.mac_ver()[0].split(".")[:1])) < (14,):
+        system = core.platform_id()
+        if system is None:
+            raise core.AppError("Local recognition requires macOS 14+ on Apple Silicon (M1 or newer) or Linux x86_64.")
+        check_platform_mode(args.transcription_model)
+        if system == "macos-arm64" and tuple(map(int, platform.mac_ver()[0].split(".")[:1])) < (14,):
             raise core.AppError("macOS 14 or newer is required.")
     key = "" if args.offline else os.getenv("OPENAI_API_KEY", "").strip()
     if key in ("PASTE_API_KEY_HERE", "your-api-key", "sk-..."):
