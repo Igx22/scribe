@@ -111,14 +111,30 @@ through the ordinary pipeline. There is no durable queue, background service or
 automatic retry; manual processing is the recovery path. The readiness check for
 OBS MKV files is a heuristic, not an integrity check.
 
+## Linux x86_64 runs the same CPU pipeline
+
+Linux x86_64 runs the macOS pipeline on the CPU; `mlx` and `all` stay Apple Silicon only, and
+CUDA is left to a separate ticket. On Linux pip takes the CPU build of torch from the PyTorch
+index, so none of the NVIDIA packages the PyPI build depends on are installed. The diarization
+runtime and its identity are per platform, with the macOS identity kept byte-identical, so
+diarization checkpoints are separate for macOS and Linux while recognition checkpoints are shared.
+
+## Windows is supported through WSL2, not natively
+
+Windows 11 users run the Linux port inside WSL2, and the native port in the
+[Windows port research](../specs/research-windows-port.md) was shelved on 2026-12-13. The Linux
+port covers Windows at the cost of one page of [instructions](../USAGE.md#windows-11-through-wsl2),
+whereas a native port needs its own launcher and replacements for the pseudo-terminal, file
+locking and file publishing.
+
 ## The launcher window is an HTML page in the system web view
 
 `./scribe.sh` without arguments opens a window built with pywebview: one HTML page drawn by
 the web engine the operating system already has, driven from Python. It was chosen over Qt
 (PySide6 measured at 361 MB installed against 13 MB) and over one native dialog per platform,
 because the same page and code serve macOS and Linux. The cost is accepted: on Linux pywebview
-needs the system GTK and WebKitGTK packages and PyGObject built from source, and until Scribe
-runs on Linux only the macOS path is verified; every system-specific step sits in a `native_`
+needs the system GTK and WebKitGTK packages and PyGObject built from source, and only the macOS
+path is verified; every system-specific step sits in a `native_`
 function with a Linux branch. The window only builds a `scribe.sh` command and starts it in a
 console window, so the command line stays the single way a run happens. Measurements and the
 Linux assumptions: [launcher GUI research](research-launcher-gui.md).

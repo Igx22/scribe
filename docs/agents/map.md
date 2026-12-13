@@ -128,6 +128,36 @@ local data lives. For one module's scope, read the first line of its docstring:
   file or the link. The tests source the script and replace its `native_*` functions,
   the only places that touch macOS.
 
+### Diarization runtime per platform
+
+- `core.platform_id` names the platform, `macos-arm64` or `linux-x86_64`, and `None` for an
+  unsupported one; WSL2 is `linux-x86_64`. Platform checks read it rather than `platform`;
+  `core.require_platform` refuses an unsupported platform, from `process_files` and
+  `model_setup.ensure_models`; `recording_pipeline.check_platform_mode` refuses `mlx` and
+  `all` off Apple Silicon, from `configure_mode` and `process_files`, except with
+  `--summary-only`; `media_input.BUNDLED_FFMPEG` names each platform's
+  bundled FFmpeg. The video folder for bare `-f` names and `--monitor-dir` is
+  `recording_monitor.default_monitor_directory`, used by `scribe.collect_files`.
+- `src/resources/models-manifest.json`: `diarization` describes the macOS runtime;
+  `diarization.platforms.<platform>` holds another platform's runtime archive with its
+  `runtime_version` and `runtime_sha256`. A runtime archive in `files[]` carries `platform`,
+  and `model_setup.ensure_models` downloads only the current platform's.
+- `core.model_manifest` moves the current platform's runtime into `diarization.runtime` and its
+  two values into `diarization.identity`, so `model_setup.ensure_diarization_runtime` and
+  `recognition` read one shape. Types: `core.ModelFile`, `core.PlatformRuntime`,
+  `core.DiarizationModels`.
+- The identity enters the diarization checkpoint keys through `recognition.diarization_spec`
+  and `recording_pipeline`, and the timing keys through `stage_progress.timing_key`. Keep the
+  macOS identity byte-identical, or existing macOS checkpoints are orphaned.
+- `scribe.sh` checks the platform, finds Python and, on Linux, adds the CPU index of PyTorch
+  to pip (`PIP_PLATFORM_OPTIONS`); `requirements.txt` limits `mlx` and `mlx-whisper` to macOS.
+  On Linux `prepare_launcher` turns a failed window install during `--setup` into a warning,
+  and a run that needs the window stops without a graphical session.
+- Tests: `tests/test_platforms.py`. A test of the `mlx` or `all` mode carries the
+  `tests.apple_silicon` decorator, so that it also passes on a Linux host.
+- Decision: ADR 0001 "Linux x86_64 runs the same CPU pipeline". Documented in README
+  "Requirements" and "Install", and in USAGE "Setup from GitHub" and "Windows 11 through WSL2".
+
 ### Summary report
 
 - Template: `src/resources/summary.html`. Rendering and header metadata:
@@ -221,3 +251,36 @@ During a series of layout tweaks, keep each round light: run the judge tests alo
 (`./data/.venv/bin/python3 -I -B -m unittest discover -s tests -t . -p 'test_judge.py'`,
 about 4 s) and show the change on the one report the user is looking at. Run the full
 suite and republish the rubric examples once, when the series ends.
+
+## Verifying on a remote Linux machine
+
+Linux checks run over SSH on a machine the owner provides. Its address, user and key names
+stay out of the repository and the issues; the owner creates `.env` there.
+
+- Keep everything under one remote directory, `~/scribe-test/`: a bare repository, the
+  working copy, scratch downloads, test recordings and logs. Scribe's environment, models and
+  caches live in `data/` of the working copy, so `du -sh ~/scribe-test` measures the
+  footprint, and cleaning up is removing that directory once the owner agrees.
+- Send code with `git push`, not by copying files, and push nothing to GitHub for the test:
+
+  ```bash
+  ssh <host> 'git init --bare ~/scribe-test/scribe.git && git clone ~/scribe-test/scribe.git ~/scribe-test/scribe'
+  git push <host>:scribe-test/scribe.git HEAD:refs/heads/linux-test
+  ssh <host> 'cd ~/scribe-test/scribe && git fetch && git checkout --detach origin/linux-test'
+  ```
+
+- Start long commands detached, so that a dropped connection does not stop them, and read
+  the log with short SSH commands:
+
+  ```bash
+  ssh <host> "tmux new -d -s setup 'cd ~/scribe-test/scribe && ./scribe.sh --setup > ~/scribe-test/setup.log 2>&1'"
+  ssh <host> 'tail -n 20 ~/scribe-test/setup.log'
+  ```
+
+- A non-interactive SSH session may leave `~/.local/bin` out of `PATH`; prefix
+  `PATH="$HOME/.local/bin:$PATH"` when Python comes from uv.
+- Copy test recordings into `~/scribe-test/records/`. Their content, participants and
+  transcript excerpts never go into the repository or an issue.
+- A clean-install check runs in a fresh `ubuntu:24.04` container with its own `data/` under
+  `~/scribe-test/`. Remove only that container and image, by name; never prune Docker on a
+  machine other projects use.

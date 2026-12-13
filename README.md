@@ -34,7 +34,9 @@ Download the [example HTML report](docs/examples/youtube-report.html) and open i
 
 ## Requirements
 
-macOS 14+, Apple Silicon, Python 3.12–3.13.
+macOS 14+ on Apple Silicon, or Linux x86_64 on the CPU; Python 3.12–3.13.
+On Windows 11, run Scribe inside WSL2: see [Windows 11 through WSL2](docs/USAGE.md#windows-11-through-wsl2).
+Linux was checked on Ubuntu 26.04 under WSL2 and in a clean Ubuntu 24.04 container, not on Ubuntu outside WSL2 or on other distributions.
 GPT processing needs an OpenAI API key; `--offline` runs without one.
 
 ## Pipeline
@@ -92,7 +94,7 @@ With `--youtube`:
 
 Details: [YouTube usage guide](docs/USAGE.md#youtube-comments).
 
-Process one recording by name. Scribe looks for it in `./data` and `~/Movies` and saves the results to `./data`:
+Process one recording by name. Scribe looks for it in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux, and saves the results to `./data`:
 
 ```bash
 ./scribe.sh -f "recording.mkv"
@@ -126,10 +128,24 @@ Adding the paid GPT-Transcribe API gives slightly better text:
 
 ## Install
 
-With [Homebrew](https://brew.sh/) installed:
+On macOS, with [Homebrew](https://brew.sh/) installed:
 
 ```bash
 brew install python@3.13 git
+```
+
+On Ubuntu 24.04 x86_64:
+
+```bash
+sudo apt update
+sudo apt install git python3 python3-venv
+```
+
+A newer Ubuntu ships Python 3.14, which Scribe does not support: see
+[Linux setup](docs/USAGE.md#1-install-python-and-git-once). On Windows 11, follow
+[Windows 11 through WSL2](docs/USAGE.md#windows-11-through-wsl2). Then:
+
+```bash
 git clone https://github.com/Igx22/scribe.git scribe
 cd scribe
 cp -n .env.example .env
@@ -143,14 +159,18 @@ Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default mod
 
 Setup also installs the libraries of the Scribe window (about 13 MB). An existing installation
 gets them the first time it opens the window, which then takes a few seconds longer.
+On Linux they need the system GTK and WebKitGTK packages; if they cannot be installed,
+setup warns and prepares everything else, and `-f` and `--youtube` work without them.
 
 | Command | Models prepared (approximate download) |
 | --- | --- |
 | `./scribe.sh --setup` | WhisperX Turbo + Nemotron 3 (**3.38 GB**) |
-| `./scribe.sh --setup --transcription-model mlx` | MLX Turbo + Nemotron 3 (**1.73 GB**) |
-| `./scribe.sh --setup --transcription-model all` | WhisperX Turbo + MLX Turbo + Nemotron 3 (**4.99 GB**) |
+| `./scribe.sh --setup --transcription-model mlx` | MLX Turbo + Nemotron 3 (**1.73 GB**), Apple Silicon only |
+| `./scribe.sh --setup --transcription-model all` | WhisperX Turbo + MLX Turbo + Nemotron 3 (**4.99 GB**), Apple Silicon only |
 
 Models are saved to `data/models`; the sizes exclude Python packages.
+On Linux x86_64 the first `./scribe.sh --setup` downloaded about 0.9 GB of Python packages and
+3.4 GB of models and left about 7.5 GB under `data/`, the pip cache included.
 Setup makes no paid API calls, and a repeat run reuses valid downloads.
 
 | Media component | Version | Approximate first-install download on Apple Silicon |
@@ -161,7 +181,7 @@ Setup makes no paid API calls, and a repeat run reuses valid downloads.
 | FFmpeg | Existing `6+`, or bundled `9.0` from `imageio-ffmpeg` `0.8.1` | 0 MB when reused, otherwise 22.6 MB |
 
 Scribe uses FFmpeg to verify media, merge tracks and extract audio. It does not need ffprobe.
-For installation without Homebrew and for Community-1 setup, see [the usage guide](docs/USAGE.md#setup-from-github-start-here).
+For installation without Homebrew, on Linux and for Community-1 setup, see [the usage guide](docs/USAGE.md#setup-from-github-start-here).
 
 ### macOS integration
 
@@ -219,9 +239,9 @@ By default WhisperX Turbo recognizes the speech and Nemotron 3 separates the spe
 | --- | --- | --- | --- | --- |
 | `gpt-transcribe-online` | Online | OpenAI GPT-Transcribe, then GPT text reconciliation | No | Yes, extracted audio |
 | `whisperx` (default) | Offline | Local WhisperX words/voices, then GPT text reconciliation | Supported names or A, B, C, etc. | No |
-| `mlx` | Offline | Local MLX words/voices, then GPT text reconciliation | Supported names or A, B, C, etc. | No |
+| `mlx` (Apple Silicon only) | Offline | Local MLX words/voices, then GPT text reconciliation | Supported names or A, B, C, etc. | No |
 | `gpt-transcribe+whisperx` | Online | GPT-Transcribe + WhisperX/voices + GPT text reconciliation | A, B, C, etc.; supported names when available | Yes, extracted audio |
-| `all` | Online | GPT-Transcribe, WhisperX and MLX; GPT reconciles the final log | Supported names or A, B, C, etc. | Yes, extracted audio |
+| `all` (Apple Silicon only) | Online | GPT-Transcribe, WhisperX and MLX; GPT reconciles the final log | Supported names or A, B, C, etc. | Yes, extracted audio |
 
 Online and Offline describe recognition once setup is done.
 **Every mode in the table also sends the text to GPT for final reconciliation**, even with
@@ -318,11 +338,11 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `-h`, `--help` | — | Show English help. |
 | (no options) | — | Open the Scribe window to choose a file or a YouTube link and the options. |
 | `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
-| `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and `~/Movies`. The reports open in the default browser after a successful run. |
+| `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux. The reports open in the default browser after a successful run. |
 | `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
 | `--cookies-from-browser BROWSER[:PROFILE]`, `--cookies FILE` | Anonymous | Browser session or Netscape cookie file for YouTube sign-in. Scribe tries anonymously first. |
-| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux and Windows. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f` or `--youtube`. |
-| `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. Every mode then runs GPT text reconciliation. |
+| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f` or `--youtube`. |
+| `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. `mlx` and `all` are Apple Silicon only. Every mode then runs GPT text reconciliation. |
 | `--diarization-model nemotron\|community-1` | `nemotron` | Local speaker segmentation model. Downloading Community-1 needs Hugging Face access. Ignored for API-only recognition. |
 | `--summarize-model MODEL[:EFFORT]\|none` | `gpt-6.2-sol:xhigh` for summaries | Model and effort for summaries and final reconciliation. `none` disables reports; reconciliation still runs. |
 | `--report-tabs LEVEL [LEVEL ...]` | `SCRIBE_REPORT_TABS`, or `1,3,5,10` | Summary levels 1–10 in display order, separated by spaces or commas. Every HTML report also includes Transcript. |
@@ -349,7 +369,7 @@ See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 
 ## Documentation
 
-- [Usage guide](docs/USAGE.md): installation alternatives, paths, monitoring, retries and configuration.
+- [Usage guide](docs/USAGE.md): installation alternatives, Windows 11 through WSL2, paths, monitoring, retries and configuration.
 - [Debate judge](docs/USAGE.md#debate-judge-in-the-pipeline): `./scribe.sh --judge` adds an evidence-linked debate report to a recording; [`./judge.sh`](docs/USAGE.md#standalone-debate-judge) does the same for an existing transcript, revises saved judgments and prints their grades, totals and turns in the console. Its design is in the [specification](docs/specs/ai-debate-judge.md).
 - [Glossary](GLOSSARY.md): the terms Scribe uses.
 - [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.

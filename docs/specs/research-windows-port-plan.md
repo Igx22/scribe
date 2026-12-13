@@ -1,6 +1,6 @@
 # Windows 11 port: implementation plan
 
-Working plan for the [Windows 11 port specification](research-windows-port.md). It maps the spec's decisions to the code as of commit `6e654f1`; line numbers go stale as the code changes. Nothing here is implemented, and no issue tracks it yet.
+Working plan for the [Windows 11 port specification](research-windows-port.md). It maps the spec's decisions to the code as of commit `6e654f1`; line numbers go stale as the code changes. Nothing here is implemented, and no issue tracks it yet. The native port was shelved on 2026-12-13 in favour of running the Linux port inside WSL2 ([decision](../adr/0001-key-design-decisions.md#windows-is-supported-through-wsl2-not-natively)); this plan stays as research.
 
 ## Context
 
@@ -66,6 +66,8 @@ Commands then run from the development machine over SSH. Code is synchronized ov
 - `requirements.txt`: the marker `; sys_platform == "darwin"` on `mlx` and `mlx-whisper`. Side effect on macOS: one no-op reinstall, and the time-estimate history resets because its key includes the file's hash.
 
 ### 2. Nemotron runtime per platform
+
+The per-platform manifest structure arrived with the Linux port in [#24](https://github.com/Igx22/scribe/issues/24); a Windows port would add its entry to it.
 
 - `models-manifest.json`: one runtime entry and `identity` (`runtime_version`, `runtime_sha256`) per platform; archive entries in `files[]` gain a `platform` field. The macOS `identity` stays byte-identical, or existing checkpoints are orphaned.
 - `core.model_manifest()` places the current platform's runtime in `diarization.runtime` and `identity`, so `recognition.py:66` and `recording_pipeline.py:239` do not change.

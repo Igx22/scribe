@@ -5,12 +5,14 @@ The [README](../README.md) has the quick start, the model tables and every CLI o
 
 ## Setup from GitHub: start here
 
-Scribe needs macOS 14+ on Apple Silicon and ARM64 Python 3.12 or 3.13; WhisperX does not support 3.14.
+Scribe needs macOS 14+ on Apple Silicon with ARM64 Python, or Linux on x86_64; Python must be 3.12 or 3.13, because WhisperX does not support 3.14.
+On Linux Scribe runs the same pipeline on the CPU; the `mlx` and `all` modes are Apple Silicon only. The diarization runtime needs glibc 2.29 or newer; Scribe was checked with glibc 2.39 and 2.43, on the two Ubuntu setups listed in [Windows 11 through WSL2](#windows-11-through-wsl2).
+On Windows 11, run Scribe inside WSL2 as described in [Windows 11 through WSL2](#windows-11-through-wsl2).
 The repository holds source code only: setup downloads the Python packages and the model weights.
 
 ### 1. Install Python and Git once
 
-Skip this step if you have both. With Homebrew:
+Skip this step if you have both. On macOS, with Homebrew:
 
 ```bash
 brew install python@3.13 git
@@ -26,6 +28,22 @@ brew install python@3.13 git
 
 If Homebrew does not support your macOS, install Python with the [official macOS installer](https://www.python.org/downloads/macos/) and download the repository as a ZIP from GitHub. The remaining steps are the same.
 
+On Linux, install Git and a Python 3.12 or 3.13 that can create virtual environments. On Ubuntu 24.04 the system Python is 3.12:
+
+```bash
+sudo apt update
+sudo apt install git python3 python3-venv
+```
+
+Without `python3-venv`, Python cannot create Scribe's environment. No other system package is needed: setup brings its own FFmpeg when the system has none, and the diarization runtime carries its own libraries. A newer Ubuntu, such as 26.04, ships Python 3.14 and has no 3.12 or 3.13 package. There, leave the system Python alone and install Python 3.13 into your home folder without `sudo`, for example with [uv](https://docs.astral.sh/uv/):
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+~/.local/bin/uv python install 3.13
+```
+
+Install Git with `sudo apt install git` if it is missing; no other system package is needed. uv puts `python3.13` in `~/.local/bin`. Ubuntu adds that folder to `PATH` when you log in, if it exists, so open a new terminal and check that `python3.13 --version` works; otherwise add `export PATH="$HOME/.local/bin:$PATH"` to `~/.bashrc`. `scribe.sh` looks for `python3.13`, `python3.12` and `python3` on `PATH` and passes over any other version. The two uv commands are the ones uv documents; the Linux checks used a Python 3.12 that uv had installed earlier.
+
 ### 2. Clone and configure Scribe
 
 ```bash
@@ -35,7 +53,7 @@ cp -n .env.example .env
 open -e .env
 ```
 
-Set `OPENAI_API_KEY` in `.env`. `cp -n` leaves an existing `.env` alone.
+Set `OPENAI_API_KEY` in `.env`; on Linux, edit it with any text editor, such as `nano .env`. `cp -n` leaves an existing `.env` alone.
 Offline recognition needs no key, but setup needs the internet once.
 
 ### 3. Prepare dependencies and models
@@ -46,13 +64,15 @@ Offline recognition needs no key, but setup needs the internet once.
 
 Setup prepares:
 
-- a Python environment in `data/.venv` with the libraries, yt-dlp, its EJS challenge solver and Deno;
+- a Python environment in `data/.venv` with the libraries, yt-dlp, its EJS challenge solver and Deno; on Linux, pip takes the CPU build of PyTorch from the PyTorch package index, so no NVIDIA libraries are installed;
 - FFmpeg: version 6 or newer from `PATH` or `IMAGEIO_FFMPEG_EXE`, otherwise the bundled wheel. Run setup again if you move or remove that binary;
 - **WhisperX Turbo** with English and Russian word-alignment models;
-- **Nemotron 3** and its runtime for speaker segmentation;
-- the libraries of the [launcher window](#the-launcher-window): pywebview, which draws the window with the system web view, about 13 MB on macOS.
+- **Nemotron 3** and its runtime for speaker segmentation, in the build for your platform;
+- the libraries of the [launcher window](#the-launcher-window): pywebview, which draws the window with the system web view, about 13 MB on macOS. On Linux they build PyGObject from source and need the system GTK and WebKitGTK packages, a C compiler and `pkg-config`. Without a compiler or `pkg-config` in `PATH`, setup does not attempt the build; in that case, and when the build fails, it prints a warning that names the packages, prepares everything else and still succeeds.
 
 Download sizes are in the [README table](../README.md#install). Setup needs no recording, API key or Hugging Face token. A repeat run reuses valid files; `--verify-models` also checks their hashes.
+
+After an update that changes `requirements.txt`, the next online run installs the packages again once. Until then `--offline` stops with `Offline environment is not ready`; run `./scribe.sh --setup` online first. The update that added Linux support is such an update, on macOS too.
 
 For Community-1 in place of Nemotron, run `./scribe.sh --setup --diarization-model community-1`. Its first download needs you to accept the [model conditions](https://huggingface.co/pyannote/speaker-diarization-community-1) and set `HF_TOKEN` in `.env`.
 
@@ -66,7 +86,7 @@ Run Scribe without arguments to choose a recording or a YouTube link in the [lau
 ./scribe.sh -f "first.mkv" -f "second.mkv"
 ```
 
-A bare name is searched in `./data` of the current directory and in `~/Movies`. `-f` also takes a path, relative to the current directory:
+A bare name is searched in `./data` of the current directory and in `~/Movies` on macOS or `~/Videos` on Linux. `-f` also takes a path, relative to the current directory:
 
 ```bash
 ./scribe.sh -f "./data/recording.mkv"
@@ -79,8 +99,98 @@ python3 src/scribe.py -f "recording.mkv"
 - If the first audio track is missing or unreadable, Scribe stops before recognition.
 - Scribe reports missing inputs and colliding output names.
 - A file given twice, or reached through a symlink, is processed once.
-- After a successful run the summary opens in the default browser, with the debate judge report when `--judge` is given. A recording that was already complete opens too. A missing report, as with `--offline` or `--transcribe-only`, is not an error; after a failure or Ctrl+C nothing opens. On macOS the reports go to the application that opens web links, so a browser picker such as Velja stays in control; if they cannot open, Scribe prints their paths.
+- After a successful run the summary opens in the default browser, with the debate judge report when `--judge` is given. A recording that was already complete opens too. A missing report, as with `--offline` or `--transcribe-only`, is not an error; after a failure or Ctrl+C nothing opens. On macOS the reports go to the application that opens web links, so a browser picker such as Velja stays in control; on Linux they open in the desktop's default browser. If they cannot open, Scribe prints their paths.
 - With options but no source, such as `./scribe.sh --force`, Scribe stops with an error. Only `--setup`, `--show-prompt` and `--version` need no source.
+
+## Windows 11 through WSL2
+
+Scribe does not run natively on Windows. On Windows 11 it runs inside WSL2, the Linux environment built into Windows, as the Linux version: the same pipeline, options and outputs, on the CPU.
+
+**What was checked (2026-12-13).** On Ubuntu 26.04 under WSL2 on Windows 11, with Python 3.12 from uv: setup, local and full API runs on two short recordings up to the HTML report, a rerun that reused the checkpoints, and `--youtube` with `--judge`. In a clean Ubuntu 24.04 container on the same machine, with its system Python 3.12: setup and one `--offline` run. Not checked: installing Ubuntu with `wsl --install`, Ubuntu outside WSL2 and other distributions, the launcher window, `-f` with a `/mnt/c` path, `--monitor-dir` on a Windows folder, opening a report from an interactive Ubuntu terminal, running out of memory, and the File Explorer paths and disk space behaviour below, which come from Microsoft's documentation. The cookie limitation follows from where yt-dlp looks for browser profiles and was not tried.
+
+**Requirements.**
+
+- Windows 11 on a 64-bit Intel or AMD processor, with hardware virtualization enabled in the firmware.
+- Free disk space for Ubuntu and about 7.5 GB for Scribe's `data/` after setup.
+- Memory: the largest process peaked at about 2.7 GB on a 1.5-minute recording and about 4.2 GB on 5- and 7-minute ones. Longer recordings were not measured.
+- Internet access for setup, and an OpenAI API key for anything beyond `--offline`.
+
+### 1. Install WSL2 and Ubuntu
+
+In PowerShell opened as administrator:
+
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart Windows when asked. Ubuntu then starts, or start it from the Start menu, and asks for a new Linux user name and password. Every later command runs in the Ubuntu terminal.
+
+Name the version as above. Without `-d`, WSL installs its default Ubuntu, which can be a newer release: Ubuntu 26.04 ships Python 3.14 with no 3.12 or 3.13 package, and Scribe needs 3.12 or 3.13.
+
+### 2. Install Python and the system packages
+
+Follow the Linux part of [step 1 of the setup](#1-install-python-and-git-once):
+
+- On the Ubuntu 24.04 installed above, the two `apt` commands are enough: its system Python is 3.12.
+- On a newer Ubuntu you installed earlier, install Python 3.13 into your home folder with uv, as described there, and leave the system Python alone.
+
+### 3. Clone Scribe into the Linux home folder
+
+```bash
+cd ~
+git clone https://github.com/Igx22/scribe.git scribe
+cd scribe
+cp -n .env.example .env
+nano .env
+```
+
+Keep the clone in the Linux home folder, such as `~/scribe`, not under `/mnt/c`, as [Microsoft recommends](https://learn.microsoft.com/en-us/windows/wsl/filesystems) for Linux tools. WSL2 reaches the Windows drives through a network file system: the tens of thousands of small files of the Python environment load slowly there, and the file locks and hard links that the cache and video publishing rely on are not guaranteed to behave as on the Linux file system.
+
+### 4. Configure and prepare
+
+Set `OPENAI_API_KEY` in `.env`, then run setup:
+
+```bash
+./scribe.sh --setup
+```
+
+Setup keeps the environment and the models in `data/` inside the clone; their sizes on Linux are in the [README](../README.md#install). If the launcher window's libraries cannot be installed, setup warns and prepares everything else: the command line does not need the window.
+
+### 5. Process a recording from the Windows disk
+
+The Windows drives appear inside Ubuntu under `/mnt`, so a recording does not need to be copied. With your Windows user name in place of `Alice`:
+
+```bash
+./scribe.sh -f "/mnt/c/Users/Alice/Videos/meeting.mkv"
+./scribe.sh --youtube "https://youtu.be/VIDEO_ID"
+```
+
+The results go to `./data` inside the clone, on the Linux file system, or to `--output-dir DIR`. A bare name given to `-f` is searched in `./data` and in the Linux `~/Videos`, not in the Windows **Videos** folder.
+
+### 6. Open the report
+
+When Python finds no browser inside Ubuntu, as in a session over SSH, Scribe prints `Open this report in your browser:` with the path of each report and finishes normally. Open the file from Windows: in the Ubuntu terminal, `explorer.exe .` in `~/scribe/data` opens that folder in File Explorer, and the address `\\wsl$\Ubuntu-24.04\home\<Linux user>\scribe\data` reaches it as well ([Microsoft's guide](https://learn.microsoft.com/en-us/windows/wsl/filesystems)).
+
+### 7. Memory limit
+
+By default WSL2 gives Linux half of the computer's memory. If that is not enough for a long recording, raise the limit in `%UserProfile%\.wslconfig` in Windows, for example:
+
+```ini
+[wsl2]
+memory=8GB
+```
+
+The value is an example, not a measured requirement. Run `wsl --shutdown` in PowerShell and open Ubuntu again for the change to apply ([Microsoft's settings reference](https://learn.microsoft.com/en-us/windows/wsl/wsl-config)).
+
+### Limitations under WSL2
+
+- CPU only: the graphics card is not used.
+- The `mlx` and `all` modes are Apple Silicon only.
+- There is no Finder Quick Action or Services item: they are macOS features, and nothing replaces them in Windows.
+- Use the command line: the [launcher window](#the-launcher-window) has not been run on Linux or in WSL2.
+- `--cookies-from-browser` cannot read the browsers installed in Windows: yt-dlp inside WSL2 does not see their profiles. For a video that requires sign-in, export a [cookie file](#download-one-youtube-video) from the Windows browser and pass it, for example `--cookies /mnt/c/Users/Alice/Downloads/cookies.txt`.
+- `--monitor-dir` on a Windows folder, such as `/mnt/c/Users/Alice/Videos` where OBS for Windows records, writes the results beside the recordings on the Windows disk unless you add `--output-dir ~/scribe/data`. The monitor checks file sizes and needs no file system notifications, so it is expected to work there, but this was not tried.
+- Deleting files inside WSL2 frees space in Linux, but the virtual disk file that holds Ubuntu on the Windows drive may not shrink by itself. See Microsoft's [How to manage WSL disk space](https://learn.microsoft.com/en-us/windows/wsl/disk-space).
 
 ## The launcher window
 
@@ -104,6 +214,8 @@ The terminal you started the window from prints this command, so you can repeat 
 The window's libraries come with `./scribe.sh --setup`. An installation made before the window existed installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f` and `--youtube` keep working without the window.
 
 On the first Run, macOS asks to let Scribe, or the application that started it, control Terminal: allow it. If it was denied, allow **Terminal** under **System Settings → Privacy & Security → Automation**, or run the printed command yourself.
+
+On Linux the window is not verified. It needs a graphical session and the system packages that setup names when the window's libraries fail to install. Without a graphical session, as over SSH, `./scribe.sh` without arguments or with `--ui` opens no window and prints how to pass a source with `-f` or `--youtube`.
 
 ## Download one YouTube video
 
@@ -235,7 +347,7 @@ Start Scribe before or during an OBS recording:
 ./scribe.sh --monitor-dir ~/Movies --output-dir ./reports
 ```
 
-- Without a path, Scribe watches `~/Movies` on macOS. The folder must already exist.
+- Without a path, Scribe watches `~/Movies` on macOS and `~/Videos` on Linux. The folder must already exist.
 - Scribe stays in the foreground and checks `.mkv` files every five seconds, ignoring subfolders. Results go beside the recordings unless you set `--output-dir`.
 - A file qualifies only after Scribe has seen it grow; a recording already in progress at startup counts. Scribe then waits for 30 seconds without growth and checks that the MKV looks finalized by OBS.
 - This is a heuristic. Scribe can miss finished copies, which never grow while it watches, and very short recordings. Process those with `-f`.
@@ -378,7 +490,7 @@ Timing history lives in `data/.cache/timings.json` and stores no paths, transcri
 
 ## Transcription modes
 
-The default is `--transcription-model whisperx --diarization-model nemotron`; the [README table](../README.md#transcription-modes) lists the five values. Online and Offline there describe recognition only: summaries and report headers also use the text API. For a run with no network requests, use `--offline`.
+The default is `--transcription-model whisperx --diarization-model nemotron`; the [README table](../README.md#transcription-modes) lists the five values. `mlx` and `all` need Apple Silicon: on Linux Scribe refuses them, also with `--setup`, before loading any model, and names the modes available there. `--summary-only` runs no recognizer, so it accepts them on Linux as well. Online and Offline there describe recognition only: summaries and report headers also use the text API. For a run with no network requests, use `--offline`.
 
 **Reconciliation.** Every mode except `--offline` ends with GPT text reconciliation, also with `--summarize-model none` or `--transcribe-only`. The summary is made from the reconciled log.
 
@@ -401,7 +513,7 @@ A fallback log with a successful report counts as complete on the next run. Use 
 **Language.**
 
 - WhisperX picks one language per recording from up to three 30-second speech probes; it does not switch per utterance. Weak or conflicting evidence is reported.
-- Alignment models are prepared for English and Russian. For other languages choose `mlx`, which detects the language per chunk, or `gpt-transcribe-online`.
+- Alignment models are prepared for English and Russian. For other languages choose `mlx` on Apple Silicon, which detects the language per chunk, or `gpt-transcribe-online`.
 - A word without precise alignment is kept with approximate times and a speaker-uncertainty mark.
 
 ### Whole-recording reconciliation

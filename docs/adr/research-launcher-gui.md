@@ -63,7 +63,7 @@ boxes nor a list, and a second implementation would follow on Linux.
 
 ## Linux: assumptions, not verified
 
-Scribe does not run on Linux yet, so none of this has been executed. It is what the code is
+The window has not been run on Linux, so none of this has been executed. It is what the code is
 written against.
 
 - **Backend.** pywebview 6.2.1 uses GTK 3 with WebKit2 4.1 and Soup 3, falling back to
