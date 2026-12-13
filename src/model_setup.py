@@ -105,6 +105,7 @@ def ensure_whisperx_tokenizers(models_dir: Path, manifest: core.ModelManifest, o
     missing = [i for i in spec["members"] if not (target / i["path"]).is_file()
                or core.digest_file(target / i["path"]) != i["sha256"]]
     if not missing:
+        private_directories(target, spec["members"])
         return
     if offline:
         raise core.AppError("WhisperX tokenizer data is missing or damaged. Run --setup online first.")
@@ -130,6 +131,22 @@ def ensure_whisperx_tokenizers(models_dir: Path, manifest: core.ModelManifest, o
                 os.replace(temporary, dest)
             finally:
                 Path(temporary).unlink(missing_ok=True)
+    private_directories(target, spec["members"])
+
+
+def private_directories(target: Path, members: list[core.ArchiveMember]) -> None:
+    """Clear group and world write on the folders from target down to each member.
+
+    NLTK refuses a data folder that another account could write to, and a umask of 002,
+    the Ubuntu default, creates folders that way.
+    """
+    folders = {target}
+    for item in members:
+        folders.update(parent for parent in (target / item["path"]).parents if parent.is_relative_to(target))
+    for folder in sorted(folders):
+        mode = folder.stat().st_mode & 0o7777
+        if mode & 0o022:
+            folder.chmod(mode & ~0o022)
 
 
 def ensure_models(models_dir: Path, offline: bool = False, verify: bool = False, *,

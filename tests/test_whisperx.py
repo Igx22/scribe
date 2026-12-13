@@ -50,6 +50,34 @@ class WhisperXTests(unittest.TestCase):
                 model_setup.ensure_whisperx_tokenizers(root, manifest, True)
             model_setup.ensure_whisperx_tokenizers(root, manifest, False)
             self.assertEqual(target.read_bytes(), content)
+
+    def test_tokenizer_folders_are_private_under_a_group_writable_umask(self):
+        # NLTK refuses a data folder that another account could write to; Ubuntu's umask 002 makes them so.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / 'punkt.zip'
+            content = b'tokenizer fixture'
+            with zipfile.ZipFile(archive, 'w') as out:
+                out.writestr('punkt_tab/english/data', content)
+            member = {'path': 'tokenizers/punkt_tab/english/data',
+                      'archive_member': 'punkt_tab/english/data', 'size': len(content),
+                      'sha256': hashlib.sha256(content).hexdigest()}
+            manifest = cast(core.ModelManifest, {'files': [{'path': 'punkt.zip', 'sha256': core.digest_file(archive)}],
+                        'whisperx': {'nltk': {'archive': 'punkt.zip', 'directory': 'nltk', 'members': [member]}}})
+            previous = os.umask(0o002)
+            try:
+                model_setup.ensure_whisperx_tokenizers(root, manifest, False)
+            finally:
+                os.umask(previous)
+            folders = [root / 'nltk', root / 'nltk/tokenizers', root / 'nltk/tokenizers/punkt_tab',
+                       root / 'nltk/tokenizers/punkt_tab/english']
+            self.assertEqual([oct(f.stat().st_mode & 0o777) for f in folders], ['0o755'] * 4)
+            # An installation made before this repair is fixed offline, without downloading.
+            for folder in folders:
+                folder.chmod(0o777)
+            model_setup.ensure_whisperx_tokenizers(root, manifest, True)
+            self.assertEqual([oct(f.stat().st_mode & 0o777) for f in folders], ['0o755'] * 4)
+            self.assertEqual((root / 'nltk' / member['path']).read_bytes(), content)
             member['path'] = '../outside'
             with self.assertRaisesRegex(core.AppError, 'Invalid tokenizer path'):
                 model_setup.ensure_whisperx_tokenizers(root, manifest, False)
