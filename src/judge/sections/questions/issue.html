@@ -20,8 +20,11 @@
   {% endfor %}
   <div class="verify"><h4>{{ l.checks }}</h4><ul>
     {# First, what the grades take as given: the agreements each position rests on, read before the judge's findings. #}
-    {% set given = issue.positions|selectattr("id")|selectattr("rests")|list %}
-    {% if given %}<li class="given"><div class="proofchain"><strong>{{ l.rests_long }}</strong></div>{% for p in given %}<p>{{ t.pos(p) }}: {{ t.rests(p.rests) }}</p>{% endfor %}</li>{% endif %}
+    {# When every position rests on the same agreements, one line names them for all. #}
+    {% set held = issue.positions|selectattr("id")|list %}
+    {% set given = held|selectattr("rests")|list %}
+    {% set shared = given|length > 1 and given|length == held|length and given|selectattr("rests", "eq", given[0].rests)|list|length == given|length %}
+    {% if given %}<li class="given"><div class="proofchain"><strong>{{ l.rests_long }}</strong></div>{% if shared %}<p>{{ l.rests_both if given|length == 2 else l.rests_all }}: {{ t.rests(given[0].rests) }}</p>{% else %}{% for p in given %}<p>{{ t.pos(p) }}: {{ t.rests(p.rests) }}</p>{% endfor %}{% endif %}</li>{% endif %}
     {% for check in issue.checks %}<li><div class="proofchain">{{ check.basis|rich }}</div><p>{{ check.finding|rich }}</p></li>{% else %}<li>{{ l.empty }}</li>{% endfor %}
   </ul></div>
   {% set h = [l.position, "CORR · " ~ l.axes.CORR, "EVID · " ~ l.axes.EVID, "LOG · " ~ l.axes.LOG] %}

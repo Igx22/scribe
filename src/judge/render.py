@@ -221,18 +221,21 @@ class Labels(TypedDict):
     unheard: str
     uncertain_voice: str
     uncertain_text: str
+    uncertain_voice_note: str
+    uncertain_text_note: str
     confidence: dict[str, str]
     nav: dict[str, str]
     record_names: dict[str, str]
     backlink_parts: dict[str, str]
     statuses: dict[str, str]
+    pieces: dict[str, str]
 
 
 class RecordTip(TypedDict):
     """What pointing at a link to a record shows: its name, a short text and the judge's check, if any."""
     head: str
     text: str
-    status: str
+    status: str  # the judge's check; for a source, the period it covers
     confirmed: bool
 
 
@@ -413,10 +416,18 @@ def section_data(judge: model.Judgment) -> SectionData:
 
 TIP_LENGTH = 320  # characters of a record's text in its tip, cut at a word
 TURN_TIP_LENGTH = 600  # characters of a turn's words in its tip
+# The kinds of a recognition marker as `model.UNCERTAIN` writes them, each with the word naming it in its tip.
+UNCERTAIN_KINDS = {"speaker uncertain": "voice", "low-confidence speech": "text"}
+
+
+def uncertain_tip(kinds: str) -> str:
+    """The key of the tip of words under a recognition marker: `uncertain-voice-text` for both kinds."""
+    return "uncertain-" + "-".join(UNCERTAIN_KINDS[kind] for kind in kinds.split("; "))
 
 
 def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
-    """A tip for every record a link can name and for every turn the report links to, its quotations included."""
+    """A tip for every record a link can name, for every turn the report links to, its quotations included, for
+    each kind of recognition marker and for each chess piece."""
     names = {speaker["id"]: speaker["name"] for speaker in judge.data["speakers"]}
 
     def cut(text: str, limit: int = TIP_LENGTH) -> str:
@@ -444,7 +455,21 @@ def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
         return {"head": name, "text": plain(text), "status": labels["statuses"][status] if status else "",
                 "confirmed": status is None or status in model.CONFIRMED}
 
+    def own_citation_dropped(text: str, url: str | None) -> str:
+        """A source's finding without its closing citation of the source's own document, which the tip names."""
+        before, separator, tail = text.rpartition(" (")
+        last = CITATION.fullmatch(tail[:-1]) if separator and tail.endswith(")") else None
+        return before if last and url and urldefrag(last["url"]).url == urldefrag(url).url else text
+
     tips: dict[str, RecordTip] = {}
+    words = {"speaker uncertain": (labels["uncertain_voice"], labels["uncertain_voice_note"]),
+             "low-confidence speech": (labels["uncertain_text"], labels["uncertain_text_note"])}
+    for marker in ("speaker uncertain", "low-confidence speech", "speaker uncertain; low-confidence speech"):
+        kinds = [words[kind] for kind in marker.split("; ")]
+        tips[uncertain_tip(marker)] = {"head": " · ".join(head for head, _ in kinds),
+                                       "text": " ".join(note for _, note in kinds), "status": "", "confirmed": True}
+    for piece, meaning in labels["pieces"].items():
+        tips["piece-" + piece] = {"head": meaning, "text": "", "status": "", "confirmed": True}
     # A turn is shown by its words; a link to a quotation shows the whole turn, the quotation in its context.
     linked = {key for key, places in referrers(judge).items() if places}
     linked |= {claim["turn_id"] for claim in judge.data["claims"]}
@@ -468,9 +493,14 @@ def record_tips(judge: model.Judgment, labels: Labels) -> dict[str, RecordTip]:
         elif record[1] in ("CLAIM", "AGR"):
             text = cast(model.Claim, row)["statement"] if record[1] == "CLAIM" else cast(model.Agreement, row)["wording"]
             tips[key] = tip(name, text, cast(model.Claim | model.Agreement, row)["verification_status"])
+        elif record[1] == "SRC":
+            # A source is named by its title, with the period it covers and what the judge found in it.
+            source = cast(model.JudgeSource, row)
+            tips[key] = {"head": f"{name} · {source['title']}", "text": plain(own_citation_dropped(source["finding"], source["url"])),
+                         "status": plain(source["period"]), "confirmed": True}
         else:
             field = {"SPK": "name", "ISSUE": "question", "POS": "statement", "ARG": "statement",
-                     "SRC": "title", "DERIV": "title", "GRP": "description"}[record[1]]
+                     "DERIV": "title", "GRP": "description"}[record[1]]
             tips[key] = tip(name, cast(dict[str, str], row)[field])
     return tips
 
@@ -514,15 +544,14 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
         return Markup('<a class="turnref" href="#{}" data-turn="{}"{}>{}</a>').format(target or key, key, covers, timing)
 
     def backlink(place: str, arrow: str = "↩ ") -> Markup:
-        """A link from the transcript back to a record or a section that refers to it."""
+        """A link from the transcript back to a record or a section that refers to it; a record's link shows its tip."""
         record = re.fullmatch(r"([A-Z]+)(\d+)(?:-VER(\d+)|-(reasons))?", place)
         name = labels["nav"][place] if not record else f"{labels['record_names'][record[1]]} {record[2]}"
         if record and record[3]:
             name += " · " + labels["backlink_parts"]["version"].format(record[3])
         elif record and record[4]:
             name += " · " + labels["backlink_parts"]["reasons"]
-        return Markup('<a class="backlink" href="#{}"{}>{}{}</a>').format(
-            place, Markup(' title="{}"').format(place) if record else "", arrow, name)
+        return Markup('<a class="backlink" href="#{}">{}{}</a>').format(place, arrow, name)
 
     def rich(text: str, source_id: str | None = None) -> Markup:
         before, separator, tail = text.rpartition(" (")
@@ -577,9 +606,7 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
                 if unheard:
                     piece = Markup('<span class="unheard">{}</span>').format(labels["unheard"])
                 elif marker:
-                    titles = [labels["uncertain_voice" if kind == "speaker uncertain" else "uncertain_text"]
-                              for kind in marker[1].split("; ")]
-                    piece = Markup('<span class="asr" title="{}">{}</span>').format(" · ".join(titles), piece)
+                    piece = Markup('<span class="asr" data-tip="{}">{}</span>').format(uncertain_tip(marker[1]), piece)
                 owners = [q["claim"] for q in quotes if q["start"] < stop and q["end"] > start]
                 # An unheard run is one piece, so a quotation that starts inside it is anchored before it.
                 parts.extend(Markup('<span class="quotestart" id="{}-quote">{}</span>').format(q["claim"], backlink(q["claim"]))

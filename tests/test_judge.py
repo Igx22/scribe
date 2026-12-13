@@ -253,15 +253,15 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(row.count('href="#CLAIM3-quote"'), 2)
         self.assertIn('<a href="#CLAIM3-quote" data-turn="TURN1">make four</a>', row)
         # A quotation that crosses a recognition marker is highlighted in pieces behind one anchor.
-        self.assertIn('Two pairs <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" '
-                      'title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
+        self.assertIn('Two pairs <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">'
+                      '↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">make </mark>'
                       '<mark class="quoted" data-claims="CLAIM3"><span class="asr"', html)
         # A turn names the places that refer to it; its own number is internal and stays out of sight.
         # A position is named where its statement, its version or its score reasons are shown.
         self.assertEqual(turns[0]["referrers"], ["ISSUE7", "POS1", "POS1-VER1", "CLAIM3"])
-        self.assertIn('<a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a>', html)
+        self.assertIn('<a class="backlink" href="#POS1-VER1">Position 1 · version 1</a>', html)
         self.assertEqual(turns[2]["referrers"], [])
-        self.assertIn('<a class="backlink" href="#ISSUE7" title="ISSUE7">Issue 7</a>', html)
+        self.assertIn('<a class="backlink" href="#ISSUE7">Issue 7</a>', html)
         self.assertNotIn(">TURN1<", html)
         page = Markup(html)
         self.assertEqual(len(page.ids), len(set(page.ids)))
@@ -283,6 +283,8 @@ class JudgeTests(unittest.TestCase):
         data = agreed_example()
         data["arguments"][0]["statement"] = "Count by twos from TURN2 to TURN2.end, as [the guide](https://example.org/g) says."
         data["issues"][0]["question"] = "word " * 100
+        data["sources"][0].update(kind="web", url="https://example.org/count#pairs",
+                                  finding="Counts the pairs. ([example.org](https://example.org/count))")
         judge = model.Judgment(report(data))
         html = render.render(judge, render.section_data(judge))
         tips = json.loads(html.split("const RECORD_TIPS = ")[1].split(";\n")[0])
@@ -302,6 +304,19 @@ class JudgeTests(unittest.TestCase):
         self.assertFalse(any(key.endswith("-quote") for key in tips))
         self.assertNotIn('class="turnref" href="#TURN2" data-turn="TURN2" title=', html)
         self.assertIn('<div class="tip" id="record-tip" role="tooltip">', html)
+        # A source is named with its title; its period and the judge's finding follow, without the closing
+        # citation of the source's own document.
+        self.assertEqual(tips["SRC4"], {"head": "Source 4 · Recording", "text": "Counts the pairs.", "status": "This talk",
+                                        "confirmed": True})
+        # Words under a recognition marker name the tip of the marker's kinds instead of a native title.
+        self.assertIn('<span class="asr" data-tip="uncertain-voice-text">four</span>', html)
+        self.assertEqual(tips["uncertain-voice-text"], {
+            "head": "Uncertain speaker attribution · Uncertain recognition",
+            "text": "The words may belong to another speaker. The words may have been misheard.", "status": "", "confirmed": True})
+        self.assertEqual(tips["uncertain-voice"]["head"], "Uncertain speaker attribution")
+        self.assertNotIn('class="asr" title=', html)
+        # A link back from the transcript shows the tip of the record it names, so it carries no native title.
+        self.assertNotIn('class="backlink" href="#CLAIM3" title=', html)
 
     def test_a_passage_covers_the_turns_between_its_ends(self):
         judge = model.Judgment(passage_report())
@@ -545,7 +560,10 @@ class JudgeTests(unittest.TestCase):
         corr = next(row for row in rows if "<b>CORR</b>" in row)
         # The leader gets a king; a total of zero against eight is a pawn. Each piece names its meaning.
         self.assertEqual(re.findall(r'class="chess chess-(\w+)" role="img"', corr), ["king", "pawn"])
-        self.assertIn('aria-label="King: leads on correctness"', corr)
+        self.assertIn('aria-label="King: leads on correctness" data-tip="piece-king"', corr)
+        self.assertNotIn("title=", corr)
+        tips = json.loads(html.split("const RECORD_TIPS = ")[1].split(";\n")[0])
+        self.assertEqual(tips["piece-king"], {"head": "King: leads on correctness", "text": "", "status": "", "confirmed": True})
         self.assertEqual(sum("chess" in row for row in rows), 1)
         legend = html.split('<p class="chess-legend">')[1].split("</p>")[0]
         self.assertEqual(re.findall(r'class="chess chess-(\w+)" aria-hidden="true"', legend),
@@ -777,7 +795,7 @@ class JudgeTests(unittest.TestCase):
         # A cited turn leads back to each agreement that cites it.
         turns = {turn["id"]: turn for group in sections["transcript"]["groups"] for turn in group}
         self.assertEqual(turns["TURN2"]["referrers"][:3], ["AGR1", "AGR2", "AGR3"])
-        self.assertIn('<a class="backlink" href="#AGR3" title="AGR3">Agreement 3</a>', html)
+        self.assertIn('<a class="backlink" href="#AGR3">Agreement 3</a>', html)
         # A kind without agreements has no table.
         data = agreed_example()
         data["agreements"].pop(1)
@@ -786,6 +804,26 @@ class JudgeTests(unittest.TestCase):
         judge = model.Judgment(report(data))
         agreed = render.render(judge, render.section_data(judge)).split('<section id="agreed">')[1].split("</section>")[0]
         self.assertEqual(re.findall(r"<caption>([^<]*)</caption>", agreed), ["Agreed facts", "Agreed issues"])
+
+    def test_positions_resting_on_the_same_agreements_share_one_given_line(self):
+        def given_lines(data):
+            judge = model.Judgment(report(data))
+            card = render.render(judge, render.section_data(judge)).split('<article class="issue" id="ISSUE7">')[1]
+            return re.findall(r"<p>(.*?)</p>", card.split('<li class="given">')[1].split("</li>")[0])
+        # Different agreements, or a position that rests on none: one line per position that rests on any.
+        speaker_line = r'<a class="record" href="#SPK\d">SPK\d</a> · \w+ → <a class="record" href="#POS\d">POS\d</a>: '
+        lines = given_lines(agreed_example())
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(all(re.match(speaker_line, line) for line in lines))
+        data = agreed_example()
+        data["positions"][1]["agreement_refs"] = []
+        self.assertEqual(len(given_lines(data)), 1)
+        self.assertRegex(given_lines(data)[0], speaker_line)
+        # The same agreements under every position: one line names them for both.
+        data = agreed_example()
+        data["positions"][1]["agreement_refs"] = ["AGR1", "AGR2"]
+        self.assertEqual(given_lines(data), ['Both positions: <a class="record unconfirmed" href="#AGR1">AGR1 !</a> · '
+                                             '<a class="record" href="#AGR2">AGR2</a>'])
 
     def test_a_report_without_agreements_keeps_the_section_with_one_line(self):
         for language, line in (("en", "The speakers did not explicitly agree on any fact, argument or issue."),

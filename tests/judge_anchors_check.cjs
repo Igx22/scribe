@@ -213,26 +213,51 @@ for (const row of marked('tr').filter(row => /^AGR\d+$/.test(row.id))) {
             `${row.id}: the way back marks no link to ${turn.id} in the agreement`);
   agreements += 1;
 }
-// Pointing at a link to a record, a turn or a quotation, or at an agreement tag, or focusing it, shows that record's tip by the link; leaving it hides the tip.
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// focusing it, shows that record's tip by the link; leaving it hides the tip. Grey words and chess pieces name their tip
+// in data-tip, and grey words show it only once the pointer has rested on them.
 const tip = document.getElementById('record-tip');
 const tipPart = part => tip.querySelectorAll('.tip-' + part)[0].textContent;
 const tips = vm.runInNewContext('RECORD_TIPS', context);
-let tipped = 0;
-for (const link of marked('a.record, a.agreed-tag, a.turnref').filter(link => link.hash)) {
-  const expected = tips[link.dataset.turn || link.hash.slice(1)];
-  assert.ok(expected, `${link.hash}: a link to a record has no tip`);
-  fire(tipped % 2 ? 'focusin' : 'mouseover', {target: link});
-  assert.ok(tip.classList.contains('shown'), `${link.hash}: pointing at the link shows no tip`);
+let tipped = 0, untipped = 0, waited = 0;
+for (const link of marked('a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]').filter(link => link.hash || link.dataset.tip)) {
+  const key = link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, '');
+  const name = link.dataset.tip || link.hash;
+  const expected = tips[key];
+  const [enter, leave] = tipped % 2 && link.tagName === 'A' ? ['focusin', 'focusout'] : ['mouseover', 'mouseout'];
+  // A link back to a section names no record and shows no tip.
+  if (!expected && link.matches('a.backlink') && !/^[A-Z]+\d+/.test(key)) {
+    fire(enter, {target: link});
+    assert.ok(!tip.classList.contains('shown'), `${name}: a link back to a section shows a tip`);
+    fire(leave, {target: link});
+    untipped += 1;
+    continue;
+  }
+  assert.ok(expected, `${name}: no tip for ${key}`);
+  fire(enter, {target: link});
+  if (link.matches('.asr')) {
+    assert.ok(!tip.classList.contains('shown'), `${name}: grey words show their tip before the pointer rests`);
+    timers.splice(0).forEach(handler => handler && handler());
+    waited += 1;
+  }
+  assert.ok(tip.classList.contains('shown'), `${name}: pointing at the link shows no tip`);
   assert.deepEqual([tipPart('head'), tipPart('status'), tipPart('text')], [expected.head, expected.status, expected.text],
-                   `${link.hash}: the tip shows another record`);
+                   `${name}: the tip shows another record`);
   assert.equal(tip.querySelectorAll('.tip-status')[0].classList.contains('unconfirmed'), !expected.confirmed,
-               `${link.hash}: the tip marks the judge's check wrongly`);
+               `${name}: the tip marks the judge's check wrongly`);
   // The tip stays inside the window: below the link when there is room, otherwise above it.
-  assert.ok(parseFloat(tip.style.left) <= 1000 - 8 && parseFloat(tip.style.top) >= 2000, `${link.hash}: the tip leaves the window`);
-  fire(tipped % 2 ? 'focusout' : 'mouseout', {target: link});
-  assert.ok(!tip.classList.contains('shown'), `${link.hash}: the tip stays after the reader leaves the link`);
+  assert.ok(parseFloat(tip.style.left) <= 1000 - 8 && parseFloat(tip.style.top) >= 2000, `${name}: the tip leaves the window`);
+  fire(leave, {target: link});
+  assert.ok(!tip.classList.contains('shown'), `${name}: the tip stays after the reader leaves the link`);
   tipped += 1;
 }
 assert.ok(tipped, 'no link names a record');
+assert.ok(waited, 'no grey words show a tip');
+// Grey words left before the pointer rests show nothing.
+const grey = marked('.asr')[0];
+fire('mouseover', {target: grey});
+fire('mouseout', {target: grey});
+timers.splice(0).forEach(handler => handler && handler());
+assert.ok(!tip.classList.contains('shown'), 'grey words passed over show their tip');
 
-console.log(`${tipped} tips, ${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);
+console.log(`${tipped} tips (${waited} after a rest, ${untipped} section links without), ${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);

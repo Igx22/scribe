@@ -10,7 +10,7 @@
   {% macro chess(name, labeled=true) -%}
     {% set files = {"king": "chess-king", "queen": "chess-queen", "rook": "chess-rook", "bishop": "chess-bishop",
                     "knight": "chess-knight", "pawn": "chess"} -%}
-    <span class="chess chess-{{ name }}" {% if labeled %}role="img" aria-label="{{ l.pieces[name] }}" title="{{ l.pieces[name] }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[name] ~ "-filled.svg" %}</span>
+    <span class="chess chess-{{ name }}" {% if labeled %}role="img" aria-label="{{ l.pieces[name] }}" data-tip="piece-{{ name }}"{% else %}aria-hidden="true"{% endif %}>{% include "sections/scores/icons/" ~ files[name] ~ "-filled.svg" %}</span>
   {%- endmacro %}
   {# The totals open the section, with the participants and how the totals are counted below them. The grades
      they are built from follow, with the note on reading their cells. #}

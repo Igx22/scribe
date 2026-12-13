@@ -81,14 +81,30 @@ addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
 
-// Pointing at a link to a record, a turn or a quotation, or at an agreement tag, or moving the focus to it, shows the record's name and short text by the link.
-const TIPPED = "a.record, a.agreed-tag, a.turnref";
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
 const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
 function showTip(event) {
   const link = event.target.closest ? event.target.closest(TIPPED) : null;
-  // A link to a quotation names its turn in data-turn.
-  const tip = link && RECORD_TIPS[link.dataset.turn || link.hash.slice(1)];
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
   if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
   const box = tipBox();
   const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
   head.textContent = tip.head;
@@ -97,14 +113,15 @@ function showTip(event) {
   text.textContent = tip.text;
   box.classList.add("shown");
   // Below the link, unless the window ends first and there is room above; never past either side.
-  const place = link.getBoundingClientRect();
   const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
   const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
   box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
   box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
 }
 function hideTip(event) {
-  if (!event || (event.target.closest && event.target.closest(TIPPED))) tipBox().classList.remove("shown");
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
 }
 addEventListener("mouseover", showTip);
 addEventListener("focusin", showTip);

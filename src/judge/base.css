@@ -271,7 +271,7 @@ strong {
   font-weight: 650;
 }
 
-.tip-status:empty {
+.tip-status:empty,.tip-text:empty {
   display: none;
 }
 
