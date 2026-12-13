@@ -2,7 +2,8 @@
 """scribe: media → selectable recognition and diarization → log and summary.
 
 Run with ./scribe.sh. This module is the command-line entry point; each feature
-lives in a sibling module together with its prompts.
+lives in a sibling module together with its prompts. Without arguments, or with
+--ui, it opens the launcher window instead.
 API mode uploads audio; local mode uploads only text if a summary is requested.
 Offline mode uses only local recognition and never creates a summary.
 """
@@ -20,6 +21,7 @@ if str(SOURCE_DIR) not in sys.path:
     sys.path.insert(0, str(SOURCE_DIR))  # Isolated (-I) launcher imports local helpers explicitly.
 
 import core
+import launcher
 import media_input
 import model_setup
 import openai_api
@@ -41,8 +43,8 @@ class Options(argparse.Namespace):
     youtube: list[str] | None
     cookies_from_browser: str | None
     cookies: Path | None
-    input_dir: Path | None
     monitor_dir: Path | None
+    ui: bool
     transcription_model: str
     diarization_model: str
     output_dir: Path
@@ -68,46 +70,41 @@ class Options(argparse.Namespace):
     _prepared_models: tuple[str, str, str, bool, bool]
 
 
-def collect_files(file_args: Sequence[str], cwd: Path, input_dir: str | Path | None = None) -> list[Path]:
-    """Scan input_dir or cwd/data; explicit -f selection keeps its own search rules."""
+def collect_files(file_args: Sequence[str], cwd: Path) -> list[Path]:
+    """Resolve -f values: a bare name is searched in cwd/data and ~/Movies, a path is relative to cwd."""
     data_dir = cwd / "data"
-    if file_args:
-        paths = []
-        for value in file_args:
-            if "/" not in value:
-                candidates = [data_dir / value, Path.home() / "Movies" / value]
-                matches = list(dict.fromkeys(p.resolve() for p in candidates if p.is_file()))
-                if not matches:
-                    raise core.AppError(f"File not found: {value}. Searched: "
-                                   + ", ".join(str(p) for p in candidates))
-                if len(matches) > 1:
-                    raise core.AppError(f"Ambiguous filename: {value}. Found in both ./data and ~/Movies. "
-                                   "Pass an explicit path with -f: "
-                                   + ", ".join(str(p) for p in matches))
-                paths.append(matches[0])
-            else:
-                path = Path(value).expanduser()
-                paths.append((path if path.is_absolute() else cwd / path).resolve())
-    else:
-        scan_dir = Path(input_dir).expanduser() if input_dir is not None else data_dir
-        scan_dir = (scan_dir if scan_dir.is_absolute() else cwd / scan_dir).resolve()
-        if not scan_dir.is_dir():
-            raise core.AppError(f"Input directory not found or not a directory: {scan_dir}. "
-                           "Choose an existing folder with --input-dir or a recording with -f.")
-        paths = [p.resolve() for p in sorted(scan_dir.iterdir())
-                 if p.is_file() and p.suffix.lower() == ".mkv"]
-        if not paths:
-            raise core.AppError(f"No MKV files found in {scan_dir}. "
-                           "Put recordings in this folder or select another --input-dir.")
+    paths = []
+    for value in file_args:
+        if "/" not in value:
+            candidates = [data_dir / value, Path.home() / "Movies" / value]
+            matches = list(dict.fromkeys(p.resolve() for p in candidates if p.is_file()))
+            if not matches:
+                raise core.AppError(f"File not found: {value}. Searched: "
+                               + ", ".join(str(p) for p in candidates))
+            if len(matches) > 1:
+                raise core.AppError(f"Ambiguous filename: {value}. Found in both ./data and ~/Movies. "
+                               "Pass an explicit path with -f: "
+                               + ", ".join(str(p) for p in matches))
+            paths.append(matches[0])
+        else:
+            path = Path(value).expanduser()
+            paths.append((path if path.is_absolute() else cwd / path).resolve())
     unique = list(dict.fromkeys(paths))
     for path in unique:
         if not path.is_file():
             raise core.AppError(f"File not found: {path}")
-        extensions = media_input.MEDIA_EXTENSIONS if file_args else {".mkv"}
-        if path.suffix.lower() not in extensions:
-            expected = "an MKV, MP4 or WebM file" if file_args else "an MKV file"
-            raise core.AppError(f"Expected {expected}: {path}")
+        if path.suffix.lower() not in media_input.MEDIA_EXTENSIONS:
+            raise core.AppError(f"Expected an MKV, MP4 or WebM file: {path}")
     return unique
+
+
+def launcher_file(value: str, cwd: Path) -> str:
+    """The file --ui fills in: found by the -f rules, else the path as given; the window shows any problem."""
+    try:
+        return str(collect_files([value], cwd)[0])
+    except core.AppError:
+        path = Path(value).expanduser()
+        return str(path if path.is_absolute() else cwd / path)
 
 
 def parse_model_spec(value: str) -> tuple[str, str] | None:
@@ -142,9 +139,11 @@ def build_parser() -> argparse.ArgumentParser:
         prog="scribe.py",
         allow_abbrev=False,
         description="scribe: media to a speaker-labeled transcript and an OpenAI summary. "
-                    "Select --youtube, -f files, --input-dir (default: ./data), or --monitor-dir for OBS. "
+                    "Select --youtube, -f files, or --monitor-dir for OBS; without arguments, or with --ui, "
+                    "a window chooses the source and the options. "
                     "Bare -f names search ./data and ~/Movies. "
-                    "Outputs default to the monitored folder in monitor mode, otherwise ./data relative to the launch directory.",
+                    "Outputs default to the monitored folder in monitor mode, otherwise ./data relative to the launch directory. "
+                    "After a successful -f or --youtube run the reports open in the default browser.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("-f", "--file", action="append", default=[],
@@ -156,10 +155,11 @@ def build_parser() -> argparse.ArgumentParser:
                          help="Use the selected browser session if a YouTube download requires sign-in")
     cookies.add_argument("--cookies", type=Path, metavar="FILE",
                          help="Use a Netscape cookie file if a YouTube download requires sign-in")
-    inputs.add_argument("--input-dir", type=Path, metavar="DIR",
-                        help="Scan MKV files in this directory without subfolders; defaults to ./data; cannot combine with -f")
     inputs.add_argument("--monitor-dir", type=Path, metavar="DIR", nargs="?", const=True,
                         help="Monitor growing MKVs; omit DIR for ~/Movies on macOS or ~/Videos on Linux/Windows; wait for OBS finalization and 30s stability")
+    p.add_argument("--ui", action="store_true",
+                   help="Open the launcher window, as running without arguments does; one -f FILE or one --youtube URL "
+                        "fills in its source, and no other option is accepted")
     p.add_argument("--transcription-model", choices=(core.ONLINE_MODE, "whisperx", "mlx", core.COMBINED_MODE, core.ALL_MODE),
                    default=core.DEFAULT_TRANSCRIPTION_MODEL,
                    help="All modes use final GPT text reconciliation unless --offline. "
@@ -203,10 +203,25 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def open_launcher(parser: argparse.ArgumentParser, args: Options) -> int:
+    """--ui, or no arguments at all: the window chooses everything but the filled-in source."""
+    defaults = vars(parser.parse_args([], namespace=Options()))
+    others = [name for name, value in vars(args).items()
+              if name not in ("ui", "file", "youtube") and value != defaults.get(name)]
+    if others or len(args.file) + len(args.youtube or []) > 1:
+        parser.error("--ui takes at most one -f FILE or one --youtube URL and no other option; "
+                     "choose the rest in the window.")
+    file = launcher_file(args.file[0], Path.cwd()) if args.file else None
+    return launcher.run(file=file, url=args.youtube[0] if args.youtube else None)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     core.load_env()
+    argv = sys.argv[1:] if argv is None else list(argv)
     parser = build_parser()
     args = parser.parse_args(argv, namespace=Options())
+    if args.ui or not argv:
+        return open_launcher(parser, args)
     if args.youtube and args.offline:
         parser.error(media_input.YOUTUBE_OFFLINE_ERROR)
     if args.youtube and (len(args.youtube) != 1 or args.setup or args.show_prompt):
@@ -228,6 +243,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                      "Choose another --transcription-model.")
     if args.monitor_dir is not None and (args.summary_only or args.force or args.setup or args.show_prompt):
         raise core.AppError("--monitor-dir cannot be combined with --summary-only, --force, --setup, or --show-prompt.")
+    if not (args.file or args.youtube or args.monitor_dir is not None or args.setup or args.show_prompt):
+        parser.error("Choose a source with -f FILE, --youtube URL or --monitor-dir [DIR], "
+                     "or run ./scribe.sh without arguments to choose one in a window.")
     if args.show_prompt:
         levels = summarization.summary_levels(args.report_tabs)
         if levels:
@@ -263,8 +281,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return recording_monitor.monitor_directory(args)
     if args.youtube:
         return recording_pipeline.process_youtube(video_id, args)
-    files = collect_files(args.file, Path.cwd(), args.input_dir)
-    return recording_pipeline.process_files(files, args)
+    files = collect_files(args.file, Path.cwd())
+    result = recording_pipeline.process_files(files, args)
+    if result == 0:
+        recording_pipeline.open_reports(files, args)
+    return result
 
 
 if __name__ == "__main__":

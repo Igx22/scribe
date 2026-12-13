@@ -1,38 +1,12 @@
 #!/bin/bash
 # Editable Services configuration. Re-register after changing the menu title.
 MENU_TITLE="Scribe"
-# The video, the transcript and the reports go to this absolute folder.
-OUTPUT_DIR="$HOME/Movies/Scribe"
-# Cookie source the dialog offers. Empty detects the browser; otherwise a value
-# for --cookies-from-browser such as "chrome:Profile 1" or "firefox".
-COOKIE_BROWSER=""
-
-# Command edits apply on the next invocation. The options chosen in the dialog
-# arrive as extra arguments: --judge and --cookies-from-browser BROWSER.
-run_youtube() {
-    local url="$1"
-    shift
-    "$PROJECT_DIR/scribe.sh" --youtube "$url" --output-dir "$OUTPUT_DIR" "$@"
-}
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 HOOK_PATH="$PROJECT_DIR/$(basename -- "${BASH_SOURCE[0]}")"
+# The options dialog of earlier versions remembered its choice in this preferences domain.
 PREFERENCES_DOMAIN="org.scribe.services.youtube"
-JUDGE_LABEL="Run the debate judge"
 URL_HINT="Select one YouTube video URL, for example https://youtu.be/VIDEO_ID."
-NL=$'\n'
-# Bundle identifier | --cookies-from-browser name | label | profile folder under
-# ~/Library/Application Support (Chromium family only). The order is the
-# preference among installed browsers when neither the calling application nor
-# the default browser is in the list.
-BROWSERS='com.google.Chrome|chrome|Chrome|Google/Chrome
-com.brave.Browser|brave|Brave|BraveSoftware/Brave-Browser
-com.microsoft.edgemac|edge|Edge|Microsoft Edge
-org.chromium.Chromium|chromium|Chromium|Chromium
-com.vivaldi.Vivaldi|vivaldi|Vivaldi|Vivaldi
-com.operasoftware.Opera|opera|Opera|
-org.mozilla.firefox|firefox|Firefox|
-com.apple.Safari|safari|Safari|'
 
 error() { printf 'Scribe Services: %s\n' "$*" >&2; }
 
@@ -77,92 +51,7 @@ PY
     REPLY="$value"
 }
 
-# Prints bundle identifiers, most relevant first: the application in front, the
-# default browser, then every installed browser of the table in $1.
-native_browser_ids() {
-    /usr/bin/osascript -l JavaScript - "$1" <<'JXA'
-ObjC.import('AppKit');
-function run(argv) {
-    var workspace = $.NSWorkspace.sharedWorkspace, ids = [];
-    var front = workspace.frontmostApplication;
-    if (front && !front.isNil()) ids.push(ObjC.unwrap(front.bundleIdentifier) || '');
-    var app = workspace.URLForApplicationToOpenURL($.NSURL.URLWithString('https://example.invalid/'));
-    if (app && !app.isNil()) {
-        var bundle = $.NSBundle.bundleWithURL(app);
-        if (bundle && !bundle.isNil()) ids.push(ObjC.unwrap(bundle.bundleIdentifier) || '');
-    }
-    argv[0].split('\n').forEach(function (row) {
-        var identity = row.split('|')[0];
-        var found = workspace.URLForApplicationWithBundleIdentifier(identity);
-        if (found && !found.isNil()) ids.push(identity);
-    });
-    return ids.join('\n');
-}
-JXA
-}
-
-# Sets COOKIE_VALUE (for --cookies-from-browser) and COOKIE_LABEL (for the
-# dialog). Both stay empty when no supported browser is found.
-cookie_browser() {
-    local ids='' value
-    find_python || return
-    if [ -z "$COOKIE_BROWSER" ]; then
-        ids=$(native_browser_ids "$BROWSERS" 2>/dev/null) || ids=''
-    fi
-    value=$("$PYTHON" -I -B - "$COOKIE_BROWSER" "$BROWSERS" "$ids" "$HOME/Library/Application Support" <<'PY'
-import json, pathlib, sys
-configured, table, ids, support = sys.argv[1:]
-rows = [line.split('|') for line in table.splitlines()]
-value = label = ''
-if configured:
-    name, _, profile = configured.partition(':')
-    value = configured
-    label = next((row[2] for row in rows if row[1] == name.lower()), name)
-    if profile:
-        label += ' (' + profile + ')'
-else:
-    known = {row[0]: row for row in rows}
-    for identity in ids.splitlines():
-        if identity not in known:
-            continue
-        _, value, label, folder = known[identity]
-        if folder:
-            # A Chromium browser names the profile of its last used window here.
-            home = pathlib.Path(support) / folder
-            try:
-                profile = json.loads((home / 'Local State').read_text(encoding='utf-8'))['profile']['last_used']
-            except (OSError, ValueError, KeyError, TypeError):
-                profile = None
-            if (isinstance(profile, str) and profile not in ('', 'Default') and ':' not in profile
-                    and profile.isprintable() and (home / profile).is_dir()):
-                value += ':' + profile
-                label += ' (' + profile + ')'
-        break
-print(value)
-print(label)
-PY
-    ) || return
-    COOKIE_VALUE="${value%%"$NL"*}"
-    COOKIE_LABEL="${value#*"$NL"}"
-}
-
-# Arguments: title, prompt, options and preselected options (one per line).
-# Prints the chosen options, one per line; error -128 means the user cancelled.
-native_choose_options() {
-    /usr/bin/osascript - "$@" <<'APPLESCRIPT'
-on run argv
-    set preselected to {}
-    if item 4 of argv is not "" then set preselected to paragraphs of (item 4 of argv)
-    activate
-    set chosen to choose from list (paragraphs of (item 3 of argv)) with title (item 1 of argv) with prompt (item 2 of argv) default items preselected OK button name "Run" cancel button name "Cancel" with multiple selections allowed and empty selection allowed
-    if chosen is false then error number -128
-    set AppleScript's text item delimiters to linefeed
-    return chosen as text
-end run
-APPLESCRIPT
-}
-
-# A service has no window of its own: a failure before Terminal opens is shown here.
+# A service has no window of its own: a failure before Scribe's window opens is shown here.
 native_alert() {
     /usr/bin/osascript - "$1" "$2" >/dev/null <<'APPLESCRIPT'
 on run argv
@@ -172,28 +61,8 @@ end run
 APPLESCRIPT
 }
 
-# The remembered choice: "judge", "cookies", both, or "none".
-native_read_options() {
-    /usr/bin/defaults read "$PREFERENCES_DOMAIN" options 2>/dev/null
-}
-
-native_save_options() {
-    /usr/bin/defaults write "$PREFERENCES_DOMAIN" options -string "$1"
-}
-
 native_forget_options() {
     /usr/bin/defaults delete "$PREFERENCES_DOMAIN" >/dev/null 2>&1
-}
-
-native_terminal_do_script() {
-    /usr/bin/osascript - "$1" <<'APPLESCRIPT'
-on run argv
-    tell application "Terminal"
-        activate
-        do script (item 1 of argv)
-    end tell
-end run
-APPLESCRIPT
 }
 
 fail_launch() {
@@ -202,86 +71,23 @@ fail_launch() {
     return 1
 }
 
-# The service entry point: validates the selection, asks for the options and
-# starts the run in Terminal.
+# The service entry point: opens Scribe's window with this link on the YouTube tab.
+# The window starts the run in Terminal; the results go to the Scribe data folder.
 launch_text() {
-    local url previous chosen line command cookies_label='' options preselected='' remembered=''
-    local -a extra=()
+    local output status
+    find_python || { fail_launch 'Python 3 is required; see ./macos-register-youtube-service --help.'; return 1; }
     normalize_url "$1" || { fail_launch "$URL_HINT"; return 1; }
-    url="$REPLY"
-    cookie_browser || { fail_launch 'Python 3 is required; see ./macos-register-youtube-service --help.'; return 1; }
-    options="$JUDGE_LABEL"
-    if [ -n "$COOKIE_VALUE" ]; then
-        cookies_label="Use $COOKIE_LABEL cookies if YouTube requires sign-in"
-        options="$options$NL$cookies_label"
-    fi
-    previous=" $(native_read_options) "
-    case "$previous" in *' judge '*) preselected="$JUDGE_LABEL" ;; esac
-    if [ -n "$cookies_label" ]; then
-        case "$previous" in *' cookies '*) preselected="${preselected:+$preselected$NL}$cookies_label" ;; esac
-    fi
-    if ! chosen=$(native_choose_options "$MENU_TITLE" \
-            "Process this YouTube video:$NL$url$NL${NL}Options (Command-click selects several):" \
-            "$options" "$preselected" 2>&1); then
-        case "$chosen" in *-128*) return 0 ;; esac
-        fail_launch "Cannot show the options: $chosen"
-        return 1
-    fi
-    while IFS= read -r line; do
-        if [ "$line" = "$JUDGE_LABEL" ]; then
-            extra+=(--judge)
-            remembered="judge"
-        elif [ -n "$cookies_label" ] && [ "$line" = "$cookies_label" ]; then
-            extra+=(--cookies-from-browser "$COOKIE_VALUE")
-            remembered="${remembered:+$remembered }cookies"
-        fi
-    done <<<"$chosen"
-    # A run with no browser to offer keeps the remembered cookie choice.
-    if [ -z "$cookies_label" ]; then
-        case "$previous" in *' cookies '*) remembered="${remembered:+$remembered }cookies" ;; esac
-    fi
-    native_save_options "${remembered:-none}" || true
-    # POSIX single-quote transport also works in the user's default zsh.
-    command=$("$PYTHON" -I -B - /bin/bash "$HOOK_PATH" --run "$url" ${extra[@]+"${extra[@]}"} <<'PY'
-import shlex, sys
-print(' '.join(shlex.quote(arg) for arg in sys.argv[1:]))
-PY
-    ) || { fail_launch 'Cannot prepare the Terminal command.'; return 1; }
-    if ! native_terminal_do_script "$command"; then
-        fail_launch 'Cannot launch Terminal. Allow automation of Terminal in System Settings > Privacy & Security > Automation, then try again.'
+    cd -- "$PROJECT_DIR" || { fail_launch "Cannot open the Scribe folder: $PROJECT_DIR"; return 1; }
+    # The window blocks until Run or Cancel; its console output matters only after a failure.
+    if output=$("$PROJECT_DIR/scribe.sh" --ui --youtube "$REPLY" 2>&1); then status=0; else status=$?; fi
+    if [ "$status" -ne 0 ]; then
+        fail_launch "Scribe could not open its window (exit $status):
+$(printf '%s\n' "$output" | tail -n 4)
+
+Run ./scribe.sh --setup in Terminal from $PROJECT_DIR, then try again."
         return 1
     fi
 }
-
-# Arguments: URL [--judge] [--cookies-from-browser BROWSER]. Runs in Terminal;
-# Scribe opens the new reports itself.
-run_url() (
-    local url status
-    local -a extra=()
-    normalize_url "${1-}" || { error "$URL_HINT"; return 2; }
-    url="$REPLY"
-    shift
-    if [ "${1-}" = --judge ]; then
-        extra+=(--judge)
-        shift
-    fi
-    if [ "${1-}" = --cookies-from-browser ] && [ -n "${2-}" ]; then
-        extra+=(--cookies-from-browser "$2")
-        shift 2
-    fi
-    [ "$#" -eq 0 ] || { error 'Unexpected arguments.'; return 2; }
-    cd -- "$PROJECT_DIR" || return
-    mkdir -p -- "$OUTPUT_DIR" || { error "Cannot create the output folder: $OUTPUT_DIR"; return 1; }
-    # Terminal's interactive parent survives the interruption.
-    trap 'error "Run interrupted."; exit 130' INT
-    trap 'error "Run terminated."; exit 143' TERM
-    # Bash 3.2 treats an empty "${extra[@]}" as unbound under set -u.
-    if run_youtube "$url" ${extra[@]+"${extra[@]}"}; then status=0; else status=$?; fi
-    if [ "$status" -ne 0 ]; then
-        error "Scribe failed (exit $status)."
-        return "$status"
-    fi
-)
 
 native_refresh_services() {
     # Rebuild discovery cache; -update alone retains removed workflow entries.
@@ -401,7 +207,7 @@ native_services_status() {
 print_next_steps() {
     local status
     status=$(native_services_status 2>/dev/null) || status=''
-    "$PYTHON" -I -B - "$MENU_TITLE" "$OUTPUT_DIR" "$status" <<'PY'
+    "$PYTHON" -I -B - "$MENU_TITLE" "$PROJECT_DIR/data" "$status" <<'PY'
 import plistlib, sys
 title, output_dir, status = sys.argv[1:]
 try:
@@ -417,14 +223,14 @@ print()
 print('How to use: select a YouTube video URL in any application, then')
 print('  right-click > Services > ' + title + '  [Services: ' + state + ']')
 print('The application menu > Services also lists it.')
-print('A dialog offers the debate judge and the browser cookies; the run opens in Terminal.')
+print("Scribe's window opens with the link; Run starts the download and conversion in Terminal.")
 print('Results go to ' + output_dir + '.')
 print()
 print('If the item is missing:')
 print('  1. Open System Settings > Keyboard > Keyboard Shortcuts > Services > Text')
 print('     and turn the item on. A keyboard shortcut can be assigned there.')
 print('  2. Quit and reopen the application, or log out and back in.')
-print('On the first run, macOS asks to let the calling application control Terminal: allow it.')
+print('On the first run, macOS asks to let Scribe control Terminal: allow it.')
 print('  Denied by mistake: System Settings > Privacy & Security > Automation.')
 print('Details: docs/USAGE.md, section "YouTube Services item (macOS)".')
 print('Remove: ./macos-register-youtube-service --uninstall')
@@ -433,6 +239,7 @@ PY
 
 install_action() {
     manage_action install "$1" || return
+    native_forget_options || true
     if ! native_refresh_services; then
         error 'Installed, but service discovery could not refresh. Log out and back in if the Services menu does not show the item.'
         return 1
@@ -452,14 +259,14 @@ uninstall_action() {
 usage() {
     cat <<'HELP'
 Usage: ./macos-register-youtube-service [--uninstall | --help]
-  No arguments: install or update this user's Services item. It takes a selected
-    YouTube video URL from any application, asks whether to run the debate judge
-    (--judge) and whether browser cookies may be used when YouTube requires
-    sign-in (--cookies-from-browser), then runs Scribe in Terminal.
-  --uninstall: remove only the owned Scribe Services item and its remembered choice.
-Edit MENU_TITLE, OUTPUT_DIR, COOKIE_BROWSER and run_youtube near the top of this script.
-Re-register after a title change or project move; other edits apply immediately.
-Internal modes: --launch TEXT, --run URL [--judge] [--cookies-from-browser BROWSER].
+  No arguments: install or update this user's Services item "Scribe". It takes a
+    selected YouTube video URL from any application and opens Scribe's window with
+    the link filled in; the window's Run starts the download and the conversion in
+    Terminal, and the results go to the Scribe data folder.
+  --uninstall: remove only the owned Scribe Services item.
+Edit MENU_TITLE near the top of this script, then register again. Register again
+after moving the project too.
+Internal mode: --launch TEXT.
 HELP
 }
 
@@ -467,7 +274,6 @@ main() {
     case "${1-}" in
         --help|-h) [ "$#" -eq 1 ] || { error 'Unexpected arguments.'; return 2; }; usage ;;
         --launch) launch_text "${*:2}" ;;
-        --run) run_url "${@:2}" ;;
         --uninstall) [ "$#" -eq 1 ] || { error 'Unexpected arguments.'; return 2; }; uninstall_action "$HOME/Library/Services" ;;
         '') [ "$#" -eq 0 ] || { error 'Unexpected arguments.'; return 2; }; install_action "$HOME/Library/Services" ;;
         *) error 'Unknown option; see --help.'; return 2 ;;

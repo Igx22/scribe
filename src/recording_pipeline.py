@@ -6,7 +6,6 @@ import hashlib
 import math
 import os
 import platform
-import subprocess
 import tempfile
 import time
 from collections.abc import Iterable, Sequence
@@ -14,6 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict, cast, overload
 
 import core
+import launcher
 import media_input
 import model_setup
 import recognition
@@ -1030,23 +1030,27 @@ def process_youtube(video_id: str, args: scribe.Options) -> int:
             source, args.youtube_metadata = media_input.obtain_youtube(
                 video_id, args.output_dir, state, args, say=core.say, read_json=core.read_json,
                 save_json=core.save_json, digest_file=core.digest_file)
-            reports = [output_paths(source, args.output_dir)[1]]
-            if args.judge:
-                reports.append(judge_report_path(source, args.output_dir))
-            previous = {report: core.source_snapshot(report) for report in reports if report.is_file()}
             result = process_files([source], args)
-            # Only the reports this run wrote; the last one ends up in front.
-            fresh = [str(report) for report in reports
-                     if report.is_file() and core.source_snapshot(report) != previous.get(report)]
-            if result == 0 and fresh:
-                try:
-                    subprocess.run(["/usr/bin/open", *fresh], check=True, capture_output=True)
-                except (OSError, subprocess.CalledProcessError):
-                    for report in fresh:
-                        core.say(f"  Open this report in your browser: {report}")
+            if result == 0:
+                open_reports([source], args)
             return result
     except (media_input.MediaError, OSError) as exc:
         raise core.AppError(str(exc)) from None
+
+
+def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
+    """After a successful -f or --youtube run, open each summary and, with --judge, each judge report.
+
+    Reports of a recording that was already complete open as well. A missing report is no error:
+    --offline and --transcribe-only write none. --monitor-dir never calls this.
+    """
+    reports = [report for source in sources
+               for report in (output_paths(source, args.output_dir)[1],
+                              *([judge_report_path(source, args.output_dir)] if args.judge else []))
+               if report.is_file()]
+    if reports and not launcher.native_open_reports(reports):
+        for report in reports:
+            core.say(f"  Open this report in your browser: {report}")
 
 
 def process_files(files: Sequence[Path], args: scribe.Options) -> int:

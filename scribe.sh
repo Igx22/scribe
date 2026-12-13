@@ -9,6 +9,7 @@ VENV_PYTHON="$VENV_DIR/bin/python3"
 REQUIREMENTS="$APP_DIR/requirements.txt"
 FFMPEG_REQUIREMENTS="$APP_DIR/requirements-ffmpeg.txt"
 JUDGE_REQUIREMENTS="$APP_DIR/src/judge/requirements.txt"
+LAUNCHER_REQUIREMENTS="$APP_DIR/requirements-launcher.txt"
 STAMP="$VENV_DIR/.requirements-sha256"
 LEGACY_PYTHON="$DATA_DIR/runtime/python/bin/python3"
 # Start before platform/setup checks, and keep one supervisor across launcher
@@ -29,11 +30,15 @@ OFFLINE=false
 SETUP=false
 YOUTUBE=false
 JUDGE=false
+# No arguments open the launcher window, like --ui.
+LAUNCHER=false
+[[ "$#" -eq 0 ]] && LAUNCHER=true
 for option in "$@"; do
     case "$option" in
         --judge) JUDGE=true ;;
         --offline) OFFLINE=true ;;
         --setup) SETUP=true ;;
+        --ui) LAUNCHER=true ;;
         --youtube|--youtube=*) YOUTUBE=true ;;
     esac
 done
@@ -85,11 +90,35 @@ prepare_judge() {
         --cache-dir "$DATA_DIR/.cache/pip" -r "$JUDGE_REQUIREMENTS"
 }
 
+# The launcher window's packages stay out of requirements.txt, which installs wheels only:
+# proxy_tools, and PyGObject on Linux, exist only as source. An existing installation gets
+# them on the first window, without reinstalling everything.
+prepare_launcher() {
+    if ! { $SETUP || $LAUNCHER; } || "$VENV_PYTHON" -I -B -c 'import webview' 2>/dev/null; then
+        return
+    fi
+    if $OFFLINE; then
+        if $LAUNCHER; then
+            echo "The launcher window is not installed. Run ./scribe.sh --setup online first." >&2
+            exit 2
+        fi
+        return
+    fi
+    echo "Installing the launcher window (internet required on the first run)..."
+    if ! "$VENV_PYTHON" -I -B -m pip install --disable-pip-version-check --no-input \
+        --cache-dir "$DATA_DIR/.cache/pip" -r "$LAUNCHER_REQUIREMENTS"; then
+        echo "Cannot install the launcher window. Connect to the internet and run ./scribe.sh --setup," >&2
+        echo "or pass -f FILE or --youtube URL to run without the window." >&2
+        exit 2
+    fi
+}
+
 if environment_ready; then
     if $SETUP && ! $OFFLINE; then
         prepare_ffmpeg
     fi
     prepare_judge
+    prepare_launcher
     exec "$VENV_PYTHON" -I -B "$APP_DIR/src/scribe.py" "$@"
 fi
 
@@ -137,4 +166,5 @@ prepare_ffmpeg
     'import hashlib,sys; from pathlib import Path; Path(sys.argv[2]).write_text(hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()+"\n")' \
     "$REQUIREMENTS" "$STAMP"
 prepare_judge
+prepare_launcher
 exec "$VENV_PYTHON" -I -B "$APP_DIR/src/scribe.py" "$@"

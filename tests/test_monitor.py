@@ -109,7 +109,7 @@ class MonitorTests(unittest.TestCase):
             with self.assertRaisesRegex(core.AppError, "Specify --monitor-dir DIR"):
                 app.main(["--monitor-dir"])
             self.assertEqual(app.main(["--monitor-dir", tmp]), 0)
-            self.assertEqual(app.main([]), 0)
+            self.assertEqual(app.main(["-f", "recording.mkv"]), 0)
             self.assertEqual(batch.call_args.args[1].output_dir, Path.cwd() / "data")
             self.assertIsNone(batch.call_args.args[1].monitor_dir)
             monitor.assert_called_once()
@@ -385,7 +385,7 @@ class MonitorTests(unittest.TestCase):
 
     def test_monitor_rejects_conflicting_options_and_missing_folder(self):
         for monitor in (["--monitor-dir"], ["--monitor-dir", "folder"]):
-            for options in (["-f", "file.mkv"], ["--input-dir", "folder"], ["--force"],
+            for options in (["-f", "file.mkv"], ["--youtube", "https://youtu.be/FLoC0dhY4u4"], ["--force"],
                             ["--summary-only"], ["--setup"], ["--show-prompt"]):
                 with self.subTest(monitor=monitor, options=options), patch.object(core, "load_env"), \
                         contextlib.redirect_stderr(io.StringIO()), self.assertRaises((SystemExit, core.AppError)):

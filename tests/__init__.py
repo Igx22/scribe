@@ -1,15 +1,41 @@
 """Load this portable application's sources without installing the project."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 import sys
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+
+# The real launcher native_* functions, for tests that run one with every system call replaced.
+LAUNCHER_NATIVES: dict[str, Callable[..., Any]] = {}
+
+
+def isolate_launcher() -> None:
+    """No test shows a window, opens a console window or a browser, or exits the test process.
+
+    Every launcher native_* function is replaced before any test runs: a report opens nowhere and
+    the rest fail loudly. A test that exercises one patches it again.
+    """
+    import launcher
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("A test reached a launcher native_* function that it did not replace.")
+
+    for name in dir(launcher):
+        if name.startswith("native_"):
+            LAUNCHER_NATIVES[name] = getattr(launcher, name)
+            setattr(launcher, name, refuse)
+    setattr(launcher, "native_open_reports", lambda paths: True)
+
+
+isolate_launcher()
 
 if TYPE_CHECKING:
     from judge import cli as judge_cli

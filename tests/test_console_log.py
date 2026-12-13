@@ -372,7 +372,7 @@ class LauncherLogTests(unittest.TestCase):
                                                 (["--bad-option"], 2, "unrecognized arguments"),
                                                 (["--setup", "--offline", "--output-dir", str(cwd / "elsewhere")],
                                                  0, "FAKE SETUP"),
-                                                (["--input-dir", str(inputs), "--output-dir", str(cwd / "elsewhere")],
+                                                (["-f", str(inputs / "meeting.mkv"), "--output-dir", str(cwd / "elsewhere")],
                                                  0, "FAKE BATCH"),
                                                 (["--monitor-dir", str(inputs), "--output-dir", str(cwd / "elsewhere")],
                                                  0, "FAKE MONITOR")):

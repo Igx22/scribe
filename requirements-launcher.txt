@@ -1,0 +1,15 @@
+# The launcher window: ./scribe.sh without arguments, or with --ui. scribe.sh installs this
+# file into data/.venv on --setup and on the first window, without --only-binary:
+# proxy_tools exists only as source, and so does PyGObject on Linux. Keep this file in Git.
+pywebview==6.2.1
+proxy_tools==0.1.0
+bottle==0.13.5
+pyobjc-core==13.1; sys_platform == "darwin"
+pyobjc-framework-Cocoa==13.1; sys_platform == "darwin"
+pyobjc-framework-Quartz==13.1; sys_platform == "darwin"
+pyobjc-framework-Security==13.1; sys_platform == "darwin"
+pyobjc-framework-UniformTypeIdentifiers==13.1; sys_platform == "darwin"
+pyobjc-framework-WebKit==13.1; sys_platform == "darwin"
+# Linux: the GTK web view. Building it needs the system GTK, WebKitGTK and compiler
+# packages; see docs/adr/research-launcher-gui.md. Not verified.
+PyGObject==3.50.0; sys_platform == "linux"

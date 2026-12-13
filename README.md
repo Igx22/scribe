@@ -54,7 +54,10 @@ New here? [Install](#install) first.
 # Install dependencies and download the models
 ./scribe.sh --setup
 
-# Summarize a YouTube video
+# Open the Scribe window: choose a video file or paste a YouTube link
+./scribe.sh
+
+# Or from the command line: summarize a YouTube video
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
 
 # Summarize an OBS recording or any other MKV, MP4 or WebM video
@@ -67,6 +70,16 @@ New here? [Install](#install) first.
 ./scribe.sh --monitor-dir ~/Movies
 ```
 
+The window has two tabs. **File** picks an MKV, MP4 or WebM video; **YouTube** takes a
+link and can use your browser's cookies if YouTube asks to sign in. **Run AI judge** adds
+the debate judge report. Run starts the ordinary command in a new Terminal window and
+prints it where you started the window, so that you can repeat it; the results go to the
+`data` folder inside Scribe. Details: [the launcher window](docs/USAGE.md#the-launcher-window).
+
+After a successful `-f` or `--youtube` run, the report opens in your default browser, with
+the debate judge report when you pass `--judge`. This includes a recording that was already
+complete. `--monitor-dir` opens no reports.
+
 With `--youtube`:
 
 - Scribe saves the video, transcript and HTML report to `./data` or `--output-dir DIR`. A repeat run reuses the downloaded video.
@@ -78,18 +91,6 @@ With `--youtube`:
 - If YouTube asks you to sign in, sign in in your browser and add `--cookies-from-browser brave`, or pass a cookie file with `--cookies FILE`.
 
 Details: [YouTube usage guide](docs/USAGE.md#youtube-comments).
-
-Process every MKV in `./data`. Logs and `.summary.html` reports go to the same folder:
-
-```bash
-./scribe.sh
-```
-
-Process every MKV in `~/my-recordings` and save the results to `~/my-summaries`:
-
-```bash
-./scribe.sh --input-dir ~/my-recordings --output-dir ~/my-summaries
-```
 
 Process one recording by name. Scribe looks for it in `./data` and `~/Movies` and saves the results to `./data`:
 
@@ -140,6 +141,9 @@ Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default mod
 ./scribe.sh --setup
 ```
 
+Setup also installs the libraries of the Scribe window (about 13 MB). An existing installation
+gets them the first time it opens the window, which then takes a few seconds longer.
+
 | Command | Models prepared (approximate download) |
 | --- | --- |
 | `./scribe.sh --setup` | WhisperX Turbo + Nemotron 3 (**3.38 GB**) |
@@ -161,15 +165,20 @@ For installation without Homebrew and for Community-1 setup, see [the usage guid
 
 ### macOS integration
 
-Two optional scripts add Scribe to the macOS menus.
-Run a script once after setup to install its items; run it with `--uninstall` to remove them.
+Two optional scripts add a **Scribe** item to the macOS menus. The item opens the Scribe
+window with the file or the link already filled in.
+Run a script once after setup to install its item; run it with `--uninstall` to remove it.
 
 | Script | What it adds | Guide |
 | --- | --- | --- |
-| `./macos-register-finder-hooks` | Finder Quick Actions for one MKV: right-click it and choose **Quick Actions → Scribe — Local conversion**, or **Scribe — Local conversion + judge** to run `--judge` as well. The results go beside the recording. | [Finder Quick Action](docs/USAGE.md#finder-quick-action-macos) |
-| `./macos-register-youtube-service` | A Services item for any application: select a YouTube video URL, right-click and choose **Services → Scribe**. A dialog offers the debate judge and the browser cookies for videos that require sign-in. The results go to `~/Movies/Scribe`. | [YouTube Services item](docs/USAGE.md#youtube-services-item-macos) |
+| `./macos-register-finder-hooks` | A Finder Quick Action for one MKV, MP4 or WebM video: right-click it and choose **Quick Actions → Scribe**. | [Finder Quick Action](docs/USAGE.md#finder-quick-action-macos) |
+| `./macos-register-youtube-service` | A Services item for any application: select a YouTube video URL, right-click and choose **Services → Scribe**. | [YouTube Services item](docs/USAGE.md#youtube-services-item-macos) |
 
-Each item runs Scribe in a Terminal window, and the reports open in your default browser.
+In the window, choose the debate judge and, for YouTube, the browser cookies, then press Run.
+The run opens in a Terminal window, the results go to the `data` folder inside Scribe, and
+the reports open in your default browser.
+After updating Scribe from a version with the older items, run both scripts again: this
+replaces the two earlier Finder items with the single **Scribe** item.
 If an item is missing from the menu or macOS does not let it start Terminal, see its guide.
 
 ## Outputs
@@ -221,7 +230,7 @@ Online and Offline describe recognition once setup is done.
 For a fully local run after setup:
 
 ```bash
-./scribe.sh --offline
+./scribe.sh -f "recording.mkv" --offline
 ```
 
 Offline mode writes only the log. It makes no API calls or downloads and creates no
@@ -307,11 +316,12 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | Option | Default | Behavior |
 | --- | --- | --- |
 | `-h`, `--help` | — | Show English help. |
-| `-f FILE`, `--file FILE` | Scan `--input-dir` or `./data` | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and `~/Movies`. |
-| `--youtube URL` | Off | Download and process one completed video at default quality. Cannot be combined with `-f`, `--input-dir`, `--monitor-dir` or `--offline`. |
+| (no options) | — | Open the Scribe window to choose a file or a YouTube link and the options. |
+| `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
+| `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and `~/Movies`. The reports open in the default browser after a successful run. |
+| `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
 | `--cookies-from-browser BROWSER[:PROFILE]`, `--cookies FILE` | Anonymous | Browser session or Netscape cookie file for YouTube sign-in. Scribe tries anonymously first. |
-| `--input-dir DIR` | Working directory's `data` | Process every MKV in this folder, without subfolders. Cannot be combined with `-f`. Does not change the output folder. |
-| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux and Windows. Results go to the watched folder by default. Cannot be combined with `-f` or `--input-dir`. |
+| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux and Windows. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f` or `--youtube`. |
 | `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. Every mode then runs GPT text reconciliation. |
 | `--diarization-model nemotron\|community-1` | `nemotron` | Local speaker segmentation model. Downloading Community-1 needs Hugging Face access. Ignored for API-only recognition. |
 | `--summarize-model MODEL[:EFFORT]\|none` | `gpt-6.2-sol:xhigh` for summaries | Model and effort for summaries and final reconciliation. `none` disables reports; reconciliation still runs. |
@@ -328,6 +338,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--version` | — | Print the version. |
 | `--setup` | Off | Prepare the Python environment, media tools and selected models. Needs no recordings and makes no paid API calls. |
 
+- With options but without `-f`, `--youtube` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
 - `--transcribe-only` and `--summary-only` cannot be combined.
 - `--monitor-dir` also cannot be combined with `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 - Write long options in full: abbreviations are not accepted.

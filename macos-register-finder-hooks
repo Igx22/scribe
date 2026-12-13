@@ -1,16 +1,6 @@
 #!/bin/bash
-# Editable Finder configuration. Re-register after changing a menu title.
-MENU_TITLE="Scribe — Local conversion"
-JUDGE_MENU_TITLE="Scribe — Local conversion + judge"
-
-# Command edits apply on the next invocation. Keep Scribe's output naming.
-# The judge item calls this with the extra argument --judge.
-run_conversion() {
-    local file="$1"
-    local file_dir="$2"
-    shift 2
-    "$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir" "$@"
-}
+# Editable Finder configuration. Re-register after changing the menu title.
+MENU_TITLE="Scribe"
 
 PROJECT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 HOOK_PATH="$PROJECT_DIR/$(basename -- "${BASH_SOURCE[0]}")"
@@ -32,7 +22,7 @@ find_python() {
     return 1
 }
 
-# Sets REPLY to the canonical MKV path before changing directories.
+# Sets REPLY to the canonical path of one existing file. The window checks its type.
 normalize_file() {
     local value
     find_python || return
@@ -40,8 +30,8 @@ normalize_file() {
 import pathlib, sys
 try:
     path = pathlib.Path(sys.argv[1]).expanduser().resolve(strict=True)
-    if not path.is_file() or path.suffix.lower() != '.mkv':
-        raise ValueError('Expected one existing MKV file: ' + str(path))
+    if not path.is_file():
+        raise ValueError('Select one video file, not a folder: ' + str(path))
     sys.stdout.write(str(path))
 except (OSError, ValueError, RuntimeError) as exc:
     print('Scribe Finder: ' + str(exc), file=sys.stderr)
@@ -51,89 +41,36 @@ PY
     REPLY="$value"
 }
 
-native_default_browser() {
-    /usr/bin/osascript -l JavaScript <<'JXA'
-ObjC.import('AppKit');
-function run() {
-    var app = $.NSWorkspace.sharedWorkspace.URLForApplicationToOpenURL($.NSURL.URLWithString('https://example.invalid/'));
-    if (!app || app.isNil()) throw new Error('No default HTTPS browser is configured');
-    return ObjC.unwrap(app.path);
-}
-JXA
-}
-
-# Opens every report in one call, in order; the last one ends up in front.
-native_open_document() {
-    /usr/bin/open -a "$1" "${@:2}"
-}
-
-# MODE is "plain" or "judge"; judge adds --judge and expects both reports.
-run_file() (
-    local mode="$1"
-    normalize_file "$2" || return
-    local file="$REPLY" file_dir report status browser missing=0
-    local -a extra=() reports=()
-    file_dir="${file%/*}"
-    reports=("${file%.*}.summary.html")
-    if [ "$mode" = judge ]; then
-        extra=(--judge)
-        reports+=("${file%.*}.judge.html")
-    fi
-    cd -- "$PROJECT_DIR" || return
-    # Terminal's interactive parent survives; interruption must never open old HTML.
-    trap 'error "Conversion interrupted; no report opened."; exit 130' INT
-    trap 'error "Conversion terminated; no report opened."; exit 143' TERM
-    # Bash 3.2 treats an empty "${extra[@]}" as unbound under set -u.
-    if run_conversion "$file" "$file_dir" ${extra[@]+"${extra[@]}"}; then status=0; else status=$?; fi
-    if [ "$status" -ne 0 ]; then
-        error "Conversion failed (exit $status); no report opened."
-        return "$status"
-    fi
-    for report in "${reports[@]}"; do
-        if [ ! -f "$report" ]; then
-            error "Conversion completed without HTML: $report"
-            missing=1
-        fi
-    done
-    if [ "$missing" -ne 0 ]; then
-        error 'No report opened.'
-        return 1
-    fi
-    printf 'Report: %s\n' "${reports[@]}"
-    if ! browser=$(native_default_browser) || [ -z "$browser" ]; then
-        error "Cannot resolve the default web browser. Open the reports manually: ${reports[*]}"
-        return 1
-    fi
-    if ! native_open_document "$browser" "${reports[@]}"; then
-        error "Cannot open the reports in the default web browser: ${reports[*]}"
-        return 1
-    fi
-)
-
-native_terminal_do_script() {
-    /usr/bin/osascript - "$1" <<'APPLESCRIPT'
+# A Finder action has no window of its own: a failure before Scribe's window opens is shown here.
+native_alert() {
+    /usr/bin/osascript - "$1" "$2" >/dev/null <<'APPLESCRIPT'
 on run argv
-    tell application "Terminal"
-        activate
-        do script (item 1 of argv)
-    end tell
+    activate
+    display alert (item 1 of argv) message (item 2 of argv) as warning
 end run
 APPLESCRIPT
 }
 
-# RUN_FLAG is the internal mode Terminal runs: --run or --run-judge.
+fail_launch() {
+    error "$1"
+    native_alert "$MENU_TITLE" "$1" || true
+    return 1
+}
+
+# The action's entry point: opens Scribe's window with this file on the File tab.
+# The window starts the run in Terminal; the results go to the Scribe data folder.
 launch_file() {
-    local run_flag="$1"
-    normalize_file "$2" || return
-    local command
-    # POSIX single-quote transport also works in the user's default zsh.
-    command=$("$PYTHON" -I -B - "$HOOK_PATH" "$run_flag" "$REPLY" <<'PY'
-import shlex, sys
-print(' '.join(shlex.quote(arg) for arg in ['/bin/bash', sys.argv[1], sys.argv[2], sys.argv[3]]))
-PY
-    ) || return
-    if ! native_terminal_do_script "$command"; then
-        error 'Cannot launch Terminal. Allow automation of Terminal in System Settings > Privacy & Security > Automation, then try again.'
+    local output status
+    find_python || { fail_launch 'Python 3 is required; see ./macos-register-finder-hooks --help.'; return 1; }
+    normalize_file "$1" 2>/dev/null || { fail_launch 'Select one MKV, MP4 or WebM file.'; return 1; }
+    cd -- "$PROJECT_DIR" || { fail_launch "Cannot open the Scribe folder: $PROJECT_DIR"; return 1; }
+    # The window blocks until Run or Cancel; its console output matters only after a failure.
+    if output=$("$PROJECT_DIR/scribe.sh" --ui -f "$REPLY" 2>&1); then status=0; else status=$?; fi
+    if [ "$status" -ne 0 ]; then
+        fail_launch "Scribe could not open its window (exit $status):
+$(printf '%s\n' "$output" | tail -n 4)
+
+Run ./scribe.sh --setup in Terminal from $PROJECT_DIR, then try again."
         return 1
     fi
 }
@@ -149,14 +86,15 @@ native_refresh_services() {
 manage_action() {
     local operation="$1" services_dir="$2"
     find_python || return
-    "$PYTHON" -I -B - "$operation" "$services_dir" "$MENU_TITLE" "$JUDGE_MENU_TITLE" "$HOOK_PATH" <<'PY'
+    "$PYTHON" -I -B - "$operation" "$services_dir" "$MENU_TITLE" "$HOOK_PATH" <<'PY'
 import pathlib, plistlib, shlex, shutil, sys, tempfile, uuid
-operation, directory, plain_title, judge_title, hook = sys.argv[1:]
+operation, directory, title, hook = sys.argv[1:]
 services = pathlib.Path(directory).absolute()
-# Bundle name, owned identity, menu title, internal launch mode.
-actions = [('Scribe Local Conversion.workflow', 'org.scribe.finder.local-conversion', plain_title, '--launch'),
-           ('Scribe Local Conversion and Judge.workflow', 'org.scribe.finder.local-conversion-judge',
-            judge_title, '--launch-judge')]
+name, identity = 'Scribe File.workflow', 'org.scribe.finder.file'
+bundle = services / name
+# The two actions of earlier versions ran the conversion themselves; both go on install and removal.
+retired = [('Scribe Local Conversion.workflow', 'org.scribe.finder.local-conversion'),
+           ('Scribe Local Conversion and Judge.workflow', 'org.scribe.finder.local-conversion-judge')]
 
 def owned(bundle, identity):
     if bundle.is_symlink():
@@ -175,12 +113,19 @@ def owned(bundle, identity):
         raise ValueError('Refusing an unowned workflow at ' + str(bundle))
     return True
 
-def encode(identity, title, launch):
+def ours(bundle, identity):
+    """A retired action that is not Scribe's own stays untouched and blocks nothing."""
+    try:
+        return owned(bundle, identity)
+    except ValueError:
+        return False
+
+def encode():
     transport = ('target=' + shlex.quote(hook) + '\n'
         'if [ ! -f "$target" ]; then\n'
         '  printf "Scribe project is missing: %s. Re-register from its new location.\\n" "$target" >&2\n'
         '  exit 1\nfi\n'
-        '/bin/bash "$target" ' + launch + ' "$@"\n')
+        '/bin/bash "$target" --launch "$@"\n')
     info = {'CFBundleIdentifier': identity, 'CFBundleName': title,
             'CFBundleVersion': '1', 'CFBundlePackageType': 'BNDL',
             'NSServices': [{'NSIconName': 'NSActionTemplate', 'NSBackgroundColorName': 'background',
@@ -219,52 +164,40 @@ try:
     if services.is_symlink():
         raise ValueError('Refusing a symlink Services directory: ' + str(services))
     # Check every bundle before changing any of them.
-    present = [owned(services / name, identity) for name, identity, _, _ in actions]
+    exists = owned(bundle, identity)
+    old = [services / old_name for old_name, old_identity in retired if ours(services / old_name, old_identity)]
     if operation == 'uninstall':
-        for (name, _, _, _), exists in zip(actions, present):
-            bundle = services / name
-            if exists:
-                shutil.rmtree(bundle)
-                print('Removed Scribe Finder action: ' + str(bundle))
-            else:
-                print('Scribe Finder action is not installed: ' + str(bundle))
+        if exists:
+            shutil.rmtree(bundle)
+            print('Removed Scribe Finder action: ' + str(bundle))
+        else:
+            print('Scribe Finder action is not installed: ' + str(bundle))
     else:
         # Serialize everything before touching an existing valid installation.
-        encoded = [encode(identity, title, launch) for _, identity, title, launch in actions]
+        files = encode()
         services.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='.scribe-finder-', dir=services) as scratch:
             scratch = pathlib.Path(scratch)
-            for index, ((name, _, _, _), files) in enumerate(zip(actions, encoded)):
-                for file_name, data in files.items():
-                    path = scratch / str(index) / name / 'Contents' / file_name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(data)
-                    plistlib.loads(path.read_bytes())
-            replaced = []
+            for file_name, data in files.items():
+                path = scratch / name / 'Contents' / file_name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                plistlib.loads(path.read_bytes())
+            backup = scratch / 'previous.workflow'
+            # Recheck ownership immediately before replacement; never follow a new symlink.
+            exists = owned(bundle, identity)
+            if exists:
+                bundle.rename(backup)
             try:
-                for index, (name, identity, _, _) in enumerate(actions):
-                    bundle = services / name
-                    backup = scratch / str(index) / 'previous.workflow'
-                    # Recheck ownership immediately before replacement; never follow a new symlink.
-                    exists = owned(bundle, identity)
-                    if exists:
-                        bundle.rename(backup)
-                    try:
-                        (scratch / str(index) / name).rename(bundle)
-                    except OSError:
-                        if exists:
-                            backup.rename(bundle)
-                        raise
-                    replaced.append((bundle, backup, exists))
-            except (OSError, ValueError):
-                # Restore the bundles already replaced so both actions stay consistent.
-                for bundle, backup, exists in reversed(replaced):
-                    shutil.rmtree(bundle)
-                    if exists:
-                        backup.rename(bundle)
+                (scratch / name).rename(bundle)
+            except OSError:
+                if exists:
+                    backup.rename(bundle)
                 raise
-        for name, _, _, _ in actions:
-            print('Installed Scribe Finder action: ' + str(services / name))
+        print('Installed Scribe Finder action: ' + str(bundle))
+    for path in old:
+        shutil.rmtree(path)
+        print('Removed the earlier Scribe Finder action: ' + str(path))
 except (OSError, ValueError, TypeError) as exc:
     print('Scribe Finder: ' + str(exc), file=sys.stderr)
     sys.exit(1)
@@ -276,41 +209,35 @@ native_services_status() {
     /usr/bin/defaults export pbs -
 }
 
-# Tells the user where the actions appear and how to turn them on.
+# Tells the user where the action appears and how to turn it on.
 print_next_steps() {
     local status
     status=$(native_services_status 2>/dev/null) || status=''
-    "$PYTHON" -I -B - "$MENU_TITLE" "$JUDGE_MENU_TITLE" "$status" <<'PY'
+    "$PYTHON" -I -B - "$MENU_TITLE" "$PROJECT_DIR/data" "$status" <<'PY'
 import plistlib, sys
-plain_title, judge_title, status = sys.argv[1:]
-items = [('org.scribe.finder.local-conversion', plain_title),
-         ('org.scribe.finder.local-conversion-judge', judge_title)]
+title, output_dir, status = sys.argv[1:]
 try:
     settings = plistlib.loads(status.encode()).get('NSServicesStatus', {}) if status else {}
 except (ValueError, AttributeError):
     settings = {}
-
-def state(identity, title):
-    try:
-        modes = settings[identity + ' - ' + title + ' - runWorkflowAsService']['presentation_modes']
-        enabled = modes['ContextMenu']
-    except (KeyError, TypeError):
-        return 'not set yet; macOS decides'
-    return 'on' if enabled else 'OFF'
-
-states = [(title, state(identity, title)) for identity, title in items]
+try:
+    modes = settings['org.scribe.finder.file - ' + title + ' - runWorkflowAsService']['presentation_modes']
+    state = 'on' if modes['ContextMenu'] else 'OFF'
+except (KeyError, TypeError):
+    state = 'not set yet; macOS decides'
 print()
-print('How to use: in Finder, right-click one MKV > Quick Actions > one of:')
-for title, value in states:
-    print('  ' + title + '  [Quick Actions: ' + value + ']')
-print('Finder > Services also lists them.')
+print('How to use: in Finder, right-click one MKV, MP4 or WebM video > Quick Actions >')
+print('  ' + title + '  [Quick Actions: ' + state + ']')
+print('Finder > Services also lists it.')
+print("Scribe's window opens with the file; Run starts the conversion in Terminal.")
+print('Results go to ' + output_dir + '.')
 print()
-print('If an item is missing from Quick Actions:')
+print('If the item is missing from Quick Actions:')
 print('  1. Open System Settings > Privacy & Security > Extensions (at the bottom) > Finder')
 print('     and turn the item on. If that pane crashes, use Finder > Services instead.')
 print('  2. Relaunch Finder: Option + right-click Finder in the Dock > Relaunch,')
 print('     or log out and back in.')
-print('On the first run, macOS asks to let Finder control Terminal: allow it.')
+print('On the first run, macOS asks to let Scribe control Terminal: allow it.')
 print('  Denied by mistake: System Settings > Privacy & Security > Automation.')
 print('Details: docs/USAGE.md, section "Finder Quick Action (macOS)".')
 print('Remove: ./macos-register-finder-hooks --uninstall')
@@ -320,7 +247,7 @@ PY
 install_action() {
     manage_action install "$1" || return
     if ! native_refresh_services; then
-        error 'Installed, but service discovery could not refresh. Log out and back in if Finder does not show the actions.'
+        error 'Installed, but service discovery could not refresh. Log out and back in if Finder does not show the action.'
         return 1
     fi
     print_next_steps
@@ -337,23 +264,21 @@ uninstall_action() {
 usage() {
     cat <<'HELP'
 Usage: ./macos-register-finder-hooks [--uninstall | --help]
-  No arguments: install or update this user's two Finder Quick Actions,
-    the conversion and the conversion with the debate judge (--judge).
+  No arguments: install or update this user's Finder Quick Action "Scribe". It opens
+    Scribe's window with the selected MKV, MP4 or WebM file filled in; the window's
+    Run starts the conversion in Terminal, and the results go to the Scribe data folder.
+    Installing also removes the two actions of earlier versions.
   --uninstall: remove only the owned Scribe Quick Actions.
-Edit MENU_TITLE, JUDGE_MENU_TITLE and run_conversion near the top of this script.
-Re-register after a title change or project move; command edits apply immediately.
-Internal modes: --launch FILE, --run FILE, --launch-judge FILE, --run-judge FILE
-  (exactly one existing MKV).
+Edit MENU_TITLE near the top of this script, then register again. Register again
+after moving the project too.
+Internal mode: --launch FILE (exactly one existing file).
 HELP
 }
 
 main() {
     case "${1-}" in
         --help|-h) [ "$#" -eq 1 ] || { error 'Unexpected arguments.'; return 2; }; usage ;;
-        --launch) [ "$#" -eq 2 ] || { error 'Select exactly one MKV file.'; return 2; }; launch_file --run "$2" ;;
-        --run) [ "$#" -eq 2 ] || { error 'Select exactly one MKV file.'; return 2; }; run_file plain "$2" ;;
-        --launch-judge) [ "$#" -eq 2 ] || { error 'Select exactly one MKV file.'; return 2; }; launch_file --run-judge "$2" ;;
-        --run-judge) [ "$#" -eq 2 ] || { error 'Select exactly one MKV file.'; return 2; }; run_file judge "$2" ;;
+        --launch) [ "$#" -eq 2 ] || { fail_launch 'Select exactly one MKV, MP4 or WebM file.'; return 2; }; launch_file "$2" ;;
         --uninstall) [ "$#" -eq 1 ] || { error 'Unexpected arguments.'; return 2; }; uninstall_action "$HOME/Library/Services" ;;
         '') [ "$#" -eq 0 ] || { error 'Unexpected arguments.'; return 2; }; install_action "$HOME/Library/Services" ;;
         *) error 'Unknown option; see --help.'; return 2 ;;

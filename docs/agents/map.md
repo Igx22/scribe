@@ -92,17 +92,41 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Tests: `tests/test_judge_stage.py`.
 - Documented in USAGE "Debate judge in the pipeline" and "Standalone debate judge".
 
+### Launcher window
+
+- `./scribe.sh` without arguments, or with `--ui`: `scribe.sh` `prepare_launcher` installs
+  `requirements-launcher.txt` when `import webview` fails; `scribe.open_launcher` checks
+  `--ui` and calls `launcher.run`.
+- `src/launcher.py` holds the checks, the browser table, the `scribe.sh` command and the
+  `Api` class the page calls; `src/launcher.html` is the page. Its `native_*` functions are
+  the only ones that touch the system, each with a macOS and a Linux branch.
+  `tests/__init__.py` replaces all of them before any test runs; `tests.LAUNCHER_NATIVES`
+  keeps the real ones for tests that replace the system calls inside them.
+- Report opening after `-f` and `--youtube`: `recording_pipeline.open_reports`, called from
+  `scribe.main` and `recording_pipeline.process_youtube`, and
+  `launcher.native_open_reports`. `--monitor-dir` calls `process_files` directly and opens
+  nothing.
+- Tests: `tests/test_launcher.py`; installation in `tests/test_setup.py`. Documented in
+  USAGE "The launcher window" and README "Quick start" and "Options". Toolkit choice and
+  Linux assumptions: `docs/adr/research-launcher-gui.md`.
+- Preview of the page without pywebview: copy `src/launcher.html` to a scratch folder and,
+  before its main `<script>`, define `window.pywebview = {api: {state: async () => STATE,
+  choose_file: async () => null, run: async () => ({}), cancel: () => {}}}` with a
+  `STATE` shaped like `launcher.WindowState`. `?theme=dark` or `?theme=light` fixes the
+  theme. Screenshot it as in "Report preview" with `--window-size=420,442`, the window's
+  content area on macOS. The screenshot is taken before CSS transitions end, so a checkbox
+  a script checks still looks clear: write `checked` into the copied markup instead.
+
 ### macOS Services launchers
 
-- Finder Quick Actions for one MKV: `macos-register-finder-hooks`, tests
+- Finder Quick Action for one video: `macos-register-finder-hooks`, tests
   `tests/test_finder_hooks.py`, USAGE "Finder Quick Action (macOS)".
 - Services item for a selected YouTube URL: `macos-register-youtube-service`, tests
   `tests/test_youtube_service.py`, USAGE "YouTube Services item (macOS)".
-- Each script is self-contained: it registers its workflows in `~/Library/Services`
-  and is also the launcher those workflows call. The tests source the script and
-  replace its `native_*` functions, the only places that touch macOS.
-- With `--youtube`, the pipeline opens the new reports itself:
-  `recording_pipeline.process_youtube`, tested in `tests/test_media_input.py`.
+- Each script is self-contained: it registers its workflow in `~/Library/Services`
+  and is also the program that workflow calls, which runs `scribe.sh --ui` with the
+  file or the link. The tests source the script and replace its `native_*` functions,
+  the only places that touch macOS.
 
 ### Summary report
 

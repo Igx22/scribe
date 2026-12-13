@@ -49,7 +49,8 @@ Setup prepares:
 - a Python environment in `data/.venv` with the libraries, yt-dlp, its EJS challenge solver and Deno;
 - FFmpeg: version 6 or newer from `PATH` or `IMAGEIO_FFMPEG_EXE`, otherwise the bundled wheel. Run setup again if you move or remove that binary;
 - **WhisperX Turbo** with English and Russian word-alignment models;
-- **Nemotron 3** and its runtime for speaker segmentation.
+- **Nemotron 3** and its runtime for speaker segmentation;
+- the libraries of the [launcher window](#the-launcher-window): pywebview, which draws the window with the system web view, about 13 MB on macOS.
 
 Download sizes are in the [README table](../README.md#install). Setup needs no recording, API key or Hugging Face token. A repeat run reuses valid files; `--verify-models` also checks their hashes.
 
@@ -57,7 +58,7 @@ For Community-1 in place of Nemotron, run `./scribe.sh --setup --diarization-mod
 
 ### 4. Transcribe recordings
 
-Put your MKV files into the project's `data` folder and run from the project folder:
+Run Scribe without arguments to choose a recording or a YouTube link in the [launcher window](#the-launcher-window), or pass the recordings with `-f` from the project folder:
 
 ```bash
 ./scribe.sh
@@ -65,15 +66,7 @@ Put your MKV files into the project's `data` folder and run from the project fol
 ./scribe.sh -f "first.mkv" -f "second.mkv"
 ```
 
-Without `-f`, Scribe scans `--input-dir`, or `./data` in the current directory. The scan runs once, takes MKV files only and skips subfolders, so run it after recording has finished.
-
-```bash
-./scribe.sh --input-dir ~/Movies --output-dir ~/Movies
-```
-
-`--input-dir` and `--output-dir` are independent: with `--input-dir` alone, results still go to `./data`. Both accept absolute, relative and `~` paths. `--input-dir` cannot be combined with `-f`.
-
-`-f` also takes a path, relative to the current directory:
+A bare name is searched in `./data` of the current directory and in `~/Movies`. `-f` also takes a path, relative to the current directory:
 
 ```bash
 ./scribe.sh -f "./data/recording.mkv"
@@ -84,8 +77,33 @@ python3 src/scribe.py -f "recording.mkv"
 
 - `-f` accepts MKV, MP4 and WebM, including uppercase extensions.
 - If the first audio track is missing or unreadable, Scribe stops before recognition.
-- Scribe reports missing inputs, empty input folders and colliding output names.
+- Scribe reports missing inputs and colliding output names.
 - A file given twice, or reached through a symlink, is processed once.
+- After a successful run the summary opens in the default browser, with the debate judge report when `--judge` is given. A recording that was already complete opens too. A missing report, as with `--offline` or `--transcribe-only`, is not an error; after a failure or Ctrl+C nothing opens. On macOS the reports go to the application that opens web links, so a browser picker such as Velja stays in control; if they cannot open, Scribe prints their paths.
+- With options but no source, such as `./scribe.sh --force`, Scribe stops with an error. Only `--setup`, `--show-prompt` and `--version` need no source.
+
+## The launcher window
+
+`./scribe.sh` without arguments opens a small window instead of processing anything:
+
+- **File** opens the system file dialog for an MKV, MP4 or WebM video.
+- **YouTube** takes a video link; an address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted. **Use browser cookies if sign-in is required** adds [`--cookies-from-browser`](#download-one-youtube-video) with the browser chosen in the list. The list holds the installed browsers Scribe can read cookies from, your default browser first, and a Chromium-family browser carries the profile of its last used window.
+- **Run AI judge** adds [`--judge`](#debate-judge-in-the-pipeline).
+- **Saves to** shows the `data` folder inside Scribe: every run from the window saves there.
+
+Both options start unchecked each time; the window remembers nothing. **Run** checks the choice and shows a hint under the form when a file is missing or not a video, or the link does not name one YouTube video. Otherwise the window closes and a new Terminal window runs the ordinary command from the Scribe folder, for example:
+
+```bash
+cd ~/scribe && ~/scribe/scribe.sh --youtube https://youtu.be/VIDEO_ID --judge --output-dir ~/scribe/data
+```
+
+The terminal you started the window from prints this command, so you can repeat or edit the run there. **Cancel**, Escape or the close button ends without a run. The reports open in the default browser when the run succeeds, as after any `-f` or `--youtube` run.
+
+`--ui` opens the same window with its source filled in: `./scribe.sh --ui -f FILE` on the File tab, `./scribe.sh --ui --youtube URL` on the YouTube tab. The Finder and Services items use it. `--ui` accepts one source and no other option, so the window has no second, hidden set of settings. A filled-in value is not checked beforehand: the window opens with it and shows the same hint Run would.
+
+The window's libraries come with `./scribe.sh --setup`. An installation made before the window existed installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f` and `--youtube` keep working without the window.
+
+On the first Run, macOS asks to let Scribe, or the application that started it, control Terminal: allow it. If it was denied, allow **Terminal** under **System Settings → Privacy & Security → Automation**, or run the printed command yourself.
 
 ## Download one YouTube video
 
@@ -100,7 +118,7 @@ Pass the watch or share URL of one completed video:
 - The video, the transcript and the report share the output folder. If yt-dlp downloads picture and sound separately, FFmpeg merges them without re-encoding.
 - Scribe records the source and the verified file hash in `.scribe-youtube` inside the output folder. Keep it beside the media so that a repeat run reuses the download. An interrupted download is never reused.
 - A completed video is skipped. A missing report resumes from the saved stages, and a failed report leaves the verified video in place.
-- A new report opens in the default browser and links to the video. With `--judge`, a new debate judge report opens with it. Its header shows the YouTube title and publication date; `--summary-only` can look up a missing date without downloading again.
+- After a successful run the report opens in the default browser, also for a video that was already complete; with `--judge`, the debate judge report opens with it. The report links to the video, and its header shows the YouTube title and publication date; `--summary-only` can look up a missing date without downloading again.
 - For a saved video with no API calls or downloads, use `./scribe.sh -f ./saved-video.webm --offline`.
 
 Scribe always tries anonymously first. If YouTube asks you to sign in, sign in in your browser with an account that can view the video, then pass one cookie source:
@@ -156,44 +174,23 @@ After the normal setup, register the action from the project folder:
 ./macos-register-finder-hooks --help
 ```
 
-Registration installs two workflows for the current user: `~/Library/Services/Scribe Local Conversion.workflow` and `~/Library/Services/Scribe Local Conversion and Judge.workflow`. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflows and adds the second one to an older installation. If something else sits at either path, registration refuses to overwrite it and changes neither workflow. After installing, it prints where the items appear, whether each is turned on in the Quick Actions menu, and where in System Settings to turn it on or allow Terminal.
+Registration installs `~/Library/Services/Scribe File.workflow` for the current user. It needs an existing Python 3 and no administrator access, and it never runs setup, downloads a model or calls an API. Registering again updates Scribe's own workflow. If something else sits at that path, registration refuses to overwrite it. After installing, it prints where the item appears, whether it is turned on in the Quick Actions menu, and where in System Settings to turn it on or allow Terminal.
 
-To use it, select one MKV in Finder, right-click and choose one of two items under **Quick Actions**:
+To use it, select one MKV, MP4 or WebM video in Finder, right-click and choose **Quick Actions → Scribe**. The [launcher window](#the-launcher-window) opens on the File tab with that file filled in; choose the options and press **Run**. The run starts in a Terminal window from the project folder, the log and the reports go to the `data` folder inside Scribe, and the reports open in your default browser.
 
-- **Scribe — Local conversion** runs the conversion and opens the summary.
-- **Scribe — Local conversion + judge** runs the same conversion with [`--judge`](#debate-judge-in-the-pipeline) and opens the summary and the debate judge report `NAME.judge.html` in two browser tabs. The judge adds one paid web-search request and needs speaker-labelled turns. On a recording that is already complete it adds only the judge report, and the summary keeps no link to it.
+- A folder or a multiple selection gets a message and opens nothing. Another single file opens the window, which shows that Scribe takes MKV, MP4 or WebM files.
+- If the window cannot open, for example because the environment is not set up, a message shows the error and suggests `./scribe.sh --setup`. The first click after an update may take a few seconds while Scribe installs the window's libraries.
+- Earlier versions installed two Quick Actions, with and without the judge, that ran the conversion themselves. Registering or removing the action also removes them; until you do, they stay in the menu.
 
-Folders, other file types and multiple selections are rejected with a message, although macOS may still show the menu items for them.
-
-- A Terminal window runs `scribe.sh -f FILE --output-dir FILE_DIR` in the project folder. The log and the report appear beside the recording, and console logs go to the project's `data/log/`.
-- This is the ordinary pipeline: local WhisperX recognition, then GPT reconciliation and summaries through the API. "Local conversion" describes recognition only. The action adds neither `--offline` nor `--force`, and your `.env` settings apply.
-- On success the reports open in your default browser, also for a recording that was already complete. A browser picker such as Velja stays in control.
-- After a failure or Ctrl+C no old report opens and nothing is retried. Terminal stays open with the output.
-- If a successful run produced no HTML, or the judge item is missing either report, the launcher prints the expected paths, opens nothing and returns an error. If the browser cannot open, use the printed report paths.
-
-To change the menu titles or the command, edit the top of `macos-register-finder-hooks`:
-
-```bash
-MENU_TITLE="Scribe — Local conversion"
-JUDGE_MENU_TITLE="Scribe — Local conversion + judge"
-
-run_conversion() {
-    local file="$1"
-    local file_dir="$2"
-    shift 2
-    "$PROJECT_DIR/scribe.sh" -f "$file" --output-dir "$file_dir" "$@"
-}
-```
-
-Both items use `run_conversion`; the judge item passes `--judge` as the extra argument. A changed command applies to the next run. Register again after changing a title or moving the project. Keep the normal output names so that the launcher can find the reports.
+To change the menu title, edit `MENU_TITLE` at the top of `macos-register-finder-hooks` and register again. Register again after moving the project as well.
 
 ### Finder permissions and troubleshooting
 
-- **An action is disabled or missing.** Each item is enabled separately. On macOS 14 Sonoma, enable it under **System Settings → Privacy & Security → Extensions → Finder**. If it is not listed, register again from the current project location, then log out and back in if it still does not appear. Finder may also show the action under **Finder → Services**.
-- **Not authorized to send Apple events to Terminal (-1743).** Open **System Settings → Privacy & Security → Automation**, expand the requesting application (Finder, Automator or WorkflowServiceRunner, as macOS names it) and allow **Terminal** under it. Until then the conversion does not start. [Apple's Automation instructions](https://support.apple.com/en-au/guide/mac-help/mchl07817563/mac).
+- **The action is disabled or missing.** On macOS 14 Sonoma, enable it under **System Settings → Privacy & Security → Extensions → Finder**. If it is not listed, register again from the current project location, then log out and back in if it still does not appear. Finder may also show the action under **Finder → Services**.
+- **Not authorized to send Apple events to Terminal (-1743).** Open **System Settings → Privacy & Security → Automation**, expand the requesting application (Finder, Automator, WorkflowServiceRunner or Python, as macOS names it) and allow **Terminal** under it. Until then the run does not start; the command it would run is in the message. [Apple's Automation instructions](https://support.apple.com/en-au/guide/mac-help/mchl07817563/mac).
 - **The project was moved or removed.** The workflow reports its missing target. Register again from the new location.
 
-Remove both actions; other services stay untouched:
+Remove the action, and the two items of earlier versions; other services stay untouched:
 
 ```bash
 ./macos-register-finder-hooks --uninstall
@@ -210,41 +207,20 @@ After the normal setup, register the item from the project folder:
 
 Registration installs `~/Library/Services/Scribe YouTube.workflow` for the current user, under the same rules as the [Finder Quick Action](#finder-quick-action-macos): no administrator access, no setup, download or API call, and nothing else at that path is overwritten.
 
-To use it, select a YouTube video URL in any application, right-click and choose **Services → Scribe**. The application menu lists it under **Services** as well. An address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted; any other selection gets a message and starts nothing.
+To use it, select a YouTube video URL in any application, right-click and choose **Services → Scribe**. The application menu lists it under **Services** as well. An address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted; any other selection gets a message and opens nothing.
 
-A dialog shows the URL and two options. Click one, Command-click to select both or to clear one, then press **Run**:
+The [launcher window](#the-launcher-window) opens on the YouTube tab with the link filled in. Choose the debate judge and, for a video that requires sign-in, the browser whose cookies Scribe may use, then press **Run**. The run starts in a Terminal window; the video, the log and the reports go to the `data` folder inside Scribe, and the reports open in your default browser.
 
-- **Run the debate judge** adds [`--judge`](#debate-judge-in-the-pipeline).
-- **Use BROWSER cookies if YouTube requires sign-in** adds `--cookies-from-browser`. Scribe still tries anonymously first and reads the cookies only when YouTube asks to sign in; see [Download one YouTube video](#download-one-youtube-video).
+- The browser list starts with your default browser. Earlier versions preferred the browser you called the item from; the window cannot know it, so pick another browser in the list when needed.
+- If the window cannot open, a message shows the error and suggests `./scribe.sh --setup`.
+- Earlier versions asked for the options in a dialog of their own and saved to `~/Movies/Scribe`. Registering or removing the item also forgets the choice that dialog remembered.
 
-The dialog remembers the last choice. **Cancel** starts nothing.
-
-- The cookie browser is the application you called the item from when it is a supported browser, otherwise the default browser, otherwise the first installed of Chrome, Brave, Edge, Chromium, Vivaldi, Opera, Firefox and Safari. A Chromium-family browser passes the profile of its last used window. With no supported browser the cookie option is not offered.
-- A Terminal window runs `scribe.sh --youtube URL --output-dir ~/Movies/Scribe` in the project folder, with your `.env` settings. The video, the log and the reports go to that folder.
-- Scribe opens the new reports in your default browser. A video that is already complete is skipped and nothing opens.
-- After a failure or Ctrl+C, Terminal stays open with the output.
-
-To change the menu title, the output folder, the cookie browser or the command, edit the top of `macos-register-youtube-service`:
-
-```bash
-MENU_TITLE="Scribe"
-OUTPUT_DIR="$HOME/Movies/Scribe"
-COOKIE_BROWSER=""    # for example "chrome:Profile 1" or "firefox"
-
-run_youtube() {
-    local url="$1"
-    shift
-    "$PROJECT_DIR/scribe.sh" --youtube "$url" --output-dir "$OUTPUT_DIR" "$@"
-}
-```
-
-Register again after changing the title or moving the project; other edits apply to the next run.
+To change the menu title, edit `MENU_TITLE` at the top of `macos-register-youtube-service` and register again. Register again after moving the project as well.
 
 - **The item is missing.** Turn it on under **System Settings → Keyboard → Keyboard Shortcuts → Services → Text**, where you can also give it a keyboard shortcut. Then quit and reopen the application.
 - **Not authorized to send Apple events to Terminal (-1743).** Allow **Terminal** for the requesting application under **System Settings → Privacy & Security → Automation**.
-- **The cookies are read from the wrong browser or profile.** Set `COOKIE_BROWSER`.
 
-Remove the item and its remembered choice; other services stay untouched:
+Remove the item; other services stay untouched:
 
 ```bash
 ./macos-register-youtube-service --uninstall
@@ -266,8 +242,8 @@ Start Scribe before or during an OBS recording:
 - Files are processed one at a time with the usual completion skipping, caches and output protection.
 - A failed file is not retried while it stays unchanged; retry it with `-f`. There is no saved queue: after a restart, a file must grow again to qualify.
 - Monitoring itself makes no API calls; processing may. With `--offline`, Scribe writes local logs only.
-- Stop with Ctrl+C. Completed outputs stay.
-- `--monitor-dir` cannot be combined with `-f`, `--input-dir`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
+- Stop with Ctrl+C. Completed outputs stay. Monitoring opens no reports.
+- `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 
 ## Outputs and completed recordings
 
@@ -503,7 +479,6 @@ A run that reused every checkpoint prints `API usage: no new requests.`; `--offl
 ## Fully offline mode
 
 ```bash
-./scribe.sh --offline
 ./scribe.sh -f "recording.mkv" --offline
 ```
 

@@ -67,6 +67,50 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(len(list((cwd / "data/log").glob("*.log"))), 2)
             self.assertFalse((root / "data/log").exists())
 
+    def test_launcher_window_packages_install_only_for_the_window_or_setup(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            (root / "src/scribe.py").write_text('import sys\nprint("READY", *sys.argv[1:])\n')
+            requirements = root / "requirements.txt"
+            requirements.write_text("")
+            # Without pip in the environment an installation attempt fails at once, with no network use.
+            (root / "requirements-launcher.txt").write_text("pywebview==6.2.1\n")
+            launcher = root / "scribe.sh"
+            shutil.copy2(core.APP_DIR / "scribe.sh", launcher)
+            shutil.copy2(core.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
+            environment = root / "data/.venv"
+            subprocess.run([sys._base_executable, "-I", "-B", "-m", "venv", "--without-pip", "--symlinks",  # ty: ignore[missing-attribute]  # CPython private, absent from typeshed
+                            str(environment)], check=True, capture_output=True)
+            (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
+
+            def run(*arguments):
+                return subprocess.run(["/bin/bash", str(launcher), *arguments], cwd=root, capture_output=True, text=True)
+
+            result = run("-f", "talk.mkv")
+            self.assertEqual((result.returncode, result.stdout.strip()), (0, "READY -f talk.mkv"))
+            self.assertNotIn("launcher window", result.stdout + result.stderr)
+            for arguments in ((), ("--ui", "--youtube", "https://youtu.be/FLoC0dhY4u4")):
+                with self.subTest(arguments=arguments):
+                    result = run(*arguments)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("Installing the launcher window", result.stdout)
+                    self.assertIn("./scribe.sh --setup", result.stderr)
+                    self.assertNotIn("READY", result.stdout)
+            result = run("--ui", "--offline")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Run ./scribe.sh --setup online first", result.stderr)
+            self.assertNotIn("Installing", result.stdout)
+            result = run("--setup", "--offline")
+            self.assertEqual((result.returncode, result.stdout.strip()), (0, "READY --setup --offline"))
+            site = subprocess.run([str(environment / "bin/python3"), "-I", "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
+                                  check=True, capture_output=True, text=True).stdout.strip()
+            Path(site, "webview.py").write_text("")
+            for arguments in ((), ("--ui",)):
+                with self.subTest(installed=arguments):
+                    result = run(*arguments)
+                    self.assertEqual((result.returncode, result.stdout.strip()), (0, " ".join(("READY", *arguments))))
+
     @unittest.skipUnless(shutil.which("git"), "Git is needed to verify Git exclusions")
     def test_git_excludes_private_and_generated_files_but_keeps_sources(self):
         with tempfile.TemporaryDirectory() as temporary:

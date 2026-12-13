@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scribe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    color-scheme: light dark;
+    --accent: #0a6cf0;
+    --accent-hover: #0860d8;
+    --accent-soft: rgba(10, 108, 240, .12);
+    --win: #ffffff;
+    --text: #1c1c1f;
+    --text-2: #6b6b73;
+    --line: rgba(0, 0, 0, .10);
+    --line-strong: rgba(0, 0, 0, .18);
+    --field: #ffffff;
+    --seg: rgba(0, 0, 0, .06);
+    --seg-thumb: #ffffff;
+    --btn: #ffffff;
+    --btn-hover: #f3f3f5;
+    --danger: #c9302c;
+  }
+  :root[data-theme="dark"] {
+    --accent: #2f8bff;
+    --accent-hover: #4a9bff;
+    --accent-soft: rgba(47, 139, 255, .18);
+    --win: #232326;
+    --text: #f1f1f3;
+    --text-2: #9d9da6;
+    --line: rgba(255, 255, 255, .10);
+    --line-strong: rgba(255, 255, 255, .20);
+    --field: #1a1a1d;
+    --seg: rgba(255, 255, 255, .08);
+    --seg-thumb: #4a4a50;
+    --btn: #3a3a3f;
+    --btn-hover: #46464c;
+    --danger: #ff6b66;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Cantarell, Ubuntu, "Noto Sans", "DejaVu Sans", sans-serif;
+    background: var(--win); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .content { padding: 20px 22px 18px; user-select: none; -webkit-user-select: none; }
+
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .logo { width: 44px; height: 44px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .logo svg { width: 24px; height: 24px; }
+  .head h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  .head p { margin: 1px 0 0; color: var(--text-2); font-size: 12px; }
+
+  /* Segmented switch */
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--seg); border-radius: 9px; padding: 3px; margin-bottom: 14px; }
+  .seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transition: transform .18s ease; }
+  .seg[data-mode="youtube"]::before { transform: translateX(100%); }
+  .seg button { position: relative; border: 0; background: none; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--text-2); cursor: default; }
+  .seg button[aria-selected="true"] { color: var(--text); font-weight: 600; }
+
+  .pane { min-height: 132px; }
+  [hidden] { display: none !important; }
+
+  /* File pane */
+  .empty { height: 104px; border: 1.5px dashed var(--line-strong); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .file { height: 104px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--field); display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  .file .ico { width: 40px; height: 40px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+  .file .ico svg { width: 20px; height: 20px; }
+  .file .meta { flex: 1; min-width: 0; }
+  .file .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+  .file .sub { color: var(--text-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { color: var(--text-2); font-size: 12px; margin: 8px 0 0; }
+
+  /* YouTube pane */
+  .url { position: relative; margin-bottom: 12px; }
+  .url svg { position: absolute; left: 10px; top: 9px; color: var(--text-2); }
+  .url input { width: 100%; height: 34px; padding: 0 10px 0 34px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); outline: none; }
+  .url input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .url input::placeholder { color: var(--text-2); opacity: .7; }
+
+  .check { display: flex; align-items: flex-start; gap: 9px; }
+  .check input { appearance: none; -webkit-appearance: none; width: 16px; height: 16px; margin: 1px 0 0; border: 1px solid var(--line-strong); border-radius: 4.5px; background: var(--field); flex: none; display: grid; place-content: center; transition: background .1s, border-color .1s; }
+  .check input::after { content: ""; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg) scale(0); transition: transform .1s; }
+  .check input:checked { background: var(--accent); border-color: var(--accent); }
+  .check input:checked::after { transform: translateY(-1px) rotate(-45deg) scale(1); }
+  .check input:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+  .check input:disabled + span { opacity: .4; }
+  .check small { display: block; color: var(--text-2); font-size: 12px; }
+
+  .browser { display: flex; align-items: center; gap: 10px; margin: 8px 0 0 25px; transition: opacity .12s; }
+  .browser.off { opacity: .4; pointer-events: none; }
+  .browser span { color: var(--text-2); font-size: 12px; }
+  select { flex: 1; min-width: 0; height: 30px; padding: 0 28px 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field) no-repeat right 9px center / 10px; appearance: none; -webkit-appearance: none; outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+  .options { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  .dest { display: flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 12px; margin-top: 12px; white-space: nowrap; }
+  .dest svg { width: 14px; height: 14px; }
+  .dest b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+
+  .error { color: var(--danger); font-size: 12px; min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
+  .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+  .btn { height: 30px; min-width: 88px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--btn); cursor: default; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:hover { background: var(--btn-hover); }
+  .btn:active { transform: scale(.98); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: var(--accent-hover); }
+  .btn.small { height: 26px; min-width: 0; padding: 0 10px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="content">
+  <div class="head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
+    </div>
+    <div>
+      <h1>Scribe</h1>
+      <p>Transcribe and summarize a recording</p>
+    </div>
+  </div>
+
+  <div class="seg" id="seg" role="tablist" data-mode="file">
+    <button role="tab" id="tab-file" aria-selected="true">
+      <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>File
+    </button>
+    <button role="tab" id="tab-youtube" aria-selected="false">
+      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>YouTube
+    </button>
+  </div>
+
+  <div class="pane" id="pane-file" role="tabpanel">
+    <div class="empty" id="empty">
+      <button class="btn" id="choose">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Choose file
+      </button>
+    </div>
+    <div class="file" id="file" hidden>
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div>
+      <div class="meta"><div class="name" id="file-name"></div><div class="sub" id="file-sub"></div></div>
+      <button class="btn small" id="change">Change</button>
+    </div>
+    <p class="hint">MKV, MP4 or WebM</p>
+  </div>
+
+  <div class="pane" id="pane-youtube" role="tabpanel" hidden>
+    <div class="url">
+      <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <input type="text" id="url" placeholder="https://youtu.be/VIDEO_ID" aria-label="YouTube link" spellcheck="false" autocomplete="off">
+    </div>
+    <label class="check">
+      <input type="checkbox" id="cookies">
+      <span>Use browser cookies if sign-in is required<small id="cookies-note">Scribe tries without them first</small></span>
+    </label>
+    <div class="browser off" id="browser-row">
+      <span>Browser</span>
+      <select id="browser" aria-label="Browser" disabled></select>
+    </div>
+  </div>
+
+  <div class="options">
+    <label class="check">
+      <input type="checkbox" id="judge">
+      <span>Run AI judge<small>Also write the debate judge report</small></span>
+    </label>
+    <div class="dest">
+      <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Saves to <b id="dest"></b>
+    </div>
+  </div>
+
+  <div class="error" id="error" role="alert"></div>
+  <div class="buttons">
+    <button class="btn" id="cancel">Cancel</button>
+    <button class="btn primary" id="run">Run</button>
+  </div>
+</div>
+
+<script>
+// The page only collects the choice; launcher.py checks it and builds the scribe.sh command.
+const $ = (id) => document.getElementById(id);
+let api = null;
+let mode = "file";
+let filePath = "";
+let busy = false;
+
+function setMode(next) {
+  mode = next;
+  $("seg").dataset.mode = next;
+  for (const m of ["file", "youtube"]) {
+    $("tab-" + m).setAttribute("aria-selected", String(m === next));
+    $("pane-" + m).hidden = m !== next;
+  }
+  $("error").textContent = "";
+  if (next === "youtube") $("url").focus();
+}
+
+function showFile(info) {
+  filePath = info ? info.path : "";
+  $("empty").hidden = Boolean(info);
+  $("file").hidden = !info;
+  if (!info) return;
+  $("file-name").textContent = info.name;
+  $("file-name").title = info.path;
+  const folder = info.path.slice(0, info.path.length - info.name.length);
+  const size = info.size === null ? "" : (info.size / 1048576).toFixed(1) + " MB · ";
+  $("file-sub").textContent = size + folder;
+  $("file-sub").title = info.path;
+}
+
+function showBrowsers(browsers) {
+  const select = $("browser");
+  for (const browser of browsers) select.add(new Option(browser.label, browser.value));
+  if (!browsers.length) {
+    $("cookies").disabled = true;
+    $("cookies-note").textContent = "No supported browser found";
+  }
+}
+
+async function chooseFile() {
+  if (!api || busy) return;
+  busy = true;
+  try {
+    const info = await api.choose_file(filePath);
+    if (info) { showFile(info); $("error").textContent = ""; }
+  } catch (error) {
+    $("error").textContent = "Cannot open the file dialog: " + (error && error.message ? error.message : error);
+  } finally {
+    busy = false;
+  }
+}
+
+async function run() {
+  if (!api || busy) return;
+  busy = true;
+  try {
+    const result = await api.run({
+      mode, file: filePath, url: $("url").value, judge: $("judge").checked,
+      cookies: $("cookies").checked, browser: $("browser").value,
+    });
+    $("error").textContent = result && result.error ? result.error : "";
+  } catch (error) {
+    $("error").textContent = "Scribe could not start: " + (error && error.message ? error.message : error);
+  } finally {
+    busy = false;
+  }
+}
+
+function cancel() {
+  if (api) api.cancel();
+}
+
+$("tab-file").addEventListener("click", () => setMode("file"));
+$("tab-youtube").addEventListener("click", () => setMode("youtube"));
+$("choose").addEventListener("click", chooseFile);
+$("change").addEventListener("click", chooseFile);
+$("url").addEventListener("input", () => { $("error").textContent = ""; });
+$("cookies").addEventListener("change", (e) => {
+  $("browser-row").classList.toggle("off", !e.target.checked);
+  $("browser").disabled = !e.target.checked;
+});
+$("run").addEventListener("click", run);
+$("cancel").addEventListener("click", cancel);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") cancel();
+  if (e.key === "Enter" && e.target.tagName !== "SELECT" && e.target.tagName !== "BUTTON") run();
+});
+
+const root = document.documentElement;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+// ?theme=dark or ?theme=light fixes the theme for a headless preview.
+const fixedTheme = new URLSearchParams(location.search).get("theme");
+const applyTheme = () => { root.dataset.theme = fixedTheme || (dark.matches ? "dark" : "light"); };
+dark.addEventListener("change", applyTheme);
+applyTheme();
+
+async function start() {
+  if (api) return;
+  api = window.pywebview.api;
+  const state = await api.state();
+  $("dest").textContent = state.data_dir;
+  $("dest").title = state.data_dir;
+  showBrowsers(state.browsers);
+  showFile(state.file);
+  $("url").value = state.url;
+  setMode(state.mode);
+  $("error").textContent = state.error;
+}
+
+if (window.pywebview && window.pywebview.api) start();
+else window.addEventListener("pywebviewready", start);
+</script>
+</body>
+</html>

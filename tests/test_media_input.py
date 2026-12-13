@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import core
+import launcher
 import media_input
 import openai_api
 import os
@@ -15,7 +16,6 @@ import platform
 import recording_pipeline
 import report_html
 import scribe as app
-import subprocess
 from tests import parse_options, partial_options
 
 
@@ -24,7 +24,7 @@ URL = f"https://www.youtube.com/watch?v={ID}"
 
 
 class MediaCLITests(unittest.TestCase):
-    def test_explicit_formats_do_not_expand_directory_scan(self):
+    def test_explicit_files_take_mkv_mp4_and_webm(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             data = root / "data"
@@ -33,11 +33,10 @@ class MediaCLITests(unittest.TestCase):
             for path in paths:
                 path.touch()
             self.assertEqual(app.collect_files([p.name for p in paths], root), paths)
-            self.assertEqual(app.collect_files([], root), paths[:1])
 
     def test_invalid_option_combinations_fail_before_processing(self):
         for flags in (["--youtube", URL, "--offline"], ["--youtube", URL, "--youtube", URL],
-                      ["--youtube", URL, "-f", "input.mp4"], ["--youtube", URL, "--input-dir", "."],
+                      ["--youtube", URL, "-f", "input.mp4"],
                       ["--youtube", URL, "--monitor-dir"], ["--cookies", "cookies.txt"],
                       ["--youtube", URL, "--cookies", "a", "--cookies-from-browser", "brave"]):
             with self.subTest(flags=flags), patch.object(core, "load_env"), \
@@ -183,7 +182,7 @@ class DownloadTests(unittest.TestCase):
                 if browser:
                     self.assertEqual(ydl.call_args.args[0]["cookiesfrombrowser"][0], browser)
 
-    def test_equivalent_url_uses_shared_pipeline_and_opens_only_new_report(self):
+    def test_equivalent_url_uses_shared_pipeline_and_opens_the_report_after_each_success(self):
         def publish(source, args, key, *, prepare_models):
             self.assertEqual(source.suffix, ".webm")
             self.assertEqual(args.output_dir, self.output)
@@ -196,15 +195,17 @@ class DownloadTests(unittest.TestCase):
                 patch.object(self.media, "verify_video", side_effect=self.playable), \
                 patch.object(self.media, "download_attempt", side_effect=self.downloaded) as download, \
                 patch.object(recording_pipeline, "process_file", side_effect=publish) as process, \
-                patch.object(subprocess, "run") as open_report:
+                patch.object(launcher, "native_open_reports", return_value=True) as open_reports:
             self.assertEqual(app.main(["--youtube", URL + "&list=PL123", *flags]), 0)
             self.assertEqual(app.main(["--youtube", f"https://youtu.be/{ID}", "--cookies", "missing", *flags]), 0)
         download.assert_called_once()
         process.assert_called_once()
-        open_report.assert_called_once()
-        self.assertEqual(open_report.call_args.args[0][0], "/usr/bin/open")
+        # The second run skips the complete video and still opens its report.
+        self.assertEqual(open_reports.call_count, 2)
+        source = next(self.output.glob("*.webm"))
+        self.assertEqual(open_reports.call_args.args[0], [recording_pipeline.output_paths(source, self.output)[1]])
 
-    def test_judge_run_opens_new_summary_and_judge_report_together(self):
+    def test_judge_run_opens_summary_and_judge_report_together(self):
         written = []
 
         def publish(source, args, key, *, prepare_models):
@@ -212,7 +213,7 @@ class DownloadTests(unittest.TestCase):
             judge = recording_pipeline.judge_report_path(source, self.output)
             for path in (*recording_pipeline.output_paths(source, self.output), judge):
                 path.write_text("finished")
-            written.extend([str(summary), str(judge)])
+            written.extend([summary, judge])
 
         flags = ["--output-dir", str(self.output), "--judge"]
         with patch.object(core, "load_env"), patch.dict(os.environ, {}), \
@@ -222,11 +223,29 @@ class DownloadTests(unittest.TestCase):
                 patch.object(self.media, "verify_video", side_effect=self.playable), \
                 patch.object(self.media, "download_attempt", side_effect=self.downloaded), \
                 patch.object(recording_pipeline, "process_file", side_effect=publish), \
-                patch.object(subprocess, "run") as open_report:
+                patch.object(launcher, "native_open_reports", return_value=True) as open_reports:
             self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
             self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
-        open_report.assert_called_once()
-        self.assertEqual(open_report.call_args.args[0], ["/usr/bin/open", *written])
+        self.assertEqual([call.args[0] for call in open_reports.call_args_list], [written, written])
+
+    def test_failed_or_reportless_runs_open_nothing(self):
+        def publish(source, args, key, *, prepare_models):
+            recording_pipeline.output_paths(source, self.output)[0].write_text("log only")
+
+        flags = ["--output-dir", str(self.output), "--transcription-model", "gpt-transcribe-online"]
+        for side_effect, status in ((publish, 0), (core.AppError("failed"), 1)):
+            with self.subTest(status=status), patch.object(core, "load_env"), patch.dict(os.environ, {}), \
+                    patch.object(self.media, "verify_video", side_effect=self.playable), \
+                    patch.object(self.media, "download_attempt", side_effect=self.downloaded), \
+                    patch.object(recording_pipeline, "process_file", side_effect=side_effect), \
+                    patch.object(launcher, "native_open_reports", return_value=True) as open_reports, \
+                    patch.object(core, "say"):
+                if status:
+                    source = next(self.output.glob("*.webm"))
+                    recording_pipeline.output_paths(source, self.output)[0].unlink()
+                    recording_pipeline.output_paths(source, self.output)[1].write_text("stale report")
+                self.assertEqual(app.main(["--youtube", URL, *flags]), status)
+                open_reports.assert_not_called()
 
     def test_concurrent_runs_share_one_verified_download(self):
         from concurrent.futures import ThreadPoolExecutor

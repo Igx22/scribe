@@ -54,6 +54,11 @@ _Avoid_: fusion
 reconciliation. In the HTML report’s **Transcript** menu, you can compare the
 final wording with a recognizer’s original text or inspect the voice intervals.
 
+**Launcher window** is the small window in which a person chooses what Scribe processes, a
+video file or a YouTube link, and its options before a run. It only prepares the run: the run
+itself happens in a console window, the same as one started from the command line.
+_Avoid_: dialog, GUI (as names for it)
+
 **Checkpoint** is a saved result from a processing stage. For example, if report
 generation fails after transcription finishes, Scribe can reuse the saved
 transcript on the next run.

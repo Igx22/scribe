@@ -110,3 +110,15 @@ request prefix with its output scope last, so later parts reuse the prompt cache
 through the ordinary pipeline. There is no durable queue, background service or
 automatic retry; manual processing is the recovery path. The readiness check for
 OBS MKV files is a heuristic, not an integrity check.
+
+## The launcher window is an HTML page in the system web view
+
+`./scribe.sh` without arguments opens a window built with pywebview: one HTML page drawn by
+the web engine the operating system already has, driven from Python. It was chosen over Qt
+(PySide6 measured at 361 MB installed against 13 MB) and over one native dialog per platform,
+because the same page and code serve macOS and Linux. The cost is accepted: on Linux pywebview
+needs the system GTK and WebKitGTK packages and PyGObject built from source, and until Scribe
+runs on Linux only the macOS path is verified; every system-specific step sits in a `native_`
+function with a Linux branch. The window only builds a `scribe.sh` command and starts it in a
+console window, so the command line stays the single way a run happens. Measurements and the
+Linux assumptions: [launcher GUI research](research-launcher-gui.md).
