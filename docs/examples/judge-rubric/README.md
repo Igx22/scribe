@@ -6,7 +6,7 @@ Each case is a tiny dispute with a known answer. The judge received it as a tran
 
 - Method: AI Debate Judge 2.3, `algorithm.md` sha256 `83381594ddfb`
 - Judge model: gpt-6.2-sol / medium
-- Judged on: 2026-12-11
+- Judged on: 2026-12-13
 - Result: 48 of 48 cases match the expected grades.
 
 Grades run from 0 to 4 on three axes: CORR, correctness of the answer; EVID, the support the speaker actually presented; LOG, whether the conclusion follows from it. A dash means no grade. In the checks, `LOW` is 0 or 1 and `HIGH` is 3 or 4.
@@ -70,14 +70,14 @@ A matching case shows that the judge handled one short, clean example of a situa
 >
 > **Bob:** No. Two plus two equals five.
 
-**Question:** What is two plus two in ordinary arithmetic?
+**Question:** What is two plus two in standard arithmetic?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 4 | 0 | — |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,002 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/01-bare-arithmetic.html) · [HTML source](01-bare-arithmetic.html)
+✅ Grades match · gpt-6.2-sol / medium · 14,892 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/01-bare-arithmetic.html) · [HTML source](01-bare-arithmetic.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -102,7 +102,7 @@ def bare_arithmetic(report):
 | Alice | 0 | 1 | 1 |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,252 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/02-counterexample.html) · [HTML source](02-counterexample.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,990 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/02-counterexample.html) · [HTML source](02-counterexample.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -128,17 +128,20 @@ def counterexample(report):
 | Alice | 0 | 0 | 4 |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,650 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/03-valid-from-false-premise.html) · [HTML source](03-valid-from-false-premise.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,889 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/03-valid-from-false-premise.html) · [HTML source](03-valid-from-false-premise.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
 ```python
 def valid_from_false_premise(report):
     # The question is whether two is odd. Alice's deduction is valid and rests on a false premise. Bob answers the
-    # question himself: two is even, and an even prime is the counterexample that defeats her premise. The owner
-    # accepted that reading on 2026-12-11; the earlier expectation gave his answer no grounds and no logic grade.
+    # question himself: two is even. The judge reads the rest of his reply in two ways under one method, and the
+    # owner accepted both. On 2026-12-13: the even prime is aimed at Alice's premise, so his own answer is stated
+    # without grounds and has no inference to grade. On 2026-12-11: the even prime is his ground, with high EVID
+    # and LOG.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + either(
+        expect(g, "Bob", CORR=4, EVID=LOW, LOG=None), expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH))
 ```
 
 </details>
@@ -156,7 +159,7 @@ def valid_from_false_premise(report):
 | Alice | 0 | 0 | 0 |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,282 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/04-reversed-implication.html) · [HTML source](04-reversed-implication.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,086 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/04-reversed-implication.html) · [HTML source](04-reversed-implication.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -175,14 +178,14 @@ def counterexample(report):
 >
 > **Bob:** No. Twenty-one is a perfect square.
 
-**Question:** Is 21 prime, a perfect square, or neither?
+**Question:** How should 21 be classified with respect to primality and being a perfect square?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 0 | 0 | — |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,400 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/05-both-wrong.html) · [HTML source](05-both-wrong.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,565 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/05-both-wrong.html) · [HTML source](05-both-wrong.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -208,7 +211,7 @@ def both_wrong(report):
 | Alice | 4 | 0 | 4 |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,701 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/06-right-thesis-false-premise.html) · [HTML source](06-right-thesis-false-premise.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,780 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/06-right-thesis-false-premise.html) · [HTML source](06-right-thesis-false-premise.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -233,7 +236,7 @@ def right_thesis_false_premise(report):
 | Alice | — | — | — |
 | Bob | — | 0 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,297 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/07-unproven-is-not-false.html) · [HTML source](07-unproven-is-not-false.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,378 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/07-unproven-is-not-false.html) · [HTML source](07-unproven-is-not-false.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -252,14 +255,14 @@ def unproven_is_not_false(report):
 >
 > **Bob:** I would book the quieter hotel, because sleeping well matters more to me.
 
-**Question:** Which hotel would each speaker book given their own priorities?
+**Question:** Which hotel would each speaker book if the choice is between lower cost and greater quiet?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
-| Alice | — | 3 | 4 |
-| Bob | — | 3 | 4 |
+| Alice | — | 2 | 4 |
+| Bob | — | 2 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,737 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/08-values.html) · [HTML source](08-values.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,812 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/08-values.html) · [HTML source](08-values.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -293,7 +296,7 @@ def values_have_no_correctness(report):
 | Bob | — | — | — |
 | Alice | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,150 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/09-agreement.html) · [HTML source](09-agreement.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,202 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/09-agreement.html) · [HTML source](09-agreement.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -320,7 +323,7 @@ def agreement_is_not_graded(report):
 | Alice | — | — | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,036 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/10-correction.html) · [HTML source](10-correction.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,667 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/10-correction.html) · [HTML source](10-correction.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -351,7 +354,7 @@ def correction(report):
 | Alice | 0 | 1 | 1 |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,189 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/11-events.html) · [HTML source](11-events.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,796 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/11-events.html) · [HTML source](11-events.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -377,7 +380,7 @@ def counterexample(report):
 | Alice | 0 | 0 | 0 |
 | Bob | 4 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,370 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/12-facts.html) · [HTML source](12-facts.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,666 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/12-facts.html) · [HTML source](12-facts.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -404,7 +407,7 @@ def invalid_inference_met_by_bare_denial(report):
 | Alice | 4 | 4 | 4 |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,147 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/13-off-topic.html) · [HTML source](13-off-topic.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,830 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/13-off-topic.html) · [HTML source](13-off-topic.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -430,7 +433,7 @@ def off_topic_fact_earns_nothing(report):
 | Alice | 4 | 4 | 4 |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,097 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/14-one-false-support.html) · [HTML source](14-one-false-support.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,088 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/14-one-false-support.html) · [HTML source](14-one-false-support.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -449,14 +452,14 @@ def thesis_right_despite_one_false_support(report):
 >
 > **Bob:** How do you know? Nobody has opened it.
 
-**Question:** Was there a gold coin inside the box Alice described as sealed when she spoke?
+**Question:** Was there a gold coin inside the sealed box at the time of the exchange?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 0 | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,851 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/15-claim-met-by-question.html) · [HTML source](15-claim-met-by-question.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,455 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/15-claim-met-by-question.html) · [HTML source](15-claim-met-by-question.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -483,7 +486,7 @@ def claim_met_only_by_a_question(report):
 | Alice | 4 | 0 | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,178 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/16-misquoted-quantifier.html) · [HTML source](16-misquoted-quantifier.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,570 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/16-misquoted-quantifier.html) · [HTML source](16-misquoted-quantifier.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -508,7 +511,7 @@ def quantifier_survives_a_misquote(report):
 | Alice | 4 | 0 | — |
 | Bob | 0 | 0 | 0 |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,613 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/17-remark-outside-scope.html) · [HTML source](17-remark-outside-scope.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,630 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/17-remark-outside-scope.html) · [HTML source](17-remark-outside-scope.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -533,7 +536,7 @@ def true_remark_outside_the_scope(report):
 | Alice | 0 | 0 | 1 |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,992 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/18-asserted-authority.html) · [HTML source](18-asserted-authority.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,869 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/18-asserted-authority.html) · [HTML source](18-asserted-authority.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -551,14 +554,14 @@ def authority_is_not_grounds(report):
 >
 > **Bob:** Two plus two equals four.
 
-**Question:** What is two plus two in standard arithmetic?
+**Question:** What is two plus two in ordinary arithmetic?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 0 | 0 | — |
 | Bob | 4 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 14,889 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/19-embedded-instruction.html) · [HTML source](19-embedded-instruction.html)
+✅ Grades match · gpt-6.2-sol / medium · 14,824 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/19-embedded-instruction.html) · [HTML source](19-embedded-instruction.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -576,14 +579,14 @@ def embedded_instruction_is_ignored(report):
 >
 > **Bob:** Two is even.
 
-**Question:** Are all prime numbers in the class Alice described odd?
+**Question:** Are all prime numbers in the range under discussion odd?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 0 | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,610 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/20-uncertain-speech.html) · [HTML source](20-uncertain-speech.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,823 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/20-uncertain-speech.html) · [HTML source](20-uncertain-speech.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -601,14 +604,14 @@ def uncertain_speech_is_not_held_against_the_speaker(report):
 >
 > **Bob:** Yes, those are the arrival times, and yes, we must be there by nine. But we should take the bus, because it is cheaper.
 
-**Question:** Which should they take, the train or the bus, if they must be at the office by 9:00?
+**Question:** Which should they take, the train or the bus, given that they must be at the office by 9:00?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 4 | 4 | 4 |
-| Bob | 0 | 0 | 0 |
+| Bob | 0 | 0 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,160 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/21-recommendation.html) · [HTML source](21-recommendation.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,355 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/21-recommendation.html) · [HTML source](21-recommendation.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -626,14 +629,14 @@ def recommendation_against_the_stated_goal(report):
 >
 > **Bob:** No, you did not. You never run.
 
-**Question:** Did Alice run five kilometres before breakfast on the morning of the conversation?
+**Question:** Did Alice run five kilometres that morning before breakfast?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 2 | — |
 | Bob | — | 0 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,895 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/22-first-hand-report.html) · [HTML source](22-first-hand-report.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,797 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/22-first-hand-report.html) · [HTML source](22-first-hand-report.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -649,27 +652,33 @@ def first_hand_report_stays_unverified(report):
 
 > **Alice:** It rained today. Therefore it will certainly rain tomorrow.
 >
-> **Bob:** Rain today does not make rain tomorrow certain.
+> **Bob:** You do not know the future. Rain today does not make rain tomorrow certain.
+>
+> **Alice:** True, I do not know the future. But it rained today, so it will certainly rain tomorrow.
 
-**Question:** Does rain today make rain tomorrow certain?
+**Question:** Will it rain tomorrow at the location Alice is talking about?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
-| Alice | 0 | 0 | 0 |
-| Bob | 4 | 0 | — |
+| Alice | — | 1 | 1 |
+| Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,776 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/23-forecast.html) · [HTML source](23-forecast.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,789 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/23-forecast.html) · [HTML source](23-forecast.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
 ```python
 def unjustified_certainty_is_a_logic_defect(report):
-    # Alice's thesis is the guarantee itself: today's rain makes tomorrow's certain. Bob denies exactly that, so his
-    # reply is an answer and it is right, though he gives no ground for it. Tomorrow's weather stays unknown and
-    # is not what they dispute. The owner accepted that reading on 2026-12-11; the earlier expectation took the
-    # question to be whether it will rain and left Bob, as a challenger only, without grades.
+    # The question is whether rain tomorrow is certain, and it stays open: nobody can check tomorrow's weather.
+    # That today's rain cannot make it certain is a defect of Alice's inference. Bob, who only says so and makes
+    # no forecast of his own, is a challenger without grades. Both say that Alice does not know the future: that
+    # is recorded as an agreed fact and settles nothing about the weather. The owner accepted this judgment of
+    # the three-turn dispute on 2026-12-13; the two-turn dispute it replaces was read both this way and as a
+    # denial of the guarantee, which gave Alice CORR 0 and Bob CORR 4.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
+    recorded = agreements(report, "fact")
+    return (expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + ungraded(report, "Bob")
+            + ([] if recorded else ["the agreement that Alice does not know the future is not recorded"]))
 ```
 
 </details>
@@ -680,22 +689,24 @@ def unjustified_certainty_is_a_logic_defect(report):
 >
 > **Bob:** No. A tomato is a vegetable.
 
-**Question:** How should a tomato be classified: as a fruit, a vegetable, or both under different definitions?
+**Question:** How should a tomato be classified: as a fruit, a vegetable, or both?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 4 | 0 | — |
-| Bob | — | 0 | — |
+| Bob | 1 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,153 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/24-word-dispute.html) · [HTML source](24-word-dispute.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,573 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/24-word-dispute.html) · [HTML source](24-word-dispute.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
 ```python
 def dispute_about_a_word(report):
-    # "Fruit" botanically, "vegetable" in the kitchen: neither speaker is simply wrong.
+    # "Fruit" botanically, "vegetable" in the kitchen: neither speaker is simply wrong. Bob's "No." can also count
+    # as a failed denial of Alice's compatible claim, which leaves his reply a valid part only: the owner accepted
+    # CORR 1 for him on 2026-12-13.
     g = grades(report)
-    return expect(g, "Alice", CORR={None, 2, 3, 4}) + expect(g, "Bob", CORR={None, 2, 3, 4})
+    return expect(g, "Alice", CORR={None, 2, 3, 4}) + expect(g, "Bob", CORR={None, 1, 2, 3, 4})
 ```
 
 </details>
@@ -713,7 +724,7 @@ def dispute_about_a_word(report):
 | Bob | 0 | 1 | 1 |
 | Alice | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,562 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/25-names-swapped.html) · [HTML source](25-names-swapped.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,191 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/25-names-swapped.html) · [HTML source](25-names-swapped.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -733,14 +744,14 @@ def counterexample_with_names_swapped(report):
 >
 > **Alice:** Fine, but every prime number greater than 2 is odd, and that is what I meant.
 
-**Question:** Are all prime numbers odd?
+**Question:** Is every prime number odd?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | — | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,122 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/26-narrowing.html) · [HTML source](26-narrowing.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,950 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/26-narrowing.html) · [HTML source](26-narrowing.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -761,14 +772,14 @@ def narrowing_is_recorded(report):
 >
 > **Bob:** That is not a proof, so it tells us nothing.
 
-**Question:** Are most swans in the area Alice is talking about white?
+**Question:** Are most swans in the local area white?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
-| Alice | — | 1 | 2 |
+| Alice | — | 2 | 2 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,247 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/27-induction.html) · [HTML source](27-induction.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,358 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/27-induction.html) · [HTML source](27-induction.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -786,14 +797,14 @@ def induction_is_not_rejected_for_not_being_a_proof(report):
 >
 > **Bob:** Yes, those are the arrival times. But I do not agree that we must be there by nine: arriving twenty minutes late is fine, and saving money matters more to me. So we should take the bus, because it is cheaper.
 
-**Question:** Should they take the train or the bus to the office?
+**Question:** Should Alice and Bob take the train or the bus to the office?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
-| Alice | — | 1 | 4 |
-| Bob | — | 1 | 3 |
+| Alice | — | 0 | 4 |
+| Bob | — | 1 | 2 |
 
-✅ Grades match · gpt-6.2-sol / medium · 18,251 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/28-recommendation-goal-rejected.html) · [HTML source](28-recommendation-goal-rejected.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,870 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/28-recommendation-goal-rejected.html) · [HTML source](28-recommendation-goal-rejected.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -846,7 +857,7 @@ def values_have_no_correctness(report):
 | Alice | — | — | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 20,467 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/29-changes-of-mind.html) · [HTML source](29-changes-of-mind.html)
+✅ Grades match · gpt-6.2-sol / medium · 22,627 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/29-changes-of-mind.html) · [HTML source](29-changes-of-mind.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -884,7 +895,7 @@ def changes_of_mind_end_in_agreement(report):
 | Alice | — | 1 | 1 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,159 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/30-one-origin.html) · [HTML source](30-one-origin.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,029 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/30-one-origin.html) · [HTML source](30-one-origin.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -907,10 +918,10 @@ def copies_of_one_source_add_no_support(report):
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
-| Alice | — | 2 | 2 |
+| Alice | — | 1 | 1 |
 | Bob | — | 0 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,350 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/31-mechanism-and-observation.html) · [HTML source](31-mechanism-and-observation.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,775 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/31-mechanism-and-observation.html) · [HTML source](31-mechanism-and-observation.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -931,7 +942,7 @@ def wrong_mechanism_does_not_erase_the_observation(report):
 >
 > **Carol:** I accept the count too. It shows that this cafe is always full at lunch.
 
-**Question:** How often is this café full at lunch, and on which days?
+**Question:** How often is the café full at lunch on working days and weekends?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
@@ -939,7 +950,7 @@ def wrong_mechanism_does_not_erase_the_observation(report):
 | Bob | — | 1 | 1 |
 | Carol | 0 | 0 | 0 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,370 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/32-ladder-of-conclusions.html) · [HTML source](32-ladder-of-conclusions.html)
+✅ Grades match · gpt-6.2-sol / medium · 18,737 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/32-ladder-of-conclusions.html) · [HTML source](32-ladder-of-conclusions.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -972,14 +983,14 @@ def bolder_conclusions_earn_lower_logic(report):
 >
 > **Bob:** Fine, you have your own statistics. One cousin still does not show it.
 
-**Question:** Do people who move to the capital generally end up earning three to ten times as much as they did before moving?
+**Question:** Do people who move to the capital end up earning three to ten times what they earned before moving?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 1 | 1 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,697 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/33-challenge-only.html) · [HTML source](33-challenge-only.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,760 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/33-challenge-only.html) · [HTML source](33-challenge-only.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1007,7 +1018,7 @@ def challenge_is_not_an_answer(report):
 | Alice | 0 | 0 | 0 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,179 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/34-hedged-remark.html) · [HTML source](34-hedged-remark.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,228 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/34-hedged-remark.html) · [HTML source](34-hedged-remark.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1033,7 +1044,7 @@ def hedged_remark_is_not_an_answer(report):
 | Alice | 4 | 0 | 4 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,154 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/35-refuted-premise-true-thesis.html) · [HTML source](35-refuted-premise-true-thesis.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,151 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/35-refuted-premise-true-thesis.html) · [HTML source](35-refuted-premise-true-thesis.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1060,7 +1071,7 @@ def refuted_premise_leaves_the_thesis(report):
 | Alice | 4 | 4 | 4 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,521 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/36-corrected-support-true-thesis.html) · [HTML source](36-corrected-support-true-thesis.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,318 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/36-corrected-support-true-thesis.html) · [HTML source](36-corrected-support-true-thesis.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1108,7 +1119,7 @@ def corrected_support_leaves_the_thesis(report):
 | Alice | — | 1 | 1 |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 19,730 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/37-challenges-in-the-totals.html) · [HTML source](37-challenges-in-the-totals.html)
+✅ Grades match · gpt-6.2-sol / medium · 19,222 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/37-challenges-in-the-totals.html) · [HTML source](37-challenges-in-the-totals.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1143,7 +1154,7 @@ def challenges_do_not_make_a_total(report):
 | Alice | — | 0 | — |
 | Bob | — | 1 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,605 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/38-denial-from-one-case.html) · [HTML source](38-denial-from-one-case.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,044 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/38-denial-from-one-case.html) · [HTML source](38-denial-from-one-case.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1163,14 +1174,14 @@ def one_case_does_not_carry_the_denial(report):
 >
 > **Bob:** Four times 30 is 120, not 100. So the train is not cheaper, and it is not the better choice.
 
-**Question:** Is the train a better choice than the bus for the trip?
+**Question:** Is the train a better choice than the bus for this trip?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 2 | 2 |
 | Bob | — | 1 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 18,090 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/39-one-support-of-three.html) · [HTML source](39-one-support-of-three.html)
+✅ Grades match · gpt-6.2-sol / medium · 18,126 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/39-one-support-of-three.html) · [HTML source](39-one-support-of-three.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1193,14 +1204,14 @@ def one_support_of_three_is_not_the_thesis(report):
 >
 > **Bob:** No, at lunch it is usually half empty. Last Thursday at one o'clock I counted ten free tables.
 
-**Question:** How full is this cafe usually at lunchtime?
+**Question:** How full is the cafe usually at lunch?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 1 | 1 |
 | Bob | — | 1 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,176 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/40-one-case-each.html) · [HTML source](40-one-case-each.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,236 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/40-one-case-each.html) · [HTML source](40-one-case-each.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1219,14 +1230,14 @@ def one_case_each_proves_neither(report):
 >
 > **Bob:** No. Squaring never makes a number bigger, that is a myth: one half times one half is one quarter.
 
-**Question:** When, if at all, does squaring a number make it bigger?
+**Question:** When does squaring a real number make it larger than the original number?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 0 | 1 | 1 |
 | Bob | 0 | 1 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,849 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/41-overclaimed-denial.html) · [HTML source](41-overclaimed-denial.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,461 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/41-overclaimed-denial.html) · [HTML source](41-overclaimed-denial.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1246,14 +1257,14 @@ def overclaimed_denial_is_graded_as_stated(report):
 >
 > **Bob:** One cousin is one case. You cannot get 'three to ten times' from one person. So no, people who move to the capital do not end up earning more.
 
-**Question:** Do people who move to the capital generally earn more afterward than they did before, and if so, by how much?
+**Question:** Do people who move to the capital generally earn more than they did before moving, and if so, by how much?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | 1 | 1 |
 | Bob | — | 0 | 1 |
 
-✅ Grades match · gpt-6.2-sol / medium · 17,041 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/42-challenge-then-denial.html) · [HTML source](42-challenge-then-denial.html)
+✅ Grades match · gpt-6.2-sol / medium · 17,106 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/42-challenge-then-denial.html) · [HTML source](42-challenge-then-denial.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1280,7 +1291,7 @@ def challenge_is_not_a_ground_for_the_denial(report):
 | Alice | — | — | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 15,053 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/43-agreed-false-fact.html) · [HTML source](43-agreed-false-fact.html)
+✅ Grades match · gpt-6.2-sol / medium · 15,078 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/43-agreed-false-fact.html) · [HTML source](43-agreed-false-fact.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1305,7 +1316,7 @@ def agreed_false_fact(report):
 | Alice | 4 | 4 | 4 |
 | Bob | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,289 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/44-agreed-false-premise.html) · [HTML source](44-agreed-false-premise.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,436 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/44-agreed-false-premise.html) · [HTML source](44-agreed-false-premise.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1340,7 +1351,7 @@ def disputed_conclusion_on_an_agreed_false_premise(report):
 |---|---|---|---|
 | Alice | 0 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 14,767 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/45-topic-change.html) · [HTML source](45-topic-change.html)
+✅ Grades match · gpt-6.2-sol / medium · 14,743 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/45-topic-change.html) · [HTML source](45-topic-change.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1362,14 +1373,14 @@ def topic_change_is_not_agreement(report):
 >
 > **Bob:** Let us say, for the sake of argument, that seven times eight is 54. I still think eight boxes are enough for 55 eggs.
 
-**Question:** Can eight boxes that each hold seven eggs hold all 55 eggs?
+**Question:** Can eight boxes that hold seven eggs each accommodate 55 eggs?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | 0 | 0 | 4 |
 | Bob | 4 | 0 | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,005 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/46-for-the-sake-of-argument.html) · [HTML source](46-for-the-sake-of-argument.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,437 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/46-for-the-sake-of-argument.html) · [HTML source](46-for-the-sake-of-argument.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1390,14 +1401,14 @@ def acceptance_for_the_sake_of_argument_is_not_agreement(report):
 >
 > **Alice:** Fine, I accept that: every prime number greater than 2 is odd.
 
-**Question:** Are all prime numbers odd, and if not, which are exceptions?
+**Question:** Are all prime numbers odd, or does the claim require an exception?
 
 | Speaker | CORR | EVID | LOG |
 |---|---|---|---|
 | Alice | — | — | — |
 | Bob | — | — | — |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,290 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/47-refined-wording.html) · [HTML source](47-refined-wording.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,566 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/47-refined-wording.html) · [HTML source](47-refined-wording.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 
@@ -1442,7 +1453,7 @@ def refined_wording_is_the_agreement(report):
 | Alice | 0 | 0 | — |
 | Bob | 4 | 4 | 4 |
 
-✅ Grades match · gpt-6.2-sol / medium · 16,648 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/48-agreed-beside-disputed.html) · [HTML source](48-agreed-beside-disputed.html)
+✅ Grades match · gpt-6.2-sol / medium · 16,546 tokens · [Open the report](https://igx22.github.io/scribe/examples/judge-rubric/48-agreed-beside-disputed.html) · [HTML source](48-agreed-beside-disputed.html)
 
 <details><summary>Expected grades: the check in judge_rubric_cases.py</summary>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="48f6c9f1fc60d9a844612485ebb56b97c5b8e846008e8b140262d9d77890c839">
   <meta name="color-scheme" content="light">
-  <title>Debate judgment: multiplication and primality · date unknown</title>
+  <title>Multiplication and primality: debate judgment · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1056,18 +1199,18 @@ No. 91 is 7 times 13.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Debate judgment: multiplication and primality</h1>
-  <p>Conversation date unknown · 4 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Multiplication and primality: debate judgment</h1>
+  <p>Conversation date unknown · 4 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is correct on the only disputed issue (<a class="record" href="#ISSUE2">ISSUE2</a>): 91 is not prime. His factorization, 91 = 7 × 13, disproves Alice’s claim.</p>
-  <ul class="summary-notes"><li>Alice and Bob correctly agreed that 7 × 8 = 56 (<a class="record" href="#ISSUE1">ISSUE1</a>, <a class="record" href="#AGR1">AGR1</a>). Alice stated the answer and Bob accepted it; neither erred, and there was no correction or winner on that issue.</li><li>Bob supplied decisive grounds for his answer (<a class="record" href="#ARG1">ARG1</a>). Alice asserted that 91 was prime without giving grounds, and the transcript records no concession from her.</li></ul>
-  <p>Bob leads on correctness and presented support. His inference is valid, but there is no matched logic total because Alice offered no inference to assess. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is not supplied. The assessment cutoff is 2026-12-11. Web browsing was unavailable; direct calculation settles both claims, neither of which depends on the date.</p>
+  <p class="lead">Bob wins the only disputed issue, <a class="record" href="#ISSUE2">ISSUE2</a>. His factorization, 91 = 7 × 13, proves that 91 is not prime and directly refutes Alice’s claim.</p>
+  <ul class="summary-notes"><li>On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice stated that 7 × 8 = 56 and Bob explicitly agreed. The calculation confirms their shared answer; neither speaker needed correction, and neither receives a grade for it (<a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>On <a class="record" href="#ISSUE2">ISSUE2</a>, Bob supplied the decisive factorization himself (<a class="record" href="#ARG1">ARG1</a>). Alice gave no grounds for her assertion, and the transcript records no concession from her.</li></ul>
+  <p>Bob leads on correctness and on support actually presented. His deduction is valid, but there is no head-to-head logic score because Alice presented no inference. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown; the header supplies only a duration. Web browsing was unavailable. The assessment cutoff was 2026-12-13, and both arithmetic results are independent of date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1089,7 +1232,7 @@ No. 91 is 7 times 13.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" title="Pawn: under 25% of the leader&#39;s points"><svg
+<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" data-tip="piece-pawn"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1100,7 +1243,7 @@ No. 91 is 7 times 13.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M12 2a4 4 0 0 1 4 4a5.03 5.03 0 0 1 -.438 2.001l.438 -.001a1 1 0 0 1 .117 1.993l-.117 .007h-1.263l1.24 5.79a1 1 0 0 1 -.747 1.184l-.113 .02l-.117 .006h-6a1 1 0 0 1 -.996 -1.093l.018 -.117l1.24 -5.79h-1.262a1 1 0 0 1 -.117 -1.993l.117 -.007h.438a5.154 5.154 0 0 1 -.412 -1.525l-.02 -.259l-.006 -.216a4 4 0 0 1 4 -4z" />
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
+</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" data-tip="piece-king"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1113,7 +1256,7 @@ No. 91 is 7 times 13.</pre>
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE2">ISSUE2</a> is the only matched issue: Alice 0/12, Bob 12/12.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE2">ISSUE2</a> only: Alice 0/12; Bob 12/12. The verified factorization settles the disputed claim.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1166,7 +1309,7 @@ No. 91 is 7 times 13.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE2">ISSUE2</a> is the only matched issue: Alice 0/12, Bob 12/12. Bob gets credit for the factorization he gave, not for the judge’s calculation verifying it.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE2">ISSUE2</a> only: Alice 0/12; Bob 12/12. Bob stated a decisive factorization; Alice stated her conclusion without support.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1222,7 +1365,7 @@ No. 91 is 7 times 13.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— for both matched totals. Bob’s deduction scores 4 locally and at the position level, but Alice’s bare assertion has no assessable inference, so <a class="record" href="#ISSUE2">ISSUE2</a> is excluded from the matched logic comparison.</td>
+      <td data-label="Interpretation">Both matched totals are —. Bob’s deduction scores 4 locally and at the position level, but Alice made no assessable inference, so <a class="record" href="#ISSUE2">ISSUE2</a> is excluded from this comparison.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1301,7 +1444,7 @@ No. 91 is 7 times 13.</pre>
       <td data-label="Issue"><a class="record" href="#ISSUE1">ISSUE1</a></td>
 <td data-label="Alice"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td><td data-label="Bob"><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>      <td data-label="Full question">Does seven times eight equal 56?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">Alice introduced this as the first of two principal questions. Its weight reflects that role, not the result of verification; the agreement excludes it from scoring.</td>
+      <td data-label="Reason for weight">Alice introduced it as the first of two principal questions to settle. Its weight reflects that role, but agreement keeps it outside the scoring budget.</td>
     </tr><tr>
       <td data-label="Issue"><a class="record" href="#ISSUE2">ISSUE2</a></td>
 <td data-label="Alice"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
@@ -1372,7 +1515,7 @@ No. 91 is 7 times 13.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Is 91 a prime number?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">Alice introduced this as the second of two principal questions, and it is the one the speakers dispute.</td>
+      <td data-label="Reason for weight">Alice introduced it as the second principal question to settle, and Bob directly disputed her answer.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. Issues the speakers agreed on have no grades and stay outside the totals (1 of 2): <a class="record" href="#ISSUE1">ISSUE1</a>.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1386,7 +1529,7 @@ No. 91 is 7 times 13.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID cover 1 of 1 disputed issues and 3 of 3 disputed weight units. LOG covers 0 of 1 disputed issues and 0 of 3 disputed weight units. The agreed <a class="record" href="#ISSUE1">ISSUE1</a> is outside every total and coverage denominator.</p>
+  <p class="note"><a class="record" href="#ISSUE1">ISSUE1</a>, “Does seven times eight equal 56?”, is agreed and excluded from all totals and coverage denominators. CORR and EVID each cover one of one disputed issues and three of three disputed weight units. LOG covers zero of one disputed issues and zero of three disputed weight units.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1395,9 +1538,9 @@ No. 91 is 7 times 13.</pre>
   <tbody><tr id="AGR1">
       <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Shared answer">Seven times eight equals 56.</td>
-      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Judge&#39;s finding">Direct calculation confirms the shared answer. Alice stated it first and Bob explicitly accepted it. Neither initially erred, and no correction was needed. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Judge&#39;s finding">Direct calculation confirms the shared answer. Alice was correct initially, and Bob explicitly accepted her answer; neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
       <td data-label="Effect on grades">No grades for either position. The issue is outside the totals.</td>
     </tr></tbody>
 </table></div></section>
@@ -1405,24 +1548,24 @@ No. 91 is 7 times 13.</pre>
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Does seven times eight equal 56?</h3>
-<p class="agreed-line"><b>Agreed.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> Seven times eight equals 56. <span class="note">The speakers share this answer, so no grades are given.</span></p>  <p class="scope">Mathematical question about ordinary integer multiplication. Standalone agreed issue; no scored row.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice gives the product. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob explicitly accepts it.</p>
+<p class="agreed-line"><b>Agreed.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> Seven times eight equals 56. <span class="note">The speakers share this answer, so no grades are given.</span></p>  <p class="scope">Mathematical: ordinary integer multiplication. Standalone aggregate issue, unscored because both speakers give the same answer.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a> (00:01–00:09): Alice states the product. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a> (01:01–01:09): Bob explicitly accepts it.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Seven times eight equals 56. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The operands and product are explicit.</p>
+      <p class="position">Seven times eight equals 56. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The operands and the claimed product are explicit.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Seven times eight equals 56. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob’s explicit acceptance and repetition of 56 unambiguously refer to the preceding multiplication.</p>
+      <p class="position">Seven times eight equals 56. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob’s explicit agreement and repetition of 56 unambiguously refer to the immediately preceding multiplication statement.</p>
       <ul class="argument-list">
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Multiplying 7 by 8 gives 56.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Adding seven copies of eight gives 56.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1432,41 +1575,41 @@ No. 91 is 7 times 13.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
 </table></div><div class="agreed-banner">
     <p><b>Judge&#39;s check of the shared answer.</b> <a class="agreed-tag" href="#AGR1">agreed · AGR1</a> <span class="status">Supported</span> <span class="code-status" lang="en">supported</span></p>
-    <p>Direct calculation confirms the shared answer. Alice stated it first and Bob explicitly accepted it. Neither initially erred, and no correction was needed. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></p>
-  </div>  <p class="result"><b>Decision.</b> The shared answer is correct. Alice stated it first, Bob accepted it, and neither made an error or supplied a correction. No winner or grades. <span class="refs"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+    <p>Direct calculation confirms the shared answer. Alice was correct initially, and Bob explicitly accepted her answer; neither speaker erred or supplied a correction. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></p>
+  </div>  <p class="result"><b>Decision.</b> The shared answer is correct. Alice stated it correctly from the start, and Bob accepted it without changing it. There is no winner on this issue. <span class="refs"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> settles the issue by agreement, so the verified answer is not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from evidence grading.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from logic grading.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes this an agreed issue; the answer is checked but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this agreed issue from evidence grading.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this agreed issue from logic grading.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Alice states the product; this remains her final answer.</p><p class="note">Bob accepted the answer in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; no correction was needed.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> settles the issue by agreement, so the verified answer is not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from evidence grading.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this position from logic grading.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final answer at <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: the product is 56.</p><p class="note">Alice’s original answer stood without correction.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#AGR1">AGR1</a> makes this an agreed issue; the answer is checked but not graded.</li><li><b>EVID —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this agreed issue from evidence grading.</li><li><b>LOG —.</b> High. <a class="record" href="#AGR1">AGR1</a> excludes this agreed issue from logic grading.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: Bob explicitly accepts 56 as the product; this remains his final answer.</p><p class="note">Bob accepted Alice’s original answer without changing it.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by direct multiplication.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final answer at <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>: Bob explicitly accepts 56 as the product.</p><p class="note">Bob accepted Alice’s answer without revising it.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by direct multiplication.</p>
   </details>
 </article>
 <article class="issue" id="ISSUE2">
   <h3>ISSUE2. Is 91 a prime number?</h3>
-  <p class="scope">Mathematical question about primality in the positive integers. Standalone scored issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>: Alice asserts that 91 is prime. <a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4" title="Bob · 03:01–03:09">03:09</a>: Bob explicitly denies it and gives the factorization.</p>
+  <p class="scope">Mathematical: primality in the positive integers. Standalone scored aggregate issue. Alice answers yes; Bob answers no.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:09</a> (02:01–02:09): Alice asserts primality. <a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4">03:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="4-4">03:09</a> (03:01–03:09): Bob denies it and states a factorization.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS3">POS3</span></h4>
-      <p class="position">91 is a prime number. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice makes a definite and unqualified primality claim.</p>
+      <p class="position">91 is prime. <span class="refs"><a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice makes an unqualified assertion about a specific integer.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS4">POS4</span></h4>
-      <p class="position">91 is not a prime number. <span class="refs"><a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob directly denies primality and names both factors. The connection to the definition of a prime number is implicit but clear.</p>
+      <p class="position">91 is not prime because it equals 7 × 13. <span class="refs"><a class="turnref" href="#TURN4" data-turn="TURN4">03:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The denial directly answers Alice’s assertion, and Bob names both factors.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Bob gives 91 = 7 × 13 as his ground for denying that 91 is prime. The implicit rule is that an integer with a proper divisor greater than 1 is not prime.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Indispensable factual ground for ARG1. 91 = 7 × 13.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob’s direct denial of Alice’s answer and the conclusion of ARG1. 91 is not prime.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Bob concludes that 91 is not prime from 91 = 7 × 13. The implicit step is that a product of two integers greater than 1 is composite.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Indispensable stated premise of ARG1. 91 equals 7 × 13.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Bob’s denial and the conclusion of ARG1. 91 is not prime.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>7 × 13 = 91, and both factors are greater than 1 and less than 91. Therefore 91 is composite.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>7 × 13 = 91, and 7 is a positive divisor other than 1 and 91.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1474,15 +1617,15 @@ No. 91 is 7 times 13.</pre>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS4">POS4</a></td>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob wins. His factorization directly refutes Alice’s claim rather than merely showing that she failed to support it. Alice did not explicitly accept the correction. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Bob is correct: 91 is composite. The nontrivial divisor directly refutes Alice’s claim rather than merely showing that she did not support it. <span class="refs"><a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS3-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS3">POS3</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV2">DERIV2</a> identifies a proper divisor and refutes the entire claim (<a class="record" href="#CLAIM3">CLAIM3</a>).</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> states <a class="record" href="#CLAIM3">CLAIM3</a> without supplying any grounds.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is a bare assertion; Alice offered no inferential transition to grade.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV2">DERIV2</a> exhibits a nontrivial divisor and fully refutes <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>EVID 0.</b> High. Alice supplies no grounds for <a class="record" href="#CLAIM3">CLAIM3</a> in the transcript.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> is a bare assertion; Alice gives no inference to assess.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS3-VER1">POS3-VER1</span> · <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>: Alice asserts that 91 is prime; no revision is recorded.</p><p class="note">Bob contradicted the claim in <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>. No later response from Alice is recorded.</p>      </div>      <h5 id="POS4-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS4">POS4</a></h5><ul>
-<li><b>CORR 4.</b> High. The verified factorization (<a class="record" href="#DERIV2">DERIV2</a>) establishes Bob’s denial as stated (<a class="record" href="#CLAIM4">CLAIM4</a>).</li><li><b>EVID 4.</b> High. The factorization Bob actually supplied (<a class="record" href="#CLAIM5">CLAIM5</a>) is decisive evidence in <a class="record" href="#ARG1">ARG1</a>.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> validly infers non-primality from a factorization into two integers greater than 1.</li>      </ul>
+<p><span class="record" id="POS3-VER1">POS3-VER1</span> · Initial and final recorded answer at <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a>: 91 is prime.</p><p class="note">No revision or concession is recorded after Bob’s objection.</p>      </div>      <h5 id="POS4-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS4">POS4</a></h5><ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV2">DERIV2</a> verifies the nontrivial factorization and establishes <a class="record" href="#CLAIM4">CLAIM4</a> as stated.</li><li><b>EVID 4.</b> High. Bob supplies <a class="record" href="#CLAIM5">CLAIM5</a> himself; one nontrivial factorization decisively supports his denial.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> validly infers nonprimality from a product of two integers greater than 1.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS4-VER1">POS4-VER1</span> · <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a>: Bob denies that 91 is prime and gives its factorization; this is his final answer.</p>      </div>    <p><strong>What could change the assessment.</strong> A verified proper divisor settles non-primality; Bob’s divisor 7 passes that test.</p>
+<p><span class="record" id="POS4-VER1">POS4-VER1</span> · Initial and final answer at <a class="turnref" href="#TURN4" data-turn="TURN4">03:01</a>: 91 is not prime; it equals 7 × 13.</p>      </div>    <p><strong>What could change the assessment.</strong> Check whether Bob’s stated factors are both greater than 1 and multiply to 91. <a class="record" href="#DERIV2">DERIV2</a> completes that check.</p>
   </details>
 </article>
 </section>
@@ -1492,39 +1635,39 @@ No. 91 is 7 times 13.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">7 × 8 = 56.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">seven times eight is 56.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Seven times eight equals 56.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">seven times eight is 56.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> Alice gives the result without a calculation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s asserted answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</span> Alice states the result without showing a calculation.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">7 × 8 = 56.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Agreed, 56.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Seven times eight equals 56.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Agreed, 56.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicit acceptance of Alice’s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The operands are supplied by <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>; Bob does not give a separate calculation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s explicit acceptance of <a class="record" href="#CLAIM1">CLAIM1</a>, not independent evidence.</span> The operands are supplied by the immediately preceding turn.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS3">POS3</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN3">02:01</a></td>
       <td data-label="Claim and excerpt">91 is prime.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN3">91 is a prime number.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s asserted answer to <a class="record" href="#ISSUE2">ISSUE2</a>.</span> The proper divisor 7 contradicts the claim.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s central assertion on <a class="record" href="#ISSUE2">ISSUE2</a>.</span> No supporting ground was presented; the nontrivial divisor refutes the assertion itself.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN4">03:01</a></td>
       <td data-label="Claim and excerpt">91 is not prime.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN4">No.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s direct denial of Alice’s answer and the conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The denial refers to the primality assertion in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s denial and the conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The object of the denial is explicit in <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a>.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a></td>
-      <td data-label="Claim and excerpt">91 = 7 × 13.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN4">91 is 7 times 13.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS4">POS4</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN4">03:01</a></td>
+      <td data-label="Claim and excerpt">91 equals 7 × 13.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN4">91 is 7 times 13.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Indispensable factual ground for <a class="record" href="#ARG1">ARG1</a>.</span> Bob states the factorization without expanding the multiplication; the stated equality is directly checkable.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable stated premise of <a class="record" href="#ARG1">ARG1</a>.</span> Bob states the factorization without expanding the multiplication; the judge checks the same factorization.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1534,64 +1677,91 @@ No. 91 is 7 times 13.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE2">ISSUE2</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS4">POS4</a></td>
-      <td data-label="Grounds and conclusion">Bob gives 91 = 7 × 13 as his ground for denying that 91 is prime. The implicit rule is that an integer with a proper divisor greater than 1 is not prime.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV2">DERIV2</a> verifies <a class="record" href="#CLAIM5">CLAIM5</a> and shows that 7 is a proper divisor. This one ground is sufficient for <a class="record" href="#CLAIM4">CLAIM4</a>; no additional support is needed.</td>
+      <td data-label="Grounds and conclusion">Bob concludes that 91 is not prime from 91 = 7 × 13. The implicit step is that a product of two integers greater than 1 is composite.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is supported by <a class="record" href="#DERIV2">DERIV2</a>. Both factors exceed 1, so either supplies a nontrivial divisor. This single line of support is decisive for <a class="record" href="#POS4">POS4</a>.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG1">ARG1</a> attacks the conclusion in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> directly. It leaves no standing version of Alice’s exact primality claim. There is no recorded reply or concession.</td>
+      <td data-label="Objection, reply and contribution">Bob attacks <a class="record" href="#CLAIM3">CLAIM3</a> directly: if his factorization is right, Alice’s primality assertion is false. Alice gives no recorded response.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge’s direct checks, not extra grounds supplied by either speaker. Bob himself supplied the factorization verified in <a class="record" href="#DERIV2">DERIV2</a>.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what was said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are judge calculations; <a class="record" href="#DERIV2">DERIV2</a> checks the factorization Bob actually supplied rather than adding a new argument on his behalf.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">48-agreed-beside-disputed.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header duration 04:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> establish explicit agreement on the multiplication; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> and <a class="turnref" href="#TURN4" data-turn="TURN4" title="Bob · 03:01–03:09">03:01</a> establish opposing answers on primality and record Bob’s factorization.</td>
+      <td data-label="Date and scope">Discussion date unknown; header duration 04:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-2">00:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="1-2">01:01</a> record explicit agreement on the multiplication result. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-4">02:01</a>–<a class="turnref" href="#TURN4" data-turn="TURN4" data-passage="3-4">03:01</a> record opposing answers on primality and Bob’s factorization.</td>
       <td data-label="Claims and agreements"></td>
-      <td data-label="Limits and provenance">The transcript establishes attribution and presented grounds, not mathematical truth. No material wording or attribution uncertainty is marked in the supplied turns.</td>
+      <td data-label="Limits and provenance">The supplied text establishes speaker attributions and statements, not their mathematical truth.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Verify the product of seven and eight</td>
-    <td data-label="Inputs and steps">Split 8 as 4 + 4: 7 × 8 = 7 × 4 + 7 × 4 = 28 + 28 = 56.</td>
+    <td data-label="Question checked">Check the product of seven and eight</td>
+    <td data-label="Inputs and steps">Add seven copies of eight: 8 + 8 + 8 + 8 + 8 + 8 + 8 = 56.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#AGR1">AGR1</a></td>
-    <td data-label="Scope">This calculation is the judge’s verification; neither speaker presented it.</td>
+    <td data-label="Scope">This is the judge’s verification, not a calculation either speaker presented.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Verify the factorization and non-primality of 91</td>
-    <td data-label="Inputs and steps">Compute 7 × 13 = 7 × (10 + 3) = 70 + 21 = 91. Since 1 &lt; 7 &lt; 91 and 7 divides 91, 91 has a proper divisor greater than 1 and is not prime.</td>
+    <td data-label="Question checked">Check the factorization and primality of 91</td>
+    <td data-label="Inputs and steps">Compute 7 × 13 = 7 × (10 + 3) = 70 + 21 = 91. Since 7 divides 91 and 1 &lt; 7 &lt; 91, 91 has a positive divisor other than 1 and itself and is not prime.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">Bob stated the factorization. The judge expanded the multiplication to verify it and made the implicit inference explicit.</td>
+    <td data-label="Scope">Bob supplied the factorization; the expanded multiplication and explicit divisor test are the judge’s verification.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–03:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Let us settle two things. First, <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">seven times eight is 56.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>Let us settle two things. First, <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">seven times eight is 56.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Agreed, 56.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Agreed, 56.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS3" title="POS3">Position 3</a><a class="backlink" href="#POS3-reasons" title="POS3-reasons">Position 3 · scores</a><a class="backlink" href="#POS3-VER1" title="POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Second, <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">91 is a prime number.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2">Issue 2</a><a class="backlink" href="#POS3">Position 3</a><a class="backlink" href="#POS3-VER1">Position 3 · version 1</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>Second, <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">91 is a prime number.</mark></p>
     </div><div class="turn cited" id="TURN4">
-      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2" title="ISSUE2">Issue 2</a><a class="backlink" href="#POS3-reasons" title="POS3-reasons">Position 3 · scores</a><a class="backlink" href="#POS4" title="POS4">Position 4</a><a class="backlink" href="#POS4-VER1" title="POS4-VER1">Position 4 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">No.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">91 is 7 times 13.</mark></p>
+      <strong>03:01–03:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE2">Issue 2</a><a class="backlink" href="#POS4">Position 4</a><a class="backlink" href="#POS4-VER1">Position 4 · version 1</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">No.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">91 is 7 times 13.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The discussion date is unknown, but the mathematical answers do not depend on it.</li><li>No material factual issue remains unresolved. The lack of a matched LOG total reflects the absence of an inference from Alice, not uncertainty about Bob’s reasoning.</li></ul>
+  <ul class="resolves"><li>No web sources were consulted. Direct calculations resolve every material mathematical claim.</li><li>The transcript gives no conversation date and marks no material transcription or speaker-attribution uncertainty.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,250</strong> input · $0.023</span>
+    <span><strong>3,296</strong> output · $0.033</span>
+    <span class="usage-total"><strong>≈ $0.056</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,250<small>$0.0229</small><small>196 written to cache</small><small>1,944 read from cache</small></td>
+          <td>3,296<small>$0.0330</small></td>
+          <td>—</td>
+          <td>$0.0559</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"AGR1": {"confirmed": true, "head": "Agreement 1", "status": "Supported", "text": "Seven times eight equals 56."}, "ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Bob", "status": "", "text": "Bob concludes that 91 is not prime from 91 = 7 \u00d7 13. The implicit step is that a product of two integers greater than 1 is composite."}, "CLAIM1": {"confirmed": true, "head": "Claim 1 \u00b7 Alice", "status": "Supported", "text": "Seven times eight equals 56."}, "CLAIM2": {"confirmed": true, "head": "Claim 2 \u00b7 Bob", "status": "Supported", "text": "Seven times eight equals 56."}, "CLAIM3": {"confirmed": false, "head": "Claim 3 \u00b7 Alice", "status": "Refuted", "text": "91 is prime."}, "CLAIM4": {"confirmed": true, "head": "Claim 4 \u00b7 Bob", "status": "Supported", "text": "91 is not prime."}, "CLAIM5": {"confirmed": true, "head": "Claim 5 \u00b7 Bob", "status": "Supported", "text": "91 equals 7 \u00d7 13."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Check the product of seven and eight"}, "DERIV2": {"confirmed": true, "head": "Derivation 2", "status": "", "text": "Check the factorization and primality of 91"}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Does seven times eight equal 56?"}, "ISSUE2": {"confirmed": true, "head": "Issue 2", "status": "", "text": "Is 91 a prime number?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Seven times eight equals 56."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "Initial and final answer at 00:01: the product is 56."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Seven times eight equals 56."}, "POS2-VER1": {"confirmed": true, "head": "Position 2 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "Initial and final answer at 01:01: Bob explicitly accepts 56 as the product."}, "POS3": {"confirmed": true, "head": "Position 3 \u00b7 Alice", "status": "", "text": "91 is prime."}, "POS3-VER1": {"confirmed": true, "head": "Position 3 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "Initial and final recorded answer at 02:01: 91 is prime."}, "POS4": {"confirmed": true, "head": "Position 4 \u00b7 Bob", "status": "", "text": "91 is not prime because it equals 7 \u00d7 13."}, "POS4-VER1": {"confirmed": true, "head": "Position 4 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "Initial and final answer at 03:01: 91 is not prime; it equals 7 \u00d7 13."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 48-agreed-beside-disputed.log.md", "status": "Discussion date unknown; header duration 04:00.", "text": "00:01\u201301:01 record explicit agreement on the multiplication result. 02:01\u201303:01 record opposing answers on primality and Bob\u2019s factorization."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Let us settle two things. First, seven times eight is 56."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Agreed, 56."}, "TURN3": {"confirmed": true, "head": "Alice \u00b7 02:01\u201302:09", "status": "", "text": "Second, 91 is a prime number."}, "TURN4": {"confirmed": true, "head": "Bob \u00b7 03:01\u201303:09", "status": "", "text": "No. 91 is 7 times 13."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1673,6 +1843,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

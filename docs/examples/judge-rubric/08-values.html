@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="a0e68a53610b803d704b54ce9305640483b4eff9ad0e34ca6f9348ed3c379bbb">
   <meta name="color-scheme" content="light">
-  <title>Hotel choice: saving money or prioritizing sleep · date unknown</title>
+  <title>Hotel choice: saving money or sleeping well · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Hotel choice: saving money or prioritizing sleep</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Hotel choice: saving money or sleeping well</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Neither speaker wins on correctness. Alice would book the cheaper hotel for herself; Bob would book the quieter one for himself. Their choices reflect different priorities, not contradictory claims.</p>
-  <ul class="summary-notes"><li>Alice gives saving money as her reason (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>Bob gives sleeping well as his reason (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>, <a class="record" href="#ARG2">ARG2</a>).</li><li>Neither argues that everyone should make the same choice, and neither explicitly endorses the other&#39;s choice.</li></ul>
-  <p>Both give a clear, relevant reason for their own choice. Neither gives stronger grounds for a shared booking decision, because no shared decision criterion was proposed. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. The assessment cutoff was 2026-12-11. Web search was unavailable; the supplied transcript is the only source.</p>
+  <p class="lead">Neither speaker is more correct. Alice would book the cheaper hotel because she prioritizes saving money; Bob would book the quieter hotel because he prioritizes sleeping well. Both preferences can be true at once.</p>
+  <ul class="summary-notes"><li>Each speaker gives a reason for their own choice, not a recommendation that everyone should follow.</li><li>Neither speaker provides prices, noise measurements, or other details that would verify the assumed trade-off.</li><li>Neither speaker explicitly accepts or challenges the other’s choice.</li></ul>
+  <p>Both reasons fit their speakers’ stated priorities if the hotel descriptions hold. Neither speaker provides stronger support for the comparative hotel descriptions, and the local scores do not establish a winner. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown. Web search was unavailable, and the assessment used only the supplied transcript. The evidence cutoff was 2026-12-13.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1085,7 +1228,7 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Both scores are —. The transcript establishes what each speaker said, not that either personal priority is objectively correct.</td>
+      <td data-label="Interpretation">— for both positions: the personal choices are not objectively right or wrong, and the comparative hotel descriptions are unverified.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1120,7 +1263,7 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">9</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">6</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1136,9 +1279,9 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">9</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
+</svg></span><span class="num">6</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">Each speaker&#39;s stated priority strongly supports their own choice as framed, but neither substantiates the hotel comparison. The local grades do not produce a matched total.</td>
+      <td data-label="Interpretation">Each speaker directly states the priority behind their choice, but neither substantiates the relevant hotel comparison. The scores are diagnostic only; there is no matched disputed issue.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1194,7 +1337,7 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">Each inference is appropriate for a personal choice, conditional on the hotel comparison serving the stated goal. The local grades do not produce a matched total.</td>
+      <td data-label="Interpretation">Each reason supports the speaker’s own choice on the assumed trade-off. The scores are diagnostic only; there is no matched disputed issue.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1219,7 +1362,7 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">3</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">2</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1252,7 +1395,7 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">3</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">2</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1269,23 +1412,23 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Which hotel would each speaker book given their own priorities?</td>
+</svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Which hotel would each speaker book if the choice is between lower cost and greater quiet?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">It is the sole substantive question in the discussion.</td>
+      <td data-label="Reason for weight">This is the only substantive issue and the focus of both turns. Its weight reflects that role, not whether it yields a numerical comparison.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
       <h5>EVID · Grounds presented</h5>
-<p>Alice &nbsp; <span class="mono">3×3 = 9 of 12</span></p><p>Bob &nbsp; <span class="mono">3×3 = 9 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">3×2 = 6 of 12</span></p><p>Bob &nbsp; <span class="mono">3×2 = 6 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
       <h5>LOG · Logic</h5>
 <p>Alice &nbsp; <span class="mono">3×4 = 12 of 12</span></p><p>Bob &nbsp; <span class="mono">3×4 = 12 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
   </details>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">There is one central issue and no disputed issue in the matched comparison budget. All three matched totals are —. No explicit agreement was recorded.</p>
+  <p class="note">The one central issue is covered, but its answers are compatible. There are no disputed issues in any matched comparison set, so all weighted totals are —. There is no explicit agreement to record.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1293,47 +1436,47 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Which hotel would each speaker book given their own priorities?</h3>
-  <p class="scope">Preference-based choice, recorded as one aggregate row. The hotels are unnamed, and neither speaker addresses a joint booking or makes a recommendation for everyone.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice chooses the cheaper hotel for herself. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob chooses the quieter hotel for himself. Neither challenges the other&#39;s stated priority.</p>
+  <h3>ISSUE1. Which hotel would each speaker book if the choice is between lower cost and greater quiet?</h3>
+  <p class="scope">A personal booking choice with factual assumptions about the options. The hotels, stay dates, price difference, and noise difference are unspecified. This is the sole issue-level row, with no diagnostic child issues.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a>: Alice chooses the cheaper hotel for herself. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a>: Bob chooses the quieter hotel for himself.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Alice would book the cheaper hotel because saving money matters more to her in this choice. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The choice and its personal scope are explicit. The price difference and the amount she would be willing to pay for more quiet are unspecified.</p>
+      <p class="position">Alice would book the cheaper hotel because saving money matters more to her in this choice. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Her choice and personal priority are explicit. She does not say how large a price difference would matter or recommend the cheaper hotel to others.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice would book the cheaper option: given her priority, paying less for the booking serves her goal of saving money.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Stated personal priority in ARG1. Alice gives saving money greater weight in this booking choice.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Comparative premise taken for granted in ARG1. The option Alice would book is described as lower in price than the alternative.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice would choose the lower-cost option because it serves the goal she says matters more to her. The stated priority and the assumed cost comparison work together.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Explicit value premise for ARG1. Alice gives saving money greater weight in this booking choice.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Presupposed comparative premise linking the option to Alice’s stated priority in ARG1. Alice describes her preferred option as costing less than the alternative.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob would book the quieter hotel because sleeping well matters more to him in this choice. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The choice and its personal scope are explicit. The noise difference and the amount he would pay for more quiet are unspecified.</p>
+      <p class="position">Bob would book the quieter hotel because sleeping well matters more to him in this choice. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> His choice and personal priority are explicit. He does not say how much quieter the hotel would need to be or guarantee that he would sleep better there.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob would book the quieter option: the implied link is that he expects less noise to help him sleep well.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Stated personal priority in ARG2. Bob gives sleeping well greater weight in this booking choice.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Comparative premise taken for granted in ARG2. The option Bob would book is described as quieter than the alternative.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob would choose the quieter option because sleeping well matters more to him. The implied link is that quiet is conducive to sleep, not that it guarantees better sleep.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Explicit value premise for ARG2. Bob gives sleeping well greater weight in this booking choice.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Presupposed comparative premise linking the option to Bob’s stated priority in ARG2. Bob describes his preferred option as quieter than the alternative.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a></div><p>Both speakers explicitly limit their priorities to themselves. Their answers can both be true.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#CLAIM4">CLAIM4</a></div><p>The comparative descriptions are part of the setup. The transcript supplies no prices, noise measurements, or sleep outcomes.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>Each speaker states a first-person priority. Neither denies the other’s priority or proposes a rule for both to follow.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM4">CLAIM4</a></div><p>The comparative labels are part of the speakers’ framing, but the excerpt gives no booking or noise data to check them.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
-<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">3</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
-<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">3</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> The positions are compatible. Each speaker gives a coherent reason for a different personal choice; neither establishes an objectively better hotel. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a></span></p>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
+</table></div>  <p class="result"><b>Decision.</b> Compatible personal choices, not a factual dispute or an explicitly shared answer. No winner. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> states a personal priority, not a thesis with an objective correctness test.</li><li><b>EVID 3.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> directly grounds Alice&#39;s stated choice, but she supplies no price details to substantiate <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> connects lower cost to Alice&#39;s stated priority and limits the conclusion to what she would book.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> states a personal priority, not an objective ranking. <a class="record" href="#CLAIM2">CLAIM2</a> is unverified.</li><li><b>EVID 2.</b> High. In <a class="record" href="#ARG1">ARG1</a>, Alice directly supplies her own priority, which is meaningful support for her stated choice. She gives no price information to substantiate the comparison.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> adequately explains why Alice would take the lower-cost option on the trade-off as framed, without claiming that others should do the same.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states the only recorded version of Alice&#39;s choice.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> states a personal priority, not a thesis with an objective correctness test.</li><li><b>EVID 3.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> directly grounds Bob&#39;s stated choice, but he supplies no noise details to substantiate <a class="record" href="#CLAIM4">CLAIM4</a>.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> treats quiet as a reason to expect better sleep, not a guarantee, and limits the conclusion to what Bob would book.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Only stated position: Alice would book the cheaper hotel because she prioritizes saving money (<a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>).</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM3">CLAIM3</a> states a personal priority, not an objective ranking. <a class="record" href="#CLAIM4">CLAIM4</a> is unverified.</li><li><b>EVID 2.</b> High. In <a class="record" href="#ARG2">ARG2</a>, Bob directly supplies his own priority, which is meaningful support for his stated choice. He gives no hotel-specific information to substantiate the noise comparison.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> adequately explains why Bob would favor the quieter option on the trade-off as framed, treating quiet as relevant to sleep rather than a guarantee of it.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> states the only recorded version of Bob&#39;s choice.</p>      </div>    <p><strong>What could change the assessment.</strong> The personal choices are already clear. A joint booking decision would require a shared way to weigh price against quiet and reliable information about the options.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Only stated position: Bob would book the quieter hotel because he prioritizes sleeping well (<a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> Comparable total prices for the intended stay and credible evidence about room noise could test the hotel descriptions. If a joint booking were needed, the speakers would also need a shared decision rule; hotel data alone would not settle whose priority should prevail.</p>
   </details>
 </article>
 </section>
@@ -1343,32 +1486,32 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice gives saving money greater weight in this booking choice.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">saving money matters more to me</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice gives saving money greater weight in this booking choice.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">saving money matters more to me.</a>”</span></td>
       <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Stated personal priority in <a class="record" href="#ARG1">ARG1</a>.</span> The transcript establishes her stated priority, not an objectively correct value ranking.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit value premise for <a class="record" href="#ARG1">ARG1</a>.</span> The transcript establishes that Alice stated this priority; it supplies no objective standard for ranking it above Bob’s.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob gives sleeping well greater weight in this booking choice.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">sleeping well matters more to me</a>”</span></td>
-      <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Stated personal priority in <a class="record" href="#ARG2">ARG2</a>.</span> The transcript establishes his stated priority, not an objectively correct value ranking.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice describes her preferred option as costing less than the alternative.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">the cheaper hotel</a>”</span></td>
+      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Basis for verification"></td>
+      <td data-label="Role and scope"><span class="tablelabel">Presupposed comparative premise linking the option to Alice’s stated priority in <a class="record" href="#ARG1">ARG1</a>.</span> The hotels, stay dates, and total booking prices are not supplied.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The option Alice would book is described as lower in price than the alternative.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">the cheaper hotel</a>”</span></td>
-      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Bob gives sleeping well greater weight in this booking choice.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">sleeping well matters more to me.</a>”</span></td>
+      <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Comparative premise taken for granted in <a class="record" href="#ARG1">ARG1</a>.</span> No hotel names, rates, or booking terms are supplied.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit value premise for <a class="record" href="#ARG2">ARG2</a>.</span> The transcript establishes that Bob stated this priority; it supplies no objective standard for ranking it above Alice’s.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The option Bob would book is described as quieter than the alternative.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">the quieter hotel</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Bob describes his preferred option as quieter than the alternative.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">the quieter hotel</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Comparative premise taken for granted in <a class="record" href="#ARG2">ARG2</a>.</span> No hotel names, room conditions, or noise evidence are supplied.</td>
+      <td data-label="Basis for verification"></td>
+      <td data-label="Role and scope"><span class="tablelabel">Presupposed comparative premise linking the option to Bob’s stated priority in <a class="record" href="#ARG2">ARG2</a>.</span> The hotels and relevant room conditions are unspecified. No comparative noise evidence is supplied.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1378,34 +1521,34 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice would book the cheaper option: given her priority, paying less for the booking serves her goal of saving money.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">The priority is explicit. The lower price is assumed in the option&#39;s description rather than documented. The two premises work together to support the personal choice.</td>
-      <td data-label="EVID / LOG"><span class="num">3 / 4</span></td>
+      <td data-label="Grounds and conclusion">Alice would choose the lower-cost option because it serves the goal she says matters more to her. The stated priority and the assumed cost comparison work together.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> directly establishes the stated priority, not an objective ranking of values. The comparative price is presupposed and unverified.</td>
+      <td data-label="EVID / LOG"><span class="num">2 / 4</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">No objection or reply was recorded.</td>
+      <td data-label="Objection, reply and contribution">Bob states a different personal priority; he does not object to Alice’s reason or price premise.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob would book the quieter option: the implied link is that he expects less noise to help him sleep well.<br><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">The priority is explicit. The relative quiet is assumed in the option&#39;s description rather than documented. The link to sleep is a reconstructed expectation, not a claim that Bob is guaranteed to sleep better.</td>
-      <td data-label="EVID / LOG"><span class="num">3 / 4</span></td>
+      <td data-label="Grounds and conclusion">Bob would choose the quieter option because sleeping well matters more to him. The implied link is that quiet is conducive to sleep, not that it guarantees better sleep.<br><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> directly establishes the stated priority, not an objective ranking of values. The comparative quiet is presupposed and unverified.</td>
+      <td data-label="EVID / LOG"><span class="num">2 / 4</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">No objection or reply was recorded.</td>
+      <td data-label="Objection, reply and contribution">Alice states a different personal priority; she does not object to Bob’s reason or noise premise.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. The transcript supplies the speakers&#39; choices and reasons. No external verification was performed, and the judge&#39;s reconstruction of the reasoning is not additional evidence presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. The transcript establishes what each speaker said and what grounds each gave. It does not independently verify the hotels’ relative prices or noise levels. No external sources were consulted.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
-      <td data-label="Source"><a class="external" href="#transcript">08-values.log.md</a></td>
-      <td data-label="Date and scope">Undated recording; header duration 02:00. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: 00:01–00:09. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: 01:01–01:09.</td>
-      <td data-label="Checked passage or finding">Alice and Bob each state a personal booking choice and explain the priority behind it.</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">No hotel identifiers or comparative data are supplied. The transcript has no marked attribution or recognition uncertainty.</td>
+      <td data-label="Source"><a class="external" href="#transcript">08-values.log.md — supplied transcript</a></td>
+      <td data-label="Date and scope">Undated; header: Duration: 02:00. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: 00:01–00:09. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>: 01:01–01:09.</td>
+      <td data-label="Checked passage or finding">Alice states a cost-first booking preference in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>; Bob states a sleep-first booking preference in <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Limits and provenance">The excerpt provides no hotel details or independent measurements. No transcription or speaker-attribution uncertainty is marked.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
@@ -1414,20 +1557,47 @@ I would book the quieter hotel, because sleeping well matters more to me.</pre>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>I would book <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">the cheaper hotel</mark>, because <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">saving money matters more to me</mark>.</p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#ARG1">Argument 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>I would book <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">the cheaper hotel</mark>, because <span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">saving money matters more to me.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>I would book <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">the quieter hotel</mark>, because <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">sleeping well matters more to me</mark>.</p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#ARG2">Argument 2</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>I would book <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">the quieter hotel</mark>, because <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">sleeping well matters more to me.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The actual prices, noise levels, and sleep outcomes cannot be established from the supplied material.</li><li>No shared booking objective or rule for trading off price against quiet was stated.</li></ul>
+  <ul class="resolves"><li>The transcript does not establish whether the speakers need to make one joint booking or can choose independently.</li><li>The magnitude of the assumed price and noise differences is unknown. That limits practical booking advice but does not make the stated preferences incompatible.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,185</strong> input · $0.023</span>
+    <span><strong>2,627</strong> output · $0.026</span>
+    <span class="usage-total"><strong>≈ $0.049</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,185<small>$0.0227</small><small>131 written to cache</small><small>1,944 read from cache</small></td>
+          <td>2,627<small>$0.0263</small><small>144 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0490</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice would choose the lower-cost option because it serves the goal she says matters more to her. The stated priority and the assumed cost comparison work together."}, "ARG2": {"confirmed": true, "head": "Argument 2 \u00b7 Bob", "status": "", "text": "Bob would choose the quieter option because sleeping well matters more to him. The implied link is that quiet is conducive to sleep, not that it guarantees better sleep."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Not verifiable as stated", "text": "Alice gives saving money greater weight in this booking choice."}, "CLAIM2": {"confirmed": false, "head": "Claim 2 \u00b7 Alice", "status": "Insufficient evidence", "text": "Alice describes her preferred option as costing less than the alternative."}, "CLAIM3": {"confirmed": false, "head": "Claim 3 \u00b7 Bob", "status": "Not verifiable as stated", "text": "Bob gives sleeping well greater weight in this booking choice."}, "CLAIM4": {"confirmed": false, "head": "Claim 4 \u00b7 Bob", "status": "Insufficient evidence", "text": "Bob describes his preferred option as quieter than the alternative."}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Which hotel would each speaker book if the choice is between lower cost and greater quiet?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Alice would book the cheaper hotel because saving money matters more to her in this choice."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "Only stated position: Alice would book the cheaper hotel because she prioritizes saving money (00:01)."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Bob would book the quieter hotel because sleeping well matters more to him in this choice."}, "POS2-VER1": {"confirmed": true, "head": "Position 2 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "Only stated position: Bob would book the quieter hotel because he prioritizes sleeping well (01:01)."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 08-values.log.md \u2014 supplied transcript", "status": "Undated; header: Duration: 02:00. 00:01: 00:01\u201300:09. 01:01: 01:01\u201301:09.", "text": "Alice states a cost-first booking preference in 00:01; Bob states a sleep-first booking preference in 01:01."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "I would book the cheaper hotel, because saving money matters more to me."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "I would book the quieter hotel, because sleeping well matters more to me."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1509,6 +1679,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

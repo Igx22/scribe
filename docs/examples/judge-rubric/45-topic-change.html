@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="0a1d90771d809ab3234313fc2aec75d4d6e2c6a5647aeae546e51ec9a769afac">
   <meta name="color-scheme" content="light">
-  <title>Debate judgment: A divisibility claim and a change of topic · date unknown</title>
+  <title>Divisibility and a change of subject · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1053,18 +1196,18 @@ Yes, I am.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Debate judgment: A divisibility claim and a change of topic</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Divisibility and a change of subject</h1>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Alice’s arithmetic claim is false: 17 divided by 3 leaves a remainder of 2 (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#DERIV1">DERIV1</a>). Bob changed the subject without agreeing, disagreeing, or supplying a correction, so there is no debate winner.</p>
-  <ul class="summary-notes"><li>Alice gave no grounds for her arithmetic claim and made no inference to assess.</li><li>Alice’s “Yes, I am.” in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> answers Bob’s concert question in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>. It is not a concession or an agreement about divisibility.</li></ul>
-  <p>Alice’s claim can be assessed on its own, but there is no matched comparison on correctness, evidence, or logic. <a href="#scores">Score tables</a></p>
-  <p class="note">The conversation date is not supplied. Web search was unavailable for the assessment on 2026-12-11. The arithmetic result does not depend on the date.</p>
+  <p class="lead">Alice’s arithmetic claim is false: 17 divided by 3 leaves a remainder of 2 (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#DERIV1">DERIV1</a>). Bob changed the subject without taking a position, so there is no debate winner.</p>
+  <ul class="summary-notes"><li>Alice gave no grounds or reasoning for her claim in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>. The calculation is the judge’s, not hers.</li><li>Alice’s “Yes, I am.” in <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> answers Bob’s concert question in <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>. It does not confirm, retract, or correct her arithmetic claim.</li></ul>
+  <p>No issue has two substantive positions, so there is no head-to-head comparison on correctness, evidence, or logic. The speakers reached no agreement on the arithmetic claim. <a href="#scores">Score tables</a></p>
+  <p class="note">The transcript gives a duration but no discussion date. The assessment cutoff is 2026-12-13. Web search was unavailable, but the arithmetic result does not depend on the discussion date or on external sources.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1088,7 +1231,7 @@ Yes, I am.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— overall. Alice’s assertion on <a class="record" href="#ISSUE1">ISSUE1</a> is refuted; Bob offered no answer on that issue.</td>
+      <td data-label="Interpretation">Alice receives 0 on <a class="record" href="#ISSUE1">ISSUE1</a> because <a class="record" href="#DERIV1">DERIV1</a> refutes her assertion. Bob gave no answer, so the matched total is —.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1141,7 +1284,7 @@ Yes, I am.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— overall. Alice presented no grounds on <a class="record" href="#ISSUE1">ISSUE1</a>, and the judge’s calculation does not count as evidence she supplied.</td>
+      <td data-label="Interpretation">Alice receives 0 on <a class="record" href="#ISSUE1">ISSUE1</a> because she presented no support. Bob gave no answer, so the matched total is —.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1197,7 +1340,7 @@ Yes, I am.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— overall. Alice made a bare assertion, and neither speaker presented an inference on <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
+      <td data-label="Interpretation">Alice made a bare assertion, with no inference to grade. Bob gave no answer. The matched total is —.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1274,7 +1417,7 @@ Yes, I am.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Is 17 divisible by 3?</td>
       <td data-label="Weight in the dispute">×&nbsp;1</td>
-      <td data-label="Reason for weight">An isolated substantive claim that neither speaker pursued after the topic changed.</td>
+      <td data-label="Reason for weight">This is an isolated claim that the conversation does not develop into a dispute.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1288,7 +1431,7 @@ Yes, I am.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">No issues enter any matched comparison set. <a class="record" href="#ISSUE1">ISSUE1</a> is assessed only for Alice. There are no agreed issues, and the concert exchange is outside the scoring scope.</p>
+  <p class="note">The shared comparison set is empty on all three axes. <a class="record" href="#ISSUE1">ISSUE1</a> is evaluated only for Alice; no issue weight enters a matched denominator. There are no agreed issues.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1297,12 +1440,12 @@ Yes, I am.</pre>
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is 17 divisible by 3?</h3>
-  <p class="scope">Mathematical; ordinary integer divisibility, which requires a remainder of zero. One issue-level assessment, with no diagnostic child issues.</p>
-  <p class="where">Transcript passages &nbsp; Alice asserts divisibility in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>. Bob changes the subject and asks about a concert in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>. Alice answers that question in <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a>.</p>
+  <p class="scope">Mathematical; standard integer divisibility, which requires an integer quotient and no remainder. This is the only issue-level row and is assessable for Alice alone.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a>: Alice asserts divisibility. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a>: Bob explicitly changes the subject and asks about a concert. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:09</a>: Alice answers that question without revisiting the arithmetic.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">17 is divisible by 3. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The assertion is unambiguous under the ordinary mathematical meaning of divisibility.</p>
+      <p class="position">17 is divisible by 3. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> A clear, unqualified assertion about integer divisibility.</p>
       <ul class="argument-list">
       </ul>
     </div>
@@ -1314,7 +1457,7 @@ Yes, I am.</pre>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Dividing 17 by 3 gives a remainder of 2, so the assertion is false.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>Bob gives no answer to the arithmetic question, and Alice does not revise her assertion.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>17 = 3 × 5 + 2, so the remainder is nonzero.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-3">00:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="1-3">02:01</a></div><p>Bob neither affirms nor denies the arithmetic claim, and Alice does not revise it.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1322,12 +1465,12 @@ Yes, I am.</pre>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob</td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> No. Alice’s assertion is refuted, but Bob did not take the opposite position and is not awarded a win. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#SRC1">SRC1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice’s assertion is refuted. Bob took no substantive position, so there is no opposing answer, shared answer, or winner. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes <a class="record" href="#CLAIM1">CLAIM1</a> by showing a nonzero remainder.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without any supporting calculation or other grounds, and Alice adds none later.</li><li><b>LOG —.</b> High. Alice presents <a class="record" href="#CLAIM1">CLAIM1</a> without a premise-to-conclusion step, so there is no inference to grade.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes <a class="record" href="#CLAIM1">CLAIM1</a>: the remainder is 2.</li><li><b>EVID 0.</b> High. Alice asserted <a class="record" href="#CLAIM1">CLAIM1</a> in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> without giving or adopting any grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> gives no inference to assess; it only states <a class="record" href="#CLAIM1">CLAIM1</a>.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s only explicitly stated arithmetic position.</p><p class="note"><a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> answers the concert question; it does not change Alice’s arithmetic position.</p>      </div>    <p><strong>What could change the assessment.</strong> The calculation in <a class="record" href="#DERIV1">DERIV1</a> settles the question under ordinary integer divisibility. Only a material change to the transcript wording or the intended meaning would warrant reassessment.</p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Alice asserts in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> that 17 is divisible by 3. This is her only stated position on the question.</p><p class="note">Bob changes the subject in <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>, and Alice’s reply in <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> is about the concert, not the arithmetic.</p>      </div>    <p><strong>What could change the assessment.</strong> No further evidence is needed: the integer remainder settles the question as stated.</p>
   </details>
 </article>
 </section>
@@ -1337,11 +1480,11 @@ Yes, I am.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">17 is an integer multiple of 3.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Seventeen is divisible by three.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1-VER1">POS1-VER1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">There is an integer k such that 17 = 3k.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Seventeen is divisible by three.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s sole mathematical assertion and direct answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The transcript establishes what Alice said; the judge’s calculation establishes that it is false.</td>
+      <td data-label="Role and scope"><span class="tablelabel">The sole arithmetic assertion, not a premise in a separate argument.</span> The refutation uses standard integer divisibility; no alternate meaning is suggested by the transcript.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1353,46 +1496,73 @@ Yes, I am.</pre>
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what was said; <a class="record" href="#DERIV1">DERIV1</a> is the judge’s independent arithmetic check, not reasoning presented by either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> independently checks the arithmetic and does not count as evidence presented by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">45-topic-change.log.md</a></td>
-      <td data-label="Date and scope">Undated; header reports a duration of 03:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states the arithmetic claim. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> explicitly changes the topic and asks about the concert. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> answers that question.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 03:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> contains Alice’s arithmetic assertion. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> changes the subject to Friday’s concert, and <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> answers that question.</td>
       <td data-label="Claims and agreements"></td>
-      <td data-label="Limits and provenance">The transcript does not establish a conversation date, any unstated view Bob may hold about divisibility, or whether Alice later attended the concert.</td>
+      <td data-label="Limits and provenance">The transcript establishes the utterances, not the truth of the arithmetic assertion or whether Alice ultimately attended the concert.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Remainder when 17 is divided by 3</td>
-    <td data-label="Inputs and steps">Compute 3 × 5 = 15. Subtract 15 from 17 to get 2. Since 0 &lt; 2 &lt; 3, this is the remainder. A number is divisible by 3 only if the remainder is zero.</td>
+    <td data-label="Question checked">Integer remainder of 17 divided by 3</td>
+    <td data-label="Inputs and steps">Multiply 3 by 5 to get 15. Subtract 15 from 17 to get 2. Since 0 &lt; 2 &lt; 3, the remainder is 2, not 0. Therefore 3 does not divide 17.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a></td>
-    <td data-label="Scope">This checks ordinary integer divisibility and was not presented by either speaker.</td>
+    <td data-label="Scope">This is a judge calculation, not reasoning supplied in the discussion.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seventeen is divisible by three.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seventeen is divisible by three.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Let us talk about something else. Are you coming to the concert on Friday?</p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>Let us talk about something else. Are you coming to the concert on Friday?</p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Yes, I am.</p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>Yes, I am.</p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The concert exchange is unrelated to the arithmetic claim and adds nothing to the scores.</li><li>Bob’s change of topic establishes neither agreement nor disagreement with Alice’s claim.</li></ul>
+  <ul class="resolves"><li>The concert exchange is outside the scored issue. Alice states her intention to attend; Bob asks a question and makes no corresponding assertion about her attendance.</li><li>No discussion date is supplied, so the calendar date of Friday is unspecified. This does not affect the arithmetic ruling.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,208</strong> input · $0.023</span>
+    <span><strong>1,535</strong> output · $0.015</span>
+    <span class="usage-total"><strong>≈ $0.038</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,208<small>$0.0228</small><small>154 written to cache</small><small>1,944 read from cache</small></td>
+          <td>1,535<small>$0.0154</small></td>
+          <td>—</td>
+          <td>$0.0381</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Refuted", "text": "There is an integer k such that 17 = 3k."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Integer remainder of 17 divided by 3"}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Is 17 divisible by 3?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "17 is divisible by 3."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "Alice asserts in 00:01 that 17 is divisible by 3. This is her only stated position on the question."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 45-topic-change.log.md", "status": "Undated discussion; header duration 03:00.", "text": "00:01 contains Alice\u2019s arithmetic assertion. 01:01 changes the subject to Friday\u2019s concert, and 02:01 answers that question."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Seventeen is divisible by three."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Let us talk about something else. Are you coming to the concert on Friday?"}, "TURN3": {"confirmed": true, "head": "Alice \u00b7 02:01\u201302:09", "status": "", "text": "Yes, I am."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1474,6 +1644,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

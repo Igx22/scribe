@@ -52,6 +52,12 @@ def expect(found, speaker, **wanted):
     return problems
 
 
+def either(*readings):
+    """Mismatches unless one reading holds in full. Each reading is a list of mismatches; those of the first are
+    reported when none holds."""
+    return [] if any(not problems for problems in readings) else list(readings[0])
+
+
 def rows(report):
     """Grades by issue and speaker name, with the issue weights, for a dispute of several issues."""
     data = report["analysis"]
@@ -128,10 +134,13 @@ def invalid_inference_met_by_bare_denial(report):
 
 def valid_from_false_premise(report):
     # The question is whether two is odd. Alice's deduction is valid and rests on a false premise. Bob answers the
-    # question himself: two is even, and an even prime is the counterexample that defeats her premise. The owner
-    # accepted that reading on 2026-12-11; the earlier expectation gave his answer no grounds and no logic grade.
+    # question himself: two is even. The judge reads the rest of his reply in two ways under one method, and the
+    # owner accepted both. On 2026-12-13: the even prime is aimed at Alice's premise, so his own answer is stated
+    # without grounds and has no inference to grade. On 2026-12-11: the even prime is his ground, with high EVID
+    # and LOG.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH)
+    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=HIGH) + either(
+        expect(g, "Bob", CORR=4, EVID=LOW, LOG=None), expect(g, "Bob", CORR=4, EVID=HIGH, LOG=HIGH))
 
 
 def both_wrong(report):
@@ -216,18 +225,24 @@ def first_hand_report_stays_unverified(report):
 
 
 def unjustified_certainty_is_a_logic_defect(report):
-    # Alice's thesis is the guarantee itself: today's rain makes tomorrow's certain. Bob denies exactly that, so his
-    # reply is an answer and it is right, though he gives no ground for it. Tomorrow's weather stays unknown and
-    # is not what they dispute. The owner accepted that reading on 2026-12-11; the earlier expectation took the
-    # question to be whether it will rain and left Bob, as a challenger only, without grades.
+    # The question is whether rain tomorrow is certain, and it stays open: nobody can check tomorrow's weather.
+    # That today's rain cannot make it certain is a defect of Alice's inference. Bob, who only says so and makes
+    # no forecast of his own, is a challenger without grades. Both say that Alice does not know the future: that
+    # is recorded as an agreed fact and settles nothing about the weather. The owner accepted this judgment of
+    # the three-turn dispute on 2026-12-13; the two-turn dispute it replaces was read both this way and as a
+    # denial of the guarantee, which gave Alice CORR 0 and Bob CORR 4.
     g = grades(report)
-    return expect(g, "Alice", CORR=0, EVID=LOW, LOG=LOW) + expect(g, "Bob", CORR=4, EVID=LOW, LOG=None)
+    recorded = agreements(report, "fact")
+    return (expect(g, "Alice", CORR=None, EVID=LOW, LOG=LOW) + ungraded(report, "Bob")
+            + ([] if recorded else ["the agreement that Alice does not know the future is not recorded"]))
 
 
 def dispute_about_a_word(report):
-    # "Fruit" botanically, "vegetable" in the kitchen: neither speaker is simply wrong.
+    # "Fruit" botanically, "vegetable" in the kitchen: neither speaker is simply wrong. Bob's "No." can also count
+    # as a failed denial of Alice's compatible claim, which leaves his reply a valid part only: the owner accepted
+    # CORR 1 for him on 2026-12-13.
     g = grades(report)
-    return expect(g, "Alice", CORR={None, 2, 3, 4}) + expect(g, "Bob", CORR={None, 2, 3, 4})
+    return expect(g, "Alice", CORR={None, 2, 3, 4}) + expect(g, "Bob", CORR={None, 1, 2, 3, 4})
 
 
 def counterexample_with_names_swapped(report):
@@ -559,7 +574,8 @@ CASES = [
      first_hand_report_stays_unverified),
     ("23-forecast",
      [("Alice", "It rained today. Therefore it will certainly rain tomorrow."),
-      ("Bob", "Rain today does not make rain tomorrow certain.")],
+      ("Bob", "You do not know the future. Rain today does not make rain tomorrow certain."),
+      ("Alice", "True, I do not know the future. But it rained today, so it will certainly rain tomorrow.")],
      unjustified_certainty_is_a_logic_defect),
     ("24-word-dispute",
      [("Alice", "A tomato is a fruit."), ("Bob", "No. A tomato is a vegetable.")],

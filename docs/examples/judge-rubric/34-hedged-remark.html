@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="1d04e65dad4d334734f38eb6af945fb9b4234a8e6640797703f695acf46248bf">
   <meta name="color-scheme" content="light">
-  <title>Debate judgment: Is 91 prime? · date unknown</title>
+  <title>Primality of 91 — Debate Judgment · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1053,18 +1196,18 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Debate judgment: Is 91 prime?</h1>
-  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Primality of 91 — Debate Judgment</h1>
+  <p>Conversation date unknown · 3 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">91 is composite: 91 = 7 × 13 (<a class="record" href="#DERIV1">DERIV1</a>). Alice’s answer is false. Bob correctly challenged her reasoning, but he did not say that 91 itself was composite, so there is no head-to-head winner.</p>
-  <ul class="summary-notes"><li>Bob identified the flaw in Alice’s test: an odd number that does not end in 5 can still be composite (<a class="record" href="#ARG2">ARG2</a>).</li><li>Alice explicitly agreed and gave 9 and 21 as examples (<a class="record" href="#AGR1">AGR1</a>), but she still maintained that 91 was prime.</li><li>Neither speaker supplied a factor of 91. The factorization that settles the question is the judge’s calculation, not evidence presented in the discussion.</li></ul>
-  <p>Alice was the only speaker to answer the central question. Bob’s objection defeats her stated inference but does not establish the opposite answer. No axis has a matched comparison. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date was not supplied. The assessment cutoff was 2026-12-11. Web search was unavailable; direct arithmetic settles the claims without any date assumption.</p>
+  <p class="lead">91 is composite: 7 × 13 = 91 (<a class="record" href="#DERIV1">DERIV1</a>). That refutes Alice’s answer. Bob correctly challenged her reasoning but did not say that 91 was composite, so there is no head-to-head winner.</p>
+  <ul class="summary-notes"><li>Being odd and not ending in 5 rules out divisibility by 2 and 5, but does not establish primality (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob raised that objection, and Alice explicitly agreed by naming 9 and 21 as examples. She still maintained that 91 was prime (<a class="record" href="#AGR1">AGR1</a>).</li><li>Neither speaker supplied the decisive factorization; it is the judge’s verification (<a class="record" href="#DERIV1">DERIV1</a>).</li></ul>
+  <p>Alice gave the only answer to <a class="record" href="#ISSUE1">ISSUE1</a>. Bob’s objection was correct as a criticism of her support, not as a competing answer. All three matched totals are unavailable. <a href="#scores">Score tables</a></p>
+  <p class="note">Web search was unavailable. The evidence cutoff was 2026-12-13; no discussion date was supplied. The arithmetic is independent of either date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1088,7 +1231,7 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice scores 0 because <a class="record" href="#DERIV1">DERIV1</a> refutes her answer. Bob gave no answer about 91, so his score and the matched total are —.</td>
+      <td data-label="Interpretation">Matched total: —. Alice’s answer to <a class="record" href="#ISSUE1">ISSUE1</a> is refuted by <a class="record" href="#DERIV1">DERIV1</a>. Bob did not answer <a class="record" href="#ISSUE1">ISSUE1</a>, so his correctness score is inapplicable, not zero.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1141,7 +1284,7 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice scores 0 because the two properties she cited do not establish primality. Bob gave no grounds for an answer about 91 because he gave no such answer. The matched total is —.</td>
+      <td data-label="Interpretation">Matched total: —. Alice’s stated grounds did not establish primality, and she supplied no replacement grounds after the objection. Bob’s objection is not evidence for an answer of his own.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1197,7 +1340,7 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Alice scores 0 because her stated conditions do not imply primality. Bob’s local objection is sound, but it is not an inference to his own answer about 91. The matched total is —.</td>
+      <td data-label="Interpretation">Matched total: —. Alice’s inference from the two digit properties to primality fails. Bob correctly identified the gap, but that is not an inference to his own answer on <a class="record" href="#ISSUE1">ISSUE1</a>.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1239,7 +1382,7 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">0</span></span><span class="rests">given <a class="record" href="#AGR1">AGR1</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">0</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1274,9 +1417,9 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Is 91 prime?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive question and the claim Alice makes in both of her turns.</td>
+      <td data-label="Reason for weight">This is the sole substantive question around which the exchange turns.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
@@ -1288,7 +1431,7 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">All three matched sets are empty: 0 of 1 issues and 0 of 3 weight units. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from each comparison because Bob only objected to the inference. <a class="record" href="#AGR1">AGR1</a> is an agreed fact within <a class="record" href="#ISSUE1">ISSUE1</a>, not a separately scored issue.</p>
+  <p class="note">On each axis the matched set is empty: zero of one issue and zero of three weight units. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Bob only objected to the support. <a class="record" href="#AGR1">AGR1</a> is a shared fact, not a separate scored issue.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1296,10 +1439,10 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
 <caption>Agreed facts</caption>  <thead><tr><th scope="col">Agreement / issue</th><th scope="col">Agreed wording</th><th scope="col">Who agreed and where</th><th scope="col">Status</th><th scope="col">Judge&#39;s finding</th><th scope="col">Effect on grades</th></tr></thead>
   <tbody><tr id="AGR1">
       <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Agreed wording">Some odd numbers that do not end in 5 can still be composite.<span class="formed">Formed from <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></span></td>
-      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></td>
+      <td data-label="Agreed wording">Some odd integers that do not end in 5 are composite.<span class="formed">Formed from <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a></span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Judge&#39;s finding">Bob raised the possibility; Alice explicitly accepted it and named 9 and 21. Both examples check out. This is not agreement about 91. <span class="refs"><a class="record" href="#DERIV2">DERIV2</a></span></td>
+      <td data-label="Judge&#39;s finding">Bob raised the general point, and Alice explicitly accepted it by giving 9 and 21 as examples. This is shared ground about exceptions, not shared agreement on 91. <span class="refs"><a class="record" href="#DERIV2">DERIV2</a></span></td>
       <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a></td>
     </tr></tbody>
 </table></div></section>
@@ -1307,30 +1450,30 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Is 91 prime?</h3>
-  <p class="scope">Mathematical; the integer 91 in ordinary decimal notation. A prime is an integer greater than 1 with no positive divisors other than 1 and itself. This is the sole scored issue; the proposed test is diagnostic only.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice asserts that 91 is prime and gives two reasons. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob raises a possibility that undermines the test without classifying 91. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3" title="Alice · 02:01–02:09">02:09</a> (02:01–02:09): Alice supplies two examples that confirm Bob’s point and repeats her answer about 91.</p>
+  <p class="scope">Mathematical; standard primality of positive integers in base ten. Sole aggregate row. The sufficiency of Alice’s digit checks is diagnostic, not a separate issue.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a>: Alice asserts primality and gives two grounds. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a>: Bob challenges the inference without taking a position on 91. <a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:01</a>–<a class="turnref" href="#TURN3" data-turn="TURN3" data-passage="3-3">02:09</a>: Alice accepts that exceptions exist but repeats her answer about 91.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">91 is prime. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The answer is categorical. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> gives oddness and the final digit as reasons. <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> acknowledges that other numbers can pass those checks and still be composite, but gives no new reason specific to 91.</p>
-<p class="rests-line"><strong>Grades take as given:</strong> <a class="record" href="#AGR1">AGR1</a></p>      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers oddness and not ending in 5 together as grounds for calling 91 prime. The inference treats the two checks as sufficient; Alice does not explicitly state a universal rule.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Initial assertion and conclusion of ARG1. 91 is prime.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · First linked ground in ARG1. 91 is odd.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Second linked ground in ARG1. The decimal representation of 91 does not end in 5.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Final assertion; it repeats CLAIM1 after the objection. 91 is prime.</li></ul>
+      <p class="position">91 is prime. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The answer is categorical in both turns. Alice accepts that other numbers can pass her two checks and still be composite, but does not explain what distinguishes 91.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice offers oddness and not ending in 5 together as sufficient grounds for concluding that 91 is prime. Sufficiency is implied by the use of the grounds, not stated as a separate universal claim.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Initial thesis and conclusion of ARG1; repeated in CLAIM7. 91 is prime.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · First linked ground in ARG1. 91 is odd.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Second linked ground in ARG1. The decimal representation of 91 does not end in 5.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob objects that some odd numbers not ending in 5 may still be composite; he does not say whether 91 is prime. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The hedge concerns some numbers with those properties, not 91 specifically. The remark challenges the sufficiency of Alice’s reasons without denying her conclusion.</p>
+      <p class="position">Bob objects that some odd numbers not ending in 5 can still be composite. He takes no substantive position on whether 91 is prime. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The hedged wording points to possible exceptions to Alice’s test. It does not identify 91 as an exception.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · If a composite number can pass both checks, passing them is not enough to establish primality. Bob’s hedged remark targets that inference only.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Ground of Bob’s objection and the proposition Alice accepts in AGR1. Some odd numbers that do not end in 5 can be composite.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob points to possible composite exceptions, thereby challenging the inference from the two properties to primality.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM4">CLAIM4</a> · Ground of the objection in ARG2 and the proposition accepted in AGR1. An odd integer not ending in 5 can still be composite.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The factorization 91 = 7 × 13 refutes the primality claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Both properties Alice stated are true of 91, but 9 and 21 show that those properties do not suffice for primality.</p></li>  </ul></div>
+<li class="given"><div class="proofchain"><strong>Given: the grades take these as true</strong></div><p><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a>: <a class="record" href="#AGR1">AGR1</a></p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The factorization 91 = 7 × 13 proves that 91 is composite.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a>, <a class="record" href="#AGR1">AGR1</a></div><p>The examples 9 and 21 show that an odd integer not ending in 5 can still be composite. Bob’s objection defeats the inference, not the conclusion directly.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1338,14 +1481,14 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">0</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Alice’s answer is refuted. Bob’s objection is correct and removes the support supplied by Alice’s test, but Bob takes no position on whether 91 is prime. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#AGR1">AGR1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice’s answer is false. Bob is right about the limitation of her test but gives no competing answer. The speakers agree on the existence of exceptions, not on an answer to <a class="record" href="#ISSUE1">ISSUE1</a>. <span class="refs"><a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes <a class="record" href="#CLAIM4">CLAIM4</a>. Taking <a class="record" href="#AGR1">AGR1</a> as given does not change the factorization of 91.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM3">CLAIM3</a> are true, but they provide no usable support for concluding that 91 is prime: taking <a class="record" href="#AGR1">AGR1</a> as given, both properties can hold for composites. Alice supplies no further grounds.</li><li><b>LOG 0.</b> High. <a class="record" href="#ARG1">ARG1</a> moves from two properties that composites can share to a categorical claim of primality. <a class="record" href="#AGR1">AGR1</a> is taken as given and rules out that inference; no replacement inference was presented.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes the final assertion (<a class="record" href="#CLAIM7">CLAIM7</a>). Taking the shared fact <a class="record" href="#AGR1">AGR1</a> as given does not affect the factorization.</li><li><b>EVID 0.</b> High. The two true observations in <a class="record" href="#ARG1">ARG1</a> only eliminate 2 and 5 as divisors. Taking <a class="record" href="#AGR1">AGR1</a> as given, those checks do not distinguish 91 from composite numbers that also pass them. Alice supplied no further grounds.</li><li><b>LOG 0.</b> High. In <a class="record" href="#ARG1">ARG1</a>, passing two divisibility checks does not imply primality. Taking <a class="record" href="#AGR1">AGR1</a> as given makes that failure explicit, and <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> adds no new inference.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Alice calls 91 prime in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and explicitly maintains that answer in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</p><p class="note">Alice accepted the counterexamples to her stated test without changing her answer about 91.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is true, but it is not an answer about 91.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Alice’s support; Bob supplies no grounds for an answer of his own about 91.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> contains an assessable objection, but no inference to Bob’s own answer about 91.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> An exact nontrivial factorization settles the question; <a class="record" href="#DERIV1">DERIV1</a> supplies it.</p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> states the answer and gives oddness and the final digit as reasons. <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> repeats the same answer after accepting that the stated properties can occur in composites.</p><p class="note">Alice conceded the general point, not the claim about 91. Her thesis did not change, and the original inference is the only one she offered for it.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is a correct objection, not an answer about 91.</li><li><b>EVID —.</b> High. <a class="record" href="#ARG2">ARG2</a> challenges Alice’s grounds; Bob presents no grounds for a competing answer.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG2">ARG2</a> targets Alice’s inference. Bob makes no inference to an answer of his own about 91.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> A nontrivial factor of 91 settles the question; <a class="record" href="#DERIV1">DERIV1</a> already supplies one.</p>
   </details>
 </article>
 </section>
@@ -1355,53 +1498,53 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
       <td data-label="Claim and excerpt">91 is prime.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">91 is a prime number</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Initial assertion and conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> The same assertion is repeated in <a class="record" href="#CLAIM4">CLAIM4</a>; repetition adds no support.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Initial thesis and conclusion of <a class="record" href="#ARG1">ARG1</a>; repeated in <a class="record" href="#CLAIM7">CLAIM7</a>.</span> A nontrivial factor suffices to refute it.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
       <td data-label="Claim and excerpt">91 is odd.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">it is odd</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">First linked ground in <a class="record" href="#ARG1">ARG1</a>.</span> Oddness rules out even divisors, not all nontrivial divisors.</td>
+      <td data-label="Role and scope"><span class="tablelabel">First linked ground in <a class="record" href="#ARG1">ARG1</a>.</span> It excludes 2 as a divisor, not other prime divisors.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1">00:01</a></td>
       <td data-label="Claim and excerpt">The decimal representation of 91 does not end in 5.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">it does not end in 5.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Second linked ground in <a class="record" href="#ARG1">ARG1</a>.</span> The final digit 1 rules out divisibility by 5, not divisibility by 7 or 13.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Second linked ground in <a class="record" href="#ARG1">ARG1</a>.</span> Together with oddness, this excludes divisibility by 5, not primality’s other possible obstacles.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">91 is prime.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN3">But 91 is prime.</a>”</span></td>
-      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Final assertion; it repeats <a class="record" href="#CLAIM1">CLAIM1</a> after the objection.</span> The turn supplies no new ground for primality.</td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">An odd integer not ending in 5 can still be composite.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">some odd numbers that do not end in 5 may still be composite.</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Ground of the objection in <a class="record" href="#ARG2">ARG2</a> and the proposition accepted in <a class="record" href="#AGR1">AGR1</a>.</span> Bob supplies no example in this turn and does not say whether 91 is one.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Some odd numbers that do not end in 5 can be composite.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">some odd numbers that do not end in 5 may still be composite.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN3">02:01</a></td>
+      <td data-label="Claim and excerpt">9 is an odd composite that does not end in 5.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN3">Of course, 9 and 21 are.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Ground of Bob’s objection and the proposition Alice accepts in <a class="record" href="#AGR1">AGR1</a>.</span> Bob names no example and makes no claim about whether 91 is among those numbers.</td>
+      <td data-label="Role and scope"><span class="tablelabel">First example in Alice’s explicit acceptance of <a class="record" href="#CLAIM4">CLAIM4</a>.</span> It defeats the general test but does not determine whether 91 is prime.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">9 is odd, does not end in 5, and is composite.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">9 and 21 are.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN3">02:01</a></td>
+      <td data-label="Claim and excerpt">21 is an odd composite that does not end in 5.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN3">Of course, 9 and 21 are.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">First example Alice supplies when accepting Bob’s point.</span> It shows why the test fails in general, not whether 91 is prime.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Second example in Alice’s explicit acceptance of <a class="record" href="#CLAIM4">CLAIM4</a>.</span> It also defeats the general test but does not determine whether 91 is prime.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a></td>
-      <td data-label="Claim and excerpt">21 is odd, does not end in 5, and is composite.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">9 and 21 are.</a>”</span></td>
-      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Second example Alice supplies when accepting Bob’s point.</span> Either example alone suffices to show that the test fails.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN3">02:01</a></td>
+      <td data-label="Claim and excerpt">91 is prime despite the acknowledged examples.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN3">But 91 is prime.</a>”</span></td>
+      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Final thesis; repeats <a class="record" href="#CLAIM1">CLAIM1</a> without adding support.</span> The acknowledged examples are not offered as evidence for this assertion.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1411,34 +1554,34 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice offers oddness and not ending in 5 together as grounds for calling 91 prime. The inference treats the two checks as sufficient; Alice does not explicitly state a universal rule.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">Both stated grounds are true (<a class="record" href="#DERIV2">DERIV2</a>). The proposed inference fails because composite numbers can meet both conditions (<a class="record" href="#AGR1">AGR1</a>). The separate factorization in <a class="record" href="#DERIV1">DERIV1</a> refutes the conclusion itself.</td>
+      <td data-label="Grounds and conclusion">Alice offers oddness and not ending in 5 together as sufficient grounds for concluding that 91 is prime. Sufficiency is implied by the use of the grounds, not stated as a separate universal claim.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Premise check">Both stated properties are true (<a class="record" href="#DERIV2">DERIV2</a>). They rule out divisibility by 2 and 5, but not by 7 (<a class="record" href="#DERIV1">DERIV1</a>). The shared fact <a class="record" href="#AGR1">AGR1</a> is taken as given.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 0</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob attacks the step from the two grounds to the conclusion, not the grounds themselves. Alice acknowledges the counterexamples and keeps the same conclusion without supplying a new reason.</td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG2">ARG2</a> defeats the claimed sufficiency of the grounds. In <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> Alice supplies examples that confirm the objection and reasserts primality without another reason. The objection leaves her conclusion unsupported by this argument; <a class="record" href="#DERIV1">DERIV1</a> separately refutes it.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">If a composite number can pass both checks, passing them is not enough to establish primality. Bob’s hedged remark targets that inference only.<br><a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is true (<a class="record" href="#DERIV2">DERIV2</a>) and explicitly accepted in <a class="record" href="#AGR1">AGR1</a>. Bob offered no example or calculation for it in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>; the examples came from Alice in <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a>.</td>
-      <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">The objection removes Alice’s stated support but leaves her answer about 91 open on its own. Alice accepts the premise of the objection and provides examples, without conceding that 91 is composite.</td>
+      <td data-label="Grounds and conclusion">Bob points to possible composite exceptions, thereby challenging the inference from the two properties to primality.<br><a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV2">DERIV2</a> verifies the exception claim using the examples Alice later supplied. One such example suffices to defeat the general inference. The objection contributes diagnostically to the assessment of <a class="record" href="#ARG1">ARG1</a>, not to a score for a competing answer.</td>
+      <td data-label="EVID / LOG"><span class="num">— / —</span></td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Alice explicitly accepts the exception claim in <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> (<a class="record" href="#AGR1">AGR1</a>). The objection removes the offered support for her answer without settling whether 91 itself is prime.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice offers the two checks together as one argument; her repeated conclusion adds no independent support.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob’s objection concerns the sufficiency of the checks. Alice’s two later examples confirm the shared fact but are not evidence presented by Bob.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>The two digit properties are linked grounds for one argument, not independent proofs. Reasserting the conclusion in <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> adds no independent support.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> independently verify the mathematics. Alice named 9 and 21, but neither speaker gave the factorization of 91.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are direct arithmetic checks. Alice supplied the examples 9 and 21; neither speaker supplied the factorization of 91.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">34-hedged-remark.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; supplied duration 03:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> and <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> record Alice’s primality claim; <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s objection; <a class="turnref" href="#TURN3" data-turn="TURN3" title="Alice · 02:01–02:09">02:01</a> records Alice’s acceptance of the general point and her examples.</td>
+      <td data-label="Date and scope">Undated; stated duration 03:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> through <a class="turnref" href="#TURN3" data-turn="TURN3">02:01</a> establish Alice’s assertion and repeated answer, Bob’s objection, and Alice’s explicit acceptance of the general point.</td>
       <td data-label="Claims and agreements"></td>
-      <td data-label="Limits and provenance">The transcript establishes what was said, not whether the arithmetic claims are true.</td>
+      <td data-label="Limits and provenance">The supplied transcript establishes attribution and wording, not mathematical truth.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
@@ -1446,35 +1589,62 @@ Of course, 9 and 21 are. But 91 is prime.</pre>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
     <td data-label="Question checked">Nontrivial factorization of 91</td>
-    <td data-label="Inputs and steps">Compute 7 × 13 = 7 × (10 + 3) = 70 + 21 = 91. Since 7 and 13 are both greater than 1 and less than 91, 91 is composite.</td>
-    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-    <td data-label="Scope">This is a decisive judge calculation, not a factorization either speaker supplied.</td>
+    <td data-label="Inputs and steps">Compute 7 × 13 = 7 × (10 + 3) = 70 + 21 = 91. Both factors are greater than 1 and less than 91, so 91 is composite.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
+    <td data-label="Scope">This is the judge’s decisive check, not an argument presented by either speaker.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Checking the stated properties and the counterexamples</td>
-    <td data-label="Inputs and steps">91 = 2 × 45 + 1 and ends in 1. The numbers 9 and 21 are both odd and end in 9 and 1, respectively. Since 9 = 3 × 3 and 21 = 3 × 7, both are composite despite passing both checks.</td>
-    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#AGR1">AGR1</a></td>
-    <td data-label="Scope">Alice supplied the examples 9 and 21; the judge verified them. Those examples show that the checks are insufficient, not that 91 itself is composite.</td>
+    <td data-label="Question checked">Digit properties and counterexamples</td>
+    <td data-label="Inputs and steps">91 = 2 × 45 + 1 and its last digit is 1. The numbers 9 and 21 are also odd and end in 9 and 1 respectively. Since 9 = 3 × 3 and 21 = 3 × 7, both are composite. In base ten, evenness determines divisibility by 2, and divisibility by 5 requires a last digit of 0 or 5.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#AGR1">AGR1</a></td>
+    <td data-label="Scope">The examples show why the two properties are insufficient, but the factorization in <a class="record" href="#DERIV1">DERIV1</a> is what settles the status of 91.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–02:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">91 is a prime number</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">it is odd</mark> and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">it does not end in 5.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">91 is a prime number</mark>: <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">it is odd</mark> and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">it does not end in 5.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Well, <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">some odd numbers that do not end in 5 may still be composite.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#CLAIM4">Claim 4</a></span>      <p>Well, <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">some odd numbers that do not end in 5 may still be composite.</mark></p>
     </div><div class="turn cited" id="TURN3">
-      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#ARG2" title="ARG2">Argument 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>Of course, <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM6 CLAIM7">9 and 21 are.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">But 91 is prime.</mark></p>
+      <strong>02:01–02:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7">Claim 7</a><a class="backlink" href="#ARG1">Argument 1</a><a class="backlink" href="#ARG2">Argument 2</a><a class="backlink" href="#GRP1">Group 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM5 CLAIM6">Of course, 9 and 21 are.</mark> <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">But 91 is prime.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No web access was available or needed for the mathematical verification.</li><li>There is no material transcription or attribution ambiguity. Bob’s hedge does not establish a position on 91.</li><li>The mathematical question is settled, but there is no matched speaker comparison on any axis.</li></ul>
+  <ul class="resolves"><li>No web search was available or needed to resolve the mathematical claim.</li><li>No discussion date or material transcription ambiguity was identified.</li><li>The lack of a matched comparison reflects the scope of Bob’s objection, not uncertainty about the arithmetic.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,234</strong> input · $0.023</span>
+    <span><strong>3,994</strong> output · $0.040</span>
+    <span class="usage-total"><strong>≈ $0.063</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,234<small>$0.0229</small><small>180 written to cache</small><small>1,944 read from cache</small></td>
+          <td>3,994<small>$0.0399</small><small>542 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0628</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"AGR1": {"confirmed": true, "head": "Agreement 1", "status": "Supported", "text": "Some odd integers that do not end in 5 are composite."}, "ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice offers oddness and not ending in 5 together as sufficient grounds for concluding that 91 is prime. Sufficiency is implied by the use of the grounds, not stated as a separate universal claim."}, "ARG2": {"confirmed": true, "head": "Argument 2 \u00b7 Bob", "status": "", "text": "Bob points to possible composite exceptions, thereby challenging the inference from the two properties to primality."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Refuted", "text": "91 is prime."}, "CLAIM2": {"confirmed": true, "head": "Claim 2 \u00b7 Alice", "status": "Supported", "text": "91 is odd."}, "CLAIM3": {"confirmed": true, "head": "Claim 3 \u00b7 Alice", "status": "Supported", "text": "The decimal representation of 91 does not end in 5."}, "CLAIM4": {"confirmed": true, "head": "Claim 4 \u00b7 Bob", "status": "Supported", "text": "An odd integer not ending in 5 can still be composite."}, "CLAIM5": {"confirmed": true, "head": "Claim 5 \u00b7 Alice", "status": "Supported", "text": "9 is an odd composite that does not end in 5."}, "CLAIM6": {"confirmed": true, "head": "Claim 6 \u00b7 Alice", "status": "Supported", "text": "21 is an odd composite that does not end in 5."}, "CLAIM7": {"confirmed": false, "head": "Claim 7 \u00b7 Alice", "status": "Refuted", "text": "91 is prime despite the acknowledged examples."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Nontrivial factorization of 91"}, "DERIV2": {"confirmed": true, "head": "Derivation 2", "status": "", "text": "Digit properties and counterexamples"}, "GRP1": {"confirmed": true, "head": "Group 1", "status": "", "text": "The two digit properties are linked grounds for one argument, not independent proofs. Reasserting the conclusion in 02:01 adds no independent support."}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Is 91 prime?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "91 is prime."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "00:01 states the answer and gives oddness and the final digit as reasons. 02:01 repeats the same answer after accepting that the stated properties can occur in composites."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Bob objects that some odd numbers not ending in 5 can still be composite. He takes no substantive position on whether 91 is prime."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 34-hedged-remark.log.md", "status": "Undated; stated duration 03:00.", "text": "00:01 through 02:01 establish Alice\u2019s assertion and repeated answer, Bob\u2019s objection, and Alice\u2019s explicit acceptance of the general point."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "91 is a prime number: it is odd and it does not end in 5."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Well, some odd numbers that do not end in 5 may still be composite."}, "TURN3": {"confirmed": true, "head": "Alice \u00b7 02:01\u201302:09", "status": "", "text": "Of course, 9 and 21 are. But 91 is prime."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1556,6 +1726,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1051,17 +1194,17 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
 </section>
 <header><div class="inner">
   <h1>Eight boxes for 55 eggs</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is correct: eight boxes that each hold seven eggs can hold 56 eggs, so they are enough for 55 (<a class="record" href="#ISSUE1">ISSUE1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</p>
-  <ul class="summary-notes"><li>Alice correctly reasons that a capacity of 54 would be insufficient for 55, but her multiplication is wrong (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#ARG1">ARG1</a>).</li><li>Bob gives the right answer but does not show why. His use of 54 was explicitly for the sake of argument, not an agreement or a correction (<a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#CLAIM5">CLAIM5</a>).</li></ul>
-  <p>Bob wins on correctness. Neither speaker presents usable support for their answer. Alice&#39;s deduction is valid conditional on her premise; Bob does not state an inference, so there is no matched logic comparison. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. The evidence cutoff is 2026-12-11. Web search was unavailable, but the arithmetic is independent of date and can be checked directly.</p>
+  <p class="lead">Bob is correct on the disputed question: eight boxes that hold seven eggs each have room for 56 eggs, so they are enough for 55, with one space left over (<a class="record" href="#ISSUE1">ISSUE1</a>; <a class="record" href="#DERIV1">DERIV1</a>).</p>
+  <ul class="summary-notes"><li>Alice’s reasoning would be valid if the capacity were 54, but her multiplication is wrong. Her conclusion therefore fails even though the inference from 54 to ‘not enough for 55’ is valid (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob gave the correct answer but did not supply the correct calculation or any other support for it. His assumption ‘for the sake of argument’ was not agreement, and it does not support his answer: if the boxes held only 54 eggs, they would fall one short (<a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>; <a class="record" href="#DERIV2">DERIV2</a>).</li></ul>
+  <p>Bob wins on correctness. Neither speaker supplied usable evidence for their answer. Alice made a valid deduction from a false premise; Bob offered no inference to grade, so there is no matched logic comparison. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown. The assessment cutoff is 2026-12-13. Browsing was unavailable, but the result follows from arithmetic and does not depend on the date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1083,7 +1226,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" title="Pawn: under 25% of the leader&#39;s points"><svg
+<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" data-tip="piece-pawn"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1094,7 +1237,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M12 2a4 4 0 0 1 4 4a5.03 5.03 0 0 1 -.438 2.001l.438 -.001a1 1 0 0 1 .117 1.993l-.117 .007h-1.263l1.24 5.79a1 1 0 0 1 -.747 1.184l-.113 .02l-.117 .006h-6a1 1 0 0 1 -.996 -1.093l.018 -.117l1.24 -5.79h-1.262a1 1 0 0 1 -.117 -1.993l.117 -.007h.438a5.154 5.154 0 0 1 -.412 -1.525l-.02 -.259l-.006 -.216a4 4 0 0 1 4 -4z" />
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
+</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" data-tip="piece-king"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1107,7 +1250,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue: Alice 0/12, Bob 12/12. The capacity calculation settles the binary question.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue. Bob earns 12/12 and Alice earns 0/12 because the capacity is 56, not 54 (<a class="record" href="#DERIV1">DERIV1</a>).</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1160,7 +1303,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue: Alice 0/12, Bob 0/12. Alice&#39;s stated calculation is wrong, and Bob provides no grounds for his answer. The judge&#39;s calculation earns neither speaker credit.</td>
+      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a> is the only matched issue. Both earn 0/12: Alice’s argument depends on a false capacity figure, and Bob supplies no grounds for his answer. The judge’s calculation earns neither speaker credit.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1216,7 +1359,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The matched total is —. Alice&#39;s deduction scores 4 locally, but Bob&#39;s answer supplies no assessable inference, so <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched LOG total.</td>
+      <td data-label="Interpretation">No matched issues; both comparison totals are —. Alice’s individual LOG score is 4 for a valid deduction from her stated premise. Bob maintains the contrary answer under a hypothetical but gives no inference supporting it, so his LOG score is —.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1359,9 +1502,9 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Can eight boxes that each hold seven eggs hold all 55 eggs?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Can eight boxes that hold seven eggs each accommodate 55 eggs?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole substantive disagreement. The multiplication is a diagnostic premise, not a separately weighted issue.</td>
+      <td data-label="Reason for weight">This is the sole disputed conclusion. The multiplication is a premise to check, not a separately weighted issue.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1375,7 +1518,7 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID each cover one of one disputed issues and all three disputed weight units. LOG covers zero issues and zero disputed weight units. There are no agreed issues.</p>
+  <p class="note">CORR and EVID each cover one of one disputed issues and all three weight units. LOG covers zero of one issue because Bob gives no assessable inference. There are no agreed issues to exclude.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1383,28 +1526,28 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Can eight boxes that each hold seven eggs hold all 55 eggs?</h3>
-  <p class="scope">Mathematical capacity question: eight boxes, seven egg spaces per box, and 55 eggs to fit. No date-dependent or physical constraints beyond those stated are assumed.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice says the boxes are insufficient because she calculates a capacity of 54. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob supposes the product is 54 for the sake of argument but maintains that the boxes are sufficient.</p>
+  <h3>ISSUE1. Can eight boxes that hold seven eggs each accommodate 55 eggs?</h3>
+  <p class="scope">Mathematical capacity question and the sole scored issue. Eight boxes have seven egg spaces apiece, and the target is 55 eggs.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a> (00:01–00:09): Alice says the boxes hold only 54 eggs and are insufficient. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a> (01:01–01:09): Bob provisionally supposes that the product is 54 but says the boxes are sufficient.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Eight boxes that each hold seven eggs are not enough for the 55 eggs needed. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice states the box count, per-box capacity, required total, and conclusion. The flaw is arithmetic, not ambiguity.</p>
+      <p class="position">Eight boxes of seven are not enough for the 55 eggs needed. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice gives a clear answer and explicitly bases it on a claimed capacity of 54 eggs.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice multiplies the number of boxes by the capacity per box, obtains 54, and concludes that the boxes cannot hold 55 because 54 is less than 55.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted, indispensable arithmetic premise of ARG1. Seven multiplied by eight equals 54.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted intermediate conclusion of ARG1, dependent on CLAIM1. The total capacity of eight seven-egg boxes is 54 eggs.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted conclusion of ARG1 and Alice&#39;s answer to ISSUE1. The eight seven-egg boxes are insufficient for the required 55 eggs.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice multiplies the number of boxes by seven to get a claimed capacity of 54, then concludes that the boxes cannot hold the target of 55 eggs. These are linked steps, not independent grounds.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted numerical premise; indispensable to Alice’s stated calculation. Seven multiplied by eight equals 54.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Intermediate capacity claim derived from CLAIM1 and used to reach CLAIM4. Eight boxes with seven spaces each have a total capacity of 54 eggs.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Scenario input and threshold for the capacity comparison. The target in the stated packing problem is 55 eggs.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Alice’s asserted answer to ISSUE1. The eight boxes of seven do not have room for the required 55 eggs.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Eight boxes that each hold seven eggs are enough for 55 eggs. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob clearly states his answer. He explicitly treats 54 as a supposition, not as his own arithmetic result.</p>
+      <p class="position">Eight boxes are enough for 55 eggs. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob clearly states his answer and explicitly treats the figure 54 as hypothetical. He does not explain how his answer could hold under that assumption.</p>
       <ul class="argument-list">
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Eight groups of seven make 56, not 54. Seven full boxes take 49 eggs, and the eighth takes the remaining six.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></div><p>Bob explicitly marks 54 as a hypothetical premise. The speakers do not agree on the arithmetic or the answer.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Eight groups of seven contain 56 spaces, which is one more than 55.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Under the hypothetical capacity of 54, the boxes would be insufficient by one egg.</p></li><li><div class="proofchain"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></div><p>Bob explicitly marks 54 as an assumption for argument, not a fact he accepts.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1412,13 +1555,13 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob is correct and Alice&#39;s answer is refuted. The actual capacity is 56. Alice&#39;s conditional step from a capacity of 54 to insufficiency is valid, but 54 is not the capacity. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Bob’s answer is correct and Alice’s is refuted. Alice correctly compares 54 with 55, but 54 is not the capacity. Bob’s hypothetical assumption does not change the factual ruling or create an agreement. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. <a class="record" href="#DERIV1">DERIV1</a> directly refutes the binary answer in <a class="record" href="#CLAIM3">CLAIM3</a>: 56 spaces suffice.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> depends on the false product in <a class="record" href="#CLAIM1">CLAIM1</a> and the resulting false capacity in <a class="record" href="#CLAIM2">CLAIM2</a>. No independent grounds support insufficiency.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> is deductively valid given the stated product and the box setup: a capacity of 54 would be below the required 55.</li>      </ul>
+<li><b>CORR 0.</b> High. The central answer in <a class="record" href="#CLAIM4">CLAIM4</a> is directly refuted by the 56-space capacity in <a class="record" href="#DERIV1">DERIV1</a>.</li><li><b>EVID 0.</b> High. <a class="record" href="#ARG1">ARG1</a> depends on the false capacity in <a class="record" href="#CLAIM2">CLAIM2</a>, which rests on the false product in <a class="record" href="#CLAIM1">CLAIM1</a>. No independent grounds support the answer.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> correctly infers that 54 spaces would not accommodate 55 eggs. The error is the numerical premise, not the capacity comparison.</li>      </ul>
       <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes <a class="record" href="#CLAIM5">CLAIM5</a> exactly: the boxes have room for 55 eggs.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> gives no calculation or other grounds for <a class="record" href="#CLAIM5">CLAIM5</a>. The hypothetical in <a class="record" href="#CLAIM4">CLAIM4</a> does not support it.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> juxtaposes <a class="record" href="#CLAIM4">CLAIM4</a> with <a class="record" href="#CLAIM5">CLAIM5</a> but states no inference from the supposition to the answer. There is no inferential route to grade.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> The recorded box count and per-box capacity settle the question by multiplication. Only a change to the stated inputs or an additional capacity constraint would call for a different calculation.</p>
+<li><b>CORR 4.</b> High. <a class="record" href="#DERIV1">DERIV1</a> establishes <a class="record" href="#CLAIM5">CLAIM5</a> as stated: 56 spaces are enough for 55 eggs.</li><li><b>EVID 0.</b> High. Bob provides no usable grounds for <a class="record" href="#CLAIM5">CLAIM5</a>. The hypothetical figure in <a class="record" href="#CLAIM6">CLAIM6</a> would count against the conclusion, not support it.</li><li><b>LOG —.</b> High. Bob juxtaposes <a class="record" href="#CLAIM6">CLAIM6</a> and <a class="record" href="#CLAIM5">CLAIM5</a> but does not give an inference from one to the other. <a class="record" href="#DERIV2">DERIV2</a> shows why his answer cannot hold under the supposition; it does not supply a missing argument to grade.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Multiply the number of boxes by the number of spaces per box and compare the result with 55. <a class="record" href="#DERIV1">DERIV1</a> completes that test.</p>
   </details>
 </article>
 </section>
@@ -1428,39 +1571,46 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
       <td data-label="Claim and excerpt">Seven multiplied by eight equals 54.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Seven times eight is 54</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted, indispensable arithmetic premise of <a class="record" href="#ARG1">ARG1</a>.</span> The exact product is 56.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted numerical premise; indispensable to Alice’s stated calculation.</span> The product is 56.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The total capacity of eight seven-egg boxes is 54 eggs.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">eight boxes of seven eggs hold only 54 eggs</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Eight boxes with seven spaces each have a total capacity of 54 eggs.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">eight boxes of seven eggs hold only 54 eggs</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted intermediate conclusion of <a class="record" href="#ARG1">ARG1</a>, dependent on <a class="record" href="#CLAIM1">CLAIM1</a>.</span> The maximum is 56; 54 eggs could fit, but it is not the capacity limit.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Intermediate capacity claim derived from <a class="record" href="#CLAIM1">CLAIM1</a> and used to reach <a class="record" href="#CLAIM4">CLAIM4</a>.</span> At seven spaces per box, the total capacity is 56.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The eight seven-egg boxes are insufficient for the required 55 eggs.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">that is not enough for the 55 eggs we need.</a>”</span></td>
-      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted conclusion of <a class="record" href="#ARG1">ARG1</a> and Alice&#39;s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> A capacity of 54 would be insufficient, but the actual capacity is 56.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The target in the stated packing problem is 55 eggs.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">the 55 eggs we need</a>”</span></td>
+      <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Scenario input and threshold for the capacity comparison.</span> This is the target set by the transcript, not an independently verified inventory.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob temporarily supposes that seven multiplied by eight equals 54.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN2">Let us say, for the sake of argument, that seven times eight is 54.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The eight boxes of seven do not have room for the required 55 eggs.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">that is not enough for the 55 eggs we need.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Hypothetical premise, not an endorsed assertion or an agreement.</span> The status applies to the arithmetic inside the supposition, not to whether Bob made the supposition.</td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s asserted answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The comparison is correct if capacity is 54, but the boxes actually have 56 spaces under the stated setup.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The eight seven-egg boxes are sufficient for 55 eggs.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">I still think eight boxes are enough for 55 eggs.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Eight boxes of seven have enough space for 55 eggs.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">I still think eight boxes are enough for 55 eggs.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted answer to <a class="record" href="#ISSUE1">ISSUE1</a>, with no supporting argument stated.</span> The calculation verifying this answer is the judge&#39;s, not Bob&#39;s.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s stated answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The answer is true under the actual arithmetic, not under the hypothetical capacity of 54.</td>
+    </tr><tr id="CLAIM6">
+      <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Bob provisionally assumes that seven multiplied by eight equals 54.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">Let us say, for the sake of argument, that seven times eight is 54.</a>”</span></td>
+      <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Hypothetical premise, not an endorsed factual assertion or an agreement.</span> The verification status applies to the embedded equality, not to whether Bob made the supposition. The false equality is not scored as Bob’s factual error.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1470,54 +1620,87 @@ Let us say, for the sake of argument, that seven times eight is 54. I still thin
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice multiplies the number of boxes by the capacity per box, obtains 54, and concludes that the boxes cannot hold 55 because 54 is less than 55.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check">The box setup and target are the stated inputs. The comparison 54 &lt; 55 is correct, but the indispensable product in <a class="record" href="#CLAIM1">CLAIM1</a> is false, making the capacity in <a class="record" href="#CLAIM2">CLAIM2</a> false as well. The inference is valid conditional on that premise but supplies no usable support for <a class="record" href="#CLAIM3">CLAIM3</a>.</td>
+      <td data-label="Grounds and conclusion">Alice multiplies the number of boxes by seven to get a claimed capacity of 54, then concludes that the boxes cannot hold the target of 55 eggs. These are linked steps, not independent grounds.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">The 55-egg target is stipulated in <a class="record" href="#CLAIM3">CLAIM3</a>. The product and resulting capacity in <a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a> are false (<a class="record" href="#DERIV1">DERIV1</a>). Given a capacity of 54, however, the shortfall follows (<a class="record" href="#DERIV2">DERIV2</a>).</td>
       <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> disputes Alice&#39;s conclusion directly but does not correct the product or challenge the comparison 54 &lt; 55. The judge&#39;s calculation removes the stated support and independently refutes the conclusion.</td>
+      <td data-label="Shared provenance"></td>
+      <td data-label="Objection, reply and contribution">Bob denies the conclusion but does not correct the product or show why the inference would fail under the supposition (<a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>). The judge’s calculation removes Alice’s only support and establishes the opposite conclusion under the stated box capacities.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice&#39;s product, capacity figure, and comparison form one linked deduction. The capacity figure depends on the product and is not independent support.</dd>  </dl></details>
+  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable and no external source was consulted. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said; <a class="record" href="#DERIV1">DERIV1</a> independently checks the arithmetic and is not evidence either speaker presented.</p>
+  <h2>Sources and calculations</h2><p>Browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said and the setup of the problem. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge’s calculations, not evidence supplied by either speaker.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">46-for-the-sake-of-argument.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; supplied header states a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> records Alice&#39;s calculation and conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob&#39;s explicit hypothetical and opposing answer.</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Limits and provenance">Only the supplied text was assessed. It establishes the wording, not the truth of the arithmetic.</td>
+      <td data-label="Date and scope">Undated discussion; supplied header: Duration: 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> records Alice’s calculation and conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> records Bob’s hypothetical assumption and opposing conclusion.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a></td>
+      <td data-label="Limits and provenance">The transcript establishes attribution and the stated scenario, not the truth of the multiplication.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Capacity and fit</td>
-    <td data-label="Inputs and steps">Eight boxes at seven spaces each give 8 × 7 = (4 × 7) + (4 × 7) = 28 + 28 = 56 spaces. To fit 55 eggs, fill seven boxes with 49 eggs and place the remaining 6 in the eighth. One space remains.</td>
-    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">This uses the stated capacity of seven eggs per box and assumes no additional packing constraint.</td>
+    <td data-label="Question checked">Actual capacity of eight seven-egg boxes</td>
+    <td data-label="Inputs and steps">Eight boxes at seven spaces each give 8 × 7 = (4 × 7) + (4 × 7) = 28 + 28 = 56 spaces. Since 56 − 55 = 1, all 55 eggs fit with one space unused.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">Uses the stated capacity of seven eggs per box; it is not an inspection of physical boxes.</td>
+  </tr><tr id="DERIV2">
+    <td data-label="ID"><span class="record">DERIV2</span></td>
+    <td data-label="Question checked">Capacity comparison under the supposition of 54 spaces</td>
+    <td data-label="Inputs and steps">If total capacity were 54, then 55 − 54 = 1 egg would have no space. So 54 spaces would not suffice for 55 eggs.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a></td>
+    <td data-label="Scope">This is a conditional check, not a finding that the boxes actually hold only 54 eggs.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seven times eight is 54</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">eight boxes of seven eggs hold only 54 eggs</mark>, and <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">that is not enough for the 55 eggs we need.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seven times eight is 54</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">eight boxes of seven eggs hold only 54 eggs</mark>, and <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">that is not enough for </mark><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3 CLAIM4">the 55 eggs we need</mark><mark class="quoted" data-claims="CLAIM4">.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Let us say, for the sake of argument, that seven times eight is 54.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">I still think eight boxes are enough for 55 eggs.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6">Claim 6</a><a class="backlink" href="#ARG1">Argument 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Let us say, for the sake of argument, that seven times eight is 54.</mark> <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">I still think eight boxes are enough for 55 eggs.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material ambiguity or unresolved factual issue affects the capacity ruling.</li><li>Bob&#39;s hypothetical concession is not an agreement and is not treated as a premise shared for scoring.</li><li>Bob&#39;s lack of a stated inference excludes the sole issue from the matched LOG comparison; it is not a zero.</li></ul>
+  <ul class="resolves"><li>No web research was available or needed to resolve the arithmetic.</li><li>No material transcription or speaker-attribution ambiguity is apparent. The discussion date was not supplied.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,223</strong> input · $0.023</span>
+    <span><strong>3,214</strong> output · $0.032</span>
+    <span class="usage-total"><strong>≈ $0.055</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,223<small>$0.0228</small><small>169 written to cache</small><small>1,944 read from cache</small></td>
+          <td>3,214<small>$0.0321</small><small>315 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0550</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice multiplies the number of boxes by seven to get a claimed capacity of 54, then concludes that the boxes cannot hold the target of 55 eggs. These are linked steps, not independent grounds."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Refuted", "text": "Seven multiplied by eight equals 54."}, "CLAIM2": {"confirmed": false, "head": "Claim 2 \u00b7 Alice", "status": "Refuted", "text": "Eight boxes with seven spaces each have a total capacity of 54 eggs."}, "CLAIM3": {"confirmed": true, "head": "Claim 3 \u00b7 Alice", "status": "Supported", "text": "The target in the stated packing problem is 55 eggs."}, "CLAIM4": {"confirmed": false, "head": "Claim 4 \u00b7 Alice", "status": "Refuted", "text": "The eight boxes of seven do not have room for the required 55 eggs."}, "CLAIM5": {"confirmed": true, "head": "Claim 5 \u00b7 Bob", "status": "Supported", "text": "Eight boxes of seven have enough space for 55 eggs."}, "CLAIM6": {"confirmed": false, "head": "Claim 6 \u00b7 Bob", "status": "Refuted", "text": "Bob provisionally assumes that seven multiplied by eight equals 54."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Actual capacity of eight seven-egg boxes"}, "DERIV2": {"confirmed": true, "head": "Derivation 2", "status": "", "text": "Capacity comparison under the supposition of 54 spaces"}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Can eight boxes that hold seven eggs each accommodate 55 eggs?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Eight boxes of seven are not enough for the 55 eggs needed."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Eight boxes are enough for 55 eggs."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 46-for-the-sake-of-argument.log.md", "status": "Undated discussion; supplied header: Duration: 02:00.", "text": "00:01 records Alice\u2019s calculation and conclusion. 01:01 records Bob\u2019s hypothetical assumption and opposing conclusion."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Seven times eight is 54, so eight boxes of seven eggs hold only 54 eggs, and that is not enough for the 55 eggs we need."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Let us say, for the sake of argument, that seven times eight is 54. I still think eight boxes are enough for 55 eggs."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1599,6 +1782,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

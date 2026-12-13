@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="7f829beba2ba285b719f3969ed7668994498004460aa00273e7d30a6b14ff141">
   <meta name="color-scheme" content="light">
-  <title>Prime Numbers and an Uncertain Qualifier · date unknown</title>
+  <title>Prime numbers and parity: an uncertain qualifier · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ Two is even.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Prime Numbers and an Uncertain Qualifier</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Prime numbers and parity: an uncertain qualifier</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">No winner can be determined. Bob is correct that two is even, but whether that refutes Alice depends on whether she said “greater than two” (<a class="record" href="#ISSUE1">ISSUE1</a>).</p>
-  <ul class="summary-notes"><li>If Alice included the qualifier, her claim is true and compatible with Bob’s statement: two is outside the class she described (<a class="record" href="#DERIV1">DERIV1</a>, <a class="record" href="#DERIV2">DERIV2</a>).</li><li>If Alice made the unqualified claim that every prime is odd, Bob’s example refutes it because two is both prime and even (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Neither speaker explicitly agreed with or corrected the other.</li></ul>
-  <p>Bob supplied a decisive counterexample only on the unqualified reading. Alice supplied no supporting grounds on either reading. The transcript does not establish a head-to-head result on any scoring axis. <a href="#scores">Score tables</a></p>
-  <p class="note">The conversation date is unknown. Web search was unavailable. The assessment cutoff is 2026-12-11; the arithmetic does not depend on the date.</p>
+  <p class="lead">No winner can be determined. On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice’s claim is true if she said “greater than two” and false if she meant all primes. Bob is correct that two is even, but his statement rebuts only the unrestricted reading.</p>
+  <ul class="summary-notes"><li><a class="record" href="#DERIV1">DERIV1</a> verifies that two is prime and even and that every prime greater than two is odd.</li><li><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> marks the decisive qualifier as low-confidence speech. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> does not establish what Alice said.</li><li>The speakers did not explicitly agree or revise their positions. The two readings of <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> are alternatives, not successive versions.</li></ul>
+  <p>Bob supplied a fact that can serve as a decisive counterexample if Alice meant all primes. If Alice excluded two, their statements are compatible. Neither reading can be selected confidently enough to award an issue win or rank the speakers on the scoring axes. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is not supplied. The assessment cutoff is 2026-12-13. Web search was unavailable, but the mathematical findings are date-independent and can be checked directly.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1085,7 +1228,7 @@ Two is even.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">—. Alice’s correctness turns on the uncertain qualifier. Bob’s explicit statement is true, but whether it amounts to a denial of Alice’s thesis is unresolved.</td>
+      <td data-label="Interpretation">—. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched comparison: Alice’s intended scope is unresolved, and Bob’s verified statement about two does not establish a separate answer for the restricted range.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1138,7 +1281,7 @@ Two is even.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">—. Alice presented no grounds. Bob’s example would be decisive against the unqualified claim, but it is outside the scope of the qualified claim.</td>
+      <td data-label="Interpretation">—. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched comparison. Alice gives no grounds under either reading. Whether Bob supplies a counterexample to her thesis or merely states a compatible fact depends on the missing qualifier.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1194,7 +1337,7 @@ Two is even.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">—. Alice offered no inference. Bob’s implicit counterexample is valid on the unqualified reading, but the transcript does not establish that this was the claim he was answering.</td>
+      <td data-label="Interpretation">—. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched comparison. Alice gives no inference, and Bob’s statement supports a rebuttal only on the unrestricted reading.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1269,9 +1412,9 @@ Two is even.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Are all prime numbers in the class Alice described odd?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Are all prime numbers in the range under discussion odd?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the only substantive question raised by the exchange and the one on which Bob’s possible counterexample bears.</td>
+      <td data-label="Reason for weight">This is the sole substantive question in the exchange; the weight reflects its central role, not the ease of the mathematical check.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1285,7 +1428,7 @@ Two is even.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">No matched issues on any axis: 0 of 1 potentially disputed issues, covering 0 of 3 weight units. There are no agreed issues. The only central issue remains unresolved.</p>
+  <p class="note">Each axis includes zero of the one issue and none of its three weight units. There is no matched denominator and no agreed issue to exclude.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1293,28 +1436,28 @@ Two is even.</pre>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Are all prime numbers in the class Alice described odd?</h3>
-  <p class="scope">Mathematical; standard positive integer primes and ordinary parity. The disputed scope is whether Alice meant all primes or only primes greater than two. This is the sole aggregate row.</p>
-  <p class="where">Transcript passages &nbsp; Alice’s <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09) marks “greater than two” as low-confidence speech. Bob’s <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09) states that two is even without explicitly saying whether he is offering it as a rebuttal.</p>
+  <h3>ISSUE1. Are all prime numbers in the range under discussion odd?</h3>
+  <p class="scope">Mathematical and date-independent. The domain is either all positive prime integers or only prime integers greater than two, depending on <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>. This is the sole aggregate row, with no parent or separately weighted subissue.</p>
+  <p class="where">Transcript passages &nbsp; Alice, <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a> (00:01–00:09), makes a universal claim with “greater than two” marked as low-confidence speech. Bob, <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a> (01:01–01:09), states that two is even without explicitly addressing whether Alice excluded it.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Alice asserts that every prime in the class she names is odd; the transcript leaves open whether that class contains all primes or only primes greater than two. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The universal assertion is clear, but the low-confidence phrase changes its scope and truth.</p>
+      <p class="position">Alice asserts that every prime in the stated range is odd. The transcript does not establish whether that range excludes two. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The universal assertion is clear; the low-confidence qualifier determines its scope and reverses the correctness result.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob says that two is even. This can serve as an implicit denial of the unqualified universal claim, but it gives no opposing answer to the qualified claim. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The parity statement is clear. Its role as a counterexample depends on the scope of Alice’s claim and is not explicit.</p>
+      <p class="position">Bob states that two is even. This denies the unrestricted universal claim by counterexample, but gives no contrary answer if the range excludes two. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob’s statement about two is unambiguous. What is uncertain is whether it addresses a number within Alice’s stated range.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Possible implicit counterexample: if Alice claimed that all primes are odd, the evenness of two, together with the reconstructed premise that two is prime, entails that not all primes are odd.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Explicit factual assertion and possible counterexample premise. The integer two is even.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Possible counterexample to Alice’s conclusion: if she meant all primes, Bob’s example of an even number defeats the claim because that number, two, is prime. The primality premise and the rebuttal are implicit, not spoken.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Explicit assertion and potential counterexample ground. The integer two is divisible by two.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript does not settle whether Alice limited her claim to primes greater than two.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Two is prime and even, so it refutes the unqualified universal claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>Every prime greater than two is odd, so the qualified universal claim is true.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript preserves the uncertainty about Alice’s qualifier. Bob’s reply is compatible with either reading of what she said.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>If the qualifier was spoken, Alice’s claim is true and Bob’s statement does not contradict it. If Alice made the unrestricted claim, two is a decisive counterexample.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1322,13 +1465,14 @@ Two is even.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved as a debate issue, not as a mathematical question. On the qualified reading, Alice is correct and Bob’s statement is compatible. On the unqualified reading, Alice is incorrect and Bob’s example defeats her claim if offered as a counterexample. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved as a disagreement, not as mathematics. Bob has a decisive counterexample on the unrestricted reading; on the restricted reading there is no conflict and no winner. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is true with the qualifier and false without it. The record does not settle which proposition Alice asserted.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> supplies no proof, example, or other grounds for <a class="record" href="#CLAIM1">CLAIM1</a> on either reading.</li><li><b>LOG —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is a bare assertion; Alice gives no inference to assess.</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is verified, but an opposing answer to <a class="record" href="#ISSUE1">ISSUE1</a> cannot be attributed unconditionally.</li><li><b>EVID —.</b> High. The relevance of <a class="record" href="#CLAIM2">CLAIM2</a> as grounds for a denial depends on whether Alice’s claim includes two and Bob meant it as a rebuttal.</li><li><b>LOG —.</b> High. <a class="record" href="#ARG1">ARG1</a> is a valid conditional reconstruction, not an inference that can be attributed unconditionally.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> Check the original audio or obtain a reliable transcript of <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> to determine whether Alice said “greater than two.” If Bob’s intent remains unclear, surrounding context or his clarification could establish whether he meant <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> as a rebuttal.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is true on the restricted reading and false on the unrestricted reading (<a class="record" href="#DERIV1">DERIV1</a>). The transcript does not establish which to grade.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> presents <a class="record" href="#CLAIM1">CLAIM1</a> without a proof, example, or other grounds on either reading.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> asserts <a class="record" href="#CLAIM1">CLAIM1</a> without offering an inference.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p class="note">The possible readings arise from transcription uncertainty, not an explicit revision.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is correct (<a class="record" href="#DERIV1">DERIV1</a>), but whether it amounts to a substantive denial on <a class="record" href="#ISSUE1">ISSUE1</a> depends on whether two is in scope.</li><li><b>EVID —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> can be decisive evidence against the unrestricted thesis, but it is not grounds for a competing answer on the restricted thesis (<a class="record" href="#ARG1">ARG1</a>).</li><li><b>LOG —.</b> High. The counterexample inference is valid if two is in scope, but <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> does not make an independent inference about the restricted range (<a class="record" href="#ARG1">ARG1</a>).</li>      </ul>
+    <p><strong>What could change the assessment.</strong> Review the original audio around the marked phrase or obtain a reliable corrected transcript confirming whether Alice said “greater than two.”</p>
   </details>
 </article>
 </section>
@@ -1338,18 +1482,18 @@ Two is even.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every prime number is odd, possibly with the domain restricted to primes greater than two.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every prime number [low-confidence speech: greater than two] is odd.</a>”</span></td>
-      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s central universal assertion.</span> Both readings are mathematically decidable. The missing evidence concerns which wording Alice actually used.</td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Either every prime greater than two is odd, or every prime is odd, depending on the uncertain qualifier.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Every prime number [low-confidence speech: greater than two] is odd.</a>”</span></td>
+      <td data-label="Status"><span class="status">Not verifiable as stated</span> <span class="code-status" lang="en">not_verifiable_as_stated</span></td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Central universal assertion.</span> The restricted proposition is supported and the unrestricted proposition is refuted. The uncertainty concerns which one Alice asserted, not the truth of either reading.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The integer two is even.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Two is even.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">The integer two is divisible by two.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Two is even.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Explicit factual assertion and possible counterexample premise.</span> Bob did not explicitly state that two is prime or draw a conclusion about Alice’s claim.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit assertion and potential counterexample ground.</span> Bob states the parity fact but does not explicitly state the additional fact that two is prime or address the uncertain qualifier.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1359,60 +1503,81 @@ Two is even.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Possible implicit counterexample: if Alice claimed that all primes are odd, the evenness of two, together with the reconstructed premise that two is prime, entails that not all primes are odd.<br><a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> confirms the stated parity premise and the unstated primality premise. Membership in Alice’s intended class depends on the uncertain wording in <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.</td>
+      <td data-label="Grounds and conclusion">Possible counterexample to Alice’s conclusion: if she meant all primes, Bob’s example of an even number defeats the claim because that number, two, is prime. The primality premise and the rebuttal are implicit, not spoken.<br><a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#DERIV1">DERIV1</a> verifies Bob’s stated parity fact and the necessary primality premise. <a class="record" href="#SRC1">SRC1</a> does not establish whether two is in Alice’s stated domain.</td>
       <td data-label="EVID / LOG"><span class="num">— / —</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">No response from Alice is recorded. If the claim includes two, the example refutes it. If the claim is restricted to primes greater than two, the example leaves it untouched. The conditional inference is valid, but no unconditional local scores are assigned.</td>
+      <td data-label="Objection, reply and contribution">No response from Alice is recorded. If Bob’s example is in scope, it defeats the universal claim while leaving the narrower claim about primes greater than two intact. If the qualifier was spoken, the example leaves Alice’s claim untouched.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records the speakers’ statements and the recognition uncertainty. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> are the judge’s checks, not proofs supplied by the speakers.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> records the speakers’ statements and the transcription uncertainty. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s mathematical check, not a proof presented by either participant.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">20-uncertain-speech.log.md</a></td>
-      <td data-label="Date and scope">Undated conversation; header reports a duration of 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> marks the scope qualifier as low-confidence speech. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> plainly states that two is even.</td>
+      <td data-label="Date and scope">Undated discussion; transcript header gives a duration of 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> marks the phrase that would exclude two as low-confidence speech. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> states only that two is even.</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Limits and provenance">No original audio or independently confirmed wording was supplied.</td>
+      <td data-label="Limits and provenance">No original audio or corrected transcript was supplied.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Two is an even prime</td>
-    <td data-label="Inputs and steps">The only positive divisors of 2 are 1 and 2, so 2 is prime. Since 2 = 2 × 1, it is even. Therefore the statement that every prime is odd is false.</td>
+    <td data-label="Question checked">Two is the only even prime</td>
+    <td data-label="Inputs and steps">Two is even because 2 = 2 × 1. Its only positive divisors are 1 and 2, so it is prime. Any even integer n greater than 2 has 2 as a divisor strictly between 1 and n, so it cannot be prime. Thus every prime greater than two is odd, and two refutes the claim that all primes are odd.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-    <td data-label="Scope">Two is not a counterexample to a claim restricted to primes greater than two.</td>
-  </tr><tr id="DERIV2">
-    <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Every prime greater than two is odd</td>
-    <td data-label="Inputs and steps">If an integer n greater than 2 were even, it would be divisible by 2. Since 1 &lt; 2 &lt; n, that would give n a positive divisor other than 1 and itself, so n would not be prime. Thus any prime greater than 2 must be odd.</td>
-    <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a></td>
-    <td data-label="Scope">This proves the qualified proposition but does not establish that Alice asserted it.</td>
+    <td data-label="Scope">The proof settles both mathematical readings but cannot establish which words Alice spoke.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number </mark><mark class="quoted" data-claims="CLAIM1"><span class="asr" title="Uncertain recognition">greater than two</span></mark><mark class="quoted" data-claims="CLAIM1"> is odd.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#SRC1">Source 1</a><a class="backlink" href="#limits">Limitations</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Every prime number </mark><mark class="quoted" data-claims="CLAIM1"><span class="asr" data-tip="uncertain-text">greater than two</span></mark><mark class="quoted" data-claims="CLAIM1"> is odd.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is even.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-reasons">Position 2 · scores</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Two is even.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The uncertain phrase affects the claim’s scope, not who spoke. Omitting it is a possible reading, not a confirmed correction to the transcript.</li><li>Bob’s independently correct parity statement does not create a separate scored issue. Compatibility on one reading is not explicit agreement.</li></ul>
+  <ul class="resolves"><li>The low-confidence qualifier in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> is the decisive unresolved evidence. Omitting it or treating it as certain would predetermine the verdict.</li><li>Bob’s statement does not establish that Alice omitted the qualifier, and no subsequent clarification or agreement is recorded.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Check the original audio or obtain a reliable transcript of <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> to determine whether Alice said “greater than two.” If Bob’s intent remains unclear, surrounding context or his clarification could establish whether he meant <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> as a rebuttal.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Review the original audio around the marked phrase or obtain a reliable corrected transcript confirming whether Alice said “greater than two.”</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,178</strong> input · $0.023</span>
+    <span><strong>2,645</strong> output · $0.026</span>
+    <span class="usage-total"><strong>≈ $0.049</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,178<small>$0.0227</small><small>124 written to cache</small><small>1,944 read from cache</small></td>
+          <td>2,645<small>$0.0264</small><small>390 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0492</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Bob", "status": "", "text": "Possible counterexample to Alice\u2019s conclusion: if she meant all primes, Bob\u2019s example of an even number defeats the claim because that number, two, is prime. The primality premise and the rebuttal are implicit, not spoken."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Not verifiable as stated", "text": "Either every prime greater than two is odd, or every prime is odd, depending on the uncertain qualifier."}, "CLAIM2": {"confirmed": true, "head": "Claim 2 \u00b7 Bob", "status": "Supported", "text": "The integer two is divisible by two."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Two is the only even prime"}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Are all prime numbers in the range under discussion odd?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Alice asserts that every prime in the stated range is odd. The transcript does not establish whether that range excludes two."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Bob states that two is even. This denies the unrestricted universal claim by counterexample, but gives no contrary answer if the range excludes two."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 20-uncertain-speech.log.md", "status": "Undated discussion; transcript header gives a duration of 02:00.", "text": "00:01 marks the phrase that would exclude two as low-confidence speech. 01:01 states only that two is even."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Every prime number greater than two is odd."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Two is even."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1494,6 +1659,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

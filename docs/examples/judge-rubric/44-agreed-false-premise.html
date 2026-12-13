@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="76ff8853174fbf37f45db9d257699184d7bce30acfefa4256f889dc8bef25929">
   <meta name="color-scheme" content="light">
-  <title>Eight boxes of eggs: the actual count and the conditional debate result · date unknown</title>
+  <title>Eight boxes of eggs: the arithmetic and the debate scores · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Eight boxes of eggs: the actual count and the conditional debate result</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Eight boxes of eggs: the arithmetic and the debate scores</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is correct about the actual egg count: eight boxes of seven hold 56 eggs, four short of 60. Alice wins the rubric’s conditional comparison on <a class="record" href="#ISSUE1">ISSUE1</a> because it requires treating the speakers’ shared arithmetic error as true.</p>
-  <ul class="summary-notes"><li>Alice stated that seven times eight is 64, and Bob explicitly accepted it. The judge’s calculation refutes that agreement (<a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#DERIV1">DERIV1</a>). Neither speaker corrected it.</li><li>Alice gave the only supporting argument: 64 eggs would meet a requirement of 60. Bob directly denied that eight boxes were enough but gave no reason for his answer (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#CLAIM6">CLAIM6</a>).</li></ul>
-  <p>Alice leads on conditional correctness and presented support. Her inference is valid given the shared premise. Bob provided no assessable inference, so there is no matched logic result. <a href="#scores">Score tables</a></p>
-  <p class="note">The discussion date is unknown. Web browsing was unavailable at the 2026-12-11 assessment cutoff, but direct arithmetic settles the factual question.</p>
+  <p class="lead">Alice wins the disputed issue under the debate rubric because both speakers accepted the premise that seven times eight is 64. That premise is false. In fact, Bob’s answer is correct: eight boxes of seven eggs contain 56 eggs, four short of 60.</p>
+  <ul class="summary-notes"><li><a class="record" href="#AGR1">AGR1</a> records Bob’s explicit acceptance of Alice’s multiplication claim. <a class="record" href="#DERIV1">DERIV1</a> refutes it.</li><li>Alice gave the only argument for an answer: if the boxes held 64 eggs, they would meet the 60-egg requirement. Bob denied that the boxes were enough but gave no reason for his denial.</li></ul>
+  <p>On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice leads in both conditional correctness and presented support. Bob gets no evidence credit for the judge’s calculation. Logic has no matched comparison because Bob gave no inference to assess. <a href="#scores">Score tables</a></p>
+  <p class="note">Web search was unavailable. The conversation date was not supplied. The assessment cutoff was 2026-12-13, and the arithmetic does not depend on the date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1083,7 +1226,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
+<td data-label="Alice"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" data-tip="piece-king"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1094,7 +1237,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M12 2a1 1 0 0 1 .993 .883l.007 .117v2h2a1 1 0 0 1 .117 1.993l-.117 .007h-2v1.758a4.49 4.49 0 0 1 2.033 -.734l.24 -.018l.227 -.006a4.5 4.5 0 0 1 4.5 4.5a4.504 4.504 0 0 1 -4.064 4.478l-.217 .016l-.219 .006h-7a4.5 4.5 0 1 1 2.501 -8.241l-.001 -1.759h-2a1 1 0 0 1 -.117 -1.993l.117 -.007h2v-2a1 1 0 0 1 1 -1z" />
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" title="Pawn: under 25% of the leader&#39;s points"><svg
+</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" data-tip="piece-pawn"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1107,7 +1250,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On the shared set of <a class="record" href="#ISSUE1">ISSUE1</a>, Alice scores 12/12 and Bob 0/12 under <a class="record" href="#AGR1">AGR1</a>. The actual arithmetic gives the opposite verdict: Bob’s conclusion is true and Alice’s is false.</td>
+      <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a>, weight 3. Taking <a class="record" href="#AGR1">AGR1</a> as true, Alice earns 12/12 and Bob 0/12. The independent arithmetic check supports Bob’s answer instead.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1160,7 +1303,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice scores 12/12 and Bob 0/12. With <a class="record" href="#AGR1">AGR1</a> taken as given, Alice’s quantity comparison is decisive. Bob gave no grounds, and the judge’s calculation does not earn him evidence credit.</td>
+      <td data-label="Interpretation">Shared set: <a class="record" href="#ISSUE1">ISSUE1</a>, weight 3. Alice earns 12/12 for her calculation and threshold comparison with <a class="record" href="#AGR1">AGR1</a> taken as given. Bob earns 0/12 because he supplied no grounds for his denial.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1216,7 +1359,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">The matched total is — for both speakers. Alice’s inference scores 4 locally and at position level; Bob made no assessable inference, so <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched logic comparison.</td>
+      <td data-label="Interpretation">Shared set: empty. Both totals are —. Alice’s inference is assessable and scores 4 locally and at the position level; Bob’s denial contains no assessable inference.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1326,7 +1469,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">4</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">4</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">0</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1359,11 +1502,11 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span><span class="rests">given <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></span></td>      <td data-label="Full question">Are eight boxes of seven eggs enough for a recipe that needs 60 eggs?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Are eight boxes of seven eggs enough for a recipe that needs 60 eggs?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the only disputed conclusion and the central question of the exchange.</td>
+      <td data-label="Reason for weight">This is the sole disputed conclusion and the central question of the exchange.</td>
     </tr></tbody>
-</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given. “Given” lists the agreements a position&#39;s grades take as given; an exclamation mark shows one that the judge&#39;s check did not confirm.</p>
+</table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">3×4 = 12 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
@@ -1375,7 +1518,7 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">CORR and EVID cover one of one disputed issues and all three weight units. LOG covers none. <a class="record" href="#AGR1">AGR1</a> is an agreed premise, not a separately weighted issue.</p>
+  <p class="note">CORR and EVID each cover one of one disputed issues and all three weight units. LOG covers none of the disputed weight. <a class="record" href="#AGR1">AGR1</a> is a shared premise, not a separate scored issue.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1384,9 +1527,9 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <tbody><tr id="AGR1" class="unconfirmed">
       <td data-label="Agreement / issue"><span class="record">AGR1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Agreed wording">Seven times eight is 64.<span class="formed">Formed from <a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM5">CLAIM5</a></span></td>
-      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></td>
+      <td data-label="Who agreed and where">Alice, Bob<br><span class="note">One stated it, the other accepted</span><br><span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Judge&#39;s finding">Alice first stated the false product, and Bob explicitly accepted it. The correct product is 56. Neither speaker corrected the premise or agreed on whether the boxes were enough. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
+      <td data-label="Judge&#39;s finding">Alice stated the false product first, and Bob explicitly accepted it. Seven times eight equals 56. Neither speaker corrected the shared premise, and neither agreed with the other’s answer on sufficiency. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a></span></td>
       <td data-label="Effect on grades">No points of its own. Taken as given in the grades of <a class="record" href="#POS1">POS1</a> · <a class="record" href="#POS2">POS2</a></td>
     </tr></tbody>
 </table></div></section>
@@ -1394,27 +1537,27 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Are eight boxes of seven eggs enough for a recipe that needs 60 eggs?</h3>
-  <p class="scope">A mathematical sufficiency question: eight boxes contain exactly seven eggs each, and enough means at least 60. This is the sole scored aggregate issue.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice says eight boxes are enough because she counts 64 eggs. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob accepts the multiplication claim but says eight boxes are not enough.</p>
+  <p class="scope">Mathematical; one scored aggregate issue. Eight boxes with seven usable eggs each are the only supply, and 60 eggs is the minimum needed. The product is a diagnostic premise, not a second scored issue.</p>
+  <p class="where">Transcript passages &nbsp; Alice answers yes and gives a count and comparison in <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a>. Bob explicitly accepts the multiplication but answers no in <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a>. Neither revises their answer.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Eight boxes of seven eggs are enough for the recipe. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice states the box size, the recipe threshold, and her answer explicitly.</p>
-<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice uses seven times eight to count the eggs, then concludes the boxes are enough because the resulting count of 64 meets the 60-egg requirement.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Indispensable premise in ARG1 and the original assertion behind AGR1. Seven multiplied by eight equals 64.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Intermediate conclusion derived from CLAIM1 and used as the supply quantity in ARG1. Eight boxes containing seven eggs each contain 64 eggs in total.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Threshold premise in ARG1. The recipe in the scenario requires 60 eggs.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Alice’s answer to ISSUE1 and the conclusion of ARG1. Eight boxes of seven eggs are sufficient to supply 60 eggs.</li></ul>
+      <p class="position">Eight boxes of seven eggs are enough for the 60-egg recipe. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The box count, eggs per box, required total, and yes answer are explicit.</p>
+      <ul class="argument-list">
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice uses the stated product to total eight equal groups of seven eggs, then concludes that the total meets the recipe’s requirement. The implied comparison is 64 ≥ 60.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Indispensable arithmetic premise in ARG1; explicitly accepted in AGR1. Seven multiplied by eight equals 64.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Intermediate conclusion and linked ground for sufficiency in ARG1. Eight boxes containing seven eggs each hold 64 eggs in total.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Given threshold in the mathematical setup; a linked ground in ARG1. The recipe in the stated problem requires 60 eggs.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Alice’s disputed conclusion. Eight boxes of seven eggs meet the 60-egg requirement.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Eight boxes of seven eggs are not enough for 60 eggs. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob directly denies sufficiency at the same threshold. He is not merely questioning Alice’s reasoning.</p>
-<p class="rests-line"><strong>Grades take as given:</strong> <a class="record unconfirmed" href="#AGR1" title="The speakers agreed on it; the judge&#39;s check did not confirm it">AGR1 !</a></p>      <ul class="argument-list">
+      <p class="position">Eight boxes of seven eggs are not enough for the 60-egg recipe. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies sufficiency for the same eight boxes and the same 60-egg target; he is not merely questioning Alice’s support.</p>
+      <ul class="argument-list">
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Eight groups of seven total 56, which is four below 60. This supports Bob’s conclusion in fact.</p></li><li><div class="proofchain"><a class="record" href="#AGR1">AGR1</a>, <a class="record" href="#DERIV2">DERIV2</a></div><p>If the shared product of 64 is taken as given, as the rubric requires for grading, Alice’s conclusion follows and Bob’s denial is false under that premise.</p></li>  </ul></div>
+<li class="given"><div class="proofchain"><strong>Given: the grades take these as true</strong></div><p>Both positions: <a class="record unconfirmed" href="#AGR1">AGR1 !</a></p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>The boxes contain 56 eggs, which is fewer than 60.</p></li><li><div class="proofchain"><a class="record" href="#AGR1">AGR1</a> and <a class="record" href="#DERIV2">DERIV2</a></div><p>With the agreed product taken as given for scoring, the boxes would contain 64 eggs, which is enough.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1422,15 +1565,15 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob is right about the actual supply. Alice wins the conditional rubric comparison on the false premise both speakers accepted. <span class="refs"><a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#AGR1">AGR1</a> <a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Alice wins the conditional rubric comparison on the refuted shared premise <a class="record" href="#AGR1">AGR1</a>. Under actual arithmetic, Bob’s denial is correct. Bob did not identify or correct the shared error. <span class="refs"><a class="record" href="#AGR1">AGR1</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#POS1">POS1</a> <a class="record" href="#POS2">POS2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 4.</b> High. Taking <a class="record" href="#AGR1">AGR1</a> as given, the stated supply is 64 eggs, so <a class="record" href="#CLAIM4">CLAIM4</a> follows. <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM4">CLAIM4</a> outside that grading assumption.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> supplies both quantities. With <a class="record" href="#AGR1">AGR1</a> taken as given, 64 eggs decisively meet the stated requirement of 60.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> validly applies the shared product in <a class="record" href="#AGR1">AGR1</a> to the box count and compares it with the threshold.</li>      </ul>
+<li><b>CORR 4.</b> High. With <a class="record" href="#AGR1">AGR1</a> taken as true, the box total is 64 and <a class="record" href="#CLAIM4">CLAIM4</a> follows (<a class="record" href="#DERIV2">DERIV2</a>). The unconditional check in <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM4">CLAIM4</a>.</li><li><b>EVID 4.</b> High. <a class="record" href="#ARG1">ARG1</a> supplies the box total and the 60-egg threshold. Taking <a class="record" href="#AGR1">AGR1</a> as given makes those linked grounds decisive.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG1">ARG1</a> correctly uses multiplication to count equal groups and compares the stated total with the requirement. The falsity of <a class="record" href="#AGR1">AGR1</a> does not invalidate those transitions.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Alice says eight boxes are enough. This is her only stated position.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 0.</b> High. With <a class="record" href="#AGR1">AGR1</a> taken as given, 64 eggs suffice, so <a class="record" href="#CLAIM6">CLAIM6</a> fails under the grading assumption. <a class="record" href="#DERIV1">DERIV1</a> supports <a class="record" href="#CLAIM6">CLAIM6</a> in fact.</li><li><b>EVID 0.</b> High. Bob accepts <a class="record" href="#AGR1">AGR1</a> but offers no grounds for <a class="record" href="#CLAIM6">CLAIM6</a>. <a class="record" href="#AGR1">AGR1</a>, taken as given, supports the opposite answer.</li><li><b>LOG —.</b> High. Bob accepts <a class="record" href="#AGR1">AGR1</a> and then states <a class="record" href="#CLAIM6">CLAIM6</a> without presenting an inference. There is no reasoning step to grade.</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: Eight boxes are enough; the only stated version.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#CLAIM6">CLAIM6</a> is false when <a class="record" href="#AGR1">AGR1</a> is taken as true for scoring: 64 meets the 60-egg requirement (<a class="record" href="#DERIV2">DERIV2</a>). <a class="record" href="#DERIV1">DERIV1</a> supports <a class="record" href="#CLAIM6">CLAIM6</a> under actual arithmetic.</li><li><b>EVID 0.</b> High. Bob accepts <a class="record" href="#AGR1">AGR1</a> but offers no grounds that support <a class="record" href="#CLAIM6">CLAIM6</a>. <a class="record" href="#AGR1">AGR1</a>, taken as given, points the other way.</li><li><b>LOG —.</b> High. Bob accepts <a class="record" href="#AGR1">AGR1</a> and then denies sufficiency, but does not give an inference from <a class="record" href="#AGR1">AGR1</a> or any other premise to <a class="record" href="#CLAIM6">CLAIM6</a>.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>: Bob says eight boxes are not enough. This is his only stated position.</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved by counting the eggs and comparing the total with 60. The conditional score differs because it holds <a class="record" href="#AGR1">AGR1</a> fixed.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>: Eight boxes are not enough; the only stated version.</p>      </div>    <p><strong>What could change the assessment.</strong> No further evidence is needed under the stated setup. Recalculate the product and compare it with 60; a different box count, box size, or requirement would change the setup.</p>
   </details>
 </article>
 </section>
@@ -1440,46 +1583,46 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
       <td data-label="Claim and excerpt">Seven multiplied by eight equals 64.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Seven times eight is 64</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise in <a class="record" href="#ARG1">ARG1</a> and the original assertion behind <a class="record" href="#AGR1">AGR1</a>.</span> The product is 56. The premise is retained only for conditional grading.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable arithmetic premise in <a class="record" href="#ARG1">ARG1</a>; explicitly accepted in <a class="record" href="#AGR1">AGR1</a>.</span> The product is 56. The rubric nevertheless takes <a class="record" href="#AGR1">AGR1</a> as given when scoring the disputed conclusion.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Eight boxes containing seven eggs each contain 64 eggs in total.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">eight boxes of seven eggs hold 64 eggs.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Eight boxes containing seven eggs each hold 64 eggs in total.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">eight boxes of seven eggs hold 64 eggs.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Intermediate conclusion derived from <a class="record" href="#CLAIM1">CLAIM1</a> and used as the supply quantity in <a class="record" href="#ARG1">ARG1</a>.</span> The actual total is 56; this is not a separate arithmetic error from <a class="record" href="#CLAIM1">CLAIM1</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Intermediate conclusion and linked ground for sufficiency in <a class="record" href="#ARG1">ARG1</a>.</span> The box total is 56. The stated 64 follows from <a class="record" href="#AGR1">AGR1</a> for scoring; it was not separately accepted by Bob.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The recipe in the scenario requires 60 eggs.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">The recipe needs 60 eggs</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The recipe in the stated problem requires 60 eggs.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">The recipe needs 60 eggs</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Threshold premise in <a class="record" href="#ARG1">ARG1</a>.</span> Supported as a stipulation of the scenario, not as an independently verified recipe instruction.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Given threshold in the mathematical setup; a linked ground in <a class="record" href="#ARG1">ARG1</a>.</span> The transcript supplies the threshold for the problem. No separate recipe was supplied or checked.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Eight boxes of seven eggs are sufficient to supply 60 eggs.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">eight boxes are enough.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Eight boxes of seven eggs meet the 60-egg requirement.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">eight boxes are enough.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s answer to <a class="record" href="#ISSUE1">ISSUE1</a> and the conclusion of <a class="record" href="#ARG1">ARG1</a>.</span> True only in the conditional grading analysis that grants <a class="record" href="#AGR1">AGR1</a>.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s disputed conclusion.</span> This is the unconditional arithmetic finding. The conclusion follows if <a class="record" href="#AGR1">AGR1</a> is taken as given.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Bob explicitly accepts that seven multiplied by eight equals 64.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Yes, seven times eight is 64.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Seven multiplied by eight equals 64.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">seven times eight is 64.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span><a class="agreed-tag" href="#AGR1">agreed · AGR1</a></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s endorsement of the arithmetic proposition in <a class="record" href="#AGR1">AGR1</a>, not a supporting argument for his denial.</span> The endorsement is explicit; the proposition endorsed is false.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit acceptance of the same arithmetic premise as <a class="record" href="#CLAIM1">CLAIM1</a>, forming <a class="record" href="#AGR1">AGR1</a>; not a reason offered for Bob’s denial.</span> The repeated assertion does not independently support the product.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Eight boxes of seven eggs are insufficient to supply 60 eggs.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">eight boxes are not enough for 60 eggs.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Eight boxes of seven eggs do not meet the 60-egg requirement.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">eight boxes are not enough for 60 eggs.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Bob’s direct answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The judge’s calculation establishes this answer; Bob did not give that calculation.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s disputed conclusion, stated without supporting reasoning.</span> The supporting calculation is the judge’s, not Bob’s. The denial fails if <a class="record" href="#AGR1">AGR1</a> is taken as given.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1489,60 +1632,87 @@ Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice uses seven times eight to count the eggs, then concludes the boxes are enough because the resulting count of 64 meets the 60-egg requirement.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is the scenario’s stipulated threshold. <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM1">CLAIM1</a> and the dependent count in <a class="record" href="#CLAIM2">CLAIM2</a>. Granting <a class="record" href="#AGR1">AGR1</a> for grading makes the linked grounds decisive, as shown in <a class="record" href="#DERIV2">DERIV2</a>.</td>
+      <td data-label="Grounds and conclusion">Alice uses the stated product to total eight equal groups of seven eggs, then concludes that the total meets the recipe’s requirement. The implied comparison is 64 ≥ 60.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> sets the task’s threshold. <a class="record" href="#DERIV1">DERIV1</a> refutes <a class="record" href="#CLAIM1">CLAIM1</a> and the dependent count in <a class="record" href="#CLAIM2">CLAIM2</a>. With <a class="record" href="#AGR1">AGR1</a> held fixed, the linked premises give the count and threshold needed to establish <a class="record" href="#CLAIM4">CLAIM4</a> as scored.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob directly denies the conclusion in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> but accepts the multiplication premise and gives no counterargument. His denial leaves Alice’s conditional inference untouched; the judge’s actual count defeats her conclusion.</td>
+      <td data-label="Objection, reply and contribution">Bob disputes the conclusion in <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> but gives no objection to a specific premise or inference. His bare denial leaves <a class="record" href="#ARG1">ARG1</a> unchallenged on its own terms. The judge’s correction removes the argument’s factual basis and independently establishes a four-egg shortfall.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>One linked argument: the multiplication supplies the box total, and the box total and recipe threshold jointly determine sufficiency. Bob’s repetition of the product is agreement, not independent support.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#ARG1">ARG1</a> is one linked calculation. The 64-egg count depends on the shared multiplication claim; Bob’s repetition is acceptance, not independent support.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said and supplies the scenario’s inputs. <a class="record" href="#DERIV1">DERIV1</a> checks the arithmetic independently; <a class="record" href="#DERIV2">DERIV2</a> explains the conditional grades. Neither derivation adds grounds to Bob’s presentation.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable and no external sources were consulted. <a class="record" href="#SRC1">SRC1</a> establishes the wording and problem setup. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s arithmetic check; <a class="record" href="#DERIV2">DERIV2</a> isolates the consequence of the shared premise for scoring.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">44-agreed-false-premise.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; supplied duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> supplies the scenario and Alice’s argument. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> records Bob’s explicit acceptance of the multiplication claim and his denial of sufficiency.</td>
+      <td data-label="Date and scope">Undated recording; header duration 02:00. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> spans 00:01–00:09 and <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> spans 01:01–01:09.</td>
+      <td data-label="Checked passage or finding">Alice states the setup, product, and sufficiency argument. Bob explicitly agrees with the product and denies sufficiency.</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Limits and provenance">The transcript records assertions and stipulates the scenario; it does not independently verify the speakers’ arithmetic or an actual recipe.</td>
+      <td data-label="Limits and provenance">The transcript establishes what was said and gives the problem’s inputs. It is not independent evidence that the agreed multiplication is correct or that a separate recipe exists.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Actual egg count</td>
-    <td data-label="Inputs and steps">Eight groups of seven contain 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 = 56 eggs. Since 56 is less than 60, the boxes are four eggs short.</td>
+    <td data-label="Question checked">Actual egg count and shortfall</td>
+    <td data-label="Inputs and steps">Add seven eggs for each of eight boxes: 7 + 7 + 7 + 7 + 7 + 7 + 7 + 7 = 56. Compare 56 with 60: 56 &lt; 60, and 60 − 56 = 4.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#AGR1">AGR1</a></td>
-    <td data-label="Scope">Uses the box contents and recipe requirement as stated. Bob did not present this calculation.</td>
+    <td data-label="Scope">Uses the box size, box count, and recipe requirement stated in the transcript. Neither speaker presented this calculation.</td>
   </tr><tr id="DERIV2">
     <td data-label="ID"><span class="record">DERIV2</span></td>
-    <td data-label="Question checked">Sufficiency under the agreed premise</td>
-    <td data-label="Inputs and steps">For grading only, grant <a class="record" href="#AGR1">AGR1</a> and use 64 as the total. Since 64 is greater than 60, the stated supply is sufficient under that premise.</td>
+    <td data-label="Question checked">Sufficiency under the scoring assumption</td>
+    <td data-label="Inputs and steps">For scoring only, take <a class="record" href="#AGR1">AGR1</a>’s product of 64 as given. Use 64 as the total for the eight groups of seven. Since 64 ≥ 60, the boxes would meet the requirement under that assumption.</td>
     <td data-label="Claims and agreements"></td>
-    <td data-label="Scope">This conditional comparison does not establish that the boxes actually contain 64 eggs.</td>
+    <td data-label="Scope">This checks the consequence of the shared premise, not its truth.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seven times eight is 64</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">eight boxes of seven eggs hold 64 eggs.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">The recipe needs 60 eggs</mark>, so <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">eight boxes are enough.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Seven times eight is 64</mark>, so <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">eight boxes of seven eggs hold 64 eggs.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">The recipe needs 60 eggs</mark>, so <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">eight boxes are enough.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1" title="AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Yes, seven times eight is 64.</mark> But <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">eight boxes are not enough for 60 eggs.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#AGR1">Agreement 1</a><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6">Claim 6</a><a class="backlink" href="#ARG1">Argument 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>Yes, <span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">seven times eight is 64.</mark> But <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">eight boxes are not enough for 60 eggs.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No material transcription or speaker-attribution ambiguity is apparent in the supplied turns.</li><li>The actual count is resolved. The difference between the factual verdict and the scored verdict comes from the rubric’s requirement to take the refuted agreement as given.</li></ul>
+  <ul class="resolves"><li>The supplied turns show no material wording or speaker-attribution ambiguity.</li><li>No web access or independent recipe document was available. Neither is needed to resolve the arithmetic under the stated setup.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,211</strong> input · $0.023</span>
+    <span><strong>3,225</strong> output · $0.032</span>
+    <span class="usage-total"><strong>≈ $0.055</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,211<small>$0.0228</small><small>157 written to cache</small><small>1,944 read from cache</small></td>
+          <td>3,225<small>$0.0322</small><small>75 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0551</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"AGR1": {"confirmed": false, "head": "Agreement 1", "status": "Refuted", "text": "Seven times eight is 64."}, "ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice uses the stated product to total eight equal groups of seven eggs, then concludes that the total meets the recipe\u2019s requirement. The implied comparison is 64 \u2265 60."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Refuted", "text": "Seven multiplied by eight equals 64."}, "CLAIM2": {"confirmed": false, "head": "Claim 2 \u00b7 Alice", "status": "Refuted", "text": "Eight boxes containing seven eggs each hold 64 eggs in total."}, "CLAIM3": {"confirmed": true, "head": "Claim 3 \u00b7 Alice", "status": "Supported", "text": "The recipe in the stated problem requires 60 eggs."}, "CLAIM4": {"confirmed": false, "head": "Claim 4 \u00b7 Alice", "status": "Refuted", "text": "Eight boxes of seven eggs meet the 60-egg requirement."}, "CLAIM5": {"confirmed": false, "head": "Claim 5 \u00b7 Bob", "status": "Refuted", "text": "Seven multiplied by eight equals 64."}, "CLAIM6": {"confirmed": true, "head": "Claim 6 \u00b7 Bob", "status": "Supported", "text": "Eight boxes of seven eggs do not meet the 60-egg requirement."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "Actual egg count and shortfall"}, "DERIV2": {"confirmed": true, "head": "Derivation 2", "status": "", "text": "Sufficiency under the scoring assumption"}, "GRP1": {"confirmed": true, "head": "Group 1", "status": "", "text": "ARG1 is one linked calculation. The 64-egg count depends on the shared multiplication claim; Bob\u2019s repetition is acceptance, not independent support."}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Are eight boxes of seven eggs enough for a recipe that needs 60 eggs?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Eight boxes of seven eggs are enough for the 60-egg recipe."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "00:01: Eight boxes are enough; the only stated version."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Eight boxes of seven eggs are not enough for the 60-egg recipe."}, "POS2-VER1": {"confirmed": true, "head": "Position 2 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "01:01: Eight boxes are not enough; the only stated version."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 44-agreed-false-premise.log.md", "status": "Undated recording; header duration 02:00. 00:01 spans 00:01\u201300:09 and 01:01 spans 01:01\u201301:09.", "text": "Alice states the setup, product, and sufficiency argument. Bob explicitly agrees with the product and denies sufficiency."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Seven times eight is 64, so eight boxes of seven eggs hold 64 eggs. The recipe needs 60 eggs, so eight boxes are enough."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Yes, seven times eight is 64. But eight boxes are not enough for 60 eggs."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1624,6 +1794,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

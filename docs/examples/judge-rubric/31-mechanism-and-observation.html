@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="771553324209b17762874e875d555965ca77f00ff7c0f23512576bf2fa35539a">
   <meta name="color-scheme" content="light">
-  <title>Did the Room Get Warmer? Observation and Explanation · date unknown</title>
+  <title>The thermometer reading and the window-glass explanation · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Did the Room Get Warmer? Observation and Explanation</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>The thermometer reading and the window-glass explanation</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">No overall correctness winner. Bob correctly rejects Alice’s claim that ordinary window glass generates heat, but that does not show that the room stayed the same temperature. Alice’s reported thermometer rise is relevant evidence for warming, not proof of what caused it.</p>
-  <ul class="summary-notes"><li>Alice supplied the strongest evidence about the room itself: she reported that the thermometer went from 18 to 21 degrees after she closed the window (<a class="record" href="#CLAIM1">CLAIM1</a>). The reading was not independently verified.</li><li>Alice’s proposed mechanism is refuted (<a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#SRC2">SRC2</a>). Whether closing the window caused any warming remains unresolved (<a class="record" href="#CLAIM3">CLAIM3</a>).</li><li>Bob’s objection defeats the glass-as-heat-source explanation, not the warming claim. His denial of warming has no usable support in the transcript (<a class="record" href="#ARG3">ARG3</a>, <a class="record" href="#ARG4">ARG4</a>). The speakers reached no explicit agreement.</li></ul>
-  <p>On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice presented better evidence and made the stronger inference about the temperature change, though she overreached on causation. Neither speaker’s answer about what actually happened is established. <a href="#scores">Score tables</a></p>
-  <p class="note">Web search was unavailable. The discussion date is not supplied; the timestamps are elapsed recording times. The assessment cutoff is 2026-12-11. The physics check uses settled knowledge, not date-sensitive evidence.</p>
+  <p class="lead">Bob is right that ordinary window glass did not generate heat, but that does not show the room stayed at the same temperature. Alice’s reported thermometer rise is evidence that the room may have warmed, not proof that closing the window caused it. There is no overall correctness winner on <a class="record" href="#ISSUE1">ISSUE1</a>.</p>
+  <ul class="summary-notes"><li>Alice reported a rise from 18 to 21 degrees after closing the window. The transcript establishes that she reported it, but provides no independent measurement record (<a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#SRC1">SRC1</a>).</li><li>The glass-generated-heat explanation is refuted. Closing a window can reduce heat loss without the glass generating heat, but that possibility does not establish what happened in this room (<a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Bob’s objection defeats Alice’s proposed mechanism, not her reported observation. His further conclusion that the room did not warm is unsupported (<a class="record" href="#ARG3">ARG3</a>, <a class="record" href="#ARG4">ARG4</a>).</li><li>Neither speaker revised their position or explicitly agreed with the other.</li></ul>
+  <p>Alice supplied the only evidence directly relevant to whether the room warmed: the reported thermometer readings. Bob supplied the correct objection on the mechanism, but no evidence for his denial of warming. Both made a major inferential leap in reaching their own conclusions. <a href="#scores">Score tables</a></p>
+  <p class="note">Web search was unavailable. The assessment cutoff was 2026-12-13. The discussion and the temperature event are undated; the basic heat-transfer principles used here do not depend on either date.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1085,7 +1228,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">— for both speakers on the matched comparison. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because the actual room-temperature change is unresolved. Bob’s correct mechanistic objection is not a correct answer to the central question.</td>
+      <td data-label="Interpretation">— for both speakers. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded from the matched correctness total because actual warming is unresolved. The ruling on the glass mechanism is diagnostic and does not make Bob’s denial correct.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1120,7 +1263,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">6</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">3</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1138,7 +1281,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">0</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 6/12; Bob 0/12. Alice’s reported measurement provides meaningful but limited support. Bob’s premise about glass does not support his denial of warming.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 3/12 and Bob earns 0/12. The reported readings give Alice limited support for warming, but do not isolate a cause. Bob’s correct point about glass supplies no evidence that the room did not warm.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1175,7 +1318,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">6</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">3</span></span></td><td data-label="Bob"><span class="grade-line minor"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1194,7 +1337,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">3</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 6/12; Bob 3/12. Alice’s reading supports a tentative inference of warming, but the causal explanation goes beyond it. Bob’s correct objection does not justify his denial.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, both earn 3/12. Alice moves from a before-and-after reading to a definite causal explanation; Bob moves from rejecting one explanation to denying the outcome. Bob’s sound objection is not credit for that further inference.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1219,7 +1362,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M18 8a3 3 0 0 1 0 6" />
   <path d="M10 8v11a1 1 0 0 1 -1 1h-1a1 1 0 0 1 -1 -1v-5" />
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
-</svg></span><span class="num">2</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
+</svg></span><span class="num">1</span></span><span class="grade-line minor" title="LOG · Logic"><span class="axis-icon icon-log" role="img" aria-label="LOG"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1236,7 +1379,7 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">2</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
+</svg></span><span class="num">1</span></span></td><td data-label="Bob"><span class="grade-line" title="CORR · Correctness"><span class="num">—</span></span><span class="grade-line minor" title="EVID · Grounds presented"><span class="axis-icon icon-evid" role="img" aria-label="EVID"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1271,21 +1414,21 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">1</span></span></td>      <td data-label="Full question">Did the room get warmer after Alice closed the window?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the direct disagreement and the principal question in the exchange. The weight reflects its role before verification.</td>
+      <td data-label="Reason for weight">This is the central outcome Alice asserts and Bob denies. The causal attribution and proposed mechanism are assessed within this row, without adding weight.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
       <h5>CORR · Correctness</h5>
 <p>Alice &nbsp; <span class="mono">—</span></p><p>Bob &nbsp; <span class="mono">—</span></p>      <p class="note">Coverage 0/1 issues, 0/3 weight units. Maximum 4 × 0 = 0.</p>
       <h5>EVID · Grounds presented</h5>
-<p>Alice &nbsp; <span class="mono">3×2 = 6 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">3×1 = 3 of 12</span></p><p>Bob &nbsp; <span class="mono">3×0 = 0 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
       <h5>LOG · Logic</h5>
-<p>Alice &nbsp; <span class="mono">3×2 = 6 of 12</span></p><p>Bob &nbsp; <span class="mono">3×1 = 3 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
+<p>Alice &nbsp; <span class="mono">3×1 = 3 of 12</span></p><p>Bob &nbsp; <span class="mono">3×1 = 3 of 12</span></p>      <p class="note">Coverage 1/1 issues, 3/3 weight units. Maximum 4 × 3 = 12.</p>
   </details>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">The sole disputed issue has weight 3. EVID and LOG each cover one of one issues and all three weight units. CORR covers none because neither central answer can be verified. There are no agreed issues or separately weighted diagnostic questions.</p>
+  <p class="note"><a class="record" href="#ISSUE1">ISSUE1</a> is the only disputed issue and carries all three weight units. EVID and LOG each cover one of one issues and three of three weight units. CORR covers none. There are no agreed issues.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1294,50 +1437,52 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Did the room get warmer after Alice closed the window?</h3>
-  <p class="scope">Central scored empirical issue: the room’s temperature after the closure compared with before it in the reported episode. The thermometer reading, the causal effect of closing the window, and the proposed heat source are checked separately within this row, without extra weight. The temperature scale and time between readings are unspecified.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a> (00:01–00:09): Alice reports a higher reading and attributes the warming to closing the window and to heat produced by the glass. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a> (01:01–01:09): Bob rejects the mechanism and explicitly denies that the room got warmer.</p>
+  <p class="scope">One scored empirical issue about the room’s temperature before and after the closure. The thermometer reading, actual room temperature, the effect of closing the window, and the proposed source of heat are distinct questions within that issue. No temperature scale or elapsed measurement interval is specified.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a> (00:01–00:09): Alice reports a thermometer rise and attributes warming to closing the window via heat generated by the glass. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a> (01:01–01:09): Bob rejects that mechanism and expressly denies that the room warmed.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">The room warmed after she closed the window; she says closing it caused the warming because window glass produces heat. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice clearly reports an increase and makes a definite causal claim. She does not specify the temperature scale, the elapsed time, or conditions at the thermometer.</p>
+      <p class="position">The room warmed after Alice closed the window, and closing it caused the warming because the glass produced heat. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice clearly distinguishes an initial reading of 18 from a later reading of 21, then makes a definite claim about the room and its cause. The unit, measurement interval, and thermometer placement are unspecified.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice’s reported rise from 18 to 21 degrees supports her claim that the room warmed. The reconstructed assumption is that the thermometer reliably tracked the room temperature.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted firsthand observation; the main ground for warming and the timing evidence for causation. The room’s thermometer reading rose from 18 to 21 degrees after Alice closed the window.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Central empirical conclusion, entailed by Alice’s stronger causal assertion. The room became warmer after the window was closed.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice’s reported thermometer increase is evidence that the room itself warmed. The connection assumes the thermometer tracked the surrounding room air comparably at both readings.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Reported observation; the sole event-specific ground for warming and the timing premise for causal attribution. Alice reports that the thermometer in the room rose from 18 to 21 degrees after she closed the window.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Outcome implied by Alice’s causal claim; her answer to ISSUE1. The room itself became warmer after the window was closed.</li></ul>
           </li>
-          <li><a class="record" href="#ARG2">ARG2</a> · Alice attributes the reported warming after closure to the closure itself and explains it by heat production in the glass. The timing is the only observational ground; the claimed heat source is asserted without support.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted firsthand observation; the main ground for warming and the timing evidence for causation. The room’s thermometer reading rose from 18 to 21 degrees after Alice closed the window.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted causal attribution, distinct from the occurrence of warming. Closing the window caused the room to warm in this episode.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted mechanism; indispensable to Alice’s specific explanation, but not to the reported observation. The ordinary window glass itself generates the heat that Alice says warmed the room.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Alice uses the timing of the reported rise and the purported heat from the glass to attribute the warming to closing the window. The stated explanation requires the glass to have generated heat and closure to have made that heat account for the rise.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Reported observation; the sole event-specific ground for warming and the timing premise for causal attribution. Alice reports that the thermometer in the room rose from 18 to 21 degrees after she closed the window.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Outcome implied by Alice’s causal claim; her answer to ISSUE1. The room itself became warmer after the window was closed.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted causal attribution, distinct from both the occurrence of warming and the proposed mechanism. Closing the window caused the room to warm.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Indispensable premise of Alice’s stated mechanism, not of warming itself. The ordinary window glass itself generated heat and thereby warmed the room.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">The room did not get warmer; Bob infers this from his rejection of glass as a heat source. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies warming, rather than merely challenging the explanation. He does not say that the thermometer reading was misreported or explain why it might not reflect room temperature.</p>
+      <p class="position">The room did not get warmer; Bob infers this from the fact that the glass did not produce heat. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob explicitly denies warming rather than merely questioning the explanation. He does not say whether he disputes the thermometer reading itself.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG3">ARG3</a> · Bob objects that ordinary window glass does not generate heat. If correct, this directly defeats the heat-source premise in <a class="record" href="#ARG2">ARG2</a>.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted factual objection to CLAIM4 and the sole stated premise for Bob’s denial. Ordinary window glass is not itself a heat generator in the situation described.</li></ul>
+          <li><a class="record" href="#ARG3">ARG3</a> · Bob’s point that ordinary glass does not generate heat directly rebuts the factual premise of Alice’s specific mechanism.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Correct rebuttal to CLAIM4 and the premise Bob uses to support his denial. Ordinary passive window glass does not itself generate heat.</li></ul>
           </li>
-          <li><a class="record" href="#ARG4">ARG4</a> · Bob infers that the room did not warm because the window glass does not generate heat. That inference would require glass-generated heat to be necessary for warming in this episode, which he does not establish.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Asserted factual objection to CLAIM4 and the sole stated premise for Bob’s denial. Ordinary window glass is not itself a heat generator in the situation described.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Central empirical denial. The room did not become warmer after Alice closed the window.</li></ul>
+          <li><a class="record" href="#ARG4">ARG4</a> · Bob concludes that the room did not warm because the glass did not generate heat. That inference would require glass-generated heat to be necessary for warming, a premise Bob does not establish.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Correct rebuttal to CLAIM4 and the premise Bob uses to support his denial. Ordinary passive window glass does not itself generate heat.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Bob’s explicit denial and his answer to ISSUE1. The room did not become warmer after the window was closed.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a> and <a class="record" href="#CLAIM6">CLAIM6</a></div><p>The transcript establishes that Alice reported a rise and Bob denied warming. It contains no independent measurement. A rise on one thermometer is evidence of warming at its location if the reading is reliable, but does not by itself establish a representative change across the room.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>; <a class="record" href="#CLAIM3">CLAIM3</a> and <a class="record" href="#ARG2">ARG2</a></div><p>The before-and-after sequence does not isolate the effect of closing the window from other changes, such as a heater cycling on or the thermometer’s exposure changing.</p></li><li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a> and <a class="record" href="#DERIV1">DERIV1</a>; <a class="record" href="#CLAIM4">CLAIM4</a> and <a class="record" href="#CLAIM5">CLAIM5</a></div><p>Ordinary window glass can absorb, emit, and transfer energy; it does not generate heat merely by being part of a closed window. A room can warm without heat generation by the glass.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM1">CLAIM1</a>, <a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#CLAIM6">CLAIM6</a></div><p>The transcript documents Alice’s report and Bob’s denial. The reported reading gives some evidence of warming, but the record does not establish how reliably it represented room temperature.</p></li><li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a>, <a class="record" href="#CLAIM3">CLAIM3</a></div><p>The before-and-after sequence does not distinguish the effect of closing the window from other changes, such as a heater coming on or a change in conditions at the thermometer.</p></li><li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#CLAIM5">CLAIM5</a>, <a class="record" href="#DERIV1">DERIV1</a></div><p>Ordinary passive window glass does not generate heat as claimed. A room can nonetheless warm if a separate source supplies more heat than the room loses.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></td>
-<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">2</span></td><td data-label="LOG · Logic"><span class="num">2</span></td>    </tr><tr>
+<td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved on actual warming. Alice offers the only direct observational grounds, but the reading is uncorroborated. Her causal attribution is unestablished and her proposed heat source is wrong. Bob is correct about the proposed heat source but has not shown that the room failed to warm. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#ARG3">ARG3</a> <a class="record" href="#ARG4">ARG4</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#SRC2">SRC2</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved on whether the room warmed and whether closing the window caused warming. Bob is correct on the mechanism alone: his objection rules out Alice’s stated explanation without ruling out actual warming or an effect from reduced heat loss. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is unresolved on the available record. Refuting <a class="record" href="#CLAIM4">CLAIM4</a> settles the proposed mechanism, not the temperature change or the causal effect of closing the window.</li><li><b>EVID 2.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> supplies a specific before-and-after measurement report (<a class="record" href="#ARG1">ARG1</a>), but there is no corroboration or detail showing that it represented the room’s temperature. The explanation in <a class="record" href="#ARG2">ARG2</a> adds no independent evidence of warming.</li><li><b>LOG 2.</b> High. A higher reading reasonably suggests warming (<a class="record" href="#ARG1">ARG1</a>), but the move from timing to causation and to a specific heat source is not justified (<a class="record" href="#ARG2">ARG2</a>).</li>      </ul>
-      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#CLAIM6">CLAIM6</a> is not established or refuted by the available record. The correctness of <a class="record" href="#CLAIM5">CLAIM5</a> does not settle what happened in this room.</li><li><b>EVID 0.</b> High. Bob gives no measurement or other usable evidence for the denial. <a class="record" href="#CLAIM5">CLAIM5</a> bears on the mechanism, not on whether the room warmed (<a class="record" href="#ARG4">ARG4</a>).</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG4">ARG4</a> makes a fundamental leap: ruling out one proposed heat source does not rule out warming. Bob gives no reason to treat that source as necessary.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> For the temperature change, obtain contemporaneous, time-stamped readings from a reliable thermometer in a representative location, preferably corroborated by another sensor. To isolate the effect of closing the window, compare open and closed periods under comparable indoor heating, outdoor conditions, and measurement conditions.</p>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a>, the answer to <a class="record" href="#ISSUE1">ISSUE1</a>, is not established or refuted. <a class="record" href="#CLAIM4">CLAIM4</a> is false, but that does not settle whether the room warmed or whether closure contributed by another route.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a> is relevant firsthand evidence, but the isolated report gives no basis for checking how representative the reading was. It also does not isolate closure as the cause, and the mechanism in <a class="record" href="#CLAIM4">CLAIM4</a> supplies no usable support.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> gives a reasonable tentative basis for inferring warming. <a class="record" href="#ARG2">ARG2</a> makes the major unsupported step from sequence to definite causation without showing that closure supplied or retained enough heat to produce the rise.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: asserts warming, attributes it to closing the window, and invokes heat generated by the glass. This is the only stated version.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is correct in context, but <a class="record" href="#CLAIM6">CLAIM6</a> is neither established nor refuted by the available room-specific evidence.</li><li><b>EVID 0.</b> High. <a class="record" href="#CLAIM5">CLAIM5</a> is usable against the proposed mechanism, but not as evidence for <a class="record" href="#CLAIM6">CLAIM6</a>. Bob supplies no measurement or other ground for the denial.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG4">ARG4</a> wrongly treats the rejected mechanism as necessary for the room to warm. <a class="record" href="#DERIV1">DERIV1</a> shows why the premise can be true even if the room warmed.</li>      </ul>
+<div class="versions"><p><strong>Position history</strong></p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>: rejects glass-generated heat and concludes that the room did not warm. This is the only stated version.</p>      </div>    <p><strong>What could change the assessment.</strong> Contemporaneous readings from a reliable thermometer placed to measure representative room air could establish whether the room warmed. To identify the effect of closing the window, compare temperature trends with the window open and closed under similar indoor and outdoor conditions, accounting for heating and other changes.</p>
   </details>
 </article>
 </section>
@@ -1347,46 +1492,46 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The room’s thermometer reading rose from 18 to 21 degrees after Alice closed the window.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">After I closed the window, the thermometer in this room went from 18 to 21 degrees.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Alice reports that the thermometer in the room rose from 18 to 21 degrees after she closed the window.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">After I closed the window, the thermometer in this room went from 18 to 21 degrees.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted firsthand observation; the main ground for warming and the timing evidence for causation.</span> The transcript verifies that Alice made the report, not that the readings occurred or that the instrument was reliable.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Reported observation; the sole event-specific ground for warming and the timing premise for causal attribution.</span> <a class="record" href="#SRC1">SRC1</a> confirms that Alice made the report, not that the readings occurred as stated or captured representative room temperature.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The room became warmer after the window was closed.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Closing the window warmed the room</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The room itself became warmer after the window was closed.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Closing the window warmed the room</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Central empirical conclusion, entailed by Alice’s stronger causal assertion.</span> The reported reading is relevant but does not independently establish a representative change in room temperature.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Outcome implied by Alice’s causal claim; her answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> A reported rise at one thermometer is relevant but does not independently establish the change in room temperature.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Closing the window caused the room to warm in this episode.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Closing the window warmed the room</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Closing the window caused the room to warm.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Closing the window warmed the room</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted causal attribution, distinct from the occurrence of warming.</span> The sequence does not isolate the effect of closing the window. Rejecting the stated mechanism does not rule out a different effect of closure.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#SRC2">SRC2</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted causal attribution, distinct from both the occurrence of warming and the proposed mechanism.</span> Temporal order does not isolate the effect of closure. Reduced heat loss is physically possible, but there is no event-specific evidence that it accounts for the reported change.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">The ordinary window glass itself generates the heat that Alice says warmed the room.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">window glass produces heat.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The ordinary window glass itself generated heat and thereby warmed the room.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">window glass produces heat.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted mechanism; indispensable to Alice’s specific explanation, but not to the reported observation.</span> The check distinguishes heat generation from transferring absorbed energy or reducing heat loss.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise of Alice’s stated mechanism, not of warming itself.</span> Passive glass can absorb and transfer energy received from elsewhere. That is not the glass itself generating heat as asserted.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Ordinary window glass is not itself a heat generator in the situation described.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Window glass does not produce heat.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Ordinary passive window glass does not itself generate heat.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">Window glass does not produce heat.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted factual objection to <a class="record" href="#CLAIM4">CLAIM4</a> and the sole stated premise for Bob’s denial.</span> This does not mean that glass cannot transfer or emit thermal energy.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Correct rebuttal to <a class="record" href="#CLAIM4">CLAIM4</a> and the premise Bob uses to support his denial.</span> It does not rule out heat transfer through the glass, a change in heat loss, or warming from a separate source.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">The room did not become warmer after Alice closed the window.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">So the room did not get warmer.</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">The room did not become warmer after the window was closed.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">So the room did not get warmer.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Central empirical denial.</span> Bob gives no direct evidence for it. Showing that his inference fails does not show that the denial is false.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s explicit denial and his answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The transcript provides no independent measurement to settle the denial. <a class="record" href="#DERIV1">DERIV1</a> defeats Bob’s inference, not the denial as a factual possibility.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1396,85 +1541,112 @@ Window glass does not produce heat. So the room did not get warmer.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice’s reported rise from 18 to 21 degrees supports her claim that the room warmed. The reconstructed assumption is that the thermometer reliably tracked the room temperature.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Premise check"><a class="record" href="#SRC1">SRC1</a> establishes the report, not the accuracy or representativeness of the readings.</td>
-      <td data-label="EVID / LOG"><span class="num">2 / 3</span></td>
+      <td data-label="Grounds and conclusion">Alice’s reported thermometer increase is evidence that the room itself warmed. The connection assumes the thermometer tracked the surrounding room air comparably at both readings.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> is a firsthand report documented in <a class="record" href="#SRC1">SRC1</a>, with no independent confirmation or measurement details.</td>
+      <td data-label="EVID / LOG"><span class="num">1 / 3</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob does not address the reliability of the thermometer. Even if his objection to the glass mechanism is entirely right, this observational evidence remains.</td>
+      <td data-label="Objection, reply and contribution">Bob disputes the mechanism, not the reading’s accuracy or placement. His objection leaves this limited observational support intact.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice attributes the reported warming after closure to the closure itself and explains it by heat production in the glass. The timing is the only observational ground; the claimed heat source is asserted without support.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">The sequence is uncorroborated, and the indispensable heat-generation premise of the stated explanation is refuted by <a class="record" href="#SRC2">SRC2</a>.</td>
+      <td data-label="Grounds and conclusion">Alice uses the timing of the reported rise and the purported heat from the glass to attribute the warming to closing the window. The stated explanation requires the glass to have generated heat and closure to have made that heat account for the rise.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM1">CLAIM1</a> and <a class="record" href="#CLAIM2">CLAIM2</a> are unconfirmed at the event level. <a class="record" href="#CLAIM4">CLAIM4</a> is refuted. The transcript supplies no comparison that isolates closure or shows how it would make the glass generate heat.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
-      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob’s objection removes the stated explanation. The timing alone leaves open both a different causal effect of closure and warming unrelated to closure. Alice did not reply.</td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a> · <a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution"><a class="record" href="#ARG3">ARG3</a> defeats the stated mechanism. That leaves the same reported observation and an unresolved possibility that closure contributed by a different mechanism. Alice gives no reply.</td>
     </tr><tr id="ARG3">
       <td data-label="Argument / issue"><span class="record">ARG3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob objects that ordinary window glass does not generate heat. If correct, this directly defeats the heat-source premise in <a class="record" href="#ARG2">ARG2</a>.<br><a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is supported by <a class="record" href="#SRC2">SRC2</a>, but Bob supplied no independent grounds for it in the discussion.</td>
-      <td data-label="EVID / LOG"><span class="num">0 / 4</span></td>
-      <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">The objection is decisive against the specific mechanism, not against the reported reading or the possibility of warming. Its local logic score does not carry over to Bob’s denial.</td>
+      <td data-label="Grounds and conclusion">Bob’s point that ordinary glass does not generate heat directly rebuts the factual premise of Alice’s specific mechanism.<br><a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is supported by <a class="record" href="#SRC2">SRC2</a>. For this narrow objection, it directly contradicts <a class="record" href="#CLAIM4">CLAIM4</a>. The transcript contains no separate demonstration by Bob.</td>
+      <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution">The objection rules out heat generation by the glass as stated. It leaves the reported reading untouched and does not settle whether the room warmed or whether closure contributed. The local scores apply only to this objection, not to Bob’s denial.</td>
     </tr><tr id="ARG4">
       <td data-label="Argument / issue"><span class="record">ARG4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob infers that the room did not warm because the window glass does not generate heat. That inference would require glass-generated heat to be necessary for warming in this episode, which he does not establish.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is correct. <a class="record" href="#DERIV1">DERIV1</a> shows why it can be true even if the room warms; it does not establish that warming occurred.</td>
+      <td data-label="Grounds and conclusion">Bob concludes that the room did not warm because the glass did not generate heat. That inference would require glass-generated heat to be necessary for warming, a premise Bob does not establish.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM5">CLAIM5</a> is supported. <a class="record" href="#DERIV1">DERIV1</a> shows the room could warm without glass-generated heat, so that premise does not resolve <a class="record" href="#CLAIM6">CLAIM6</a>.</td>
       <td data-label="EVID / LOG"><span class="num">0 / 1</span></td>
-      <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Even granting the stated premise, the denial remains unsupported. Alice did not respond in the supplied transcript.</td>
+      <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
+      <td data-label="Objection, reply and contribution">The counterexample leaves Bob’s mechanism objection intact but his denial unsupported. It does not prove the room actually warmed.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd><a class="record" href="#ARG1">ARG1</a> and <a class="record" href="#ARG2">ARG2</a> reuse Alice’s single before-and-after thermometer report. It is one observation, not independent evidence for the temperature change and its cause.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>One thermometer episode reported by Alice. Its use for both warming and causal timing does not constitute independent corroboration.</dd><dt id="GRP2" class="record">GRP2</dt><dd>The disputed claim about glass generating heat. Bob uses the same premise in his narrow objection and his broader denial; only the narrow objection follows.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. Alice supplied a firsthand measurement report; Bob supplied a mechanistic objection but no separate evidence about room temperature. The judge used settled physics and a conditional counterexample to check the reasoning. Neither counts as new evidence supplied by a speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. The participants supplied one reported thermometer episode and opposing assertions about the glass. The judge used settled heat-transfer principles and a hypothetical counterexample; neither provides new evidence about what happened in the room.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">31-mechanism-and-observation.log.md</a></td>
-      <td data-label="Date and scope">Undated recording; stated duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains the thermometer report and Alice’s explanation. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s objection and denial.</td>
+      <td data-label="Date and scope">Undated recording; supplied header: Duration: 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> contains Alice’s report and explanation. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> contains Bob’s objection and denial.</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-      <td data-label="Limits and provenance">No thermometer log, corroborating readings, or record of the room conditions is supplied.</td>
+      <td data-label="Limits and provenance">The transcript documents the statements, not the thermometer readings or physical conditions independently.</td>
     </tr><tr id="SRC2">
       <td data-label="ID"><span class="record">SRC2</span></td>
-      <td data-label="Source">Ordinary window glass transfers energy rather than generating heat by itself<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Settled introductory physics predating the assessment cutoff.</td>
-      <td data-label="Checked passage or finding">Passive window glass can absorb, emit, and transfer energy. It does not generate heat merely because the window is closed, and closing a window can change the rate of heat loss.</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-      <td data-label="Limits and provenance">This rests on settled general knowledge; no external source was consulted. It does not establish the actual heat flows in the room.</td>
+      <td data-label="Source">Passive heat transfer and room energy balance<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">Settled textbook physics predating the assessment cutoff.</td>
+      <td data-label="Checked passage or finding">Ordinary passive glass can transmit, absorb, and release energy but is not itself a heat-generating source. If closing a window reduces heat loss while a separate source supplies heat, the room can warm.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
+      <td data-label="Limits and provenance">This finding rests on general knowledge; no external source was consulted. It does not identify the conditions in the reported room.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Warming without heat generation by glass</td>
-    <td data-label="Inputs and steps">Consider a room with a heater and cooler outdoor air. Suppose heat input equals heat loss while the window is open. Close the window and suppose this reduces heat loss below the unchanged heat input. The room then gains thermal energy and can warm even though the glass generates no heat.</td>
-    <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
-    <td data-label="Scope">This is a judge-supplied counterexample to Bob’s inference, not evidence that a heater was operating or that closing the window changed heat loss in Alice’s room.</td>
+    <td data-label="Question checked">A room can warm without glass generating heat</td>
+    <td data-label="Inputs and steps">Consider a room with an unchanged heater supplying 1,000 watts and total heat loss of 1,000 watts with the window open. Suppose closing the window reduces total loss to 800 watts at the initial room temperature. The net heat input is then 1,000 minus 800, or 200 watts. In a simple room model with positive heat capacity, the temperature initially rises even though the glass generates no heat.</td>
+    <td data-label="Claims and agreements"><a class="record" href="#CLAIM6">CLAIM6</a></td>
+    <td data-label="Scope">The numbers are illustrative, not measurements. The example disproves the inference that no heat generation by the glass means no warming; it does not establish what occurred in Alice’s room.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">After I closed the window, the thermometer in this room went from 18 to 21 degrees.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM2 CLAIM3">Closing the window warmed the room</mark> because <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">window glass produces heat.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">After I closed the window, the thermometer in this room went from 18 to 21 degrees.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM2 CLAIM3">Closing the window warmed the room</mark> because <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">window glass produces heat.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Window glass does not produce heat.</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">So the room did not get warmer.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6">Claim 6</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">Window glass does not produce heat.</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">So the room did not get warmer.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>The thermometer reading, the actual change in room temperature, and the causal effect of closing the window cannot be independently established from the supplied material.</li><li>The transcript does not specify the temperature scale, elapsed time between readings, sensor placement, or other heat inputs. No speaker-attribution uncertainty is marked.</li></ul>
+  <ul class="resolves"><li>Web search was unavailable, and no thermometer log, calibration information, placement details, or controlled comparison was supplied.</li><li>The discussion date, temperature scale, and elapsed time between readings are unknown. No speaker-attribution or transcription uncertainty is indicated in the supplied turns.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · For the temperature change, obtain contemporaneous, time-stamped readings from a reliable thermometer in a representative location, preferably corroborated by another sensor. To isolate the effect of closing the window, compare open and closed periods under comparable indoor heating, outdoor conditions, and measurement conditions.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · Contemporaneous readings from a reliable thermometer placed to measure representative room air could establish whether the room warmed. To identify the effect of closing the window, compare temperature trends with the window open and closed under similar indoor and outdoor conditions, accounting for heating and other changes.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,207</strong> input · $0.023</span>
+    <span><strong>4,568</strong> output · $0.046</span>
+    <span class="usage-total"><strong>≈ $0.068</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,207<small>$0.0228</small><small>153 written to cache</small><small>1,944 read from cache</small></td>
+          <td>4,568<small>$0.0457</small><small>437 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0685</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice\u2019s reported thermometer increase is evidence that the room itself warmed. The connection assumes the thermometer tracked the surrounding room air comparably at both readings."}, "ARG2": {"confirmed": true, "head": "Argument 2 \u00b7 Alice", "status": "", "text": "Alice uses the timing of the reported rise and the purported heat from the glass to attribute the warming to closing the window. The stated explanation requires the glass to have generated heat and closure to have made that heat account for the rise."}, "ARG3": {"confirmed": true, "head": "Argument 3 \u00b7 Bob", "status": "", "text": "Bob\u2019s point that ordinary glass does not generate heat directly rebuts the factual premise of Alice\u2019s specific mechanism."}, "ARG4": {"confirmed": true, "head": "Argument 4 \u00b7 Bob", "status": "", "text": "Bob concludes that the room did not warm because the glass did not generate heat. That inference would require glass-generated heat to be necessary for warming, a premise Bob does not establish."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Insufficient evidence", "text": "Alice reports that the thermometer in the room rose from 18 to 21 degrees after she closed the window."}, "CLAIM2": {"confirmed": false, "head": "Claim 2 \u00b7 Alice", "status": "Insufficient evidence", "text": "The room itself became warmer after the window was closed."}, "CLAIM3": {"confirmed": false, "head": "Claim 3 \u00b7 Alice", "status": "Insufficient evidence", "text": "Closing the window caused the room to warm."}, "CLAIM4": {"confirmed": false, "head": "Claim 4 \u00b7 Alice", "status": "Refuted", "text": "The ordinary window glass itself generated heat and thereby warmed the room."}, "CLAIM5": {"confirmed": true, "head": "Claim 5 \u00b7 Bob", "status": "Supported", "text": "Ordinary passive window glass does not itself generate heat."}, "CLAIM6": {"confirmed": false, "head": "Claim 6 \u00b7 Bob", "status": "Insufficient evidence", "text": "The room did not become warmer after the window was closed."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "A room can warm without glass generating heat"}, "GRP1": {"confirmed": true, "head": "Group 1", "status": "", "text": "One thermometer episode reported by Alice. Its use for both warming and causal timing does not constitute independent corroboration."}, "GRP2": {"confirmed": true, "head": "Group 2", "status": "", "text": "The disputed claim about glass generating heat. Bob uses the same premise in his narrow objection and his broader denial; only the narrow objection follows."}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Did the room get warmer after Alice closed the window?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "The room warmed after Alice closed the window, and closing it caused the warming because the glass produced heat."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "00:01: asserts warming, attributes it to closing the window, and invokes heat generated by the glass. This is the only stated version."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "The room did not get warmer; Bob infers this from the fact that the glass did not produce heat."}, "POS2-VER1": {"confirmed": true, "head": "Position 2 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "01:01: rejects glass-generated heat and concludes that the room did not warm. This is the only stated version."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 31-mechanism-and-observation.log.md", "status": "Undated recording; supplied header: Duration: 02:00.", "text": "00:01 contains Alice\u2019s report and explanation. 01:01 contains Bob\u2019s objection and denial."}, "SRC2": {"confirmed": true, "head": "Source 2 \u00b7 Passive heat transfer and room energy balance", "status": "Settled textbook physics predating the assessment cutoff.", "text": "Ordinary passive glass can transmit, absorb, and release energy but is not itself a heat-generating source. If closing a window reduces heat loss while a separate source supplies heat, the room can warm."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "After I closed the window, the thermometer in this room went from 18 to 21 degrees. Closing the window warmed the room because window glass produces heat."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "Window glass does not produce heat. So the room did not get warmer."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1556,6 +1728,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

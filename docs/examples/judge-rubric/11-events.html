@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="cd6239ca3303e235cdd1216ce8fdc2733433bc0a73bb149eb8c34666cbf69a52">
   <meta name="color-scheme" content="light">
-  <title>Apollo Moon Landings: Debate Judgment · date unknown</title>
+  <title>Apollo Moon Missions: Debate Judgment · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 </div>
 </section>
 <header><div class="inner">
-  <h1>Apollo Moon Landings: Debate Judgment</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Apollo Moon Missions: Debate Judgment</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">Bob is correct on the sole disputed issue. Apollo 13 flew to the Moon but did not land, so Alice’s universal claim is false (<a class="record" href="#ISSUE1">ISSUE1</a>).</p>
-  <ul class="summary-notes"><li>Alice correctly identified three lunar landings, but those examples did not establish that every Apollo mission that flew to the Moon landed (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob supplied a genuine counterexample, not merely an objection to Alice’s reasoning. One such mission is enough to disprove the claim (<a class="record" href="#ARG2">ARG2</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>The transcript records no explicit agreement or concession.</li></ul>
-  <p>Bob leads on all three axes: his answer is correct, his example is decisive, and his conclusion follows from it. Alice’s examples are accurate but support only a narrower conclusion. <a href="#scores">Score tables</a></p>
-  <p class="note">The conversation date is unknown. The assessment cutoff is 2026-12-11. Web search was unavailable; the ruling relies on settled Apollo mission history and a logical check, not a fresh external fact-check.</p>
+  <p class="lead">Bob is correct on the sole disputed issue (<a class="record" href="#ISSUE1">ISSUE1</a>): Apollo 13 flew to the Moon without landing, so Alice’s claim that every Apollo mission that flew there landed is false. Web browsing was unavailable; the mission outcomes were assessed using settled historical knowledge, not a live source check.</p>
+  <ul class="summary-notes"><li>Alice correctly identified three lunar landings, but those examples do not establish that every Apollo mission that flew to the Moon landed (<a class="record" href="#ARG1">ARG1</a>).</li><li>Bob supplied the decisive counterexample himself. The oxygen tank failure and the crew’s return are accurate context, but neither is needed to refute the universal claim (<a class="record" href="#ARG2">ARG2</a>).</li><li>The transcript records no explicit agreement or concession. Alice did not reply to Bob’s correction in the supplied turns.</li></ul>
+  <p>Bob leads on correctness, presented evidence, and logic. His counterexample directly settles the historical question, whereas Alice’s examples establish only the three landings she named. <a href="#scores">Score tables</a></p>
+  <p class="note">Assessment cutoff: 2026-12-13. The discussion date was not supplied. The claims concern completed Apollo missions, so the missing discussion date does not affect the ruling.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1083,7 +1226,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M5 12l5 5l10 -10" />
 </svg></span><br>Correctness</td>
-<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" title="Pawn: under 25% of the leader&#39;s points"><svg
+<td data-label="Alice"><span class="grade-line"><span class="num">0</span><span class="chess chess-pawn" role="img" aria-label="Pawn: under 25% of the leader&#39;s points" data-tip="piece-pawn"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1094,7 +1237,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
   <path d="M12 2a4 4 0 0 1 4 4a5.03 5.03 0 0 1 -.438 2.001l.438 -.001a1 1 0 0 1 .117 1.993l-.117 .007h-1.263l1.24 5.79a1 1 0 0 1 -.747 1.184l-.113 .02l-.117 .006h-6a1 1 0 0 1 -.996 -1.093l.018 -.117l1.24 -5.79h-1.262a1 1 0 0 1 -.117 -1.993l.117 -.007h.438a5.154 5.154 0 0 1 -.412 -1.525l-.02 -.259l-.006 -.216a4 4 0 0 1 4 -4z" />
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
-</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" title="King: leads on correctness"><svg
+</svg></span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">12</span><span class="chess chess-king" role="img" aria-label="King: leads on correctness" data-tip="piece-king"><svg
   xmlns="http://www.w3.org/2000/svg"
   width="24"
   height="24"
@@ -1107,7 +1250,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path d="M18 18h-12a1 1 0 0 0 -1 1a2 2 0 0 0 2 2h10a2 2 0 0 0 1.987 -1.768l.011 -.174a1 1 0 0 0 -.998 -1.058z" />
 </svg></span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 0/12; Bob 12/12. Apollo 13 refutes Alice’s universal claim and establishes Bob’s denial.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 0/12 and Bob earns 12/12. The three true examples do not make Alice’s universal conclusion partly true; Apollo 13 refutes it.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1160,7 +1303,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 3/12; Bob 12/12. Alice supplied three accurate but insufficient examples; Bob supplied the decisive counterexample himself.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 3/12 and Bob earns 12/12. Alice supplied relevant but limited examples for a universal claim. Bob supplied a historically established exception that directly supports his denial.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1216,7 +1359,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">12</span></span></td>      <td data-label="Issues counted"><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Maximum">12</td>
-      <td data-label="Interpretation"><a class="record" href="#ISSUE1">ISSUE1</a>: Alice 3/12; Bob 12/12. Alice generalized from three cases to all cases without justification; Bob correctly used one exception to reject a universal claim.</td>
+      <td data-label="Interpretation">On <a class="record" href="#ISSUE1">ISSUE1</a>, Alice earns 3/12 and Bob earns 12/12. Alice generalized from three cases without establishing that they covered all qualifying missions. Bob correctly used one qualifying exception to disprove the universal.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1361,7 +1504,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">4</span></span></td>      <td data-label="Full question">Did every Apollo mission that flew to the Moon land on it?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">This is the sole question the speakers directly dispute. Its central weight is based on its role in the exchange, not on the verification result.</td>
+      <td data-label="Reason for weight">This is the sole substantive disagreement and the principal claim of the exchange. Its weight was set from that role before verification.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1375,7 +1518,7 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">All three axes compare both speakers on the same one disputed issue, covering 3 of 3 weight units. No issues were excluded and there were no agreed issues. The axis totals are separate rubric points, not probabilities.</p>
+  <p class="note">All three axes use the same matched set: <a class="record" href="#ISSUE1">ISSUE1</a>, one of one disputed issues and all 3 of 3 disputed weight units. There are no exclusions or agreed issues. The fractions are weighted rubric points, not probabilities.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1384,30 +1527,30 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
   <h3>ISSUE1. Did every Apollo mission that flew to the Moon land on it?</h3>
-  <p class="scope">Empirical question about Apollo mission outcomes. The population includes missions that reached the Moon’s vicinity, not just missions that landed. This is the only scored issue; the individual missions and the tank failure are checked within it.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice lists three landings and draws a universal conclusion. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob denies that conclusion and names Apollo 13 as an exception.</p>
+  <p class="scope">Historical and empirical, with a logical test for the universal claim. This is the sole scored aggregate issue. A flight to the Moon includes a flight around it without a landing; a landing means touching down on the lunar surface.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a>: Alice cites three landings and asserts that all Apollo missions that flew to the Moon landed. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a>: Bob explicitly denies that claim and cites Apollo 13.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">Every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice explicitly says “every”; the three missions are her examples, not a limit on the claim.</p>
+      <p class="position">Every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The word “every” makes this a universal claim, not a claim about most missions or just the three named.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Alice infers that all Apollo missions that flew to the Moon landed because three named missions did.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted positive example for ARG1. Apollo 11 landed on the Moon.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted positive example for ARG1. Apollo 12 landed on the Moon.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted positive example for ARG1. Apollo 14 landed on the Moon.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Universal conclusion of ARG1 and Alice’s thesis. Every Apollo mission that flew to the Moon landed on it.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Alice infers from three named lunar landings that every Apollo mission that flew to the Moon landed.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM1">CLAIM1</a> · Asserted historical premise; first positive example in ARG1. Apollo 11 landed on the lunar surface.</li><li><a class="record" href="#CLAIM2">CLAIM2</a> · Asserted historical premise; second positive example in ARG1. Apollo 12 landed on the lunar surface.</li><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted historical premise; third positive example in ARG1. Apollo 14 landed on the lunar surface.</li><li><a class="record" href="#CLAIM4">CLAIM4</a> · Asserted universal conclusion of ARG1 and Alice’s answer to ISSUE1. All Apollo missions that flew to the Moon landed on the lunar surface.</li></ul>
           </li>
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Not every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Bob directly denies the universal claim and identifies a mission that reached the Moon’s vicinity without landing.</p>
+      <p class="position">Not every Apollo mission that flew to the Moon landed on it. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Bob’s “No” denies the universal claim, and his Apollo 13 example identifies the exception. He does not dispute that the three missions Alice named landed.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG2">ARG2</a> · Bob rejects the universal claim because Apollo 13 both flew to the Moon and did not land. He adds the tank failure and crew return as context.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Direct denial of Alice’s thesis and conclusion of ARG2. Not every Apollo mission that flew to the Moon landed on it.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Indispensable premise placing Apollo 13 within the population covered by Alice’s claim. Apollo 13 reached the Moon’s vicinity.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Indispensable premise identifying Apollo 13’s outcome. Apollo 13 did not land on the Moon.</li><li><a class="record" href="#CLAIM8">CLAIM8</a> · Context for the aborted landing; not required for ARG2. An oxygen tank failed during Apollo 13.</li><li><a class="record" href="#CLAIM9">CLAIM9</a> · Additional mission context; not required for ARG2. The Apollo 13 crew returned to Earth.</li></ul>
+          <li><a class="record" href="#ARG2">ARG2</a> · Bob argues that the universal claim is false because Apollo 13 flew to the Moon but did not land there.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM5">CLAIM5</a> · Explicit denial of Alice’s universal conclusion; Bob’s answer to ISSUE1. Not every Apollo mission that flew to the Moon landed on it.</li><li><a class="record" href="#CLAIM6">CLAIM6</a> · Indispensable historical premise in ARG2: Apollo 13 meets the flight condition. Apollo 13 reached the Moon’s vicinity and flew around it.</li><li><a class="record" href="#CLAIM7">CLAIM7</a> · Indispensable historical premise in ARG2: Apollo 13 fails the landing condition. Apollo 13 did not land on the Moon.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#SRC3">SRC3</a>, <a class="record" href="#SRC4">SRC4</a></div><p>Apollo 11, Apollo 12, and Apollo 14 each landed on the Moon.</p></li><li><div class="proofchain"><a class="record" href="#SRC5">SRC5</a>, <a class="record" href="#SRC6">SRC6</a></div><p>Apollo 13 reached the Moon’s vicinity without landing. An oxygen tank failed during the mission, and the crew returned to Earth.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Apollo 13 falls within the stated population and lacks the claimed outcome, which is enough to refute the universal claim.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC2">SRC2</a>, <a class="record" href="#SRC3">SRC3</a>, <a class="record" href="#SRC4">SRC4</a></div><p>Apollo 11, Apollo 12, and Apollo 14 each landed on the Moon, as Alice stated.</p></li><li><div class="proofchain"><a class="record" href="#SRC5">SRC5</a>, <a class="record" href="#SRC6">SRC6</a>, <a class="record" href="#DERIV1">DERIV1</a></div><p>Apollo 13 flew around the Moon and did not land. It meets the flight condition but not the landing condition, refuting the universal claim.</p></li><li><div class="proofchain"><a class="record" href="#DERIV2">DERIV2</a></div><p>The three landing examples would not establish the universal claim even without Bob’s historical counterexample.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1415,15 +1558,15 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
 <td data-label="CORR · Correctness"><span class="num">0</span></td><td data-label="EVID · Grounds presented"><span class="num">1</span></td><td data-label="LOG · Logic"><span class="num">1</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">4</span></td><td data-label="EVID · Grounds presented"><span class="num">4</span></td><td data-label="LOG · Logic"><span class="num">4</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Bob is correct. Apollo 13 refutes the universal claim without calling any of Alice’s three landing examples into question. <span class="refs"><a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#CLAIM7">CLAIM7</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#SRC5">SRC5</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Bob wins. Apollo 13 refutes Alice’s conclusion without contradicting any of her three landing examples. <span class="refs"><a class="record" href="#CLAIM4">CLAIM4</a> <a class="record" href="#CLAIM5">CLAIM5</a> <a class="record" href="#CLAIM6">CLAIM6</a> <a class="record" href="#CLAIM7">CLAIM7</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#ARG2">ARG2</a> <a class="record" href="#DERIV1">DERIV1</a> <a class="record" href="#DERIV2">DERIV2</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR 0.</b> High. Apollo 13 contradicts the universal thesis (<a class="record" href="#CLAIM4">CLAIM4</a>, <a class="record" href="#DERIV1">DERIV1</a>). The true examples do not make the binary thesis partly correct.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a>–<a class="record" href="#CLAIM3">CLAIM3</a> are accurate and relevant, but they cover only three missions. Alice gives no grounds for extending those results to all missions in scope.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> makes a fundamental leap from three positive cases to every case. It does not show that the examples exhaust the relevant missions.</li>      </ul>
+<li><b>CORR 0.</b> High. <a class="record" href="#CLAIM4">CLAIM4</a> is refuted by the Apollo 13 counterexample (<a class="record" href="#CLAIM6">CLAIM6</a> and <a class="record" href="#CLAIM7">CLAIM7</a>), regardless of the truth of Alice’s three premises.</li><li><b>EVID 1.</b> High. <a class="record" href="#CLAIM1">CLAIM1</a>–<a class="record" href="#CLAIM3">CLAIM3</a> are relevant, accurate examples, but <a class="record" href="#ARG1">ARG1</a> supplies no basis for treating those three missions as exhaustive.</li><li><b>LOG 1.</b> High. <a class="record" href="#ARG1">ARG1</a> takes a fundamental unsupported step from three specific landings to a universal conclusion. <a class="record" href="#DERIV2">DERIV2</a> shows that the conclusion need not follow even if every cited premise is true.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · Initial and final recorded position: every Apollo mission that flew to the Moon landed (<a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>).</p><p class="note">No response to Bob or revision is recorded.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR 4.</b> High. Apollo 13 reached the Moon’s vicinity and did not land (<a class="record" href="#CLAIM6">CLAIM6</a>, <a class="record" href="#CLAIM7">CLAIM7</a>), establishing the denial as stated (<a class="record" href="#CLAIM5">CLAIM5</a>).</li><li><b>EVID 4.</b> High. Bob supplied the specific, historically established counterexample in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> (<a class="record" href="#ARG2">ARG2</a>). No full inventory of Apollo missions is needed to establish the denial.</li><li><b>LOG 4.</b> High. The two decisive premises in <a class="record" href="#ARG2">ARG2</a> establish an exception, so the denial follows directly (<a class="record" href="#DERIV1">DERIV1</a>).</li>      </ul>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: Alice’s initial and final explicit position is the universal claim.</p><p class="note">No revision or concession appears in the supplied transcript.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR 4.</b> High. <a class="record" href="#CLAIM6">CLAIM6</a> and <a class="record" href="#CLAIM7">CLAIM7</a> establish a qualifying exception, supporting Bob’s denial (<a class="record" href="#CLAIM5">CLAIM5</a>) as stated.</li><li><b>EVID 4.</b> High. Bob himself named Apollo 13 and supplied both facts needed for the counterexample (<a class="record" href="#ARG2">ARG2</a>). Those historical facts are well established, and one such case is decisive.</li><li><b>LOG 4.</b> High. <a class="record" href="#ARG2">ARG2</a> validly infers that not every qualifying mission landed from the existence of one qualifying mission that did not (<a class="record" href="#DERIV1">DERIV1</a>).</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS2-VER1">POS2-VER1</span> · Initial and final recorded position: not every Apollo mission that flew to the Moon landed (<a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>).</p>      </div>    <p><strong>What could change the assessment.</strong> Already resolved on settled mission history. If the counterexample were challenged, Apollo 13’s trajectory and mission outcome records would test the two decisive facts: whether it reached the Moon’s vicinity and whether it landed.</p>
+<p><span class="record" id="POS2-VER1">POS2-VER1</span> · <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>: Bob’s initial and final explicit position denies the universal claim and cites Apollo 13.</p>      </div>    <p><strong>What could change the assessment.</strong> A mission trajectory and landing record for Apollo 13 would independently document both decisive facts: whether it reached the Moon’s vicinity and whether it touched down. A complete mission census is not needed once one qualifying nonlanding is established.</p>
   </details>
 </article>
 </section>
@@ -1433,67 +1576,67 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 11 landed on the Moon.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Apollo 11 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 11 landed on the lunar surface.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">Apollo 11 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC2">SRC2</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted positive example for <a class="record" href="#ARG1">ARG1</a>.</span> Establishes this mission’s outcome only.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted historical premise; first positive example in <a class="record" href="#ARG1">ARG1</a>.</span> Establishes one landing, not the outcome of other missions.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 12 landed on the Moon.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Apollo 12 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 12 landed on the lunar surface.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">Apollo 12 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC3">SRC3</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted positive example for <a class="record" href="#ARG1">ARG1</a>.</span> Establishes this mission’s outcome only.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted historical premise; second positive example in <a class="record" href="#ARG1">ARG1</a>.</span> Establishes one landing, not the outcome of other missions.</td>
     </tr><tr id="CLAIM3">
       <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 14 landed on the Moon.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Apollo 14 landed on the Moon.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 14 landed on the lunar surface.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN1">Apollo 14 landed on the Moon.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC4">SRC4</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted positive example for <a class="record" href="#ARG1">ARG1</a>.</span> Establishes this mission’s outcome only.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted historical premise; third positive example in <a class="record" href="#ARG1">ARG1</a>.</span> Establishes one landing, not the outcome of other missions.</td>
     </tr><tr id="CLAIM4">
       <td data-label="Claim / issue"><span class="record">CLAIM4</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Every Apollo mission that flew to the Moon landed on it.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">Therefore every Apollo mission that flew to the Moon landed on it.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM4-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">All Apollo missions that flew to the Moon landed on the lunar surface.<span class="q">“<a href="#CLAIM4-quote" data-turn="TURN1">Therefore every Apollo mission that flew to the Moon landed on it.</a>”</span></td>
       <td data-label="Status"><span class="status">Refuted</span> <span class="code-status" lang="en">refuted</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Universal conclusion of <a class="record" href="#ARG1">ARG1</a> and Alice’s thesis.</span> Refuting the universal does not refute any of the three cited landings.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a> <a class="record" href="#SRC6">SRC6</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted universal conclusion of <a class="record" href="#ARG1">ARG1</a> and Alice’s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> Apollo 13 is an exception. The three named landings remain true.</td>
     </tr><tr id="CLAIM5">
       <td data-label="Claim / issue"><span class="record">CLAIM5</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM5-quote" data-turn="TURN2">01:01</a></td>
       <td data-label="Claim and excerpt">Not every Apollo mission that flew to the Moon landed on it.<span class="q">“<a href="#CLAIM5-quote" data-turn="TURN2">No.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a> <a class="record" href="#DERIV1">DERIV1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Direct denial of Alice’s thesis and conclusion of <a class="record" href="#ARG2">ARG2</a>.</span> The denial claims at least one exception, not that lunar landings were rare or that none occurred.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a> <a class="record" href="#SRC6">SRC6</a> <a class="record" href="#DERIV1">DERIV1</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Explicit denial of Alice’s universal conclusion; Bob’s answer to <a class="record" href="#ISSUE1">ISSUE1</a>.</span> The denial entails at least one exception, not that no Apollo missions landed.</td>
     </tr><tr id="CLAIM6">
       <td data-label="Claim / issue"><span class="record">CLAIM6</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">Apollo 13 reached the Moon’s vicinity.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">Apollo 13 flew to the Moon</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM6-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Apollo 13 reached the Moon’s vicinity and flew around it.<span class="q">“<a href="#CLAIM6-quote" data-turn="TURN2">Apollo 13 flew to the Moon</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise placing Apollo 13 within the population covered by Alice’s claim.</span> Reaching the Moon’s vicinity does not imply entering lunar orbit or landing.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable historical premise in <a class="record" href="#ARG2">ARG2</a>: Apollo 13 meets the flight condition.</span> Flying around the Moon does not mean entering lunar orbit or landing.</td>
     </tr><tr id="CLAIM7">
       <td data-label="Claim / issue"><span class="record">CLAIM7</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM7-quote" data-turn="TURN2">01:01</a></td>
       <td data-label="Claim and excerpt">Apollo 13 did not land on the Moon.<span class="q">“<a href="#CLAIM7-quote" data-turn="TURN2">did not land.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC5">SRC5</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Indispensable premise identifying Apollo 13’s outcome.</span> This premise establishes an exception only together with <a class="record" href="#CLAIM6">CLAIM6</a>.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC6">SRC6</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Indispensable historical premise in <a class="record" href="#ARG2">ARG2</a>: Apollo 13 fails the landing condition.</span> The absence of a landing is sufficient for the counterexample when combined with <a class="record" href="#CLAIM6">CLAIM6</a>; its cause is not needed.</td>
     </tr><tr id="CLAIM8">
       <td data-label="Claim / issue"><span class="record">CLAIM8</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM8-quote" data-turn="TURN2">01:01</a></td>
       <td data-label="Claim and excerpt">An oxygen tank failed during Apollo 13.<span class="q">“<a href="#CLAIM8-quote" data-turn="TURN2">An oxygen tank failed</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC6">SRC6</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Context for the aborted landing; not required for <a class="record" href="#ARG2">ARG2</a>.</span> The exchange does not specify the mechanism of the failure.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC7">SRC7</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted historical context, not a premise needed to refute the universal claim.</span> Bob did not specify a technical failure mechanism, and none was assessed.</td>
     </tr><tr id="CLAIM9">
       <td data-label="Claim / issue"><span class="record">CLAIM9</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM9-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM9-quote" data-turn="TURN2">01:01</a></td>
       <td data-label="Claim and excerpt">The Apollo 13 crew returned to Earth.<span class="q">“<a href="#CLAIM9-quote" data-turn="TURN2">the crew returned to Earth.</a>”</span></td>
       <td data-label="Status"><span class="status">Supported</span> <span class="code-status" lang="en">supported</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC6">SRC6</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Additional mission context; not required for <a class="record" href="#ARG2">ARG2</a>.</span> Returning to Earth would not, by itself, show that no lunar landing took place.</td>
+      <td data-label="Basis for verification"><a class="record" href="#SRC8">SRC8</a></td>
+      <td data-label="Role and scope"><span class="tablelabel">Asserted historical context about the mission outcome.</span> Returning to Earth is not itself proof that no lunar landing occurred.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1503,97 +1646,144 @@ No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the c
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Alice<br><a class="record" href="#POS1">POS1</a></td>
-      <td data-label="Grounds and conclusion">Alice infers that all Apollo missions that flew to the Moon landed because three named missions did.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
-      <td data-label="Premise check">All three examples are supported by settled mission history (<a class="record" href="#SRC2">SRC2</a>–<a class="record" href="#SRC4">SRC4</a>). They are distinct cases, but Alice gives no grounds for treating them as the complete set.</td>
+      <td data-label="Grounds and conclusion">Alice infers from three named lunar landings that every Apollo mission that flew to the Moon landed.<br><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a> · <a class="record" href="#CLAIM4">CLAIM4</a></td>
+      <td data-label="Premise check">The three landings are supported by <a class="record" href="#SRC2">SRC2</a>–<a class="record" href="#SRC4">SRC4</a>. Alice supplied no premise establishing that the three missions exhausted the relevant set. The examples provide limited evidence for the universal claim, and the inference overgeneralizes.</td>
       <td data-label="EVID / LOG"><span class="num">1 / 1</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP1">GRP1</a></td>
-      <td data-label="Objection, reply and contribution">Bob’s counterexample in <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> defeats the conclusion itself, not just the generalization from the three examples. The narrower statement that the three named missions landed remains true. Alice gives no recorded reply.</td>
+      <td data-label="Objection, reply and contribution"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> attacks the universal conclusion directly, not the truth of Alice’s examples. With Apollo 13 established as an exception, the universal claim fails; the narrower statement that the three named missions landed remains true. Alice gave no reply in the supplied transcript.</td>
     </tr><tr id="ARG2">
       <td data-label="Argument / issue"><span class="record">ARG2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob rejects the universal claim because Apollo 13 both flew to the Moon and did not land. He adds the tank failure and crew return as context.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a> · <a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a></td>
-      <td data-label="Premise check">The two linked premises about Apollo 13’s trajectory and lack of a landing are supported (<a class="record" href="#SRC5">SRC5</a>) and jointly decisive. The contextual details are also supported (<a class="record" href="#SRC6">SRC6</a>) but are not additional counterexamples.</td>
+      <td data-label="Grounds and conclusion">Bob argues that the universal claim is false because Apollo 13 flew to the Moon but did not land there.<br><a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
+      <td data-label="Premise check"><a class="record" href="#SRC5">SRC5</a> and <a class="record" href="#SRC6">SRC6</a> support the two linked premises, both of which Bob supplied. Together they furnish one decisive counterexample. The oxygen tank failure and crew return are context, not additional grounds required for the inference.</td>
       <td data-label="EVID / LOG"><span class="num">4 / 4</span></td>
       <td data-label="Shared provenance"><a class="record" href="#GRP2">GRP2</a></td>
-      <td data-label="Objection, reply and contribution">The counterexample directly refutes Alice’s universal thesis while leaving her three landing examples intact. No objection to the counterexample is recorded.</td>
+      <td data-label="Objection, reply and contribution">The counterexample defeats Alice’s universal conclusion while leaving her three individual landing claims intact. No objection to Bob’s reasoning was recorded.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
-<dt id="GRP1" class="record">GRP1</dt><dd>Alice’s three distinct landing examples form one line of support for her generalization, not three separately scored arguments.</dd><dt id="GRP2" class="record">GRP2</dt><dd>Bob’s decisive grounds concern one mission. Reaching the Moon’s vicinity and not landing are linked facts; the tank failure and crew return provide context.</dd>  </dl></details>
+<dt id="GRP1" class="record">GRP1</dt><dd>Three distinct historical examples in one generalization. They establish three landings, not three independent arguments for universal coverage.</dd><dt id="GRP2" class="record">GRP2</dt><dd>One historical counterexample built from two linked facts about Apollo 13: it flew to the Moon, and it did not land.</dd>  </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Web search was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said. <a class="record" href="#SRC2">SRC2</a>–<a class="record" href="#SRC6">SRC6</a> record settled general knowledge used to check the facts they presented; no external source was consulted. <a class="record" href="#DERIV1">DERIV1</a> makes explicit the logic of the counterexample Bob already supplied.</p>
+  <h2>Sources and calculations</h2><p>Web browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> establishes what the speakers said, not whether their historical claims were true. <a class="record" href="#SRC2">SRC2</a>–<a class="record" href="#SRC8">SRC8</a> record settled historical knowledge; no external source was consulted. <a class="record" href="#DERIV1">DERIV1</a> and <a class="record" href="#DERIV2">DERIV2</a> make the logical checks explicit without adding any new grounds to either speaker’s evidence score.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">11-events.log.md — supplied transcript</a></td>
-      <td data-label="Date and scope">Undated discussion; stated duration 02:00.</td>
-      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> contains Alice’s three examples and universal claim. <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> contains Bob’s denial, Apollo 13 counterexample, and mission context.</td>
+      <td data-label="Date and scope">Undated; header reports Duration: 02:00.</td>
+      <td data-label="Checked passage or finding">Records Alice’s three landing examples and universal claim in <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>, and Bob’s denial and Apollo 13 account in <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a>.</td>
       <td data-label="Claims and agreements"></td>
-      <td data-label="Limits and provenance">Establishes what was said, not whether the historical assertions are true.</td>
+      <td data-label="Limits and provenance">Establishes the wording and attribution of the turns, not the historical truth of their contents.</td>
     </tr><tr id="SRC2">
       <td data-label="ID"><span class="record">SRC2</span></td>
-      <td data-label="Source">Apollo 11 landed on the Moon<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Apollo 11 mission, 1969.</td>
-      <td data-label="Checked passage or finding">Apollo 11 made a lunar landing (<a class="record" href="#CLAIM1">CLAIM1</a>).</td>
+      <td data-label="Source">Apollo 11 lunar landing<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1969</td>
+      <td data-label="Checked passage or finding">Apollo 11 landed on the Moon (<a class="record" href="#CLAIM1">CLAIM1</a>).</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a></td>
-      <td data-label="Limits and provenance">Rests on settled general knowledge; no source was consulted.</td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
     </tr><tr id="SRC3">
       <td data-label="ID"><span class="record">SRC3</span></td>
-      <td data-label="Source">Apollo 12 landed on the Moon<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Apollo 12 mission, 1969.</td>
-      <td data-label="Checked passage or finding">Apollo 12 made a lunar landing (<a class="record" href="#CLAIM2">CLAIM2</a>).</td>
+      <td data-label="Source">Apollo 12 lunar landing<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1969</td>
+      <td data-label="Checked passage or finding">Apollo 12 landed on the Moon (<a class="record" href="#CLAIM2">CLAIM2</a>).</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM2">CLAIM2</a></td>
-      <td data-label="Limits and provenance">Rests on settled general knowledge; no source was consulted.</td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
     </tr><tr id="SRC4">
       <td data-label="ID"><span class="record">SRC4</span></td>
-      <td data-label="Source">Apollo 14 landed on the Moon<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Apollo 14 mission, 1971.</td>
-      <td data-label="Checked passage or finding">Apollo 14 made a lunar landing (<a class="record" href="#CLAIM3">CLAIM3</a>).</td>
+      <td data-label="Source">Apollo 14 lunar landing<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1971</td>
+      <td data-label="Checked passage or finding">Apollo 14 landed on the Moon (<a class="record" href="#CLAIM3">CLAIM3</a>).</td>
       <td data-label="Claims and agreements"><a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Limits and provenance">Rests on settled general knowledge; no source was consulted.</td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
     </tr><tr id="SRC5">
       <td data-label="ID"><span class="record">SRC5</span></td>
-      <td data-label="Source">Apollo 13 flew around the Moon without landing<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Apollo 13 mission, 1970.</td>
-      <td data-label="Checked passage or finding">Apollo 13 reached the Moon’s vicinity and did not land (<a class="record" href="#CLAIM6">CLAIM6</a>, <a class="record" href="#CLAIM7">CLAIM7</a>).</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
-      <td data-label="Limits and provenance">Rests on settled general knowledge; no source was consulted.</td>
+      <td data-label="Source">Apollo 13 flight around the Moon<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1970</td>
+      <td data-label="Checked passage or finding">Apollo 13 reached the Moon’s vicinity and flew around it (<a class="record" href="#CLAIM6">CLAIM6</a>).</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM6">CLAIM6</a></td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
     </tr><tr id="SRC6">
       <td data-label="ID"><span class="record">SRC6</span></td>
-      <td data-label="Source">Apollo 13 oxygen tank failure and crew return<br><span class="note">General knowledge; no source was consulted</span></td>
-      <td data-label="Date and scope">Apollo 13 mission, 1970.</td>
-      <td data-label="Checked passage or finding">An oxygen tank failed during the mission, and the crew returned to Earth (<a class="record" href="#CLAIM8">CLAIM8</a>, <a class="record" href="#CLAIM9">CLAIM9</a>).</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM8">CLAIM8</a> · <a class="record" href="#CLAIM9">CLAIM9</a></td>
-      <td data-label="Limits and provenance">Rests on settled general knowledge; no source was consulted.</td>
+      <td data-label="Source">Apollo 13 did not land on the Moon<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1970</td>
+      <td data-label="Checked passage or finding">Apollo 13 did not make a lunar landing (<a class="record" href="#CLAIM7">CLAIM7</a>).</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a> · <a class="record" href="#CLAIM7">CLAIM7</a></td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
+    </tr><tr id="SRC7">
+      <td data-label="ID"><span class="record">SRC7</span></td>
+      <td data-label="Source">Apollo 13 oxygen tank failure<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1970</td>
+      <td data-label="Checked passage or finding">An oxygen tank failed during Apollo 13 (<a class="record" href="#CLAIM8">CLAIM8</a>).</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM8">CLAIM8</a></td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted, and the technical failure mechanism was not assessed.</td>
+    </tr><tr id="SRC8">
+      <td data-label="ID"><span class="record">SRC8</span></td>
+      <td data-label="Source">Apollo 13 crew return to Earth<br><span class="note">General knowledge; no source was consulted</span></td>
+      <td data-label="Date and scope">1970</td>
+      <td data-label="Checked passage or finding">The Apollo 13 crew returned to Earth (<a class="record" href="#CLAIM9">CLAIM9</a>).</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM9">CLAIM9</a></td>
+      <td data-label="Limits and provenance">Settled general knowledge; no external source was consulted.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">Counterexample to the universal landing claim</td>
-    <td data-label="Inputs and steps">Take any Apollo mission that flew to the Moon. <a class="record" href="#CLAIM4">CLAIM4</a> predicts that it landed. Apollo 13 meets the first condition (<a class="record" href="#CLAIM6">CLAIM6</a>) but not the second (<a class="record" href="#CLAIM7">CLAIM7</a>). Substituting Apollo 13 therefore refutes <a class="record" href="#CLAIM4">CLAIM4</a> and establishes <a class="record" href="#CLAIM5">CLAIM5</a>.</td>
+    <td data-label="Question checked">One counterexample refutes the universal claim</td>
+    <td data-label="Inputs and steps">If Alice’s universal claim were true, any Apollo mission that flew to the Moon would have landed. Apollo 13 flew to the Moon (<a class="record" href="#SRC5">SRC5</a>) and did not land (<a class="record" href="#SRC6">SRC6</a>). Therefore at least one qualifying mission did not land, so the universal claim is false.</td>
     <td data-label="Claims and agreements"><a class="record" href="#CLAIM4">CLAIM4</a> · <a class="record" href="#CLAIM5">CLAIM5</a></td>
-    <td data-label="Scope">This logical check relies on the two mission facts in <a class="record" href="#SRC5">SRC5</a>. It does not require an exhaustive list of Apollo flights or an explanation for the aborted landing.</td>
+    <td data-label="Scope">This renders Bob’s inference explicit. It relies on the two historical premises and does not require any finding about why the mission did not land.</td>
+  </tr><tr id="DERIV2">
+    <td data-label="ID"><span class="record">DERIV2</span></td>
+    <td data-label="Question checked">Three landings do not imply that every qualifying mission landed</td>
+    <td data-label="Inputs and steps">Keep all three of Alice’s premises true. Add a fourth Apollo mission that flew to the Moon but did not land. The three premises remain true while the universal conclusion becomes false. Therefore the conclusion does not follow from those premises alone.</td>
+    <td data-label="Claims and agreements"></td>
+    <td data-label="Scope">This logical test shows that Alice’s inference fails even apart from the historical check; the hypothetical fourth mission is not itself historical evidence.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4" title="CLAIM4">Claim 4</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Apollo 11 landed on the Moon.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Apollo 12 landed on the Moon.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Apollo 14 landed on the Moon.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4" title="CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore every Apollo mission that flew to the Moon landed on it.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3">Claim 3</a><a class="backlink" href="#CLAIM4">Claim 4</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">Apollo 11 landed on the Moon.</mark> <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Apollo 12 landed on the Moon.</mark> <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Apollo 14 landed on the Moon.</mark> <span class="quotestart" id="CLAIM4-quote"><a class="backlink" href="#CLAIM4">↩ Claim 4</a></span><mark class="quoted" data-claims="CLAIM4">Therefore every Apollo mission that flew to the Moon landed on it.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#POS2-reasons" title="POS2-reasons">Position 2 · scores</a><a class="backlink" href="#POS2-VER1" title="POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5" title="CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6" title="CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7" title="CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8" title="CLAIM8">Claim 8</a><a class="backlink" href="#CLAIM9" title="CLAIM9">Claim 9</a><a class="backlink" href="#ARG1" title="ARG1">Argument 1</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5" title="CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">No.</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6" title="CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Apollo 13 flew to the Moon</mark> and <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7" title="CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">did not land.</mark> <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8" title="CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">An oxygen tank failed</mark> and <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9" title="CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">the crew returned to Earth.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#POS2-VER1">Position 2 · version 1</a><a class="backlink" href="#CLAIM5">Claim 5</a><a class="backlink" href="#CLAIM6">Claim 6</a><a class="backlink" href="#CLAIM7">Claim 7</a><a class="backlink" href="#CLAIM8">Claim 8</a><a class="backlink" href="#CLAIM9">Claim 9</a><a class="backlink" href="#ARG1">Argument 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM5-quote"><a class="backlink" href="#CLAIM5">↩ Claim 5</a></span><mark class="quoted" data-claims="CLAIM5">No.</mark> <span class="quotestart" id="CLAIM6-quote"><a class="backlink" href="#CLAIM6">↩ Claim 6</a></span><mark class="quoted" data-claims="CLAIM6">Apollo 13 flew to the Moon</mark> and <span class="quotestart" id="CLAIM7-quote"><a class="backlink" href="#CLAIM7">↩ Claim 7</a></span><mark class="quoted" data-claims="CLAIM7">did not land.</mark> <span class="quotestart" id="CLAIM8-quote"><a class="backlink" href="#CLAIM8">↩ Claim 8</a></span><mark class="quoted" data-claims="CLAIM8">An oxygen tank failed</mark> and <span class="quotestart" id="CLAIM9-quote"><a class="backlink" href="#CLAIM9">↩ Claim 9</a></span><mark class="quoted" data-claims="CLAIM9">the crew returned to Earth.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>Web search was unavailable; no primary mission records were consulted.</li><li>The discussion date is not supplied. The historical verdict does not depend on knowing it.</li><li>No material transcription or speaker-attribution uncertainty is apparent in the supplied turns.</li></ul>
+  <ul class="resolves"><li>No external documents or mission logs were consulted because browsing was unavailable.</li><li>The discussion date is unknown. No material attribution uncertainty or transcription ambiguity is apparent in the supplied turns.</li><li>The precise cause and mechanism of the oxygen tank failure were not assessed; they are not needed to resolve <a class="record" href="#ISSUE1">ISSUE1</a>.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
 <ul class="resolves"><li>No entries.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,217</strong> input · $0.023</span>
+    <span><strong>4,579</strong> output · $0.046</span>
+    <span class="usage-total"><strong>≈ $0.069</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,217<small>$0.0228</small><small>163 written to cache</small><small>1,944 read from cache</small></td>
+          <td>4,579<small>$0.0458</small><small>320 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0686</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Alice", "status": "", "text": "Alice infers from three named lunar landings that every Apollo mission that flew to the Moon landed."}, "ARG2": {"confirmed": true, "head": "Argument 2 \u00b7 Bob", "status": "", "text": "Bob argues that the universal claim is false because Apollo 13 flew to the Moon but did not land there."}, "CLAIM1": {"confirmed": true, "head": "Claim 1 \u00b7 Alice", "status": "Supported", "text": "Apollo 11 landed on the lunar surface."}, "CLAIM2": {"confirmed": true, "head": "Claim 2 \u00b7 Alice", "status": "Supported", "text": "Apollo 12 landed on the lunar surface."}, "CLAIM3": {"confirmed": true, "head": "Claim 3 \u00b7 Alice", "status": "Supported", "text": "Apollo 14 landed on the lunar surface."}, "CLAIM4": {"confirmed": false, "head": "Claim 4 \u00b7 Alice", "status": "Refuted", "text": "All Apollo missions that flew to the Moon landed on the lunar surface."}, "CLAIM5": {"confirmed": true, "head": "Claim 5 \u00b7 Bob", "status": "Supported", "text": "Not every Apollo mission that flew to the Moon landed on it."}, "CLAIM6": {"confirmed": true, "head": "Claim 6 \u00b7 Bob", "status": "Supported", "text": "Apollo 13 reached the Moon\u2019s vicinity and flew around it."}, "CLAIM7": {"confirmed": true, "head": "Claim 7 \u00b7 Bob", "status": "Supported", "text": "Apollo 13 did not land on the Moon."}, "CLAIM8": {"confirmed": true, "head": "Claim 8 \u00b7 Bob", "status": "Supported", "text": "An oxygen tank failed during Apollo 13."}, "CLAIM9": {"confirmed": true, "head": "Claim 9 \u00b7 Bob", "status": "Supported", "text": "The Apollo 13 crew returned to Earth."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "One counterexample refutes the universal claim"}, "DERIV2": {"confirmed": true, "head": "Derivation 2", "status": "", "text": "Three landings do not imply that every qualifying mission landed"}, "GRP1": {"confirmed": true, "head": "Group 1", "status": "", "text": "Three distinct historical examples in one generalization. They establish three landings, not three independent arguments for universal coverage."}, "GRP2": {"confirmed": true, "head": "Group 2", "status": "", "text": "One historical counterexample built from two linked facts about Apollo 13: it flew to the Moon, and it did not land."}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Did every Apollo mission that flew to the Moon land on it?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "Every Apollo mission that flew to the Moon landed on it."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "00:01: Alice\u2019s initial and final explicit position is the universal claim."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Not every Apollo mission that flew to the Moon landed on it."}, "POS2-VER1": {"confirmed": true, "head": "Position 2 \u00b7 version 1 \u00b7 Bob", "status": "", "text": "01:01: Bob\u2019s initial and final explicit position denies the universal claim and cites Apollo 13."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 11-events.log.md \u2014 supplied transcript", "status": "Undated; header reports Duration: 02:00.", "text": "Records Alice\u2019s three landing examples and universal claim in 00:01, and Bob\u2019s denial and Apollo 13 account in 01:01."}, "SRC2": {"confirmed": true, "head": "Source 2 \u00b7 Apollo 11 lunar landing", "status": "1969", "text": "Apollo 11 landed on the Moon (CLAIM1)."}, "SRC3": {"confirmed": true, "head": "Source 3 \u00b7 Apollo 12 lunar landing", "status": "1969", "text": "Apollo 12 landed on the Moon (CLAIM2)."}, "SRC4": {"confirmed": true, "head": "Source 4 \u00b7 Apollo 14 lunar landing", "status": "1971", "text": "Apollo 14 landed on the Moon (CLAIM3)."}, "SRC5": {"confirmed": true, "head": "Source 5 \u00b7 Apollo 13 flight around the Moon", "status": "1970", "text": "Apollo 13 reached the Moon\u2019s vicinity and flew around it (CLAIM6)."}, "SRC6": {"confirmed": true, "head": "Source 6 \u00b7 Apollo 13 did not land on the Moon", "status": "1970", "text": "Apollo 13 did not make a lunar landing (CLAIM7)."}, "SRC7": {"confirmed": true, "head": "Source 7 \u00b7 Apollo 13 oxygen tank failure", "status": "1970", "text": "An oxygen tank failed during Apollo 13 (CLAIM8)."}, "SRC8": {"confirmed": true, "head": "Source 8 \u00b7 Apollo 13 crew return to Earth", "status": "1970", "text": "The Apollo 13 crew returned to Earth (CLAIM9)."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "Apollo 11 landed on the Moon. Apollo 12 landed on the Moon. Apollo 14 landed on the Moon. Therefore every Apollo mission that flew to the Moon landed on it."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "No. Apollo 13 flew to the Moon and did not land. An oxygen tank failed and the crew returned to Earth."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1675,6 +1865,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

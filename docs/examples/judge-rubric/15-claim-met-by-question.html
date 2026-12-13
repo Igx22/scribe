@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="judge-transcript" content="248dd2af2255d6485a23ff78744a42ca8e710f3ab4ca652c0ffaf45c153c654c">
   <meta name="color-scheme" content="light">
-  <title>Debate judgment: The sealed box · date unknown</title>
+  <title>Debate judgment: The gold coin in the sealed box · date unknown</title>
   <style>* {
   box-sizing: border-box;
 }
@@ -237,6 +237,55 @@ abbr[title] {
 strong {
   font-weight: 680;
 }
+
+/* The tip of a link to a record: its name, the judge's check if it has one, and a short text. */
+.tip {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  max-width: min(46ch, calc(100vw - 16px));
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 4px 14px rgba(16,60,64,.18);
+  color: var(--ink);
+  font-size: .86rem;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.tip.shown {
+  display: block;
+}
+
+.tip-head,.tip-status,.tip-text {
+  display: block;
+}
+
+.tip-head {
+  color: var(--dark);
+  font-weight: 650;
+}
+
+.tip-status {
+  color: var(--teal);
+  font-size: .8rem;
+}
+
+.tip-status.unconfirmed {
+  color: var(--orange);
+  font-weight: 650;
+}
+
+.tip-status:empty,.tip-text:empty {
+  display: none;
+}
+
+.tip-text {
+  margin-top: 2px;
+}
 header {
   color: #fff;
   background: var(--dark);
@@ -439,23 +488,10 @@ nav a {
   margin-top: 4px;
 }
 
-/* The agreements a position's grades take as given; orange marks one the judge did not confirm. */
-.rests {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .78rem;
-  white-space: nowrap;
-}
-
-.rests a.unconfirmed, p.rests-line a.unconfirmed {
+/* In the issue card's judge checks, orange marks an agreement given to the grades that the judge did not confirm. */
+.verify li.given a.unconfirmed {
   color: var(--orange);
   font-weight: 650;
-}
-
-p.rests-line {
-  color: var(--muted);
-  font-size: .9em;
 }
 
 /* On the card of an agreed issue: one line under the question, and the judge's check where the ruling is. */
@@ -532,7 +568,10 @@ p.rests-line {
   color: #203b40;
 }
 
+/* The judge's note on the position: the pale background of the judge's checks marks the judge's words. */
 .clarity {
+  padding: 8px 12px;
+  background: var(--pale);
   color: var(--muted);
   font-size: .95rem;
 }
@@ -835,6 +874,110 @@ p.rests-line {
 #resolution {
   scroll-margin-block-start: 1rem;
 }
+.usage {
+  width: min(1152px,calc(100% - 64px));
+  margin: 22px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  padding: 11px 14px 6px;
+}
+
+.usage strong {
+  color: var(--ink);
+}
+
+.usage-total {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.usage-total strong {
+  color: var(--dark);
+  font-size: 1.05rem;
+}
+
+.usage summary {
+  padding: 0 14px 10px;
+  font-size: .84rem;
+}
+
+.usage details[open]>summary {
+  margin-bottom: 0;
+}
+
+.usage .tabwrap {
+  margin: 0;
+}
+
+.usage table {
+  background: var(--paper);
+  font-size: .86rem;
+}
+
+.usage th,.usage td {
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.usage th:first-child,.usage th:nth-child(2),.usage td:nth-child(2) {
+  text-align: left;
+}
+
+.usage td,.usage tbody th,.usage tfoot th {
+  color: var(--ink);
+}
+
+.usage td small {
+  display: block;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.usage tfoot th,.usage tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f8faf8;
+  font-weight: 680;
+}
+
+.usage tfoot small {
+  font-weight: 400;
+}
+
+.usage p {
+  max-width: none;
+  margin: 0;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+@media (max-width:850px) {
+  .usage {
+    width: calc(100% - 32px);
+  }
+
+  .usage-total {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .usage {
+    display: none;
+  }
+}
 footer {
   padding: 20px 0;
   color: var(--muted);
@@ -1018,7 +1161,7 @@ footer {
     break-after: avoid;
   }
 
-  .speaker,.verify {
+  .speaker,.verify,.clarity {
     background: white;
   }
 
@@ -1050,18 +1193,18 @@ How do you know? Nobody has opened it.</pre>
 </div>
 </section>
 <header><div class="inner">
-  <h1>Debate judgment: The sealed box</h1>
-  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 11, 2026 · AI Debate Judge 2.3</p>
+  <h1>Debate judgment: The gold coin in the sealed box</h1>
+  <p>Conversation date unknown · 2 min 00 s    &nbsp; / &nbsp; Assessment December 13, 2026 · AI Debate Judge 2.3</p>
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
-  <p class="lead">No correctness winner can be determined. Alice asserts that the box contains a gold coin but gives no grounds. Bob asks how she knows; he does not claim that there is no coin.</p>
-  <ul class="summary-notes"><li>The transcript does not establish the box’s contents (<a class="record" href="#CLAIM1">CLAIM1</a>) or verify Bob’s assertion that nobody has opened it (<a class="record" href="#CLAIM3">CLAIM3</a>). Browsing was unavailable.</li><li>Bob’s challenge identifies a gap in what Alice presented. Even if nobody had opened the box, that would not settle its contents (<a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Neither speaker explicitly agreed with or corrected the other.</li></ul>
-  <p>Alice’s evidence score is 0 because she presented no support. Bob has no issue-level scores because his objection does not answer <a class="record" href="#ISSUE1">ISSUE1</a>. There is no matched comparison on any axis. <a href="#scores">Score tables</a></p>
-  <p class="note">The transcript gives elapsed times but no conversation date. The claim concerns the box at <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>, not on the assessment date. The evidence cutoff is 2026-12-11.</p>
+  <p class="lead">The box’s contents are unresolved. Alice presented no evidence that it contained a gold coin, and Bob asked for her grounds without claiming that the box contained no gold coin. No correctness winner can be named.</p>
+  <ul class="summary-notes"><li>Alice’s claim is unsupported in the transcript, not refuted (<a class="record" href="#CLAIM1">CLAIM1</a>).</li><li>Bob’s challenge identifies the missing justification. His assertion that nobody opened the box is unverified and, even if true, is compatible with a gold coin being inside (<a class="record" href="#CLAIM2">CLAIM2</a>, <a class="record" href="#ARG1">ARG1</a>, <a class="record" href="#DERIV1">DERIV1</a>).</li><li>Neither speaker corrected or explicitly accepted the other’s claim.</li></ul>
+  <p>There are no matched scores on any axis. Alice made a claim about the contents; Bob challenged its support without giving an answer of his own. <a href="#scores">Score tables</a></p>
+  <p class="note">The discussion date is unknown. The claim concerns the box at the time of the exchange. Web search was unavailable for the assessment dated 2026-12-13.</p>
 </section>
 <section id="scores">
   <h2>Scores</h2>
@@ -1085,7 +1228,7 @@ How do you know? Nobody has opened it.</pre>
 </svg></span><br>Correctness</td>
 <td data-label="Alice"><span class="grade-line"><span class="num">—</span></span></td><td data-label="Bob"><span class="grade-line"><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Total: —. <a class="record" href="#ISSUE1">ISSUE1</a> is excluded because Alice’s claim is unresolved and Bob takes no position on the contents.</td>
+      <td data-label="Interpretation">No matched total. Alice’s claim about the contents is unverified, and Bob gave no answer about the contents.</td>
     </tr><tr>
       <td data-label="Criterion"><b>EVID</b><span class="axis-icon icon-evid" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1138,7 +1281,7 @@ How do you know? Nobody has opened it.</pre>
   <path d="M12 8l4.524 -3.77a.9 .9 0 0 1 1.476 .692v12.156a.9 .9 0 0 1 -1.476 .692l-4.524 -3.77h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h8" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Total: —. Alice’s 0 on <a class="record" href="#ISSUE1">ISSUE1</a> is an individual score for a bare assertion, not a comparative result; Bob gave no answer to score.</td>
+      <td data-label="Interpretation">No matched total. Alice receives 0 because she supplied no grounds for <a class="record" href="#CLAIM1">CLAIM1</a>. Bob’s objection is not evidence for an answer of his own.</td>
     </tr><tr>
       <td data-label="Criterion"><b>LOG</b><span class="axis-icon icon-log" aria-hidden="true"><svg
   xmlns="http://www.w3.org/2000/svg"
@@ -1194,7 +1337,7 @@ How do you know? Nobody has opened it.</pre>
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
 </svg></span><span class="num">—</span></span></td>      <td data-label="Issues counted">—</td>
       <td data-label="Maximum">—</td>
-      <td data-label="Interpretation">Total: —. Alice supplied no inference to assess, and Bob’s objection is not an inference to an answer of his own.</td>
+      <td data-label="Interpretation">No matched total. Alice offered no inference to assess, and Bob did not infer an answer about the contents.</td>
     </tr></tbody>
 </table></div>  <p>Participants: <span class="record" id="SPK1">SPK1</span> · Alice &nbsp; / &nbsp; <span class="record" id="SPK2">SPK2</span> · Bob.</p>
   <p>Each criterion uses the issues with scores for every compared participant. The maximum is four times their combined weight. Confidence appears with each score.</p>
@@ -1269,9 +1412,9 @@ How do you know? Nobody has opened it.</pre>
   <path d="M2 9h5" />
   <path d="M2 15h5" />
   <path d="M9 5c6 0 8 3.5 8 7s-2 7 -8 7h-2v-14h2" />
-</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Was there a gold coin inside the box Alice described as sealed when she spoke?</td>
+</svg></span><span class="num">—</span></span></td>      <td data-label="Full question">Was there a gold coin inside the sealed box at the time of the exchange?</td>
       <td data-label="Weight in the dispute">×&nbsp;3</td>
-      <td data-label="Reason for weight">The box’s contents are the sole substantive question in the exchange.</td>
+      <td data-label="Reason for weight">This is the sole substantive question raised by the exchange; the weight reflects its central role, not whether it can be verified.</td>
     </tr></tbody>
 </table></div>  <p>On top of each cell is the correctness grade (CORR), from 0 to 4; below it, in small type, the evidence (EVID) and logic (LOG) grades. A dash means no grade can be given.</p>
   <details class="details"><summary>Weighted calculation for each criterion</summary>
@@ -1285,7 +1428,7 @@ How do you know? Nobody has opened it.</pre>
   <details class="details"><summary>Reading the 0–4 scale</summary>
     <dl><dt><b>CORR · Correctness</b></dt><dd>4 — supported within scope. 3 — a limited correction. 2 — material correct and incorrect parts. 1 — the core fails but a significant detail holds. 0 — the central claim is refuted.</dd><dt><b>EVID · Grounds presented</b></dt><dd>4 — decisive or very strong support. 3 — strong with limited gaps. 2 — substantial with major gaps. 1 — weak or indirect. 0 — no usable grounds were presented.</dd><dt><b>LOG · Logic</b></dt><dd>4 — the inference and its certainty are warranted. 3 — a small gap. 2 — a material gap in partly sound reasoning. 1 — a major unsupported step. 0 — the asserted connection fails.</dd></dl><p>A dash marks an unresolved or inapplicable criterion. A bare assertion can lack an assessable inference. Clarity is described in words. The three criteria have separate totals.</p>
   </details>
-  <p class="note">Each matched set is empty: 0 of 1 issues and 0 of 3 weight units. No issue was excluded as agreed. The sole central issue remains unresolved.</p>
+  <p class="note">All three matched sets are empty: 0 of 1 issues and 0 of 3 weight units are included on each axis. The sole central issue, <a class="record" href="#ISSUE1">ISSUE1</a>, remains unresolved. There are no agreed issues.</p>
 </section>
 <section id="agreed">
   <h2>Agreed between the speakers</h2><p>The speakers accepted these in the conversation. The judge checked each one and reports the result. Nobody earns points for them, and the grades on disputed issues take them as given.</p>
@@ -1293,28 +1436,28 @@ How do you know? Nobody has opened it.</pre>
 <section id="questions">
   <h2>Issue analysis</h2>
 <article class="issue" id="ISSUE1">
-  <h3>ISSUE1. Was there a gold coin inside the box Alice described as sealed when she spoke?</h3>
-  <p class="scope">Empirical; the particular box Alice refers to, at <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. This is the sole aggregate scoring row. Alice answers yes; Bob challenges her basis without giving a competing answer.</p>
-  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1" title="Alice · 00:01–00:09">00:09</a>: Alice asserts that a gold coin is inside. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2" title="Bob · 01:01–01:09">01:09</a>: Bob asks how she knows and asserts that nobody has opened the box.</p>
+  <h3>ISSUE1. Was there a gold coin inside the sealed box at the time of the exchange?</h3>
+  <p class="scope">Empirical; the particular box Alice refers to and its contents when she spoke. This is the sole aggregate issue. The box’s opening history is relevant only to Bob’s challenge.</p>
+  <p class="where">Transcript passages &nbsp; <a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:01</a>–<a class="turnref" href="#TURN1" data-turn="TURN1" data-passage="1-1">00:09</a> (00:01–00:09): Alice asserts that there is a gold coin inside the sealed box. <a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:01</a>–<a class="turnref" href="#TURN2" data-turn="TURN2" data-passage="2-2">01:09</a> (01:01–01:09): Bob asks how she knows and says nobody has opened it. He does not deny her answer.</p>
     <div class="speaker">
       <h4><a class="record" href="#SPK1">SPK1</a> · Alice → <span class="record" id="POS1">POS1</span></h4>
-      <p class="position">There is a gold coin inside the box Alice describes as sealed. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> Alice makes a clear claim about the contents of a particular box. She does not say how she knows.</p>
+      <p class="position">There was a gold coin inside the box she described as sealed. <span class="refs"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> Alice makes an unqualified claim about the contents of a particular box. She does not say how she knows.</p>
       <ul class="argument-list">
       </ul>
     </div>
     <div class="speaker">
       <h4><a class="record" href="#SPK2">SPK2</a> · Bob → <span class="record" id="POS2">POS2</span></h4>
-      <p class="position">Bob challenges Alice’s basis for claiming that the box contains a gold coin. He takes no position on whether it does. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></span></p>
-      <p class="clarity"><strong>Clarity.</strong> The question asks for justification. The assertion that nobody has opened the box concerns its opening history, not its contents.</p>
+      <p class="position">Bob asks Alice to justify her claim and asserts that nobody has opened the box. He takes no position on whether it contains a gold coin. <span class="refs"><a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a></span></p>
+      <p class="clarity"><strong>Clarity.</strong> The request for justification is clear. Bob leaves open both what the box contains and whether Alice might have a way of knowing that does not involve opening it.</p>
       <ul class="argument-list">
-          <li><a class="record" href="#ARG1">ARG1</a> · Bob asks Alice how she knows and cites the asserted lack of any opening. The limited point is that, if <a class="record" href="#CLAIM3">CLAIM3</a> is true, opening the box was not a route by which Alice learned its contents. Bob does not say that she could not know by another route.
-            <ul class="claim-list"><li><a class="record" href="#CLAIM3">CLAIM3</a> · Asserted premise of Bob’s challenge. No one has opened the box as of <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>.</li></ul>
+          <li><a class="record" href="#ARG1">ARG1</a> · Bob asks what grounds Alice has for <a class="record" href="#CLAIM1">CLAIM1</a> and points to the asserted lack of any opening. The objection targets her basis for knowing, not the contents themselves.
+            <ul class="claim-list"><li><a class="record" href="#CLAIM2">CLAIM2</a> · Bob’s asserted premise in his challenge to Alice’s basis for knowing. Nobody had opened the box by the time Bob spoke.</li></ul>
           </li>
       </ul>
     </div>
   <div class="verify"><h4>Judge’s checks</h4><ul>
-<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The supplied transcript establishes what each speaker said, but contains no inspection result or other evidence identifying the contents or verifying the opening history.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Even if nobody had opened the box, both the presence and the absence of a gold coin would remain possible.</p></li>  </ul></div>
+<li><div class="proofchain"><a class="record" href="#SRC1">SRC1</a></div><p>The transcript records Alice’s assertion and Bob’s challenge, but provides no observation or record of the contents and no corroboration of the opening history.</p></li><li><div class="proofchain"><a class="record" href="#DERIV1">DERIV1</a></div><p>Even if nobody opened the box after it was sealed, that would not settle what was inside.</p></li>  </ul></div>
 <div class="tabwrap scorecard"><table class="">
 <caption>Final position scores</caption>  <thead><tr><th scope="col">Participant and position</th><th scope="col">CORR · Correctness</th><th scope="col">EVID · Grounds presented</th><th scope="col">LOG · Logic</th></tr></thead>
   <tbody><tr>
@@ -1322,14 +1465,14 @@ How do you know? Nobody has opened it.</pre>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">0</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr><tr>
       <td data-label="Participant and position"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></td>
 <td data-label="CORR · Correctness"><span class="num">—</span></td><td data-label="EVID · Grounds presented"><span class="num">—</span></td><td data-label="LOG · Logic"><span class="num">—</span></td>    </tr></tbody>
-</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice’s assertion is unsupported in the exchange, not refuted. Bob’s challenge leaves the claim itself untouched. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM3">CLAIM3</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#SRC1">SRC1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
+</table></div>  <p class="result"><b>Decision.</b> Unresolved. Alice’s answer is neither established nor refuted. Bob’s objection leaves the claim itself untouched and unsupported. <span class="refs"><a class="record" href="#CLAIM1">CLAIM1</a> <a class="record" href="#CLAIM2">CLAIM2</a> <a class="record" href="#ARG1">ARG1</a> <a class="record" href="#DERIV1">DERIV1</a></span></p>
   <details class="details"><summary>Score reasons, confidence and limitations</summary>
       <h5 id="POS1-reasons"><a class="record" href="#SPK1">SPK1</a> · Alice → <a class="record" href="#POS1">POS1</a></h5><ul>
-<li><b>CORR —.</b> High. The available record neither establishes nor contradicts <a class="record" href="#CLAIM1">CLAIM1</a>. Confidence is high in that limitation, not in either answer.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> states <a class="record" href="#CLAIM1">CLAIM1</a> without giving an observation, source, or other grounds for it.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> supplies no inference to assess; <a class="record" href="#ARG1">ARG1</a> does not expose a faulty inference because Alice gave none.</li>      </ul>
+<li><b>CORR —.</b> High. <a class="record" href="#SRC1">SRC1</a> establishes that Alice made <a class="record" href="#CLAIM1">CLAIM1</a>, but supplies no basis to confirm or refute it.</li><li><b>EVID 0.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> asserts <a class="record" href="#CLAIM1">CLAIM1</a> without giving any observation, testimony, or other grounds.</li><li><b>LOG —.</b> High. <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> is a bare assertion, so there is no inferential step to assess.</li>      </ul>
 <div class="versions"><p><strong>Position history</strong></p>
-<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>: Alice asserts that the box contains a gold coin. This is her only stated answer.</p><p class="note">No reply, revision, or concession by Alice is recorded after <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
-<li><b>CORR —.</b> High. <a class="record" href="#ARG1">ARG1</a> does not answer <a class="record" href="#ISSUE1">ISSUE1</a>. Bob’s separate assertion about opening history is checked as <a class="record" href="#CLAIM3">CLAIM3</a>.</li><li><b>EVID —.</b> High. Bob gives no answer about the contents for his grounds to support.</li><li><b>LOG —.</b> High. Bob does not infer an answer about the contents; <a class="record" href="#ARG1">ARG1</a> is a challenge to Alice’s basis.</li>      </ul>
-    <p><strong>What could change the assessment.</strong> A documented inspection or other reliable identification of the contents could settle the question if the box is confirmed to be the same one and its contents can be shown not to have changed since <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. Evidence about opening history alone would not settle the contents.</p>
+<p><span class="record" id="POS1-VER1">POS1-VER1</span> · <a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a>: Alice asserts that a gold coin is inside the sealed box. This is her only stated version.</p><p class="note">No reply or revision by Alice is recorded after Bob’s challenge.</p>      </div>      <h5 id="POS2-reasons"><a class="record" href="#SPK2">SPK2</a> · Bob → <a class="record" href="#POS2">POS2</a></h5><ul>
+<li><b>CORR —.</b> High. <a class="record" href="#ARG1">ARG1</a> challenges Alice’s grounds but does not answer the question about the contents.</li><li><b>EVID —.</b> High. <a class="record" href="#CLAIM2">CLAIM2</a> is offered as part of the challenge, not as support for Bob’s own answer about the contents.</li><li><b>LOG —.</b> High. Bob makes no inference to an answer about the contents.</li>      </ul>
+    <p><strong>What could change the assessment.</strong> A documented inspection of the same box, with a reliable basis for concluding that its contents had not changed since the exchange, or a trustworthy contemporaneous record of what was placed inside and whether it remained there.</p>
   </details>
 </article>
 </section>
@@ -1339,25 +1482,18 @@ How do you know? Nobody has opened it.</pre>
   <thead><tr><th scope="col">Claim / issue</th><th scope="col">Participant / version / time</th><th scope="col">Claim and excerpt</th><th scope="col">Status</th><th scope="col">Basis for verification</th><th scope="col">Role and scope</th></tr></thead>
   <tbody><tr id="CLAIM1">
       <td data-label="Claim / issue"><span class="record">CLAIM1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">At least one gold coin is inside the box Alice refers to at <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">There is a gold coin inside this sealed box.</a>”</span></td>
+      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM1-quote" data-turn="TURN1">00:01</a></td>
+      <td data-label="Claim and excerpt">The box Alice refers to contained a gold coin when she spoke.<span class="q">“<a href="#CLAIM1-quote" data-turn="TURN1">There is a gold coin inside this sealed box.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Alice’s central empirical assertion.</span> The transcript records the assertion but supplies no independent evidence of the contents.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Alice’s central empirical assertion.</span> <a class="record" href="#SRC1">SRC1</a> establishes what Alice said, not what the box contained.</td>
     </tr><tr id="CLAIM2">
       <td data-label="Claim / issue"><span class="record">CLAIM2</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Alice<br><a class="record" href="#POS1">POS1</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a></td>
-      <td data-label="Claim and excerpt">Alice describes the box as sealed at <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN1">this sealed box</a>”</span></td>
+      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM2-quote" data-turn="TURN2">01:01</a></td>
+      <td data-label="Claim and excerpt">Nobody had opened the box by the time Bob spoke.<span class="q">“<a href="#CLAIM2-quote" data-turn="TURN2">Nobody has opened it.</a>”</span></td>
       <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
       <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Background description of the box, not a ground for the coin claim.</span> The wording establishes that Alice described it as sealed, not that the seal was independently verified or that the box had never been opened.</td>
-    </tr><tr id="CLAIM3">
-      <td data-label="Claim / issue"><span class="record">CLAIM3</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
-      <td data-label="Participant / version / time">Bob<br><a class="record" href="#POS2">POS2</a><br><a class="turnref" href="#CLAIM3-quote" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a></td>
-      <td data-label="Claim and excerpt">No one has opened the box as of <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a>.<span class="q">“<a href="#CLAIM3-quote" data-turn="TURN2">Nobody has opened it.</a>”</span></td>
-      <td data-label="Status"><span class="status">Insufficient evidence</span> <span class="code-status" lang="en">insufficient_evidence</span></td>
-      <td data-label="Basis for verification"><a class="record" href="#SRC1">SRC1</a></td>
-      <td data-label="Role and scope"><span class="tablelabel">Asserted premise of Bob’s challenge.</span> Bob gives no basis for this assertion. A box being sealed at <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> would not by itself establish its opening history.</td>
+      <td data-label="Role and scope"><span class="tablelabel">Bob’s asserted premise in his challenge to Alice’s basis for knowing.</span> The transcript does not establish the box’s opening history. Describing it as sealed does not establish that nobody previously opened it.</td>
     </tr></tbody>
 </table></div></section>
 <section id="arguments">
@@ -1367,54 +1503,81 @@ How do you know? Nobody has opened it.</pre>
   <tbody><tr id="ARG1">
       <td data-label="Argument / issue"><span class="record">ARG1</span><br><a class="record" href="#ISSUE1">ISSUE1</a></td>
       <td data-label="Participant / version">Bob<br><a class="record" href="#POS2">POS2</a></td>
-      <td data-label="Grounds and conclusion">Bob asks Alice how she knows and cites the asserted lack of any opening. The limited point is that, if <a class="record" href="#CLAIM3">CLAIM3</a> is true, opening the box was not a route by which Alice learned its contents. Bob does not say that she could not know by another route.<br><a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Premise check"><a class="record" href="#CLAIM3">CLAIM3</a> is unverified and Bob supplies no grounds for it. The request for justification is apt regardless: Alice has not stated a basis for <a class="record" href="#CLAIM1">CLAIM1</a>.</td>
-      <td data-label="EVID / LOG"><span class="num">0 / —</span></td>
+      <td data-label="Grounds and conclusion">Bob asks what grounds Alice has for <a class="record" href="#CLAIM1">CLAIM1</a> and points to the asserted lack of any opening. The objection targets her basis for knowing, not the contents themselves.<br><a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Premise check"><a class="record" href="#CLAIM2">CLAIM2</a> is unverified. The absence of any stated grounds from Alice is directly observable in <a class="record" href="#SRC1">SRC1</a> and does not depend on <a class="record" href="#CLAIM2">CLAIM2</a> being true. Even if <a class="record" href="#CLAIM2">CLAIM2</a> is true, it does not rule out other ways of knowing what was put inside.</td>
+      <td data-label="EVID / LOG"><span class="num">— / —</span></td>
       <td data-label="Shared provenance"></td>
-      <td data-label="Objection, reply and contribution">Alice gives no recorded reply. Even if Bob’s premise is true, the objection leaves the coin claim unchanged and unsupported in the transcript. It defeats no stated inference and does not establish that the coin is absent.</td>
+      <td data-label="Objection, reply and contribution">No reply from Alice is recorded. The challenge correctly identifies that no grounds were presented; it leaves her claim unchanged and unsupported, not disproved.</td>
     </tr></tbody>
 </table></div>  <details class="details"><summary>Which arguments or sources share evidence</summary><dl class="groups">
   </dl></details>
 </section>
 <section id="sources">
-  <h2>Sources and calculations</h2><p>Browsing was unavailable. <a class="record" href="#SRC1">SRC1</a> is the only supplied evidence; it establishes the wording and sequence of the exchange, not the box’s physical state or history. <a class="record" href="#DERIV1">DERIV1</a> is the judge’s logic check, not reasoning credited to either speaker.</p>
+  <h2>Sources and calculations</h2><p>Web search was unavailable. The supplied transcript is the only source. The judge’s compatibility check in <a class="record" href="#DERIV1">DERIV1</a> is not evidence either speaker presented.</p>
 <div class="tabwrap stack"><table class="sources">
   <thead><tr><th scope="col">ID</th><th scope="col">Source</th><th scope="col">Date and scope</th><th scope="col">Checked passage or finding</th><th scope="col">Claims and agreements</th><th scope="col">Limits and provenance</th></tr></thead>
   <tbody><tr id="SRC1">
       <td data-label="ID"><span class="record">SRC1</span></td>
       <td data-label="Source"><a class="external" href="#transcript">15-claim-met-by-question.log.md</a></td>
-      <td data-label="Date and scope">Undated discussion; header duration 02:00. <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a> spans 00:01–00:09 and <a class="turnref" href="#TURN2" data-turn="TURN2" title="Bob · 01:01–01:09">01:01</a> spans 01:01–01:09.</td>
-      <td data-label="Checked passage or finding">Alice asserts that a gold coin is inside a box she describes as sealed. Bob asks how she knows and says nobody has opened it.</td>
-      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a> · <a class="record" href="#CLAIM3">CLAIM3</a></td>
-      <td data-label="Limits and provenance">The transcript provides no independent observation of the box, its contents, or its opening history.</td>
+      <td data-label="Date and scope">Undated discussion; header duration 02:00.</td>
+      <td data-label="Checked passage or finding"><a class="turnref" href="#TURN1" data-turn="TURN1">00:01</a> records Alice’s assertion without supporting grounds. <a class="turnref" href="#TURN2" data-turn="TURN2">01:01</a> records Bob’s request for justification and his assertion about the opening history.</td>
+      <td data-label="Claims and agreements"><a class="record" href="#CLAIM1">CLAIM1</a> · <a class="record" href="#CLAIM2">CLAIM2</a></td>
+      <td data-label="Limits and provenance">The transcript establishes what was said, not the contents or opening history of the box. No attribution or transcription uncertainty is indicated.</td>
     </tr></tbody>
 </table></div><h3 id="derivations">Reproducible derivations</h3>
 <div class="tabwrap stack"><table class="derivtable">
   <thead><tr><th scope="col">ID</th><th scope="col">Question checked</th><th scope="col">Inputs and steps</th><th scope="col">Claims and agreements</th><th scope="col">Scope</th></tr></thead>
   <tbody><tr id="DERIV1">
     <td data-label="ID"><span class="record">DERIV1</span></td>
-    <td data-label="Question checked">An unopened box can contain a coin or not</td>
-    <td data-label="Inputs and steps">Assume nobody opened the box after it was assembled and sealed. Compare two cases: a gold coin was placed inside during assembly, or no gold coin was placed inside. In both cases the finished box can remain unopened, but the answer about its contents differs.</td>
+    <td data-label="Question checked">An unopened seal does not determine the contents</td>
+    <td data-label="Inputs and steps">Consider two possible histories. In one, a gold coin is placed in a box before it is sealed; in the other, no gold coin is placed inside before it is sealed. If neither box is opened after sealing, the same opening history is compatible with either answer about the gold coin.</td>
     <td data-label="Claims and agreements"></td>
-    <td data-label="Scope">These are hypothetical cases showing compatibility, not evidence about this particular box.</td>
+    <td data-label="Scope">These hypothetical histories test the inference only. Neither is evidence about the actual box or about whether Alice knew its contents.</td>
   </tr></tbody>
 </table></div><h3 id="transcript">Transcript by timestamp</h3><p class="note">Every supplied turn is shown. Times are approximate. Grey text marks uncertain speaker attribution or recognition. Unintelligible speech has a separate marker. A bar on the left marks a turn the assessment cites, a paler bar marks a turn inside a passage it discusses, and a green zigzag underline marks the words a claim quotes; following a link from the assessment highlights its turn or its quoted words. Pointing at a marked turn or at quoted words shows links back to the places that refer to them.</p>
   <details class="turngroup turns"><summary>00:01–01:09 · transcript turns</summary>
 <div class="turn cited" id="TURN1">
-      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#verdict">Verdict</a><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1" title="POS1">Position 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1" title="POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1" title="CLAIM1">Claim 1</a><a class="backlink" href="#CLAIM2" title="CLAIM2">Claim 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1" title="CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">There is a gold coin inside </mark><span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2" title="CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM1 CLAIM2">this sealed box</mark><mark class="quoted" data-claims="CLAIM1">.</mark></p>
+      <strong>00:01–00:09 · Alice</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS1">Position 1</a><a class="backlink" href="#POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS1-VER1">Position 1 · version 1</a><a class="backlink" href="#CLAIM1">Claim 1</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p><span class="quotestart" id="CLAIM1-quote"><a class="backlink" href="#CLAIM1">↩ Claim 1</a></span><mark class="quoted" data-claims="CLAIM1">There is a gold coin inside this sealed box.</mark></p>
     </div><div class="turn cited" id="TURN2">
-      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1" title="ISSUE1">Issue 1</a><a class="backlink" href="#POS1-reasons" title="POS1-reasons">Position 1 · scores</a><a class="backlink" href="#POS2" title="POS2">Position 2</a><a class="backlink" href="#CLAIM3" title="CLAIM3">Claim 3</a><a class="backlink" href="#SRC1" title="SRC1">Source 1</a></span>      <p>How do you know? <span class="quotestart" id="CLAIM3-quote"><a class="backlink" href="#CLAIM3" title="CLAIM3">↩ Claim 3</a></span><mark class="quoted" data-claims="CLAIM3">Nobody has opened it.</mark></p>
+      <strong>01:01–01:09 · Bob</strong><span class="back"><span aria-hidden="true">↩</span><a class="backlink" href="#ISSUE1">Issue 1</a><a class="backlink" href="#POS2">Position 2</a><a class="backlink" href="#CLAIM2">Claim 2</a><a class="backlink" href="#SRC1">Source 1</a></span>      <p>How do you know? <span class="quotestart" id="CLAIM2-quote"><a class="backlink" href="#CLAIM2">↩ Claim 2</a></span><mark class="quoted" data-claims="CLAIM2">Nobody has opened it.</mark></p>
     </div>  </details>
 </section>
 <section id="limits">
   <h2>Coverage, limitations and open questions</h2>
-  <ul class="resolves"><li>No independent evidence of the contents, seal, or opening history was supplied, and browsing was unavailable.</li><li>No material transcription or speaker-attribution uncertainty is indicated.</li><li>The absence of a recorded reply is not an agreement or concession.</li></ul>
+  <ul class="resolves"><li>No independent evidence about the contents or opening history was supplied.</li><li>Bob’s question does not show that Alice lacked evidence outside the recorded exchange.</li></ul>
 <h3 id="resolution">What would resolve the central disagreements</h3>
-<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · A documented inspection or other reliable identification of the contents could settle the question if the box is confirmed to be the same one and its contents can be shown not to have changed since <a class="turnref" href="#TURN1" data-turn="TURN1" title="Alice · 00:01–00:09">00:01</a>. Evidence about opening history alone would not settle the contents.</li></ul>
+<ul class="resolves"><li><a class="record" href="#ISSUE1">ISSUE1</a> · A documented inspection of the same box, with a reliable basis for concluding that its contents had not changed since the exchange, or a trustworthy contemporaneous record of what was placed inside and whether it remained there.</li></ul>
 </section>
   </main>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 1</span>
+    <span><strong>13,179</strong> input · $0.023</span>
+    <span><strong>2,276</strong> output · $0.023</span>
+    <span class="usage-total"><strong>≈ $0.045</strong> est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.2-sol<small>Reasoning: medium</small></td>
+          <td>13,179<small>$0.0227</small><small>125 written to cache</small><small>1,944 read from cache</small></td>
+          <td>2,276<small>$0.0228</small><small>113 for reasoning</small></td>
+          <td>—</td>
+          <td>$0.0455</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
 <footer><div class="inner">Method · AI Debate Judge 2.3 &nbsp; / &nbsp; <a href="#scores">Back to the score tables</a></div></footer>
-  <script>function revealTarget() {
+  <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
+  <script>const RECORD_TIPS = {"ARG1": {"confirmed": true, "head": "Argument 1 \u00b7 Bob", "status": "", "text": "Bob asks what grounds Alice has for CLAIM1 and points to the asserted lack of any opening. The objection targets her basis for knowing, not the contents themselves."}, "CLAIM1": {"confirmed": false, "head": "Claim 1 \u00b7 Alice", "status": "Insufficient evidence", "text": "The box Alice refers to contained a gold coin when she spoke."}, "CLAIM2": {"confirmed": false, "head": "Claim 2 \u00b7 Bob", "status": "Insufficient evidence", "text": "Nobody had opened the box by the time Bob spoke."}, "DERIV1": {"confirmed": true, "head": "Derivation 1", "status": "", "text": "An unopened seal does not determine the contents"}, "ISSUE1": {"confirmed": true, "head": "Issue 1", "status": "", "text": "Was there a gold coin inside the sealed box at the time of the exchange?"}, "POS1": {"confirmed": true, "head": "Position 1 \u00b7 Alice", "status": "", "text": "There was a gold coin inside the box she described as sealed."}, "POS1-VER1": {"confirmed": true, "head": "Position 1 \u00b7 version 1 \u00b7 Alice", "status": "", "text": "00:01: Alice asserts that a gold coin is inside the sealed box. This is her only stated version."}, "POS2": {"confirmed": true, "head": "Position 2 \u00b7 Bob", "status": "", "text": "Bob asks Alice to justify her claim and asserts that nobody has opened the box. He takes no position on whether it contains a gold coin."}, "SPK1": {"confirmed": true, "head": "Speaker 1", "status": "", "text": "Alice"}, "SPK2": {"confirmed": true, "head": "Speaker 2", "status": "", "text": "Bob"}, "SRC1": {"confirmed": true, "head": "Source 1 \u00b7 15-claim-met-by-question.log.md", "status": "Undated discussion; header duration 02:00.", "text": "00:01 records Alice\u2019s assertion without supporting grounds. 01:01 records Bob\u2019s request for justification and his assertion about the opening history."}, "TURN1": {"confirmed": true, "head": "Alice \u00b7 00:01\u201300:09", "status": "", "text": "There is a gold coin inside this sealed box."}, "TURN2": {"confirmed": true, "head": "Bob \u00b7 01:01\u201301:09", "status": "", "text": "How do you know? Nobody has opened it."}, "piece-bishop": {"confirmed": true, "head": "Bishop: 50\u201369% of the leader\u0027s points", "status": "", "text": ""}, "piece-king": {"confirmed": true, "head": "King: leads on correctness", "status": "", "text": ""}, "piece-knight": {"confirmed": true, "head": "Knight: 25\u201349% of the leader\u0027s points", "status": "", "text": ""}, "piece-pawn": {"confirmed": true, "head": "Pawn: under 25% of the leader\u0027s points", "status": "", "text": ""}, "piece-queen": {"confirmed": true, "head": "Queen: 90\u201399% of the leader\u0027s points", "status": "", "text": ""}, "piece-rook": {"confirmed": true, "head": "Rook: 70\u201389% of the leader\u0027s points", "status": "", "text": ""}, "uncertain-text": {"confirmed": true, "head": "Uncertain recognition", "status": "", "text": "The words may have been misheard."}, "uncertain-voice": {"confirmed": true, "head": "Uncertain speaker attribution", "status": "", "text": "The words may belong to another speaker."}, "uncertain-voice-text": {"confirmed": true, "head": "Uncertain speaker attribution \u00b7 Uncertain recognition", "status": "", "text": "The words may belong to another speaker. The words may have been misheard."}};
+function revealTarget() {
   const id = location.hash.slice(1);
   // A claim's link names its quotation, which can lie in several pieces of one turn.
   const claim = id.endsWith("-quote") ? id.slice(0, -"-quote".length) : null;
@@ -1496,6 +1659,54 @@ addEventListener("click", pointAt);
 addEventListener("mouseout", event => {
   if (quoteStarts(event.target).length) closing = setTimeout(closeBacklinks, 400);
 });
+
+// Pointing at a link to a record, a turn or a quotation, at a link back from the transcript or at an agreement tag, or
+// moving the focus to it, shows the record's name and short text by the link. Words under a recognition marker and a
+// chess piece name their tip in data-tip.
+const TIPPED = "a.record, a.agreed-tag, a.turnref, a.backlink, [data-tip]";
+const tipBox = () => document.getElementById("record-tip");
+// Grey words fill much of the transcript, so their tip waits until the pointer rests on them.
+const RESTING = 300;
+let resting;
+function tipFor(link) {
+  // A link to a quotation names its turn in data-turn; a link back to a position's grade reasons shows the position.
+  return RECORD_TIPS[link.dataset.tip || link.dataset.turn || link.hash.slice(1).replace(/-reasons$/, "")];
+}
+function showTip(event) {
+  const link = event.target.closest ? event.target.closest(TIPPED) : null;
+  const tip = link && tipFor(link);
+  clearTimeout(resting);
+  if (!tip) return;
+  // Words that wrap over lines are placed by the line under the pointer.
+  const lines = link.getClientRects ? [...link.getClientRects()] : [];
+  const place = lines.find(line => event.clientY >= line.top && event.clientY <= line.bottom) || link.getBoundingClientRect();
+  if (link.matches(".asr")) resting = setTimeout(() => placeTip(place, tip), RESTING);
+  else placeTip(place, tip);
+}
+function placeTip(place, tip) {
+  const box = tipBox();
+  const [head, status, text] = ["head", "status", "text"].map(part => box.querySelectorAll(".tip-" + part)[0]);
+  head.textContent = tip.head;
+  status.textContent = tip.status;
+  status.classList.toggle("unconfirmed", !tip.confirmed);
+  text.textContent = tip.text;
+  box.classList.add("shown");
+  // Below the link, unless the window ends first and there is room above; never past either side.
+  const width = box.offsetWidth || 0, height = box.offsetHeight || 0;
+  const below = place.bottom + 6 + height <= innerHeight || place.top < height + 6;
+  box.style.left = scrollX + Math.max(8, Math.min(place.left, innerWidth - width - 8)) + "px";
+  box.style.top = scrollY + (below ? place.bottom + 6 : place.top - height - 6) + "px";
+}
+function hideTip(event) {
+  if (event && !(event.target.closest && event.target.closest(TIPPED))) return;
+  clearTimeout(resting);
+  tipBox().classList.remove("shown");
+}
+addEventListener("mouseover", showTip);
+addEventListener("focusin", showTip);
+addEventListener("mouseout", hideTip);
+addEventListener("focusout", hideTip);
+addEventListener("hashchange", () => hideTip());
 </script>
 </body>
 </html>

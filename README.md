@@ -31,7 +31,7 @@ This is the "Hello, World!" of debates. The whole conversation is two lines:
 > **Alice:** Two plus two equals four.\
 > **Bob:** No. Two plus two equals five.
 
-The judge turns them into one question, "What is two plus two in ordinary arithmetic?", and grades each answer. This is the first of the rubric cases below, judged by `gpt-6.2-sol` at medium effort without web search; the screenshot starts with the transcript the judge received.
+The judge turns them into one question, "What is two plus two in standard arithmetic?", and grades each answer. This is the first of the rubric cases below, judged by `gpt-6.2-sol` at medium effort without web search; the screenshot starts with the transcript the judge received.
 
 <p>
   <a href="docs/examples/judge-report.png"><img src="docs/examples/judge-report-preview.webp" width="400" align="top" alt="Debate judge report for a two-line Alice and Bob dispute about two plus two, showing the transcript the judge received, the verdict and the scores"></a>
