@@ -270,6 +270,8 @@ def main() -> int:
     core.load_env()  # Before the parser: .env supplies the model default as well as the billing settings.
     args = parser().parse_args(namespace=Options())
     try:
+        if args.mode in ("research", "revise"):
+            print(billing.console_line())
         path = execute(args)
     except (ValueError, KeyError, OSError, core.AppError) as exc:
         print(f"judge: {exc}", file=sys.stderr)

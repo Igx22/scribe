@@ -206,6 +206,7 @@ def monitor_directory(args: scribe.Options) -> NoReturn:
     core.say("Files already being recorded can qualify. New files also require observed growth between polls.")
     core.say("Completed output pairs are skipped. Stop with Ctrl+C.")
     core.say("Readiness is an OBS finalization heuristic, not a full media-integrity check.")
+    recording_pipeline.say_billing(args)
     folder_error: str | None = None
     while True:
         try:

@@ -1075,6 +1075,13 @@ def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
             core.say(f"  Open this report in your browser: {report}")
 
 
+def say_billing(args: scribe.Options) -> None:
+    """Print once per run what pays for its OpenAI requests; nothing with --offline, which sends none."""
+    if not args.offline:
+        audio = not args.summary_only and args.transcription_model in (core.ONLINE_MODE, core.COMBINED_MODE, core.ALL_MODE)
+        core.say(billing.console_line(audio_api=audio))
+
+
 def process_files(files: Sequence[Path], args: scribe.Options) -> int:
     """Run the ordinary batch pipeline for explicitly selected source paths."""
     pending = []
@@ -1104,6 +1111,9 @@ def process_files(files: Sequence[Path], args: scribe.Options) -> int:
         check_platform_mode(args.transcription_model)
         if system == "macos-arm64" and tuple(map(int, platform.mac_ver()[0].split(".")[:1])) < (14,):
             raise core.AppError("macOS 14 or newer is required.")
+    if args.monitor_dir is None:
+        # The monitor printed the line once when it started.
+        say_billing(args)
     # Checked once, before the long work: an expired ChatGPT sign-in stops the run here.
     auth = None if args.offline else billing.resolve()
     key = "" if args.offline else billing.api_key()

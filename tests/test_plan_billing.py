@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 import time
+import sys
 from typing import cast
 import unittest
 from unittest.mock import patch
@@ -16,6 +17,7 @@ import urllib.request
 import billing
 import core
 import openai_api
+import recording_monitor
 import recording_pipeline
 import report_usage
 from judge import api, cli, model, render
@@ -403,6 +405,92 @@ class PipelineBillingTests(unittest.TestCase):
         error = next(line for line in lines if line.startswith("ERROR:"))
         self.assertEqual(error, "ERROR: Upstream echoed [key redacted] and [redacted].")
 
+
+
+class BillingLineTests(unittest.TestCase):
+    LINE = "Billing: ChatGPT plan · a***@example.com"
+
+    def run_files(self, *options, count=2):
+        with tempfile.TemporaryDirectory() as tmp:
+            sources = [Path(tmp) / f"talk-{n}.mkv" for n in range(count)]
+            for source in sources:
+                source.write_bytes(b"fixture")
+            args = parse_options([*(arg for source in sources for arg in ("-f", str(source))), "--output-dir", tmp, *options])
+            args.cache_dir = Path(tmp) / ".cache"
+            lines = []
+            with patch.dict(os.environ), patch.object(billing, "resolve", return_value=plan_auth()), \
+                    patch.object(billing, "api_key", return_value=""), \
+                    patch.object(billing, "console_line", return_value=self.LINE) as line, \
+                    patch.object(recording_pipeline, "process_file"), \
+                    patch.object(recording_pipeline, "check_platform_mode"), patch.object(core, "require_platform"), \
+                    patch.object(core, "say", side_effect=lines.append):
+                recording_pipeline.process_files(sources, args)
+            return lines, line
+
+    def test_one_line_per_run_naming_audio_only_when_gpt_transcribe_hears_it(self):
+        cases = {(core.ONLINE_MODE,): True, (core.COMBINED_MODE,): True, ("whisperx",): False,
+                 (core.ONLINE_MODE, "--summary-only"): False}
+        for options, audio in cases.items():
+            with self.subTest(options=options):
+                lines, line = self.run_files("--transcription-model", *options)
+                self.assertEqual(lines.count(self.LINE), 1)
+                self.assertLess(lines.index(self.LINE), next(i for i, text in enumerate(lines) if text.startswith("\n[1/2]")))
+                line.assert_called_once_with(audio_api=audio)
+
+    def test_offline_prints_no_billing_line(self):
+        lines, line = self.run_files("--offline")
+        line.assert_not_called()
+        self.assertNotIn(self.LINE, lines)
+
+    def test_monitor_prints_the_line_once_at_start_and_not_per_recording(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = parse_options(["--monitor-dir", tmp, "--output-dir", tmp])
+            lines = []
+            with patch.object(billing, "console_line", return_value=self.LINE), \
+                    patch.object(core, "say", side_effect=lines.append), \
+                    patch.object(time, "sleep", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                recording_monitor.monitor_directory(args)
+            self.assertEqual(lines.count(self.LINE), 1)
+            offline = parse_options(["--monitor-dir", tmp, "--output-dir", tmp, "--offline"])
+            with patch.object(billing, "console_line", return_value=self.LINE) as line, patch.object(core, "say"), \
+                    patch.object(time, "sleep", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                recording_monitor.monitor_directory(offline)
+            line.assert_not_called()
+        # The recording the monitor hands to process_files prints no second line.
+        lines, line = self.run_files("--transcription-model", core.ONLINE_MODE, count=1)
+        line.assert_called_once()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "talk.mkv"
+            source.write_bytes(b"fixture")
+            args = parse_options(["--monitor-dir", tmp, "--output-dir", tmp, "--transcription-model", core.ONLINE_MODE])
+            args.cache_dir = Path(tmp) / ".cache"
+            with patch.dict(os.environ), patch.object(billing, "resolve", return_value=None), \
+                    patch.object(billing, "console_line", return_value=self.LINE) as line, \
+                    patch.object(recording_pipeline, "process_file"), patch.object(core, "say"):
+                recording_pipeline.process_files([source], args)
+            line.assert_not_called()
+
+    def test_judge_prints_the_line_for_requests_only(self):
+        from tests.test_judge import TRANSCRIPT, example
+        receipt = {"model": "test", "response_id": "rsp", "effort": "low", "usage": None, "service_tier": None,
+                   "web_search_calls": 0, "web_urls": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "talk.log.md"
+            log.write_text(TRANSCRIPT)
+            commands = {"research": ["research", "--log", str(log), "--cache", str(Path(tmp) / "case"), "--language", "en",
+                                     "--no-search"],
+                        "render": ["render", "--cache", str(Path(tmp) / "case")]}
+            for name, argv in commands.items():
+                with self.subTest(name), patch.object(sys, "argv", ["judge.sh", *argv]), patch.object(core, "load_env"), \
+                        patch.object(billing, "console_line", return_value=self.LINE), \
+                        patch.object(billing, "resolve", return_value=plan_auth()), \
+                        patch.object(api, "call_once", return_value=(example(), receipt)), \
+                        contextlib.redirect_stdout(io.StringIO()) as printed:
+                    self.assertEqual(cli.main(), 0)
+                lines = printed.getvalue().splitlines()
+                self.assertEqual(lines.count(self.LINE), 1 if name == "research" else 0)
+                if name == "research":
+                    self.assertEqual(lines[0], self.LINE)
 
 if __name__ == "__main__":
     unittest.main()
