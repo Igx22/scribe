@@ -142,11 +142,20 @@ def load_credentials() -> Credentials:
               if name in CREDENTIAL_TYPES and type(value) is CREDENTIAL_TYPES[name]}
     if not all(isinstance(scope, str) for scope in record.get("scopes", [])):
         del record["scopes"]
-    return cast(Credentials, record)  # each field's type is checked above
+    credentials = cast(Credentials, record)  # each field's type is checked above
+    remember_secrets(credentials)
+    return credentials
+
+
+def remember_secrets(record: Credentials) -> None:
+    """Name the tokens to core.redacted, so none reaches a message or a diagnostics file."""
+    for token in (record.get("access_token"), record.get("refresh_token"), record.get("id_token")):
+        core.add_secret(token or "")
 
 
 def save_credentials(record: Credentials) -> None:
     """Write the record readable by its owner only, through a temporary file, so no reader sees half of it."""
+    remember_secrets(record)
     CREDENTIALS.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     fd, temporary = tempfile.mkstemp(prefix="." + CREDENTIALS.name + ".", dir=CREDENTIALS.parent)
     try:

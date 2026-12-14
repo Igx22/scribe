@@ -342,6 +342,14 @@ class IdTokenTests(unittest.TestCase):
 
 
 class TokenTests(BillingTestCase):
+    def test_saved_loaded_and_refreshed_tokens_are_redacted(self):
+        with patch.object(core, "SECRETS", set()):
+            self.save(signed_in_record(saved_at=int(time.time()) - 3600 + 200))
+            self.assertEqual(core.redacted("access-1 refresh-1 id-1"), "[redacted] [redacted] [redacted]")
+        with patch.object(core, "SECRETS", set()):
+            self.assertEqual(billing.access_token(), "access-2")  # loads the record, then refreshes it
+            self.assertEqual(core.redacted("access-1 access-2 refresh-2"), "[redacted] [redacted] [redacted]")
+
     def test_a_fresh_token_needs_no_request(self):
         self.save(signed_in_record())
         self.assertEqual(billing.access_token(), "access-1")
