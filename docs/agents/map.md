@@ -288,8 +288,7 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
   in `src/judge/prompts/`.
 - `~/.config/scribe/chatgpt.json`, outside the repository: the user's ChatGPT sign-in with
   its tokens, and `chatgpt.json.lock` beside it. Never print, copy or edit it: the refresh
-  token is single-use. `chatgpt-probe.json` in the same folder is the probe's own sign-in,
-  which Scribe does not read.
+  token is single-use.
 
 ## Report preview
 
