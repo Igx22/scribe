@@ -41,7 +41,9 @@ class ModeTests(unittest.TestCase):
             shutil.copy2(core.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
             cwd = Path(tmp) / "caller"
             cwd.mkdir()
-            result = subprocess.run(["/bin/bash", str(launcher), "--offline"], cwd=cwd, capture_output=True, text=True)
+            home = Path(tmp) / "home"  # the console logger reads the ChatGPT sign-in under HOME
+            result = subprocess.run(["/bin/bash", str(launcher), "--offline"], cwd=cwd, capture_output=True, text=True,
+                                    env={**os.environ, "HOME": str(home)})
             self.assertEqual(result.returncode, 2)
             self.assertNotIn("Installing", result.stdout + result.stderr)
             self.assertFalse((root / "data").exists())

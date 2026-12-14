@@ -73,6 +73,7 @@ DEFAULT_MODELS = {"gpt-6.2-sol": "summaries and reconciliation", "gpt-6.3-astra"
 # SHA-256 DigestInfo prefix of an RSASSA-PKCS1-v1_5 signature (RFC 8017, section 9.2).
 SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
 EXPIRED = "ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again."
+UNCHANGED = "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay."
 CALLBACK_PAGE = (b"<!doctype html><meta charset='utf-8'><title>Scribe</title>"
                  b"<p>Scribe received the sign-in. You can close this tab and return to the terminal.</p>")
 
@@ -315,8 +316,14 @@ def verify_id_token(token: str, keys: object, *, client_id: str, nonce: str,
 # --- Sign-in ---
 
 class CallbackServer(http.server.HTTPServer):
-    """The loopback listener; it keeps the query of the first request to CALLBACK_PATH."""
+    """The loopback listener; it keeps the query of the first callback that carries this sign-in's state."""
     query: dict[str, str] | None = None
+    state = ""  # set by wait_for_callback; any other request is refused and the wait goes on
+
+
+def same_state(value: str | None, state: str) -> bool:
+    """Whether a callback belongs to this sign-in; compared in constant time."""
+    return value is not None and hmac.compare_digest(value.encode("utf-8", "surrogateescape"), state.encode("utf-8"))
 
 
 class CallbackHandler(http.server.BaseHTTPRequestHandler):
@@ -327,7 +334,13 @@ class CallbackHandler(http.server.BaseHTTPRequestHandler):
         if parts.path != CALLBACK_PATH:
             self.send_error(404)
             return
-        cast(CallbackServer, self.server).query = query_fields(parts.query)
+        server = cast(CallbackServer, self.server)
+        fields = query_fields(parts.query)
+        if not same_state(fields.get("state"), server.state):
+            # A browser prefetch, an old tab or another local program: not this sign-in's answer.
+            self.send_error(400)
+            return
+        server.query = fields
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(CALLBACK_PAGE)))
@@ -342,13 +355,13 @@ def query_fields(query: str) -> dict[str, str]:
     return {name: values[0] for name, values in urllib.parse.parse_qs(query).items()}
 
 
-def pasted_callback(text: str) -> dict[str, str] | None:
-    """The fields of a callback address pasted from a browser's address bar; None for anything else."""
+def pasted_callback(text: str, state: str) -> dict[str, str] | None:
+    """The fields of this sign-in's callback address, pasted from a browser's address bar; None for anything else."""
     parts = urllib.parse.urlsplit(text.strip())
     if not parts.path.endswith(CALLBACK_PATH):
         return None
     fields = query_fields(parts.query)
-    return fields if "state" in fields else None
+    return fields if same_state(fields.get("state"), state) else None
 
 
 def listen() -> CallbackServer:
@@ -362,11 +375,13 @@ def listen() -> CallbackServer:
         raise core.AppError(f"Cannot listen for the sign-in on {HOST}:{PORT}: {exc.strerror or exc}.") from None
 
 
-def wait_for_callback(server: CallbackServer, deadline: float) -> dict[str, str] | None:
-    """The callback from the browser, or an address pasted into the terminal; None after the deadline.
+def wait_for_callback(server: CallbackServer, deadline: float, state: str) -> dict[str, str] | None:
+    """This sign-in's callback from the browser, or its address pasted into the terminal; None after the deadline.
 
-    Standard input is read from its descriptor: a text wrapper would buffer pasted lines out of select's sight.
+    A callback with another `state` is refused and the wait goes on. Standard input is read from its
+    descriptor: a text wrapper would buffer pasted lines out of select's sight.
     """
+    server.state = state
     listener = server.fileno()
     try:
         terminal: int | None = int(sys.stdin.fileno())
@@ -392,7 +407,7 @@ def wait_for_callback(server: CallbackServer, deadline: float) -> dict[str, str]
             while b"\n" in pending:
                 line, pending = pending.split(b"\n", 1)
                 text = line.decode("utf-8", "replace")
-                if (fields := pasted_callback(text)) is not None:
+                if (fields := pasted_callback(text, state)) is not None:
                     return fields
                 if text.strip():
                     core.say(f"That is not the sign-in address. Paste the whole address that starts with "
@@ -454,7 +469,7 @@ def sign_in() -> Credentials:
         core.say("If the browser cannot reach this computer, paste the address from its address bar here.")
         core.say(f"Waiting for sign-in (up to {SIGN_IN_SECONDS // 60} minutes)...")
         open_browser(url)
-        callback = wait_for_callback(server, time.monotonic() + SIGN_IN_SECONDS)
+        callback = wait_for_callback(server, time.monotonic() + SIGN_IN_SECONDS, state)
     finally:
         server.server_close()
     if callback is None:
@@ -554,6 +569,27 @@ def access_token() -> str:
     return record["access_token"]
 
 
+def renew(rejected: str) -> bool:
+    """Replace an access token the server has just refused (HTTP 401), whatever its saved expiry says.
+
+    True when access_token() now returns another token: either another process has refreshed it
+    already, or this call did. Raises SignInExpired when the refresh token is unusable.
+    """
+    with credentials_lock():
+        record = load_credentials()
+        if not signed_in(record):
+            raise SignInExpired(EXPIRED)
+        if record["access_token"] != rejected:
+            return True
+        refresh(record)
+    return True
+
+
+def plan_auth() -> openai_api.Auth:
+    """Pay with the saved ChatGPT sign-in: its token is checked before every request and renewed after a 401."""
+    return openai_api.Auth("chatgpt-plan", access_token, renew)
+
+
 def sign_out() -> bool | None:
     """Revoke the refresh token and delete the tokens; the registration stays for the next sign-in.
 
@@ -607,14 +643,21 @@ def resolve() -> openai_api.Auth | None:
     """What pays for this run's text requests; None when nothing is set up to pay.
 
     For the ChatGPT plan this checks the saved sign-in, refreshing it when needed, and raises
-    core.AppError when the user has to sign in again.
+    SignInExpired when the user has to sign in again: before a long recognition, not at the first
+    text request. A refresh that fails for a network or server problem is left to that request,
+    which refreshes again once recognition has saved the local log.
     """
     source = status().source
     if source == "api-key":
         return openai_api.key_auth(api_key())
     if source == "chatgpt-plan":
-        access_token()  # fail before a long recognition, not at the first text request
-        return openai_api.Auth("chatgpt-plan", access_token)
+        try:
+            access_token()
+        except SignInExpired:
+            raise
+        except core.AppError:
+            pass
+        return plan_auth()
     return None
 
 
@@ -638,7 +681,10 @@ def console_line(*, audio_api: bool = False) -> str:
         return "Billing: not set up · run ./scribe.sh --setup"
     if paid[0] == "api-key":
         return "Billing: API key · pay per request"
-    return f"Billing: ChatGPT plan · {paid[1]}" + ("; GPT-Transcribe audio: API key" if audio_api else "")
+    if not audio_api:
+        return f"Billing: ChatGPT plan · {paid[1]}"
+    audio = "; GPT-Transcribe audio: API key" if status().api_key else "; GPT-Transcribe audio needs OPENAI_API_KEY"
+    return f"Billing: ChatGPT plan · {paid[1]}{audio}"
 
 
 def launcher_line() -> tuple[str, bool]:
@@ -761,12 +807,18 @@ def choose_plan() -> bool:
     if not kept:
         record = sign_in()
         core.say(f"Signed in as {mask_email(record.get('email', ''))}.")
-    auth = openai_api.Auth("chatgpt-plan", access_token)
+    auth = plan_auth()
     print("Checking plan usage... ", end="", flush=True)
     try:
         quietly(lambda: openai_api.api_request(auth, PLAN_CHECK_MODEL, "none", "Answer with one word.",
                                                "Reply with the word OK.", max_output_tokens=64))
-    except core.AppError as exc:
+    except openai_api.PlanNotEligible as exc:
+        # No later request can succeed with this account, so the sign-in is of no use.
+        core.say(f"failed. {exc}")
+        say_signed_out()
+        core.say(UNCHANGED)
+        return False
+    except core.AppError as exc:  # a network problem or a spent limit passes; the plan itself can pay
         core.say(f"failed. {exc}")
     else:
         core.say(f"OK ({PLAN_CHECK_MODEL} answered).")
@@ -822,7 +874,7 @@ def choose_key(env_path: Path) -> bool:
                 return True
             core.say(problem)
         if ask("Try again or skip? [T/s] ").lower() in ("s", "skip"):
-            core.say("Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.")
+            core.say(UNCHANGED)
             return False
 
 

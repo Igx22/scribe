@@ -242,8 +242,10 @@ exec {shlex.quote(sys.executable)} "$@"
             (checkout / "data/.venv/.requirements-sha256").write_text("stamp\n")
 
             def run(*options, **env):
+                # An empty HOME: the console logger reads the ChatGPT sign-in under it.
                 return subprocess.run(["/bin/bash", str(checkout / "scribe.sh"), *options], cwd=cwd,
-                                      env={**os.environ, **env}, capture_output=True, text=True, timeout=30)
+                                      env={**os.environ, "HOME": str(root / "home"), **env},
+                                      capture_output=True, text=True, timeout=30)
 
             ready = run("--judge")
             self.assertEqual((ready.returncode, ready.stdout), (0, "RUN --judge\n"), ready.stderr)

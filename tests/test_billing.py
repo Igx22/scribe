@@ -220,9 +220,29 @@ class SignInTests(BillingTestCase):
         self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
         self.assertNotIn(billing.TOKEN_URL, self.openai.urls())
 
-    def test_an_answer_for_another_sign_in_fails_before_any_request(self):
+    def test_a_pasted_answer_for_another_sign_in_is_ignored_and_the_wait_goes_on(self):
+        def open_(url):
+            query = {name: values[0] for name, values in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
+            self.openai.nonce = query["nonce"]
+            for state in ("forged", query["state"][:-1] + "é", None, query["state"]):
+                fields = {"code": "the-code", "client_id": ISSUED, "scope": billing.SCOPE}
+                if state is not None:
+                    fields["state"] = state
+                if state != query["state"]:
+                    fields["error"] = "access_denied"
+                self.paste(query["redirect_uri"] + "?" + urllib.parse.urlencode(fields))
+            return True
+        output = io.StringIO()
+        with patch.object(webbrowser, "open", side_effect=open_), contextlib.redirect_stdout(output):
+            billing.sign_in()
+        self.assertEqual(output.getvalue().count("That is not the sign-in address."), 3)
+        self.assertEqual(self.saved()["access_token"], "access-1")
+
+    def test_an_answer_for_another_sign_in_never_reaches_the_token_exchange(self):
         with self.assertRaisesRegex(core.AppError, "does not belong to this sign-in"):
-            self.sign_in(state="forged", error="access_denied")
+            billing.callback_client({"state": "forged", "code": "c", "client_id": ISSUED}, "expected", "")
+        with patch.object(billing, "SIGN_IN_SECONDS", 0.5), self.assertRaisesRegex(core.AppError, "No sign-in arrived"):
+            self.sign_in(state="forged")
         self.assertEqual(self.openai.calls, [])
         self.assertNotIn("access_token", self.saved())
 
@@ -274,7 +294,9 @@ class SignInTests(BillingTestCase):
             target = urllib.parse.urlsplit(query["redirect_uri"])
 
             def browser():
-                for path in ("/favicon.ico", target.path + "?" + urllib.parse.urlencode(
+                # A favicon, a stray request without a state, an old tab, then this sign-in's answer.
+                for path in ("/favicon.ico", target.path, target.path + "?state=old-tab&error=access_denied",
+                             target.path + "?" + urllib.parse.urlencode(
                         {"code": "the-code", "state": query["state"], "client_id": ISSUED, "scope": billing.SCOPE})):
                     connection = http.client.HTTPConnection(target.hostname, target.port, timeout=10)
                     connection.request("GET", path)
@@ -287,8 +309,8 @@ class SignInTests(BillingTestCase):
         output = io.StringIO()
         with patch.object(webbrowser, "open", side_effect=open_), contextlib.redirect_stdout(output):
             billing.sign_in()
-        self.assertEqual([status for status, _ in received], [404, 200])
-        self.assertIn(b"You can close this tab", received[1][1])
+        self.assertEqual([status for status, _ in received], [404, 400, 400, 200])
+        self.assertIn(b"You can close this tab", received[-1][1])
         self.assertNotIn("the-code", output.getvalue())
         self.assertEqual(self.saved()["access_token"], "access-1")
 
@@ -425,13 +447,61 @@ class TokenTests(BillingTestCase):
         os.environ["SCRIBE_BILLING"] = "none"
         self.assertIsNone(billing.resolve())
 
+    def test_resolve_raises_early_only_when_the_user_must_sign_in_again(self):
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        for answer in (OSError("offline"), (503, {"error": "temporarily_unavailable"})):
+            with self.subTest(answer=answer):
+                record = signed_in_record(saved_at=0)
+                self.save(record)
+                self.openai.refresh_answer = answer
+                auth = billing.resolve()  # recognition goes on; the first text request refreshes again
+                assert auth is not None
+                self.assertEqual(auth.source, "chatgpt-plan")
+                self.assertEqual(self.saved(), record)
+                with self.assertRaisesRegex(core.AppError, "refresh the ChatGPT sign-in"):
+                    auth.token()
+        self.openai.refresh_answer = (400, {"error": "invalid_grant"})
+        with self.assertRaises(billing.SignInExpired):
+            billing.resolve()
+        self.assertNotIn("access_token", self.saved())
+
+    def test_renew_reuses_a_token_another_process_refreshed(self):
+        self.save(signed_in_record(access_token="access-other"))
+        self.assertTrue(billing.renew("access-1"))
+        self.assertEqual(self.openai.calls, [])
+        self.assertEqual(billing.access_token(), "access-other")
+
+    def test_renew_refreshes_a_refused_token_before_its_expiry(self):
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        self.save(signed_in_record())
+        auth = billing.resolve()
+        assert auth is not None and auth.renew is not None
+        self.assertEqual(auth.token(), "access-1")
+        self.assertTrue(auth.renew("access-1"))
+        self.assertEqual([url for url in self.openai.urls()], [billing.TOKEN_URL])
+        self.assertEqual(auth.token(), "access-2")
+        self.assertEqual(self.saved()["refresh_token"], "refresh-2")
+
+    def test_renew_with_an_unusable_refresh_token_asks_for_setup(self):
+        self.save(signed_in_record())
+        self.openai.refresh_answer = (400, {"error": "refresh_token_reused"})
+        with self.assertRaises(billing.SignInExpired):
+            billing.renew("access-1")
+        self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
+        with self.assertRaises(billing.SignInExpired):
+            billing.renew("access-1")
+
     def test_status_reads_only_local_facts_and_masks_the_address(self):
         self.save(signed_in_record())
         os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
         self.assertEqual(billing.status(), billing.Status("chatgpt-plan", "chatgpt-plan", "a***@example.com", False))
         self.assertEqual(billing.console_line(), "Billing: ChatGPT plan · a***@example.com")
         self.assertEqual(billing.console_line(audio_api=True),
+                         "Billing: ChatGPT plan · a***@example.com; GPT-Transcribe audio needs OPENAI_API_KEY")
+        os.environ["OPENAI_API_KEY"] = "sk-test"
+        self.assertEqual(billing.console_line(audio_api=True),
                          "Billing: ChatGPT plan · a***@example.com; GPT-Transcribe audio: API key")
+        del os.environ["OPENAI_API_KEY"]
         self.save({"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
         self.assertEqual(billing.status().account, "")
         self.assertEqual(billing.console_line(), "Billing: not set up · run ./scribe.sh --setup")
@@ -597,6 +667,21 @@ class SetupDialogueTests(BillingTestCase):
         self.assertIn("Signed in as a***@example.com.\nChecking plan usage... failed. OpenAI: the ChatGPT plan usage "
                       "limit is reached.\n", output)
         self.assertIn("Saved SCRIBE_BILLING=chatgpt-plan", output)
+
+    def test_an_account_that_cannot_use_its_plan_is_signed_out_and_nothing_is_saved(self):
+        self.api_request.side_effect = openai_api.PlanNotEligible("OpenAI: this ChatGPT account cannot use its plan in apps.")
+        output = self.run_dialogue("1")
+        auth = self.api_request.call_args.args[0]
+        self.assertIs(auth.renew, billing.renew)
+        self.assertTrue(output.endswith(
+            "Signed in as b***@example.org.\n"
+            "Checking plan usage... failed. OpenAI: this ChatGPT account cannot use its plan in apps.\n"
+            "Signed out of ChatGPT.\n"
+            "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n"), output)
+        self.assertNotIn("now use your ChatGPT plan", output)
+        self.assertFalse(self.env.exists())
+        self.assertNotIn("SCRIBE_BILLING", os.environ)
+        self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
 
     def test_another_account_signs_out_first(self):
         self.save(signed_in_record())
