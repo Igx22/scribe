@@ -159,7 +159,10 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Usage: only a plan request carries `billing` in `core.TextUsage` and in
   `judge.api.Receipt`. `report_usage.summarize_usage`, `console_line` and `render_usage`, and
   the judge's `render.usage` with `sections/usage/template.html` and the `usage` wording in
-  the locale files, show such a request by tokens.
+  the locale files, price such a request with `report_usage.request_cost` into separate plan
+  totals (`StageUsage.plan_cost`, `render.PlanUsage`) that never join the estimate, and mark it
+  not charged. `tests/golden/api-key-usage.txt` holds API-key usage as rendered before plan
+  pricing; `tests/test_plan_billing.py` compares it byte for byte.
 - Redaction: `billing.remember_secrets` → `core.add_secret` → `core.redacted` for saved
   diagnostics, and `core.without_secrets` for the console's `ERROR:` lines in
   `recording_pipeline.process_files` and `recording_monitor.monitor_directory`, which

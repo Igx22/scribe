@@ -264,7 +264,7 @@ For `meeting.mkv`, Scribe writes these files to `./data`, to the watched folder 
 - The console starts each online run with one `Billing:` line that names what pays for it, followed
   on a ChatGPT subscription by the models the account offers, and
   ends each recording with one line of the API usage and estimated cost of that run. Requests
-  paid by a ChatGPT subscription show tokens and no dollar estimate.
+  paid by a ChatGPT subscription show what they would cost at API rates, marked not charged.
 - Each run writes its console output to `./data/log/`.
 
 ```bash

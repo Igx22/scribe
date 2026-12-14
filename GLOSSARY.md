@@ -65,8 +65,8 @@ A person who chooses neither has no billing source: Scribe then sends no request
 only offline transcripts remain.
 
 **ChatGPT plan** is the person's own paid ChatGPT subscription, for example Plus or Pro, used as
-a **Billing source** after a **Sign-in**. A request counts against the plan's usage and has no
-price of its own, so reports show its tokens and no cost. Scribe can see neither which plan the
+a **Billing source** after a **Sign-in**. A request counts against the plan's usage and is not
+charged on its own, so reports show what it would cost at API rates and mark it not charged. Scribe can see neither which plan the
 person has nor how much of it is left.
 _Avoid_: subscription (on its own), package
 

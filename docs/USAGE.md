@@ -659,10 +659,11 @@ The console ends each recording with the same totals on one line, the judge's re
 
 A run that reused every checkpoint prints `API usage: no new requests.`; `--offline` prints no line. A run that failed after paid requests still prints what they used.
 
-Requests paid by a ChatGPT subscription have no price per request. The footer, the cost breakdown and the console line show their tokens and `ChatGPT plan` in place of dollars; a dollar estimate covers only the requests paid with the API key:
+Requests paid by a ChatGPT subscription are not charged per request. The footer, the cost breakdown and the console line still price them, exactly as the same usage would be priced with the API key, and mark that amount `at API rates` and `not charged`; in the HTML the amounts are in italics beside a **not charged** tag. The dollar estimate covers only the requests paid with the API key, and a run with both names the plan's amount beside it without adding it:
 
 ```text
-  API usage: 2 requests · 3,000 input · 600 output tokens · ChatGPT plan
+  API usage: 3 requests · 12,255 input · 7,056 output tokens · ChatGPT plan · ≈ $0.095 at API rates, not charged
+  API usage: 4 requests · 12,255 input · 7,056 output tokens · 384 s of audio · ≈ $0.029 est. · 3 requests on ChatGPT plan: ≈ $0.095 at API rates, not charged
 ```
 
 - The estimate covers reconciliation, summaries, report metadata, YouTube comments and cloud transcription. GPT-Transcribe is priced by audio duration; text by model, service tier, context length and prompt caching.
@@ -746,7 +747,7 @@ The sign-in is kept in `~/.config/scribe/chatgpt.json`: in your home folder, out
 
 ### Usage and the plan limit
 
-- **Where to see usage.** Scribe cannot read how much of your plan is left. See and manage it at `https://chatgpt.com/settings/usage`. The report footer and the console show the tokens of plan requests and no dollar estimate.
+- **Where to see usage.** Scribe cannot read how much of your plan is left. See and manage it at `https://chatgpt.com/settings/usage`. The report footer and the console show the tokens of plan requests and what they would cost at API rates, marked not charged.
 - **How much a report uses is not known.** Nobody has yet run a whole recording or a full-size debate judge request on a plan, so there is no figure for how many reports a plan covers. What was and was not measured is in the [ChatGPT plan billing research](adr/research-chatgpt-plan-billing.md).
 - **When the plan limit is reached**, the request stops, without a retry, with:
 
@@ -893,7 +894,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 - The first line gives the requests, the input and output tokens, the web searches and the estimated USD total. **Cost breakdown** opens one row per request with its model and reasoning effort, the tokens written to and read from the prompt cache, the reasoning tokens and the web search calls.
 - The estimate is made when the report is rendered, from the usage each response returned and the rates in [api-pricing.json](../src/resources/api-pricing.json). The block names the date the rates were checked. Rendering a case again after the rates change gives the estimate at the new rates.
 - A web search has a fee per call, and what it read is billed as input tokens. Every search call the response lists is counted.
-- A request paid by a ChatGPT subscription shows its tokens and **ChatGPT plan** in place of a price, and the dollar total covers the other requests only.
+- A request paid by a ChatGPT subscription is priced as an API-key request with the same usage would be, in italics, marked **not charged** and **at API rates**; the column then reads **At API rates** when the plan paid every request. The estimated total covers the requests paid with the API key only: a judgment with both names the plan's amount beside that total and never adds it. A plan request on a model without an API rate shows **ChatGPT plan** with the tag.
 - A request whose model or service tier has no rate, or that returned no usage, shows **Unavailable**, and the total becomes a partial estimate. A request that failed before its answer was saved is not in the case and not in the block.
 
 **Revision scope.** Repeat `--edit` to select more fields.
