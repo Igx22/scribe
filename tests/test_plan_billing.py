@@ -17,9 +17,11 @@ import urllib.request
 import billing
 import core
 import openai_api
+import recognition
 import recording_monitor
 import recording_pipeline
 import report_usage
+import youtube_comments
 from judge import api, cli, model, render
 from tests import judge_options, parse_options
 
@@ -406,6 +408,174 @@ class PipelineBillingTests(unittest.TestCase):
         self.assertEqual(error, "ERROR: Upstream echoed [key redacted] and [redacted].")
 
 
+
+def renewing(answers):
+    """A plan Auth whose renew returns the next of `answers` (or raises it) and then hands out a new token."""
+    current, asked = [TOKEN], []
+
+    def renew(refused):
+        asked.append(refused)
+        result = answers.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        if result:
+            current[0] = TOKEN + "-renewed"
+        return result
+
+    return openai_api.Auth("chatgpt-plan", lambda: current[0], renew), {"asked": asked}
+
+
+class RenewalTests(unittest.TestCase):
+    """An HTTP 401 asks the billing source once for another bearer, then sends the request once more."""
+
+    def setUp(self):
+        for target in (patch.object(core, "SECRETS", set()), patch.object(core, "say")):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def calls(self):
+        """Both senders: the pipeline's api_request and the judge's call_once, with what each returns."""
+        message = {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "{}"}]}
+        done = {"status": "completed", "model": "test", "output": [message]}
+        params = cast(openai_api.Request, {"model": "test", "input": "x", "reasoning": {"effort": "low"}})
+        return {"pipeline": (lambda auth: openai_api.api_request(auth, "test", "low", "Prompt", "Text"), lambda: stream(done)),
+                "judge": (lambda auth: json.dumps(api.call_once(params, auth)[0]), lambda: stream(done))}
+
+    def test_renewed_bearer_is_sent_once_more_and_succeeds(self):
+        for name, (send, ok) in self.calls().items():
+            auth, state = renewing([True])
+            seen = []
+
+            def post(request, **kwargs):
+                seen.append(request.get_header("Authorization"))
+                if len(seen) == 1:
+                    raise http_error(401, {})
+                return ok()
+
+            with self.subTest(name), patch.object(urllib.request, "urlopen", side_effect=post), \
+                    patch.object(time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(send(auth), "{}")
+                self.assertEqual(seen, ["Bearer " + TOKEN, "Bearer " + TOKEN + "-renewed"])
+                self.assertEqual(state["asked"], [TOKEN])
+                sleep.assert_not_called()
+
+    def test_refused_again_or_not_renewed_ends_with_the_sign_in_message(self):
+        for name, (send, _) in self.calls().items():
+            for answers, posts in (([True], 2), ([False], 1)):
+                auth, state = renewing(list(answers))
+                with self.subTest(name, renewed=answers[0]), \
+                        patch.object(urllib.request, "urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(
+                            http_error(401, {}))) as post, contextlib.redirect_stdout(io.StringIO()):
+                    with self.assertRaisesRegex(core.AppError, r"^ChatGPT sign-in was not accepted\."):
+                        send(auth)
+                    self.assertEqual(post.call_count, posts)
+                    self.assertEqual(len(state["asked"]), 1)
+
+    def test_a_renewal_error_propagates_as_it_is(self):
+        for name, (send, _) in self.calls().items():
+            failure = core.AppError("ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again.")
+            auth, _ = renewing([failure])
+            with self.subTest(name), patch.object(urllib.request, "urlopen", side_effect=http_error(401, {})) as post, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(core.AppError) as raised:
+                    send(auth)
+                self.assertIs(raised.exception, failure)
+                post.assert_called_once()
+
+    def test_api_key_401_is_not_renewed(self):
+        with patch.object(urllib.request, "urlopen", side_effect=http_error(401, {})) as post:
+            with self.assertRaisesRegex(core.AppError, r"^OpenAI: invalid API key\."):
+                openai_api.api_request(openai_api.key_auth("unit-test-key"), "test", "low", "Prompt", "Text")
+            post.assert_called_once()
+        with patch.object(urllib.request, "urlopen", side_effect=http_error(401, {})) as post, \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, r"^OpenAI HTTP 401 \(no code\)\.$"):
+                api.call_once(cast(openai_api.Request, {"model": "test"}), openai_api.key_auth("unit-test-key"))
+            post.assert_called_once()
+
+
+class ReviewFixTests(unittest.TestCase):
+    def test_no_billing_choice_sends_no_audio_even_with_a_saved_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "talk.mkv"
+            source.write_bytes(b"fixture")
+            args = parse_options(["-f", str(source), "--output-dir", tmp, "--transcription-model", core.COMBINED_MODE])
+            args.cache_dir = Path(tmp) / ".cache"
+            settings = cast(recognition.RecognitionSettings, {"source": core.source_signature(source)})
+            local = {"duration": 1, "words": [], "voices": [], "turns": []}
+            for choice, sent in (("none", ""), ("api-key", "sk-saved-key")):
+                with self.subTest(choice), patch.object(billing, "choice", return_value=choice), \
+                        patch.object(billing, "api_key", return_value="sk-saved-key"), \
+                        patch.object(recognition, "local_checkpoints", return_value=(None, None)), \
+                        patch.object(recognition, "extract_audio"), patch.object(recognition, "forecast_local"), \
+                        patch.object(core, "source_unchanged", return_value=True), \
+                        patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("no key")) as gpt, \
+                        patch.object(recognition, "local_recognition", return_value=local), \
+                        patch.object(recording_pipeline, "reconcile_final", return_value="final"), patch.object(core, "say"):
+                    recording_pipeline.compute_final(source, args, None, Path(tmp), settings,
+                                                     {"transcription_model": core.COMBINED_MODE},
+                                                     core.source_snapshot(source), False)
+                    self.assertEqual(gpt.call_args.args[3], sent)
+
+    def test_comment_filter_paid_by_the_plan_is_recorded_as_plan_usage(self):
+        from tests.test_youtube_comments import VIDEO, row
+        snapshot = cast(youtube_comments.CommentSnapshot, {"video_id": VIDEO, "comments": [row("a"), row("b")]})
+        usage = {"input_tokens": 1000, "output_tokens": 10}
+
+        def post(request, **kwargs):
+            verdicts = dict.fromkeys(json.loads(json.loads(request.data)["input"][0]["content"])["comments"], True)
+            return stream({"status": "completed", "model": "gpt-6-luna", "service_tier": "default", "usage": usage,
+                           "output": [{"type": "message", "content": [{"type": "output_text", "text": json.dumps(verdicts)}]}]})
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, "SECRETS", set()), patch.object(core, "say"), \
+                patch.object(urllib.request, "urlopen", side_effect=post):
+            diagnostics = core.RunDiagnostics(Path(tmp) / "talk.mkv", Path(tmp) / "talk.summary.html", "")
+            token = core.CURRENT_RUN.set(diagnostics)
+            try:
+                youtube_comments.filter_youtube_comments(Path(tmp), snapshot, "Title", plan_auth())
+            finally:
+                core.CURRENT_RUN.reset(token)
+        rows = diagnostics.run["text_usage"]
+        self.assertEqual([row.get("billing") for row in rows], ["chatgpt-plan"])
+        self.assertTrue(report_usage.console_line(diagnostics.run).endswith(" · ChatGPT plan"))
+
+    def test_error_lines_keep_file_names_that_look_like_keys(self):
+        name = "desk-recording-2026.mkv"
+        failure = core.AppError(f"Cannot read /tmp/{name}: sk-unit-test-key-0000 and {TOKEN}.")
+        expected = f"ERROR: Cannot read /tmp/{name}: [key redacted] and [redacted]."
+        with tempfile.TemporaryDirectory() as tmp, patch.object(core, "SECRETS", {TOKEN}):
+            source = Path(tmp) / name
+            source.write_bytes(b"fixture")
+            args = parse_options(["-f", str(source), "--output-dir", tmp, "--transcription-model", core.ONLINE_MODE])
+            args.cache_dir = Path(tmp) / ".cache"
+            lines = []
+            with patch.dict(os.environ), patch.object(billing, "resolve", return_value=None), \
+                    patch.object(billing, "api_key", return_value="sk-unit-test-key-0000"), \
+                    patch.object(recording_pipeline, "process_file", side_effect=failure), \
+                    patch.object(core, "say", side_effect=lines.append):
+                recording_pipeline.process_files([source], args)
+            self.assertIn(expected, lines)
+            # The monitor prints its error line the same way.
+            monitor = parse_options(["--monitor-dir", tmp, "--output-dir", tmp])
+            clock = {"now": 0.0}
+
+            def sleep(seconds):
+                clock["now"] += seconds
+                if clock["now"] > 600:
+                    raise KeyboardInterrupt
+                source.write_bytes(source.read_bytes() + b"x") if clock["now"] < 20 else None
+
+            lines.clear()
+            with patch.object(billing, "api_key", return_value="sk-unit-test-key-0000"), \
+                    patch.object(billing, "console_line", return_value="Billing: test"), \
+                    patch.object(recording_monitor, "obs_mkv_readiness", return_value=(True, "ready")), \
+                    patch.object(recording_pipeline, "completed_pair", return_value=False), \
+                    patch.object(recording_pipeline, "process_files", side_effect=failure), \
+                    patch.object(time, "monotonic", side_effect=lambda: clock["now"]), \
+                    patch.object(time, "sleep", side_effect=sleep), patch.object(core, "say", side_effect=lines.append), \
+                    self.assertRaises(KeyboardInterrupt):
+                recording_monitor.monitor_directory(monitor)
+            self.assertIn(expected, lines)
 
 class BillingLineTests(unittest.TestCase):
     LINE = "Billing: ChatGPT plan · a***@example.com"

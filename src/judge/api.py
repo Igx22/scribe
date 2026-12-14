@@ -170,7 +170,7 @@ def payload(algorithm: str, content: RequestInput, engine: str, effort: str, out
 def call_once(params: openai_api.Request, auth: openai_api.Auth | None) -> tuple[object, Receipt]:
     if auth is None:
         raise ValueError(openai_api.NO_BILLING)
-    output_limit = True
+    output_limit, renewed = True, False
     while True:
         request, size = openai_api.http_request(auth, params, compact=True, output_limit=output_limit)
         try:
@@ -180,6 +180,10 @@ def call_once(params: openai_api.Request, auth: openai_api.Auth | None) -> tuple
             break
         except urllib.error.HTTPError as exc:
             code, param = openai_api.http_error_detail(exc)
+            if exc.code == 401 and not renewed:
+                renewed = True
+                if openai_api.renews(auth, request):
+                    continue
             if auth.source == "chatgpt-plan" and exc.code == 401:
                 raise core.AppError(openai_api.PLAN_SIGNIN) from None
             if mapped := openai_api.plan_error(code):

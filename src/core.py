@@ -285,6 +285,16 @@ def add_secret(value: str) -> None:
         SECRETS.add(value)
 
 
+def without_secrets(text: str, key: str = "") -> str:
+    """A console message with the known key and SECRETS replaced: no pattern, so a file name stays as it is."""
+    if key:
+        text = text.replace(key, "[key redacted]")
+    for secret in tuple(SECRETS):
+        if secret:
+            text = text.replace(secret, "[redacted]")
+    return text
+
+
 def redacted[T](value: T, key: str = "") -> T:
     text = json.dumps(value, ensure_ascii=False, default=str)
     # tuple() copies the set in one step, so a token added by another thread cannot break the loop.

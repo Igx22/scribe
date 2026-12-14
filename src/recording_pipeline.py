@@ -963,8 +963,9 @@ def compute_final(source: Path, args: scribe.Options, auth: openai_api.Auth | No
         if args.transcription_model in (core.ONLINE_MODE, core.COMBINED_MODE, core.ALL_MODE):
             gpt_settings: GptTranscribeSettings = {"source": settings["source"], "language": args.language,
                             "vocabulary": args.vocabulary, "model": "gpt-transcribe", "request_version": 1}
-            # GPT-Transcribe takes audio only with an API key, whichever billing source pays for text.
-            key = billing.api_key()
+            # GPT-Transcribe takes audio only with an API key, whichever billing source pays for text;
+            # with the choice "none" nothing pays, so no audio is sent even if .env still holds a key.
+            key = "" if billing.choice() == "none" else billing.api_key()
             try:
                 core.processing_stage("cloud recognition")
                 gpt_chunks = recognition.transcribe_gpt(wav_path, cache, gpt_settings, key, args.language, args.vocabulary, args.force)
@@ -1128,7 +1129,7 @@ def process_files(files: Sequence[Path], args: scribe.Options) -> int:
         except (core.AppError, OSError, RuntimeError, ValueError, ImportError) as exc:
             errors += 1
             # Credentials are never intentionally logged; redact them even from third-party errors.
-            message = core.redacted(str(exc).replace(key, "[key redacted]") if key else str(exc))
+            message = core.without_secrets(str(exc), key)
             core.say(f"ERROR: {message}")
     core.say(f"\nDone: {len(pending) - errors}; skipped: {skipped}; failed: {errors}.")
     return 1 if errors else 0

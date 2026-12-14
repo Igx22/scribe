@@ -510,6 +510,15 @@ def http_request(auth: Auth, params: Request, *, compact: bool = False,
     return urllib.request.Request(API_URL, data=data, method="POST", headers=headers), len(data)
 
 
+def renews(auth: Auth, request: urllib.request.Request) -> bool:
+    """After an HTTP 401: whether `auth` renewed the bearer `request` sent, so the request may go once more.
+
+    Ask at most once per request. A failure to renew that the user must fix raises core.AppError."""
+    if auth.renew is None:
+        return False
+    return auth.renew(str(request.get_header("Authorization") or "").removeprefix("Bearer "))
+
+
 def api_request(auth: Auth | None, model: str, effort: str, instructions: str, text: str,
                 schema: Mapping[str, object] | None = None, max_output_tokens: int = 12000, *,
                 service_tier: str | None = None) -> str:
@@ -527,7 +536,7 @@ def api_request(auth: Auth | None, model: str, effort: str, instructions: str, t
     # Whole-recording answers can legitimately take longer than small parts. With streaming
     # this bounds silence between events, not the whole answer.
     timeout = max(600, min(3600, math.ceil(max_output_tokens / 40)))
-    attempt, output_limit = 0, True
+    attempt, output_limit, renewed = 0, True, False
 
     def pause(reason: str) -> None:
         nonlocal attempt
@@ -559,6 +568,11 @@ def api_request(auth: Auth | None, model: str, effort: str, instructions: str, t
             core.diagnostic("text API", f"HTTP {exc.code}", model=model, effort=effort, attempt=attempt + 1)
             code, param = http_error_detail(exc)
             if exc.code == 401:
+                # One renewal of a refused bearer, outside the retry attempts; a second 401 is final.
+                if not renewed:
+                    renewed = True
+                    if renews(auth, request):
+                        continue
                 raise core.AppError(PLAN_SIGNIN if plan else
                                     "OpenAI: invalid API key. Check OPENAI_API_KEY in .env.") from None
             if mapped := code_error(code, model):

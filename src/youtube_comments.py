@@ -562,7 +562,9 @@ def filter_youtube_comments(cache: Path, snapshot: CommentSnapshot, title: str, 
                 local, _, batch_settings = batch
                 ids, responses, error = result
                 for response in responses:
-                    openai_api.record_text_usage(response, COMMENT_FILTER_MODEL, COMMENT_FILTER_EFFORT, COMMENT_FILTER_TIER)
+                    # Worker threads have no run context, so this thread records what they used.
+                    openai_api.record_text_usage(response, COMMENT_FILTER_MODEL, COMMENT_FILTER_EFFORT, COMMENT_FILTER_TIER,
+                                                 billing=auth.source if auth is not None else "api-key")
                 if error is not None:
                     kept.update(local.values())
                     unfiltered += len(local)

@@ -171,7 +171,7 @@ def respond(args: Options, params: openai_api.Request, request_hash: str, when: 
     # Within a Scribe recording run the paid request joins that run's usage; a replayed response adds none.
     openai_api.record_text_usage({"id": receipt.get("response_id"), "usage": receipt.get("usage"), "status": "completed"},
                                  receipt.get("model"), receipt.get("effort"), receipt.get("service_tier"),
-                                 receipt.get("web_search_calls", 0), receipt.get("billing", "api-key"))
+                                 receipt.get("web_search_calls", 0), billing=receipt.get("billing", "api-key"))
     core.save_json(checkpoint, {"request_sha256": request_hash, "assessed_on": when,
                                 "analysis": candidate, "receipt": receipt})
     return candidate, receipt

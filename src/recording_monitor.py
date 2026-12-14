@@ -269,8 +269,7 @@ def monitor_directory(args: scribe.Options) -> NoReturn:
                         try:
                             result = recording_pipeline.process_files([source], args)
                         except (core.AppError, OSError, RuntimeError, ValueError, ImportError) as exc:
-                            key = billing.api_key()
-                            core.say("ERROR: " + core.redacted(str(exc).replace(key, "[key redacted]") if key else str(exc)))
+                            core.say("ERROR: " + core.without_secrets(str(exc), billing.api_key()))
                             result = 1
                         entry["handled"] = True
                         core.say(f"Monitor: {'processing failed' if result else 'processing finished'} for {source.name}.")
