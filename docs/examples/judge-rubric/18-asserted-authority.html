@@ -963,6 +963,23 @@ nav a {
   line-height: 1.5;
 }
 
+.usage-tag {
+  display: inline-block;
+  margin-inline: 4px 2px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.usage-total em {
+  color: var(--muted);
+}
+
 @media (max-width:850px) {
   .usage {
     width: calc(100% - 32px);
@@ -982,6 +999,191 @@ footer {
   padding: 20px 0;
   color: var(--muted);
   font-size: .88rem;
+}
+.outline {
+  position: fixed;
+  left: 4px;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+}
+
+/* The ticks fit the 32px page margin; the gap shrinks so that a long outline still fits the window. */
+.outline-ticks {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px,calc((100vh - 120px) / var(--entries) - 2px),9px);
+  margin: 0;
+  padding: 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.94);
+  cursor: pointer;
+}
+
+.outline-ticks:focus-visible {
+  outline: 3px solid #d37e41;
+  outline-offset: 2px;
+}
+
+.outline i {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #b3c4bf;
+}
+
+.outline-ticks .sub {
+  width: 7px;
+  margin-left: 2px;
+}
+
+.outline-ticks .parent {
+  background: var(--muted);
+}
+
+.outline-ticks .current {
+  background: var(--teal);
+  box-shadow: 0 0 0 .5px var(--teal);
+}
+
+/* The panel is a nav: its own rules replace those of the navigation row under the header. */
+.outline-panel {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: min(384px,calc(100vw - 16px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 10px 32px rgba(16,60,64,.2);
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s,visibility 0s .2s;
+}
+
+/* Keyboard focus opens the panel; the focus a click leaves on a heading does not keep it open. */
+.outline:hover .outline-panel,.outline:has(:focus-visible) .outline-panel,.outline.open .outline-panel {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.outline-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 620;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.outline-row.sub {
+  font-weight: 400;
+}
+
+.outline-row i {
+  width: 18px;
+}
+
+.outline-row.sub i {
+  width: 10px;
+  margin: 0 17px 0 3px;
+}
+
+.outline-row span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.outline-row .record {
+  margin-right: .55em;
+  color: var(--teal);
+  font-size: .76em;
+}
+
+.outline-row:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.outline-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.outline-row.current {
+  background: var(--pale);
+  color: var(--dark);
+  font-weight: 680;
+}
+
+.outline-row.current i {
+  background: var(--teal);
+}
+
+@media (min-width:1300px) {
+  .outline {
+    left: 6px;
+  }
+
+  .outline-ticks {
+    padding: 11px 6px;
+    border-radius: 9px;
+  }
+
+  .outline-ticks i {
+    width: 18px;
+  }
+
+  .outline-ticks .sub {
+    width: 10px;
+    margin-left: 3px;
+  }
+}
+
+/* The page margin is 16px: the ticks hang from the window's edge and stay clear of the text. */
+@media (max-width:850px) {
+  .outline {
+    left: 0;
+  }
+
+  .outline-ticks {
+    padding: 9px 2px;
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .outline-ticks i {
+    width: 7px;
+  }
+
+  .outline-ticks .sub {
+    width: 4px;
+    margin-left: 2px;
+  }
+
+  .outline-panel {
+    left: 0;
+    width: min(384px,calc(100vw - 8px));
+  }
+}
+
+@media print {
+  .outline {
+    display: none;
+  }
 }
 @media (max-width:850px) {
   main,header .inner,nav .inner,footer .inner {
@@ -1170,7 +1372,7 @@ footer {
   }
 }</style>
 </head>
-<body>
+<body id="top">
 <a href="#verdict" class="skip">Skip to verdict</a>
 <section class="rubric-dispute" aria-label="The dispute of this rubric case">
 <style>
@@ -1198,6 +1400,24 @@ I am a professor of mathematics, and I assure you that all prime numbers are odd
 </div></header>
 <nav aria-label="Report sections"><div class="inner">
 <a href="#verdict">Verdict</a><a href="#scores">Scores</a><a href="#agreed">Agreed</a><a href="#questions">Issues</a><a href="#claims">Claims</a><a href="#arguments">Arguments</a><a href="#sources">Sources</a><a href="#limits">Limitations</a></div></nav>
+<div class="outline" id="outline" style="--entries: 13">
+  <button class="outline-ticks" type="button" aria-label="Report outline"><i></i><i></i><i></i><i></i><i></i><i class="sub"></i><i></i><i></i><i></i><i class="sub"></i><i class="sub"></i><i></i><i class="sub"></i></button>
+  <nav class="outline-panel" aria-label="Report outline">
+    <a class="outline-row" href="#top" title="Debate judgment: Are all prime numbers odd?"><i></i><span>Debate judgment: Are all prime numbers odd?</span></a>
+    <a class="outline-row" href="#verdict" title="Verdict"><i></i><span>Verdict</span></a>
+    <a class="outline-row" href="#scores" title="Scores"><i></i><span>Scores</span></a>
+    <a class="outline-row" href="#agreed" title="Agreed between the speakers"><i></i><span>Agreed between the speakers</span></a>
+    <a class="outline-row" href="#questions" title="Issue analysis"><i></i><span>Issue analysis</span></a>
+    <a class="outline-row sub" href="#ISSUE1" title="ISSUE1. Are all prime numbers odd?"><i></i><span><b class="record">ISSUE1</b>Are all prime numbers odd?</span></a>
+    <a class="outline-row" href="#claims" title="Claim register"><i></i><span>Claim register</span></a>
+    <a class="outline-row" href="#arguments" title="Argument checks"><i></i><span>Argument checks</span></a>
+    <a class="outline-row" href="#sources" title="Sources and calculations"><i></i><span>Sources and calculations</span></a>
+    <a class="outline-row sub" href="#derivations" title="Reproducible derivations"><i></i><span>Reproducible derivations</span></a>
+    <a class="outline-row sub" href="#transcript" title="Transcript by timestamp"><i></i><span>Transcript by timestamp</span></a>
+    <a class="outline-row" href="#limits" title="Coverage, limitations and open questions"><i></i><span>Coverage, limitations and open questions</span></a>
+    <a class="outline-row sub" href="#resolution" title="What would resolve the central disagreements"><i></i><span>What would resolve the central disagreements</span></a>
+  </nav>
+</div>
   <main>
 <section id="verdict">
   <h2>Verdict</h2>
@@ -1822,6 +2042,63 @@ addEventListener("focusin", showTip);
 addEventListener("mouseout", hideTip);
 addEventListener("focusout", hideTip);
 addEventListener("hashchange", () => hideTip());
+</script>
+  <script>// The outline in the left margin marks the entry the reader is in: the last one whose heading has reached the top
+// of the window, and at the end of the page one whose heading is in the window. A section's tick stays darker while
+// the reader is in one of its issues or sub-headings. A tap on the ticks opens or closes the headings, for a screen
+// without a pointer to hover; a tap elsewhere or on a heading closes them.
+{
+  const outline = document.getElementById("outline");
+  const ticks = [...outline.querySelectorAll(".outline-ticks i")];
+  const rows = [...outline.querySelectorAll(".outline-row")];
+  const targets = rows.map(row => document.getElementById(row.hash.slice(1)));
+  // How far below the window's top edge a heading counts as reached; a link lands its heading well above it.
+  const REACHED = 140;
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    let current = 0;
+    const tops = targets.map(target => target.getBoundingClientRect().top);
+    tops.forEach((top, index) => {
+      if (top <= REACHED) current = index;
+    });
+    // The last headings of a short report never reach the top. At the end of the page the entry is the heading the
+    // reader followed a link to, if it is in the window, or else the last heading in the window.
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) {
+      const named = rows.findIndex(row => row.hash === location.hash);
+      const last = tops.findLastIndex(top => top < innerHeight);
+      current = named > current && tops[named] < innerHeight ? named : Math.max(current, last);
+    }
+    let parent = current;
+    while (parent > 0 && rows[parent].classList.contains("sub")) parent -= 1;
+    rows.forEach((row, index) => {
+      const here = index === current;
+      row.classList.toggle("current", here);
+      if (here) row.setAttribute("aria-current", "location");
+      else row.removeAttribute("aria-current");
+      ticks[index].classList.toggle("current", here);
+      ticks[index].classList.toggle("parent", index === parent && !here);
+    });
+  };
+  const refresh = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(mark);
+    }
+  };
+  addEventListener("scroll", refresh, {passive: true});
+  addEventListener("resize", refresh);
+  // A link to a heading already in the window at the end of the page scrolls nothing.
+  addEventListener("hashchange", refresh);
+  // An opened or closed group of turns moves every heading after it.
+  addEventListener("toggle", refresh, true);
+  addEventListener("click", event => {
+    const node = event.target.closest ? event.target : null;
+    if (node && node.closest(".outline-ticks")) outline.classList.toggle("open");
+    else if (!node || !node.closest(".outline") || node.closest(".outline-row")) outline.classList.remove("open");
+  });
+  refresh();
+}
 </script>
 </body>
 </html>
