@@ -188,7 +188,8 @@ There are two ways to pay for cloud requests:
 - **OpenAI API key.** You put `OPENAI_API_KEY` into `.env` and pay per request.
 
 A third answer skips payment, for `--offline` transcripts only. GPT-Transcribe audio
-recognition needs the API key whichever way you pay for text. Scribe saves the answer in
+recognition needs the API key whichever way you pay for text. A sign-in that fails does not
+stop setup: the models are still prepared, and setup reports the failure last. Scribe saves the answer in
 `.env` and never switches from the subscription to the key on its own.
 Details: [payment](docs/USAGE.md#payment-and-configuration).
 
@@ -336,7 +337,7 @@ A CLI option overrides an environment variable, which overrides `.env`, which ov
 | --- | --- |
 | `chatgpt-plan` | Your ChatGPT subscription, after Sign in with ChatGPT in setup. |
 | `api-key` | `OPENAI_API_KEY`, per request. |
-| `none` | Nothing: text requests are not sent. Use `--offline`. |
+| `none` | Nothing: neither text requests nor audio are sent. Use `--offline`. |
 | not set | `OPENAI_API_KEY` when `.env` holds one, as before; otherwise nothing. |
 
 | Stage | Default model | Changed by |

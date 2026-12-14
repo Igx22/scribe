@@ -63,7 +63,8 @@ Read on 2026-12-14; the code relies on each of these without having seen it happ
 - A full-size request: a debate judge run with web search, or a whole recording through
   reconciliation and summaries. The probe sent short requests only.
 - What the service does when the limit is reached.
-- A token refresh, including two processes refreshing at once.
+- A token refresh, including two processes refreshing at once and the renewal after a request
+  refused with HTTP 401.
 - Signing in under WSL2 or over SSH, where the browser cannot reach the listener and the
   address is pasted.
 - Whether a stream that runs for half an hour survives the expiry of its one-hour token.
@@ -110,6 +111,10 @@ group#DBEAFE #EFF6FF Ticket 5 additions
   browser -> auth : Authorization request\n(PKCE challenge, state, nonce)
   user -> browser : Sign in and approve\naccess for "Scribe"
   auth --> browser : Redirect to\nhttp://127.0.0.1:1455/auth/callback
+  note over scribe
+    A callback or a pasted address with another
+    state is refused, and the wait goes on.
+  end note
   alt The browser reaches the listener
     browser -> scribe : Callback with the code and state
     scribe --> browser : Page: return to the terminal
@@ -117,9 +122,9 @@ group#DBEAFE #EFF6FF Ticket 5 additions
     user -> term : Paste the address\nfrom the browser's address bar
     term -> scribe : Callback address
   else Nothing arrives within 10 minutes
-    scribe --> term : Error; setup stops
+    scribe --> term : Sign-in failed
   end
-  scribe -> scribe : Check the state and the client ID
+  scribe -> scribe : Check the answer for an error\nand the client ID
   scribe -> file : Save the client ID that OpenAI issued\n(first sign-in)
   scribe -> auth : Exchange the code and the PKCE verifier
   auth --> scribe : Access token (one hour),\nrefresh token, ID token
@@ -132,9 +137,14 @@ group#DBEAFE #EFF6FF Ticket 5 additions
     scribe -> scribe : Send one short test request,\nlist the account's models
     scribe -> term : Saved SCRIBE_BILLING=chatgpt-plan in .env
   else The answer, the exchange or a check fails
-    scribe --> term : Error: no tokens are saved;\nsetup stops
+    scribe --> term : Sign-in failed: no tokens are saved
   end
 end
 scribe -> scribe : Prepare the media tools\nand the local models
+group#DBEAFE #EFF6FF Ticket 5 additions
+  opt The sign-in failed
+    scribe --> term : WARNING with the error;\nPayment is unchanged
+  end
+end
 @enduml
 ```

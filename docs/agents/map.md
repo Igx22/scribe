@@ -128,17 +128,28 @@ local data lives. For one module's scope, read the first line of its docstring:
   (`setup_dialogue`, `write_env_setting`) and what pays (`status`, `resolve`, `payer`,
   `console_line`, `launcher_line`). It imports only `core` and `openai_api`, so
   `DEFAULT_MODELS` repeats the stages' default models and a test compares them.
-- `openai_api.Auth` carries the billing source and a function that returns the bearer for
-  the next request. `billing.resolve` builds it in `recording_pipeline.process_files` and in
-  `judge/cli.py` `respond`, and the text stages pass it on where they used to pass the key.
-  GPT-Transcribe keeps the key: `recording_pipeline.compute_final` reads `billing.api_key`.
+- `openai_api.Auth` carries the billing source, a function that returns the bearer for the
+  next request, and for the plan a `renew` function for a bearer the server refused.
+  `billing.plan_auth` builds the plan's `Auth` from `access_token` and `renew`;
+  `billing.resolve` returns it in `recording_pipeline.process_files` and in `judge/cli.py`
+  `respond`, and the text stages pass it on where they used to pass the key. `resolve` raises
+  only `SignInExpired`, for a missing or unusable sign-in.
+- After an HTTP 401, `openai_api.renews` asks `Auth.renew` once per request, in `api_request`
+  and in `judge.api.call_once`; a second 401 gives `PLAN_SIGNIN`.
+- GPT-Transcribe keeps the key: `recording_pipeline.compute_final` reads `billing.api_key`,
+  and passes no key when `billing.choice` is `none`.
 - `openai_api.http_request` builds the POST for the pipeline's `api_request` and for
   `judge.api.call_once`. `plan_body` adapts the body for the plan there and nowhere else, so
   cache keys and the judge's request hash are built from the unadapted request.
-  `plan_error`, `PLAN_RETRY_CODES`, `drops_output_limit` and `NO_BILLING` hold the plan's
-  errors and messages; `read_stream` gives a plan response the shape of an API-key one.
+  `plan_error`, `PlanNotEligible`, `PLAN_RETRY_CODES`, `drops_output_limit` and `NO_BILLING`
+  hold the plan's errors and messages; `read_stream` gives a plan response the shape of an
+  API-key one.
 - `--setup`: the `if args.setup:` branch of `scribe.main` calls `billing.setup_dialogue`
-  before the media tools and the models.
+  before the media tools and the models, keeps a `core.AppError` from it and prints it with
+  `billing.UNCHANGED` after the models are ready. `billing.choose_plan` signs out and saves
+  nothing on `PlanNotEligible`.
+- The sign-in accepts only its own `state`: `billing.same_state`, used by `CallbackHandler`
+  for the listener and by `pasted_callback` for a pasted address.
 - The `Billing:` line: `recording_pipeline.say_billing`, called from `process_files` and once
   from `recording_monitor.monitor_directory`, and `judge/cli.py` `main` for `research` and
   `revise`. The window's line: `launcher.native_billing_line` → `WindowState.billing` →
@@ -147,12 +158,16 @@ local data lives. For one module's scope, read the first line of its docstring:
   `judge.api.Receipt`. `report_usage.summarize_usage`, `console_line` and `render_usage`, and
   the judge's `render.usage` with `sections/usage/template.html` and the `usage` wording in
   the locale files, show such a request by tokens.
-- Redaction: `billing.remember_secrets` → `core.add_secret` → `core.redacted`.
+- Redaction: `billing.remember_secrets` → `core.add_secret` → `core.redacted` for saved
+  diagnostics, and `core.without_secrets` for the console's `ERROR:` lines in
+  `recording_pipeline.process_files` and `recording_monitor.monitor_directory`, which
+  replaces known secrets only and so leaves file names as they are.
   `console_log.credential_values` reads the tokens from the credentials file itself, because
   that script runs without Scribe's modules; `console_log.run` spells the file's path a
   second time.
-- Tests: `tests/test_billing.py` (sign-in, credentials file, setup question),
-  `tests/test_plan_billing.py` (requests on the plan, usage, the `Billing:` line),
+- Tests: `tests/test_billing.py` (sign-in, credentials file, renewal, setup question),
+  `tests/test_plan_billing.py` (requests on the plan, renewal after a 401, usage, the
+  `Billing:` line, error lines), `tests/test_setup.py` (setup after a failed sign-in),
   `tests/test_launcher.py` (the window's line), `tests/test_console_log.py` (log redaction).
 - Documented in README "Install" and "Configuration", and in USAGE "Prepare dependencies and
   models", "Payment and configuration", "The launcher window" and "Console logs". Decisions:
