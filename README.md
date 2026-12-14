@@ -323,7 +323,6 @@ Set defaults in `.env`:
 
 ```dotenv
 OPENAI_API_KEY=your-api-key
-# SCRIBE_BILLING=chatgpt-plan
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
 # SCRIBE_JUDGE_MODEL=gpt-6.3-astra:max
 SCRIBE_REPORT_TABS=1,3,5,10
