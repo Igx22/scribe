@@ -214,6 +214,7 @@ class JudgeRun(TypedDict):
     service_tier: NotRequired[str | None]  # absent from runs saved before it was recorded
     web_search_calls: int
     web_urls: list[str]
+    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the request has no price
     allowed_paths: NotRequired[list[str]]  # revisions only
     instructions: NotRequired[str]  # revisions only
     parent_sha256: NotRequired[str]  # revisions; absent from those saved before it was recorded

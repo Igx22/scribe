@@ -126,6 +126,7 @@ class TextUsage(TypedDict):
     status: str | None
     service_tier: str | None
     web_search_calls: NotRequired[int]  # set when the request searched the web: each call has a fee
+    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the request has no price
 
 
 class DiagnosticRun(TypedDict):

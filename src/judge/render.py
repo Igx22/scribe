@@ -217,10 +217,12 @@ class UsageRun(TypedDict):
     output_cost: str | None
     web_search_cost: str | None
     cost: str | None
+    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the request has no price
 
 
 class UsageSection(TypedDict):
-    """What the judgment's own requests used. The totals add the reported tokens and the priced requests."""
+    """What the judgment's own requests used. The totals add the reported tokens and the priced requests;
+    a request a ChatGPT plan paid has tokens and no price."""
     runs: list[UsageRun]
     input_tokens: int
     output_tokens: int
@@ -231,6 +233,7 @@ class UsageSection(TypedDict):
     cost: str
     priced: int  # the requests that have a price
     rates_checked: str | None  # the date of the price list
+    plan_runs: NotRequired[int]  # the requests a ChatGPT plan paid; absent when there are none
 
 
 class SectionData(TypedDict):
@@ -344,10 +347,11 @@ def usage(report: model.JudgeReport) -> UsageSection:
         read = report_usage.object_fields(returned.get("input_tokens_details"))
         thought = report_usage.object_fields(returned.get("output_tokens_details"))
         searches = run.get("web_search_calls", 0)
-        cost = report_usage.request_cost(run["model"], run.get("service_tier"), returned, searches, pricing)
+        plan = run.get("billing") == "chatgpt-plan"
+        cost = None if plan else report_usage.request_cost(run["model"], run.get("service_tier"), returned, searches, pricing)
         if cost:
             spent = report_usage.RequestCost(*(total + part for total, part in zip(spent, cost)))
-        runs.append({
+        row: UsageRun = {
             "mode": run["mode"], "model": run["model"], "effort": run["effort"],
             "input_tokens": report_usage.token_count(returned.get("input_tokens")),
             "cached_tokens": report_usage.token_count(read.get("cached_tokens")) or 0,
@@ -356,13 +360,20 @@ def usage(report: model.JudgeReport) -> UsageSection:
             "reasoning_tokens": report_usage.token_count(thought.get("reasoning_tokens")) or 0,
             "web_search_calls": searches,
             "input_cost": str(cost.input) if cost else None, "output_cost": str(cost.output) if cost else None,
-            "web_search_cost": str(cost.tools) if cost else None, "cost": str(cost.total) if cost else None})
-    return {"runs": runs, "input_tokens": sum(run["input_tokens"] or 0 for run in runs),
-            "output_tokens": sum(run["output_tokens"] or 0 for run in runs),
-            "web_search_calls": sum(run["web_search_calls"] for run in runs),
-            "input_cost": str(spent.input), "output_cost": str(spent.output), "web_search_cost": str(spent.tools),
-            "cost": str(spent.total), "priced": sum(run["cost"] is not None for run in runs),
-            "rates_checked": pricing.get("checked")}
+            "web_search_cost": str(cost.tools) if cost else None, "cost": str(cost.total) if cost else None}
+        if plan:
+            row["billing"] = "chatgpt-plan"
+        runs.append(row)
+    section: UsageSection = {
+        "runs": runs, "input_tokens": sum(run["input_tokens"] or 0 for run in runs),
+        "output_tokens": sum(run["output_tokens"] or 0 for run in runs),
+        "web_search_calls": sum(run["web_search_calls"] for run in runs),
+        "input_cost": str(spent.input), "output_cost": str(spent.output), "web_search_cost": str(spent.tools),
+        "cost": str(spent.total), "priced": sum(run["cost"] is not None for run in runs),
+        "rates_checked": pricing.get("checked")}
+    if plan_runs := sum("billing" in run for run in runs):
+        section["plan_runs"] = plan_runs
+    return section
 
 
 def referrers(judge: model.Judgment) -> defaultdict[str, list[str]]:

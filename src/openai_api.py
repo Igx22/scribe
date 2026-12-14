@@ -434,7 +434,9 @@ def redaction_key(auth: Auth | None) -> str:
 
 
 def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None,
-                      web_search_calls: int = 0) -> None:
+                      web_search_calls: int = 0, billing: BillingSource = "api-key") -> None:
+    """Add one request to the run's usage. Only a ChatGPT plan request names its billing source:
+    rows of API-key requests keep the keys they always had."""
     if (run := core.CURRENT_RUN.get()) is not None:
         if isinstance(reasoning := result.get("reasoning"), dict):
             effort = reasoning.get("effort") or effort
@@ -444,6 +446,8 @@ def record_text_usage(result: Response, model: str, effort: str | None, service_
             "status": result.get("status"), "service_tier": result.get("service_tier") or service_tier}
         if web_search_calls:
             row["web_search_calls"] = web_search_calls
+        if billing == "chatgpt-plan":
+            row["billing"] = billing
         run.run.setdefault("text_usage", []).append(row)
 
 
@@ -572,7 +576,7 @@ def api_request(auth: Auth | None, model: str, effort: str, instructions: str, t
     if not isinstance(result, dict):
         raise core.AppError("OpenAI returned an invalid response. The transcript is saved.")
     result = cast(Response, result)  # an object (checked above); its fields follow the Responses API
-    record_text_usage(result, model, effort, service_tier)
+    record_text_usage(result, model, effort, service_tier, billing=auth.source)
     if (responses := CURRENT_RESPONSES.get()) is not None:
         responses.append(result)
     if result.get("status") != "completed":

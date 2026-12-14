@@ -219,6 +219,8 @@
     "estimate": "est.",
     "partial": "partial est.",
     "unavailable": "Cost unavailable",
+    "plan": "ChatGPT plan",
+    "plan_requests": "{} on ChatGPT plan",
     "breakdown": "Cost breakdown",
     "cols": ["Request", "Model / reasoning", "Input tokens", "Output tokens", "Web searches", "Estimated cost"],
     "research": "Research",
@@ -231,6 +233,7 @@
     "total": "Total",
     "note": "Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input.",
     "partial_note": "Usage or pricing is unavailable for some requests; the totals include reported tokens and priced requests.",
+    "plan_note": "Requests paid by the ChatGPT plan show tokens only: the plan has no per-request price.",
     "rates_checked": "Rates checked {}.",
     "pricing": "OpenAI API pricing"
   },

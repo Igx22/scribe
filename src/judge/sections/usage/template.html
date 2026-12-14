@@ -1,6 +1,8 @@
 {% set u = s.usage %}
 {% set w = l.usage %}
 {% set priced = u.priced > 0 %}
+{% set plan = u.get("plan_runs", 0) %}
+{% set paid = u.runs|length - plan %}
 <aside class="usage" id="usage" aria-label="{{ w.label }}">
   <div class="usage-line">
     <span><strong>{{ w.title }}</strong> · {{ w.requests }} {{ u.runs|length }}</span>
@@ -9,7 +11,8 @@
     {% if u.web_search_calls %}
     <span>{{ w.searches }} <strong>{{ u.web_search_calls|count }}</strong>{% if priced %} · {{ u.web_search_cost|usd(3) }}{% endif %}</span>
     {% endif %}
-    <span class="usage-total">{% if priced %}<strong>≈ {{ u.cost|usd(3) }}</strong> {{ w.estimate if u.priced == u.runs|length else w.partial }}{% else %}{{ w.unavailable }}{% endif %}</span>
+    <span class="usage-total">{% if priced %}<strong>≈ {{ u.cost|usd(3) }}</strong> {{ w.estimate if u.priced == paid else w.partial }}{% elif paid %}{{ w.unavailable }}{% endif %}
+      {%- if plan %}{{ " · " if paid else "" }}{{ w.plan_requests.format(plan) if paid else w.plan }}{% endif %}</span>
   </div>
   <details>
     <summary>{{ w.breakdown }}</summary>
@@ -29,7 +32,7 @@
             {%- if run.reasoning_tokens %}<small>{{ w.reasoning_tokens.format(run.reasoning_tokens|count) }}</small>{% endif %}</td>
           <td>{% if run.web_search_calls %}{{ run.web_search_calls|count }}
             {%- if run.web_search_cost is not none %}<small>{{ run.web_search_cost|usd }}</small>{% endif %}{% else %}—{% endif %}</td>
-          <td>{{ run.cost|usd if run.cost is not none else w.unpriced }}</td>
+          <td>{{ w.plan if run.get("billing") else (run.cost|usd if run.cost is not none else w.unpriced) }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -39,10 +42,10 @@
         <td>{{ u.input_tokens|count }}{% if priced %}<small>{{ u.input_cost|usd }}</small>{% endif %}</td>
         <td>{{ u.output_tokens|count }}{% if priced %}<small>{{ u.output_cost|usd }}</small>{% endif %}</td>
         <td>{% if u.web_search_calls %}{{ u.web_search_calls|count }}{% if priced %}<small>{{ u.web_search_cost|usd }}</small>{% endif %}{% else %}—{% endif %}</td>
-        <td>{{ u.cost|usd if priced else w.unpriced }}</td>
+        <td>{{ u.cost|usd if priced else (w.unpriced if paid else w.plan) }}</td>
       </tr></tfoot>
       {% endif %}
     </table></div>
-    <p>{{ w.note }}{% if u.priced < u.runs|length %} {{ w.partial_note }}{% endif %}{% if u.rates_checked %} {{ w.rates_checked.format(u.rates_checked) }}{% endif %} <a href="https://developers.openai.com/api/docs/pricing">{{ w.pricing }}</a></p>
+    <p>{{ w.note }}{% if u.priced < paid %} {{ w.partial_note }}{% endif %}{% if plan %} {{ w.plan_note }}{% endif %}{% if u.rates_checked %} {{ w.rates_checked.format(u.rates_checked) }}{% endif %} <a href="https://developers.openai.com/api/docs/pricing">{{ w.pricing }}</a></p>
   </details>
 </aside>

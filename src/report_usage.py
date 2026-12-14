@@ -38,6 +38,7 @@ class Pricing(TypedDict):
 @dataclass
 class StageUsage:
     requests: int = 0
+    plan: int = 0  # requests a ChatGPT plan paid: tokens without a price
     priced: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
@@ -52,6 +53,11 @@ class StageUsage:
     @property
     def cost(self) -> Decimal:
         return self.input_cost + self.output_cost + self.audio_cost + self.tool_cost
+
+    @property
+    def paid(self) -> int:
+        """The requests billed per request, which a price estimate covers."""
+        return self.requests - self.plan
 
 
 class RequestCost(NamedTuple):
@@ -163,6 +169,9 @@ def summarize_usage(run: core.DiagnosticRun, pricing: Pricing) -> defaultdict[st
         group.output_tokens += counts[1] or 0
         searches = token_count(row.get("web_search_calls", 0)) or 0
         group.web_search_calls += searches
+        if row.get("billing") == "chatgpt-plan":
+            group.plan += 1
+            continue
         cost = request_cost(str(row.get("model") or ""), row.get("service_tier"), usage, searches, pricing)
         if cost is not None:
             group.priced += 1
@@ -182,8 +191,15 @@ def priced_usage(run: core.DiagnosticRun) -> tuple[Pricing, defaultdict[str, Sta
         return {}, summarize_usage(run, {})
 
 
+def plan_label(plan: int, paid: int) -> str:
+    """Names the requests a ChatGPT plan paid; the whole label when the plan paid for all of them."""
+    return "ChatGPT plan" if not paid else f'{plan} request{"" if plan == 1 else "s"} on ChatGPT plan'
+
+
 def console_line(run: core.DiagnosticRun) -> str:
-    """One line on what the run's API requests used and cost, for the console; empty when it made none."""
+    """One line on what the run's API requests used and cost, for the console; empty when it made none.
+
+    Dollars estimate only the requests billed per request; a ChatGPT plan's requests show tokens only."""
     stages = priced_usage(run)[1]
     requests = sum(stage.requests for stage in stages.values())
     if not requests:
@@ -199,7 +215,11 @@ def console_line(run: core.DiagnosticRun) -> str:
         parts.append(f'{searches} web search{"" if searches == 1 else "es"}')
     priced = sum(stage.priced for stage in stages.values())
     cost = sum(stage.cost for stage in stages.values())
-    parts.append(f'≈ ${cost:.3f} {"est." if priced == requests else "partial est."}' if priced else "cost unavailable")
+    plan = sum(stage.plan for stage in stages.values())
+    if paid := requests - plan:
+        parts.append(f'≈ ${cost:.3f} {"est." if priced == paid else "partial est."}' if priced else "cost unavailable")
+    if plan:
+        parts.append(plan_label(plan, paid))
     return "API usage: " + " · ".join(parts)
 
 
@@ -209,6 +229,8 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
     pricing, groups = priced_usage(run)
     requests = sum(group.requests for group in groups.values())
     priced = sum(group.priced for group in groups.values())
+    plan = sum(group.plan for group in groups.values())
+    paid = requests - plan
     if not requests:
         return ('<section class="api-usage" aria-label="API usage for this run">'
                 '<div class="api-usage-line"><strong>API usage</strong>'
@@ -220,19 +242,23 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
     output_cost = sum(group.output_cost for group in groups.values())
     cost = input_cost + output_cost + audio.audio_cost + sum(group.tool_cost for group in groups.values())
     request_label = "request" if requests == 1 else "requests"
-    price_label = "est." if priced == requests else "partial est."
+    price_label = "est." if priced == paid else "partial est."
     total = (f'<span class="api-usage-amount" aria-hidden="true">$</span>'
              f'<strong aria-label="Approximately {cost:.3f} US dollars">≈ {cost:.3f}</strong> {price_label}'
-             if priced else "Cost unavailable")
+             if priced else "Cost unavailable" if paid else "")
+    if plan:
+        total += (" · " if total else "") + plan_label(plan, paid)
     input_label = f' <small>· ${input_cost:.3f}</small>' if priced > audio.priced else ""
     output_label = f' <small>· ${output_cost:.3f}</small>' if priced > audio.priced else ""
     rows = []
     for stage, row in groups.items():
         models = "".join(f'<div>{escape(model)}<small>{escape(reasoning)}</small></div>'
                          for model, reasoning in sorted(row.models))
-        row_total = f"${row.cost:.4f}" if row.priced else "Unavailable"
-        if 0 < row.priced < row.requests:
+        row_total = f"${row.cost:.4f}" if row.priced else "Unavailable" if row.paid else "ChatGPT plan"
+        if 0 < row.priced < row.paid:
             row_total += " (partial)"
+        if row.plan and row.paid:
+            row_total += f"<small>{plan_label(row.plan, row.paid)}</small>"
         if row.web_search_calls:
             searches = f'{row.web_search_calls} web search{"" if row.web_search_calls == 1 else "es"}'
             row_total += f'<small>incl. ${row.tool_cost:.4f} for {searches}</small>' if row.priced else f'<small>{searches}</small>'
@@ -245,7 +271,9 @@ def render_usage(run: core.DiagnosticRun | None) -> str:
         rows.append(f'<tr><th scope="row">{escape(stage)} <small>· {row.requests}</small></th>'
                     f'<td class="api-usage-model">{models}</td>{metrics}<td>{row_total}</td></tr>')
     limited = (" Usage or pricing is unavailable for some requests. Totals include reported tokens and priced requests."
-               if priced < requests else "")
+               if priced < paid else "")
+    if plan:
+        limited += " Requests paid by the ChatGPT plan show tokens only: the plan has no per-request price."
     searched = (" A web search has a fee per call; what it read is part of the input."
                 if any(group.web_search_calls for group in groups.values()) else "")
     date = f' Rates checked {escape(pricing["checked"])}.' if pricing.get("checked") else ""

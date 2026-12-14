@@ -17,7 +17,8 @@ import billing
 import core
 import openai_api
 import recording_pipeline
-from judge import api, cli
+import report_usage
+from judge import api, cli, model, render
 from tests import judge_options, parse_options
 
 TOKEN = "plan-access-token-for-unit-tests"
@@ -237,6 +238,119 @@ class PlanJudgeTests(unittest.TestCase):
                 hashes.append(json.loads((root / "case/report.json").read_text())["runs"][0]["request_sha256"])
         self.assertEqual(hashes[0], hashes[1])
         self.assertEqual([auth.source for auth in used], ["api-key", "chatgpt-plan"])
+
+
+class PlanUsageTests(unittest.TestCase):
+    def setUp(self):
+        secrets = patch.object(core, "SECRETS", set())
+        secrets.start()
+        self.addCleanup(secrets.stop)
+
+    def recorded(self, *auths):
+        with tempfile.TemporaryDirectory() as tmp:
+            diagnostics = core.RunDiagnostics(Path(tmp) / "talk.mkv", Path(tmp) / "talk.summary.html", "")
+        token = core.CURRENT_RUN.set(diagnostics)
+        usage = {"input_tokens": 1500, "output_tokens": 300}
+        try:
+            core.processing_stage("summary levels")
+            for auth in auths:
+                done = stream({"status": "completed", "model": "gpt-6.2-sol", "service_tier": "default", "usage": usage, "output": [
+                    {"type": "message", "content": [{"type": "output_text", "text": "Done."}]}]})
+                with patch.object(urllib.request, "urlopen", return_value=done), patch.object(core, "say"):
+                    openai_api.api_request(auth, "gpt-6.2-sol", "low", "Prompt", "Text")
+        finally:
+            core.CURRENT_RUN.reset(token)
+        return diagnostics.run
+
+    def test_only_a_plan_row_names_its_billing_source_last(self):
+        rows = self.recorded(openai_api.key_auth("unit-test-key"), plan_auth())["text_usage"]
+        self.assertEqual(list(rows[0]), ["stage", "model", "effort", "response_id", "usage", "status", "service_tier"])
+        self.assertEqual(list(rows[1])[-1], "billing")
+        self.assertEqual(rows[1]["billing"], "chatgpt-plan")
+
+    def test_console_line_and_footer_name_the_plan_in_place_of_a_price(self):
+        run = self.recorded(plan_auth(), plan_auth())
+        self.assertEqual(report_usage.console_line(run),
+                         "API usage: 2 requests · 3,000 input · 600 output tokens · ChatGPT plan")
+        footer = report_usage.render_usage(run)
+        self.assertIn('<span class="api-usage-total">ChatGPT plan</span>', footer)
+        self.assertIn("<td>ChatGPT plan</td>", footer)
+        self.assertNotIn("$", footer.replace('aria-hidden="true">$', ""))
+        self.assertNotIn("Usage or pricing is unavailable", footer)
+        self.assertIn("Requests paid by the ChatGPT plan show tokens only", footer)
+        mixed = self.recorded(openai_api.key_auth("unit-test-key"), plan_auth())
+        alone = self.recorded(openai_api.key_auth("unit-test-key"))
+        price = report_usage.console_line(alone).rsplit(" · ", 1)[1]
+        self.assertRegex(price, r"^≈ \$\d+\.\d{3} est\.$")
+        self.assertEqual(report_usage.console_line(mixed),
+                         f"API usage: 2 requests · 3,000 input · 600 output tokens · {price} · 1 request on ChatGPT plan")
+        footer = report_usage.render_usage(mixed)
+        self.assertIn(" est. · 1 request on ChatGPT plan</span>", footer)
+        self.assertIn("<small>1 request on ChatGPT plan</small>", footer)
+        self.assertEqual(report_usage.priced_usage(mixed)[1]["Video summaries"].cost,
+                         report_usage.priced_usage(alone)[1]["Video summaries"].cost)
+
+    def test_receipt_names_the_plan_only_when_it_paid(self):
+        message = {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "{}"}]}
+        params = cast(openai_api.Request, {"model": "test", "input": "x", "reasoning": {"effort": "low"}})
+        receipts = []
+        for auth in (openai_api.key_auth("unit-test-key"), plan_auth()):
+            done = stream({"status": "completed", "model": "test", "output": [message]})
+            with patch.object(urllib.request, "urlopen", return_value=done), contextlib.redirect_stdout(io.StringIO()):
+                receipts.append(api.call_once(params, auth)[1])
+        self.assertNotIn("billing", receipts[0])
+        self.assertEqual(list(receipts[1])[-1], "billing")
+        self.assertEqual({**receipts[1]}, {**receipts[0], "billing": "chatgpt-plan"})
+
+    def test_judge_usage_block_shows_plan_runs_without_a_price(self):
+        from tests.test_judge import report, research_run
+        saved = report()
+        usage = {"input_tokens": 100_000, "output_tokens": 10_000}
+        saved["runs"] = [cast(model.JudgeRun, {**research_run(), "model": "gpt-6.2-astra", "usage": usage,
+                                               "service_tier": "default"}),
+                         cast(model.JudgeRun, {**research_run(), "mode": "revise", "model": "gpt-6.2-astra",
+                                               "usage": usage, "service_tier": "default", "billing": "chatgpt-plan"})]
+        section = render.usage(saved)
+        self.assertIsNotNone(section["runs"][0]["cost"])
+        self.assertIsNone(section["runs"][1]["cost"])
+        self.assertEqual(section["runs"][1].get("billing"), "chatgpt-plan")
+        self.assertEqual((section["cost"], section["priced"], section.get("plan_runs")),
+                         (section["runs"][0]["cost"], 1, 1))
+        self.assertEqual(section["input_tokens"], 200_000)
+        html = render.render(model.Judgment(saved), render.section_data(model.Judgment(saved)))
+        block = html[html.index('<aside class="usage"'):html.index("</aside>", html.index('<aside class="usage"'))]
+        self.assertIn(" est. · 1 on ChatGPT plan</span>", block)
+        self.assertIn("<td>ChatGPT plan</td>", block)
+        self.assertNotIn("partial", block)
+        # A judgment the API key paid keeps its section as before: no plan keys.
+        saved["runs"] = saved["runs"][:1]
+        self.assertNotIn("plan_runs", render.usage(saved))
+        self.assertNotIn("billing", render.usage(saved)["runs"][0])
+
+    def test_judge_run_in_a_recording_joins_its_usage_with_the_billing_source(self):
+        from judge import show
+        from tests.test_judge import TRANSCRIPT, example
+        receipt = {"model": "test", "response_id": "rsp", "effort": "low", "usage": {"input_tokens": 5, "output_tokens": 1},
+                   "service_tier": None, "web_search_calls": 0, "web_urls": [], "billing": "chatgpt-plan"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            diagnostics = core.RunDiagnostics(root / "talk.mkv", root / "talk.summary.html", "")
+            args = judge_options(["research", "--log", "talk.log.md", "--cache", str(root / "case"), "--language", "en",
+                                  "--no-search"])
+            token = core.CURRENT_RUN.set(diagnostics)
+            try:
+                with patch.object(billing, "resolve", return_value=plan_auth()), \
+                        patch.object(api, "call_once", return_value=(example(), receipt)), \
+                        contextlib.redirect_stdout(io.StringIO()) as printed:
+                    cli.execute(args, model.snapshot("talk.log.md", TRANSCRIPT))
+            finally:
+                core.CURRENT_RUN.reset(token)
+            judge = model.Judgment(json.loads((root / "case/report.json").read_text()))
+        self.assertEqual(diagnostics.run["text_usage"][0].get("billing"), "chatgpt-plan")
+        self.assertIn("paid by the ChatGPT plan", printed.getvalue())
+        self.assertEqual(judge.report["runs"][0].get("billing"), "chatgpt-plan")
+        self.assertTrue(show.usage_text(judge)[0].endswith(", ChatGPT plan"))
+
 
 
 class PipelineBillingTests(unittest.TestCase):

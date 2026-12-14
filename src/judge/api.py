@@ -7,7 +7,7 @@ import json
 import urllib.error
 import urllib.request
 from collections.abc import Iterable
-from typing import Literal, TypedDict, cast
+from typing import Literal, NotRequired, TypedDict, cast
 from urllib.parse import urlsplit
 
 import core
@@ -54,6 +54,7 @@ class Receipt(TypedDict):
     service_tier: str | None
     web_search_calls: int
     web_urls: list[str]
+    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the request has no price
 
 
 def research_input(transcript: model.TextSnapshot, language: model.Language, assessed_on: str,
@@ -223,6 +224,8 @@ def call_once(params: openai_api.Request, auth: openai_api.Auth | None) -> tuple
                         "effort": (result.get("reasoning") or {}).get("effort") or cast(str, params["reasoning"]["effort"]),
                         "usage": result.get("usage"), "service_tier": result.get("service_tier"),
                         "web_search_calls": searches, "web_urls": sorted(urls)}
+    if auth.source == "chatgpt-plan":
+        receipt["billing"] = "chatgpt-plan"
     try:
         return json.loads(answer), receipt
     except ValueError:

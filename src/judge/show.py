@@ -113,7 +113,8 @@ def usage_text(judge: model.Judgment) -> list[str]:
         for label, value in counts.items():
             total[label] += value or 0
         figures = ", ".join(f"{label} {grade(value)}" for label, value in counts.items())
-        lines.append(f"run {n} {run.get('mode')}: {run.get('model')} / {run.get('effort')}, {figures}")
+        paid = ", ChatGPT plan" if run.get("billing") == "chatgpt-plan" else ""
+        lines.append(f"run {n} {run.get('mode')}: {run.get('model')} / {run.get('effort')}, {figures}{paid}")
     lines.append("all runs: " + ", ".join(f"{label} {value}" for label, value in total.items()))
     return lines
 
