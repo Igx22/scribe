@@ -50,11 +50,10 @@ Install Git with `sudo apt install git` if it is missing; no other system packag
 git clone https://github.com/Igx22/scribe.git scribe
 cd scribe
 cp -n .env.example .env
-open -e .env
 ```
 
-Set `OPENAI_API_KEY` in `.env`; on Linux, edit it with any text editor, such as `nano .env`. `cp -n` leaves an existing `.env` alone.
-Offline recognition needs no key, but setup needs the internet once.
+`.env` holds Scribe's settings, and `cp -n` leaves an existing one alone. You do not need to edit it now: setup asks how you pay for OpenAI requests and saves the answer there. If you pay with an API key, setup waits while you put `OPENAI_API_KEY` into `.env` with any text editor, such as `open -e .env` on macOS or `nano .env` on Linux.
+Offline recognition needs no payment, but setup needs the internet once.
 
 ### 3. Prepare dependencies and models
 
@@ -62,7 +61,34 @@ Offline recognition needs no key, but setup needs the internet once.
 ./scribe.sh --setup
 ```
 
-Setup prepares:
+Setup first asks how Scribe pays for the text requests it sends to OpenAI. It asks before the long model download, so that you can answer and leave:
+
+```text
+How will Scribe pay for OpenAI text requests?
+
+  1) ChatGPT subscription plan usage (Plus, Pro) - recommended
+     Requires Sign in with ChatGPT. Usage: https://chatgpt.com/settings/usage
+  2) API credit usage - pay per request
+     Billing: https://platform.openai.com/settings/organization/billing/overview
+  3) Skip - offline transcripts only
+
+Choice [1]:
+```
+
+| Answer | What setup does | Line saved in `.env` |
+| --- | --- | --- |
+| `1` | Opens your browser for Sign in with ChatGPT and waits up to 10 minutes for you to approve access for "Scribe". It then prints the account with its e-mail masked, sends one short test request on the plan and lists the models the account offers. | `SCRIBE_BILLING=chatgpt-plan` |
+| `2` | Asks you to put `OPENAI_API_KEY=...` into `.env` and press Enter, then checks the key with a free request. A missing `.env` is created from `.env.example`. If no key is found or the check fails, setup offers to try again or to skip, and a skip leaves the payment as it was. | `SCRIBE_BILLING=api-key` |
+| `3` | Nothing to pay with: OpenAI requests are off, and you run Scribe with [`--offline`](#fully-offline-mode). | `SCRIBE_BILLING=none` |
+
+- Answer 3, and answer 2 once its key is accepted, also sign out of ChatGPT when a sign-in exists.
+- The question comes back on every `./scribe.sh --setup` in a terminal. It then shows the current choice, and Enter keeps it; with answer 1 and a saved sign-in, setup asks `Keep this account? [Y/n]` and opens no browser when you keep it. While no choice is saved, Enter selects 1, also on an installation that already pays with a key in `.env`.
+- A sign-in that fails or gets no answer within the 10 minutes stops setup before the media tools and the models are prepared. Run `./scribe.sh --setup` again and sign in, or choose another answer.
+- The question is not asked with `--setup --offline`, or when setup does not run in a terminal, for example from a script. Setup then prints `Skipped the question of how to pay for OpenAI requests; ./scribe.sh --setup in a terminal asks it.` and prepares everything else.
+
+[Payment and configuration](#payment-and-configuration) describes both ways to pay, the sign-in and what each one covers.
+
+Setup then prepares:
 
 - a Python environment in `data/.venv` with the libraries, yt-dlp, its EJS challenge solver and Deno; on Linux, pip takes the CPU build of PyTorch from the PyTorch package index, so no NVIDIA libraries are installed;
 - FFmpeg: version 6 or newer from `PATH` or `IMAGEIO_FFMPEG_EXE`, otherwise the bundled wheel. Run setup again if you move or remove that binary;
@@ -70,12 +96,13 @@ Setup prepares:
 - **Nemotron 3** and its runtime for speaker segmentation, in the build for your platform;
 - the libraries of the [launcher window](#the-launcher-window): pywebview, which draws the window with the system web view, about 13 MB on macOS. On Linux they build PyGObject from source and need the system GTK and WebKitGTK packages, a C compiler and `pkg-config`. Without a compiler or `pkg-config` in `PATH`, setup does not attempt the build; in that case, and when the build fails, it prints a warning that names the packages, prepares everything else and still succeeds.
 
-Download sizes are in the [README table](../README.md#install). Setup needs no recording, API key or Hugging Face token. A repeat run reuses valid files; `--verify-models` also checks their hashes.
+Download sizes are in the [README table](../README.md#install). Setup needs no recording and no Hugging Face token, and answer 3 needs no OpenAI account. A repeat run reuses valid files; `--verify-models` also checks their hashes.
 
 Setup is optional while you are online. Without it:
 
 - the first `./scribe.sh` command, whatever its arguments, creates `data/.venv`, installs the libraries and prepares FFmpeg before it does anything else. The [launcher window](#the-launcher-window) appears only when that has finished;
-- the models are downloaded later, by the first run that recognizes locally, in its model preparation step: about 3.4 GB for the default models, with the progress in the console. Until then the launcher window shows the size of that download.
+- the models are downloaded later, by the first run that recognizes locally, in its model preparation step: about 3.4 GB for the default models, with the progress in the console. Until then the launcher window shows the size of that download;
+- the cloud stages work only when `.env` already holds `OPENAI_API_KEY`. Signing in with ChatGPT happens only in setup.
 
 Only [`--offline`](#fully-offline-mode) needs setup beforehand: it installs and downloads nothing.
 
@@ -113,14 +140,14 @@ python3 src/scribe.py -f "recording.mkv"
 
 Scribe does not run natively on Windows. On Windows 11 it runs inside WSL2, the Linux environment built into Windows, as the Linux version: the same pipeline, options and outputs, on the CPU.
 
-**What was checked (2026-12-13).** On Ubuntu 26.04 under WSL2 on Windows 11, with Python 3.12 from uv: setup, local and full API runs on two short recordings up to the HTML report, a rerun that reused the checkpoints, and `--youtube` with `--judge`. In a clean Ubuntu 24.04 container on the same machine, with its system Python 3.12: setup and one `--offline` run. Not checked: installing Ubuntu with `wsl --install`, Ubuntu outside WSL2 and other distributions, the launcher window, `-f` with a `/mnt/c` path, `--monitor-dir` on a Windows folder, opening a report from an interactive Ubuntu terminal, running out of memory, and the File Explorer paths and disk space behaviour below, which come from Microsoft's documentation. The cookie limitation follows from where yt-dlp looks for browser profiles and was not tried.
+**What was checked (2026-12-13).** On Ubuntu 26.04 under WSL2 on Windows 11, with Python 3.12 from uv: setup, local and full API runs on two short recordings up to the HTML report, a rerun that reused the checkpoints, and `--youtube` with `--judge`. In a clean Ubuntu 24.04 container on the same machine, with its system Python 3.12: setup and one `--offline` run. Not checked: installing Ubuntu with `wsl --install`, Ubuntu outside WSL2 and other distributions, signing in with ChatGPT, the launcher window, `-f` with a `/mnt/c` path, `--monitor-dir` on a Windows folder, opening a report from an interactive Ubuntu terminal, running out of memory, and the File Explorer paths and disk space behaviour below, which come from Microsoft's documentation. The cookie limitation follows from where yt-dlp looks for browser profiles and was not tried.
 
 **Requirements.**
 
 - Windows 11 on a 64-bit Intel or AMD processor, with hardware virtualization enabled in the firmware.
 - Free disk space for Ubuntu and about 7.5 GB for Scribe's `data/` after setup.
 - Memory: the largest process peaked at about 2.7 GB on a 1.5-minute recording and about 4.2 GB on 5- and 7-minute ones. Longer recordings were not measured.
-- Internet access for setup, and an OpenAI API key for anything beyond `--offline`.
+- Internet access for setup, and a ChatGPT subscription or an OpenAI API key for anything beyond `--offline`.
 
 ### 1. Install WSL2 and Ubuntu
 
@@ -148,18 +175,20 @@ cd ~
 git clone https://github.com/Igx22/scribe.git scribe
 cd scribe
 cp -n .env.example .env
-nano .env
 ```
 
 Keep the clone in the Linux home folder, such as `~/scribe`, not under `/mnt/c`, as [Microsoft recommends](https://learn.microsoft.com/en-us/windows/wsl/filesystems) for Linux tools. WSL2 reaches the Windows drives through a network file system: the tens of thousands of small files of the Python environment load slowly there, and the file locks and hard links that the cache and video publishing rely on are not guaranteed to behave as on the Linux file system.
 
 ### 4. Configure and prepare
 
-Set `OPENAI_API_KEY` in `.env`, then run setup:
+Run setup and answer its [payment question](#3-prepare-dependencies-and-models):
 
 ```bash
 ./scribe.sh --setup
 ```
+
+- **API key.** Setup waits while you put `OPENAI_API_KEY` into `.env`, for example with `nano .env` in a second Ubuntu terminal.
+- **ChatGPT subscription.** Setup prints an address that starts with `https://auth.openai.com/` and tries to open a browser. When no browser opens, open that address in your Windows browser and approve access. The browser is then sent to an address that starts with `http://127.0.0.1:1455/auth/callback`, where Scribe listens inside Ubuntu. If the page says that Scribe received the sign-in, you are done. If the browser cannot open that page, copy the whole address from its address bar, paste it into the Ubuntu terminal where setup waits, and press Enter. Setup waits up to 10 minutes. Signing in under WSL2 has not been tried.
 
 Setup keeps the environment and the models in `data/` inside the clone; their sizes on Linux are in the [README](../README.md#install). If the launcher window's libraries cannot be installed, setup warns and prepares everything else: the command line does not need the window.
 
@@ -207,6 +236,12 @@ The value is an example, not a measured requirement. Run `wsl --shutdown` in Pow
 - **YouTube** takes a video link; an address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted. **Use browser cookies if sign-in is required** adds [`--cookies-from-browser`](#download-one-youtube-video) with the browser chosen in the list. The list holds the installed browsers Scribe can read cookies from, your default browser first, and a Chromium-family browser carries the profile of its last used window.
 - **Run AI judge** adds [`--judge`](#debate-judge-in-the-pipeline).
 - **Saves to** shows the `data` folder inside Scribe: every run from the window saves there.
+- The line under it names what pays for the run's OpenAI requests. It has three states:
+  - `Pays with ChatGPT plan · a***@example.com`, with the e-mail of the sign-in masked;
+  - `Pays with API key · per request`;
+  - `Payment is not set up · run ./scribe.sh --setup`, in the warning colour. Run is not blocked: the run itself reports what it cannot do.
+
+  The window only shows the line. It offers no choice and no sign-in: both stay in [`./scribe.sh --setup`](#3-prepare-dependencies-and-models), and a run from the window uses the saved choice. The line comes from the saved settings alone, with no network request, so it does not tell whether the sign-in still works or the key is valid.
 
 While the default models are not yet in `data/models`, a line under the form gives the size of their download, for example `The first run downloads about 3.4 GB of speech models.` The run started from the window downloads them in its console window before recognition; [`./scribe.sh --setup`](#3-prepare-dependencies-and-models) does it ahead of time.
 
@@ -363,6 +398,7 @@ Start Scribe before or during an OBS recording:
 - Files are processed one at a time with the usual completion skipping, caches and output protection.
 - A failed file is not retried while it stays unchanged; retry it with `-f`. There is no saved queue: after a restart, a file must grow again to qualify.
 - Monitoring itself makes no API calls; processing may. With `--offline`, Scribe writes local logs only.
+- The monitor prints the [`Billing:` line](#console-logs) once, when it starts, and every recording it processes is paid the same way. With a ChatGPT subscription it spends your plan's limits in the background, with nobody at the screen, for as long as it runs. When the [plan limit is reached](#usage-and-the-plan-limit), the requests of the recording being processed stop with `ChatGPT plan limit reached` and nothing is paid with the API key instead. The monitor does not retry a failed recording: process it with `-f` later.
 - Stop with Ctrl+C. Completed outputs stay. Monitoring opens no reports.
 - `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 
@@ -476,7 +512,17 @@ data/log/2026-11-08_151005-345678_4162_c3d4e5f6.log
 - Each run has its own file, named by the local date, start time, PID and a random suffix. A run that crosses midnight continues in a new file for the new date.
 - Scribe never overwrites, deletes or compresses these files.
 - The file holds what the console shows, with ANSI codes removed and progress updates on separate lines.
-- Known credentials and recognizable API tokens are redacted, but a log can contain private file names and conversation excerpts. Git ignores the folder.
+- A run that is not `--offline` and has a recording to process starts with one line that names what pays for its OpenAI requests, in the console and in the log:
+
+  ```text
+  Billing: ChatGPT plan · a***@example.com
+  Billing: ChatGPT plan · a***@example.com; GPT-Transcribe audio: API key
+  Billing: API key · pay per request
+  Billing: not set up · run ./scribe.sh --setup
+  ```
+
+  The second form appears in the modes that send audio to GPT-Transcribe. The e-mail is masked to its first character and its domain, so the full address is not in the log. `--monitor-dir` prints the line once at its start, and `./judge.sh` prints it for `research` and `revise`. The line comes from the saved settings alone, with no network request. Details: [payment](#payment-and-configuration).
+- Known credentials and recognizable API tokens are redacted, and so are the tokens of a ChatGPT sign-in. A log can still contain private file names and conversation excerpts. Git ignores the folder.
 - Logging is best-effort. If the file cannot be written, Scribe warns on stderr and continues with the same exit status. The launcher needs any Python 3.9+ for logging; without one it warns and continues.
 
 ## Progress and time estimates
@@ -499,7 +545,7 @@ Timing history lives in `data/.cache/timings.json` and stores no paths, transcri
 
 ## Transcription modes
 
-The default is `--transcription-model whisperx --diarization-model nemotron`; the [README table](../README.md#transcription-modes) lists the five values. `mlx` and `all` need Apple Silicon: on Linux Scribe refuses them, also with `--setup`, before loading any model, and names the modes available there. `--summary-only` runs no recognizer, so it accepts them on Linux as well. Online and Offline there describe recognition only: summaries and report headers also use the text API. For a run with no network requests, use `--offline`.
+The default is `--transcription-model whisperx --diarization-model nemotron`; the [README table](../README.md#transcription-modes) lists the five values. `mlx` and `all` need Apple Silicon: on Linux Scribe refuses them, also with `--setup`, before loading any model, and names the modes available there. `--summary-only` runs no recognizer, so it accepts them on Linux as well. Online and Offline there describe recognition only: summaries and report headers also use the text API. For a run with no network requests, use `--offline`. The three modes that upload audio need `OPENAI_API_KEY`, also when a ChatGPT subscription [pays for the text requests](#payment-and-configuration).
 
 **Reconciliation.** Every mode except `--offline` ends with GPT text reconciliation, also with `--summarize-model none` or `--transcribe-only`. The summary is made from the reconciled log.
 
@@ -595,6 +641,12 @@ The console ends each recording with the same totals on one line, the judge's re
 
 A run that reused every checkpoint prints `API usage: no new requests.`; `--offline` prints no line. A run that failed after paid requests still prints what they used.
 
+Requests paid by a ChatGPT subscription have no price per request. The footer, the cost breakdown and the console line show their tokens and `ChatGPT plan` in place of dollars; a dollar estimate covers only the requests paid with the API key:
+
+```text
+  API usage: 2 requests · 3,000 input · 600 output tokens · ChatGPT plan
+```
+
 - The estimate covers reconciliation, summaries, report metadata, YouTube comments and cloud transcription. GPT-Transcribe is priced by audio duration; text by model, service tier, context length and prompt caching.
 - A reused checkpoint costs nothing new, so a `--summary-only` report has no **Transcript reconciliation** row.
 - Missing usage or prices leave the estimate partial or unavailable. The footer shows the date of the bundled rates.
@@ -612,12 +664,86 @@ A run that reused every checkpoint prints `API usage: no new requests.`; `--offl
 
 A local recognizer alone is not offline. `--transcription-model mlx` still sends the text to the API for reconciliation and the summary, and `--summarize-model none` removes only the summary. Use `--offline` to keep the text on your machine.
 
-## API key and configuration
+## Payment and configuration
 
-Copy `.env.example` to `.env` and set `OPENAI_API_KEY`. Keep the real `.env` private. Scribe parses it as data and never executes it.
+Scribe's cloud stages are requests to OpenAI, and there are two ways to pay for them. [`./scribe.sh --setup`](#3-prepare-dependencies-and-models) asks which one you use:
+
+- **ChatGPT subscription.** You sign in with ChatGPT once, in setup. Scribe's text requests then count against the limits of your plan and are not billed per request.
+- **OpenAI API key.** Each request is billed to your OpenAI API account at the model's rates. A ChatGPT subscription does not cover requests sent with a key.
+
+Setup saves the answer as one line in `.env`, `SCRIBE_BILLING`. Every later run uses it, whether it starts from the command line, the [launcher window](#the-launcher-window), a Finder or Services item or [`--monitor-dir`](#monitor-growing-obs-recordings).
+
+| `SCRIBE_BILLING` | Text requests | GPT-Transcribe audio recognition |
+| --- | --- | --- |
+| `chatgpt-plan` | The ChatGPT plan of the signed-in account | `OPENAI_API_KEY` |
+| `api-key` | `OPENAI_API_KEY` | `OPENAI_API_KEY` |
+| `none` | Not sent | `OPENAI_API_KEY` |
+| not set | `OPENAI_API_KEY` when `.env` holds one, so an installation made before this choice existed keeps working; otherwise not sent | `OPENAI_API_KEY` |
+
+- **Text requests** are reconciliation, summaries, the report's topics and participants, YouTube comment processing and the debate judge, from `./scribe.sh --judge` and from `./judge.sh`.
+- **GPT-Transcribe needs the API key whichever way you pay for text**: the plan takes no audio. The modes `gpt-transcribe-online`, `gpt-transcribe+whisperx` and `all` upload the audio with `OPENAI_API_KEY`, billed to your API account, whenever `.env` holds a key. `SCRIBE_BILLING` does not turn that off, `none` included. Without a key, cloud recognition fails as described under [transcription modes](#transcription-modes).
+- **Nothing to pay.** Local recognition, speaker detection and [`--offline`](#fully-offline-mode) send nothing to OpenAI, and skipping a completed recording sends nothing either.
+- **Nothing to pay with.** `--summary-only` and the debate judge stop with `No payment method is set up for OpenAI requests. Run ./scribe.sh --setup to choose one, or use --offline for a local transcript.` An ordinary run still recognizes locally and saves the log without reconciliation; its summary then fails with the same message.
+- The process environment overrides `.env`, as for every setting: `SCRIBE_BILLING=api-key ./scribe.sh -f "recording.mkv"` pays for one run with the key. A value other than the three counts as not set.
+- A run names what pays in a [`Billing:` line](#console-logs) at its start, and the [launcher window](#the-launcher-window) shows the same in one line.
+
+### Sign in with ChatGPT
+
+Answer 1 in setup signs in. The steps between Scribe, your browser and OpenAI are drawn in the [sign-in sequence diagram](adr/research-chatgpt-plan-billing.md#d001).
+
+1. Setup prints an address that starts with `https://auth.openai.com/` and opens it in your browser. Sign in to ChatGPT there and approve access for "Scribe". Your password is typed only in the browser and never reaches Scribe.
+2. The browser is sent back to `http://127.0.0.1:1455/auth/callback`, an address on your own computer where setup listens for up to 10 minutes. When the browser cannot reach it, as under [WSL2](#4-configure-and-prepare) or over SSH, copy the address from the browser's address bar, paste it into the terminal and press Enter.
+3. Setup verifies OpenAI's answer, saves the sign-in to the [credentials file](#the-credentials-file) and reports:
+
+```text
+Signed in as a***@example.com.
+Checking plan usage... OK (gpt-6-luna answered).
+Models for this account: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
+Scribe cannot read your plan type or remaining limits: https://chatgpt.com/settings/usage
+Text requests, including --monitor-dir and Finder actions, now use your ChatGPT plan.
+GPT-Transcribe audio recognition still needs OPENAI_API_KEY.
+Saved SCRIBE_BILLING=chatgpt-plan in /path/to/scribe/.env
+```
+
+- `Checking plan usage` is one short request to `gpt-6-luna`, and it counts against your plan. If it fails, setup prints `failed.` with the reason and still saves the choice: read the reason before you rely on the plan.
+- The model list is what the account offers. If it lacks a default model of a stage, setup prints a warning that names the model and the stage: `gpt-6.2-sol` for summaries and reconciliation, `gpt-6.3-astra` for the debate judge, `gpt-6-luna` for YouTube comment filtering. Another model for summaries and reconciliation or for the judge is chosen with [`--summarize-model`](#summary-and-reconciliation-model) or `--judge-model`.
+- Scribe learns the account's e-mail and its model list. It cannot read the plan type or the remaining limits, so it shows neither.
+- If another program uses port 1455, setup says so and stops; close that program and run setup again.
+- On a repeat setup with a saved sign-in, setup prints the account and asks `Keep this account? [Y/n]`. Keeping it opens no browser; answering `n` signs out and signs in again, which is how you change the account.
+
+### The credentials file
+
+The sign-in is kept in `~/.config/scribe/chatgpt.json`: in your home folder, outside the Scribe folder and outside `.env`.
+
+- **What it holds.** The access token, the refresh token and the ID token of the sign-in; when they were received and how long the access token lasts; the permissions granted; the account's identifier and e-mail; and two registration values, the client ID that OpenAI issued and an installation ID that Scribe generated. It holds no password.
+- **Who can read it.** Only its owner: Scribe writes the file with mode `0600` and creates its folder with mode `0700`. Treat it like a password, since whoever holds the tokens can send requests on your plan. `chatgpt.json.lock` beside it lets two Scribe processes, such as the monitor and a manual run, take turns when they renew the sign-in.
+- **How long a sign-in lasts.** The access token lasts one hour. Before a request, when less than five minutes of it remain, Scribe exchanges the refresh token for a new pair, so a run longer than an hour keeps working. OpenAI documents the refresh token as valid for 30 days, renewed by each such exchange: a sign-in that no run has renewed for 30 days expires. This period is OpenAI's documentation, not something Scribe measured. An online run checks the sign-in at its start, before recognition, and stops there with `ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again.` when the sign-in has expired or the file holds none.
+- **Do not copy it.** The refresh token is single-use: every renewal replaces it. All copies of Scribe that one user runs on one computer share this file safely. A copy of the file on another machine, in a container or under another user account is a second holder of the same token: whichever side renews second presents a token that was already used. OpenAI documents such a token as unusable; Scribe then deletes its tokens and asks you to sign in again. Sign in separately wherever you run Scribe.
+- **Signing out.** Choose answer 3 in setup, answer 2 with a key that is accepted, or answer 1 and decline to keep the account. Scribe asks OpenAI to revoke the refresh token, deletes the tokens from the file and prints `Signed out of ChatGPT.` If OpenAI does not confirm, it adds `OpenAI did not confirm the sign-out. To be sure, disconnect Scribe in your ChatGPT settings.` The file then keeps only the two registration values, which the next sign-in reuses. You can also disconnect Scribe in your ChatGPT settings at any time. Scribe's requests are then expected to be refused, and a run asks you to sign in again in setup; this path was not tried. Deleting the file removes the sign-in from this computer only and revokes nothing at OpenAI.
+- Scribe never prints the tokens. As a safeguard, error messages, the error files and the [console logs](#console-logs) redact them as they redact the API key.
+
+### Usage and the plan limit
+
+- **Where to see usage.** Scribe cannot read how much of your plan is left. See and manage it at `https://chatgpt.com/settings/usage`. The report footer and the console show the tokens of plan requests and no dollar estimate.
+- **How much a report uses is not known.** Nobody has yet run a whole recording or a full-size debate judge request on a plan, so there is no figure for how many reports a plan covers. What was and was not measured is in the [ChatGPT plan billing research](adr/research-chatgpt-plan-billing.md).
+- **When the plan limit is reached**, the request stops, without a retry, with:
+
+  ```text
+  ChatGPT plan limit reached. Manage usage: https://chatgpt.com/settings/usage. Completed stages are saved; run the same command again later. To pay per request instead, choose the API key in ./scribe.sh --setup.
+  ```
+
+  The stages completed before it stay in the [cache](#processing-cache-and-exports). To continue, run the same command again once your plan allows it; the rerun reuses them. To continue at once, choose the API key in setup and run the same command: a stage is reused whichever way it was paid for.
+- **Scribe never switches to the API key on its own**, also when `.env` holds one: that would spend money you did not choose to spend. The reason is recorded in the [design decisions](adr/0001-key-design-decisions.md#a-spent-plan-limit-never-falls-back-to-the-api-key).
+- An account that may not use its plan in apps gets `This ChatGPT account cannot use its plan in apps. Choose the API key in ./scribe.sh --setup.` The pipeline's text stages retry a plan that is unavailable for a moment, as they retry other temporary errors.
+- Reaching the limit was not tried against the real service. The handling above follows the error codes OpenAI documents.
+
+### Settings in `.env`
+
+`.env` in the Scribe folder holds the settings. Copy `.env.example` to `.env`, or let setup create it. Keep the real `.env` private. Scribe parses it as data and never executes it.
 
 ```text
 OPENAI_API_KEY=your-api-key
+# SCRIBE_BILLING=chatgpt-plan
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
 # SCRIBE_JUDGE_MODEL=gpt-6.3-astra:max
 SCRIBE_REPORT_TABS=1,3,5,10
@@ -627,14 +753,16 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 
 | Variable | Supplies | Notes |
 | --- | --- | --- |
+| `OPENAI_API_KEY` | The API key | Pays for text requests with `SCRIBE_BILLING=api-key`, or with no `SCRIBE_BILLING` line, and for GPT-Transcribe always. A placeholder such as `your-api-key` counts as no key. |
+| `SCRIBE_BILLING` | The [billing source](#payment-and-configuration): `chatgpt-plan`, `api-key` or `none` | Written by setup; it has no CLI option. Setup replaces the first line that sets it, a commented-out one included, or appends one, and leaves the rest of the file as it was. |
 | `SCRIBE_SUMMARIZE_MODEL` | `--summarize-model` | Leave it unset to get the built-in model of each stage. |
 | `SCRIBE_JUDGE_MODEL` | `--judge-model` of `./scribe.sh` and of the [standalone debate judge](#standalone-debate-judge) | Selects the model only. The judge runs when `--judge` is given. |
 | `SCRIBE_REPORT_TABS` | `--report-tabs` | Levels separated by commas or spaces, for example `"1, 5, 10"`. A single value gives one Summary level beside Transcript. |
 
 - Invalid configured tabs are an error unless a valid CLI value overrides them.
 - The legacy `transcript` token is still accepted. Alone, it gives a report with just the Transcript menu.
-- No API key is needed to skip completed recordings or to run offline.
-- API requests are billed to your OpenAI API account, separately from any ChatGPT subscription.
+- No billing source is needed to skip completed recordings or to run offline.
+- Requests paid with the API key are billed to your OpenAI API account, and a ChatGPT subscription does not cover them. Requests paid with the ChatGPT plan count against that plan's limits and are not billed to the API account.
 
 ## Debate judge in the pipeline
 
@@ -647,7 +775,7 @@ The precedence is CLI option, process environment, `.env`, then the built-in def
 
 **What runs.** The judge reads the internal final transcript, the text the summary uses, and never an edited `.log.md`. It is one Responses API request with the hosted search tool, sent after the summary stages and before the summary is written. On a long recording at the default `xhigh` effort it can take many minutes. Its tokens and estimated cost, with the fee of its web searches, appear as **Debate judge** in the summary's cost breakdown. The judge report ends with the [same figures](#standalone-debate-judge) for the judgment alone.
 
-**Requirements.** The judge needs speaker-labelled turns and the API, so `--judge` is rejected with `--transcription-model gpt-transcribe-online` and with `--offline`. Its two Python packages are installed on the first `--judge` run, or ahead of time with `./scribe.sh --setup --judge`.
+**Requirements.** The judge needs speaker-labelled turns and a [billing source](#payment-and-configuration), so `--judge` is rejected with `--transcription-model gpt-transcribe-online` and with `--offline`. Its two Python packages are installed on the first `--judge` run, or ahead of time with `./scribe.sh --setup --judge`.
 
 **Model.** `--judge-model MODEL[:EFFORT]`, then `SCRIBE_JUDGE_MODEL`, then the built-in `gpt-6.3-astra:max`. A bare model ID uses `medium`. `--summarize-model` does not affect the judge.
 
@@ -681,9 +809,9 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 | Command | What it does | API use |
 | --- | --- | --- |
-| `research` | Judges the `--log` transcript and saves a complete case in `--cache`. | One Responses API request; the hosted search tool can consult several sources inside it. `--no-search` confines the investigation to the supplied evidence and to settled common knowledge, which the report labels as facts no source was consulted for. |
+| `research` | Judges the `--log` transcript and saves a complete case in `--cache`. | One Responses API request, paid by the [billing source](#payment-and-configuration); the hosted search tool can consult several sources inside it. `--no-search` confines the investigation to the supplied evidence and to settled common knowledge, which the report labels as facts no source was consulted for. |
 | `revise` | Rewrites the selected fields of the case in `--cache`. Keeps the original evidence cutoff and the judgment it replaced. | One request with search disabled. |
-| `render` | Regenerates the section files and `report.html` from the case in `--cache`. | None. Works with the transcript file removed and the API key unset. |
+| `render` | Regenerates the section files and `report.html` from the case in `--cache`. | None. Works with the transcript file removed and no billing source set up. |
 | `show` | Prints parts of the case in `--cache` as plain text and writes nothing. | None. |
 
 **Reading a judgment in the console.** `show` prints grades, weighted totals and token usage by default. Selectors limit or extend the output:
@@ -743,6 +871,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 - The first line gives the requests, the input and output tokens, the web searches and the estimated USD total. **Cost breakdown** opens one row per request with its model and reasoning effort, the tokens written to and read from the prompt cache, the reasoning tokens and the web search calls.
 - The estimate is made when the report is rendered, from the usage each response returned and the rates in [api-pricing.json](../src/resources/api-pricing.json). The block names the date the rates were checked. Rendering a case again after the rates change gives the estimate at the new rates.
 - A web search has a fee per call, and what it read is billed as input tokens. Every search call the response lists is counted.
+- A request paid by a ChatGPT subscription shows its tokens and **ChatGPT plan** in place of a price, and the dollar total covers the other requests only.
 - A request whose model or service tier has no rate, or that returned no usage, shows **Unavailable**, and the total becomes a partial estimate. A request that failed before its answer was saved is not in the case and not in the block.
 
 **Revision scope.** Repeat `--edit` to select more fields.
@@ -768,6 +897,7 @@ The launcher uses the Python environment prepared by `./scribe.sh --setup` and i
 
 The [README option table](../README.md#options) lists every option.
 `--transcribe-only` and `--summary-only` cannot be combined. Long options must be written in full.
+There is no option for signing in or out of ChatGPT and none for the billing source: `--setup` asks, and `SCRIBE_BILLING` [holds the answer](#payment-and-configuration).
 
 Exit codes: `0` for success or skipped inputs, `1` when a recording failed, `2` for input or configuration errors, and `130` after an interruption.
 

@@ -59,6 +59,10 @@ video file or a YouTube link, and its options before a run. It only prepares the
 itself happens in a console window, the same as one started from the command line.
 _Avoid_: dialog, GUI (as names for it)
 
+**Billing source** is what pays for the text requests Scribe sends to OpenAI: the person's
+ChatGPT subscription, whose limits the requests count against, or an OpenAI API key, charged
+per request. The person chooses it during setup, and Scribe never changes it on its own.
+
 **Checkpoint** is a saved result from a processing stage. For example, if report
 generation fails after transcription finishes, Scribe can reuse the saved
 transcript on the next run.

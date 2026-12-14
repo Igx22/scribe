@@ -141,3 +141,21 @@ path is verified; every system-specific step sits in a `native_`
 function with a Linux branch. The window only builds a `scribe.sh` command and starts it in a
 console window, so the command line stays the single way a run happens. Measurements and the
 Linux assumptions: [launcher GUI research](research-launcher-gui.md).
+
+## The billing source stays out of cache keys and request hashes
+
+Whether a ChatGPT plan or an API key pays for a text request is no part of a stage's cache key
+or of the judge's request hash: every stage builds the same request either way, and it is
+adapted for the plan only when it is sent, where a string input becomes one user message and
+`service_tier` is left out. A stage paid one way is therefore reused when the user pays the other
+way, so changing the billing source never repeats finished work. Measurements behind the
+adaptation: [ChatGPT plan billing research](research-chatgpt-plan-billing.md).
+
+## A spent plan limit never falls back to the API key
+
+When the ChatGPT plan's limit is reached, Scribe stops the request with a message, keeps the
+completed stages and does not send the request with the API key, even when a key is configured.
+A silent fallback would spend money the user did not choose to spend; paying per request
+instead is an explicit choice in `--setup`. The service's behaviour at the limit comes from
+OpenAI's documentation and was not observed:
+[ChatGPT plan billing research](research-chatgpt-plan-billing.md#not-measured).

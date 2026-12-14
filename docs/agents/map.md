@@ -20,7 +20,7 @@ local data lives. For one module's scope, read the first line of its docstring:
 - `src/judge/cli.py` `parser` declares the `judge.sh` commands `research`, `revise`,
   `render` and `show`.
 - Documented in README "Options" and "Configuration", and in USAGE "Command-line
-  options" and "API key and configuration". Where local permissions deny reading
+  options" and "Payment and configuration". Where local permissions deny reading
   `.env.example`, take the variable list from README "Configuration".
 - Tests: `tests/test_cli.py`, `tests/test_modes.py`.
 
@@ -115,10 +115,49 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Preview of the page without pywebview: copy `src/launcher.html` to a scratch folder and,
   before its main `<script>`, define `window.pywebview = {api: {state: async () => STATE,
   choose_file: async () => null, run: async () => ({}), cancel: () => {}}}` with a
-  `STATE` shaped like `launcher.WindowState`. `?theme=dark` or `?theme=light` fixes the
-  theme. Screenshot it as in "Report preview" with `--window-size=420,442`, the window's
-  content area on macOS. The screenshot is taken before CSS transitions end, so a checkbox
+  `STATE` shaped like `launcher.WindowState`, its payment line included:
+  `billing: {text: "Pays with API key · per request", warning: false}`. `?theme=dark` or
+  `?theme=light` fixes the theme. Screenshot it as in "Report preview" with
+  `--window-size=420,464`, the window's content area on macOS. The screenshot is taken before CSS transitions end, so a checkbox
   a script checks still looks clear: write `checked` into the copied markup instead.
+
+### Billing and sign-in
+
+- `src/billing.py` holds the feature: the sign-in (`sign_in`, `refresh`, `access_token`,
+  `sign_out`), the credentials file (`CREDENTIALS`, `Credentials`), the question in `--setup`
+  (`setup_dialogue`, `write_env_setting`) and what pays (`status`, `resolve`, `payer`,
+  `console_line`, `launcher_line`). It imports only `core` and `openai_api`, so
+  `DEFAULT_MODELS` repeats the stages' default models and a test compares them.
+- `openai_api.Auth` carries the billing source and a function that returns the bearer for
+  the next request. `billing.resolve` builds it in `recording_pipeline.process_files` and in
+  `judge/cli.py` `respond`, and the text stages pass it on where they used to pass the key.
+  GPT-Transcribe keeps the key: `recording_pipeline.compute_final` reads `billing.api_key`.
+- `openai_api.http_request` builds the POST for the pipeline's `api_request` and for
+  `judge.api.call_once`. `plan_body` adapts the body for the plan there and nowhere else, so
+  cache keys and the judge's request hash are built from the unadapted request.
+  `plan_error`, `PLAN_RETRY_CODES`, `drops_output_limit` and `NO_BILLING` hold the plan's
+  errors and messages; `read_stream` gives a plan response the shape of an API-key one.
+- `--setup`: the `if args.setup:` branch of `scribe.main` calls `billing.setup_dialogue`
+  before the media tools and the models.
+- The `Billing:` line: `recording_pipeline.say_billing`, called from `process_files` and once
+  from `recording_monitor.monitor_directory`, and `judge/cli.py` `main` for `research` and
+  `revise`. The window's line: `launcher.native_billing_line` → `WindowState.billing` →
+  `#billing` in `launcher.html`. Both come from `billing.payer`.
+- Usage: only a plan request carries `billing` in `core.TextUsage` and in
+  `judge.api.Receipt`. `report_usage.summarize_usage`, `console_line` and `render_usage`, and
+  the judge's `render.usage` with `sections/usage/template.html` and the `usage` wording in
+  the locale files, show such a request by tokens.
+- Redaction: `billing.remember_secrets` → `core.add_secret` → `core.redacted`.
+  `console_log.credential_values` reads the tokens from the credentials file itself, because
+  that script runs without Scribe's modules; `console_log.run` spells the file's path a
+  second time.
+- Tests: `tests/test_billing.py` (sign-in, credentials file, setup question),
+  `tests/test_plan_billing.py` (requests on the plan, usage, the `Billing:` line),
+  `tests/test_launcher.py` (the window's line), `tests/test_console_log.py` (log redaction).
+- Documented in README "Install" and "Configuration", and in USAGE "Prepare dependencies and
+  models", "Payment and configuration", "The launcher window" and "Console logs". Decisions:
+  the last two entries of ADR 0001. Measurements, what was not measured and the sign-in
+  sequence diagram: `docs/adr/research-chatgpt-plan-billing.md`.
 
 ### macOS Services launchers
 
@@ -218,6 +257,8 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
   case with `report.json`, `report.html` and `sections/`.
 - `data/log/`: console logs, one per run.
 - `data/comparison/<experiment>/`: experiment outputs, kept apart from ordinary results.
+- `data/comparison/siwc-probe/`: the script and the raw answers of the Sign in with ChatGPT
+  probe that `docs/adr/research-chatgpt-plan-billing.md` reports.
 - `data/*.log.md`, `*.summary.html`, `*.judge.html`: results of runs started from the
   repository root.
 - `.local/testrecords/`: recordings and transcripts for live runs, when present.
@@ -225,6 +266,10 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
   a cheap judge run.
 - `.local/judge*/`: superseded drafts of the judging method. The current method is
   in `src/judge/prompts/`.
+- `~/.config/scribe/chatgpt.json`, outside the repository: the user's ChatGPT sign-in with
+  its tokens, and `chatgpt.json.lock` beside it. Never print, copy or edit it: the refresh
+  token is single-use. `chatgpt-probe.json` in the same folder is the probe's own sign-in,
+  which Scribe does not read.
 
 ## Report preview
 

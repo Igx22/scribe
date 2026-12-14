@@ -59,7 +59,7 @@ In this example the label of the first voice was changed by hand from `A` to "Fa
 macOS 14+ on Apple Silicon, or Linux x86_64 on the CPU; Python 3.12–3.13.
 On Windows 11, run Scribe inside WSL2: see [Windows 11 through WSL2](docs/USAGE.md#windows-11-through-wsl2).
 Linux was checked on Ubuntu 26.04 under WSL2 and in a clean Ubuntu 24.04 container, not on Ubuntu outside WSL2 or on other distributions.
-GPT processing needs an OpenAI API key; `--offline` runs without one.
+GPT processing is paid with a ChatGPT subscription or an OpenAI API key; `--offline` needs neither.
 
 ## Pipeline
 
@@ -75,7 +75,7 @@ GPT processing needs an OpenAI API key; `--offline` runs without one.
 New here? [Install](#install) first.
 
 ```bash
-# Install dependencies and download the models (optional: otherwise the first run does both)
+# Choose how to pay for OpenAI requests, install dependencies and download the models
 ./scribe.sh --setup
 
 # Open the Scribe window: choose a video file or paste a YouTube link
@@ -98,7 +98,7 @@ The window has two tabs. **File** picks an MKV, MP4 or WebM video; **YouTube** t
 link and can use your browser's cookies if YouTube asks to sign in. **Run AI judge** adds
 the debate judge report. Run starts the ordinary command in a new Terminal window and
 prints it where you started the window, so that you can repeat it; the results go to the
-`data` folder inside Scribe. Details: [the launcher window](docs/USAGE.md#the-launcher-window).
+`data` folder inside Scribe. A line under **Saves to** names what pays for the run. Details: [the launcher window](docs/USAGE.md#the-launcher-window).
 
 After a successful `-f` or `--youtube` run, the report opens in your default browser, with
 the debate judge report when you pass `--judge`. This includes a recording that was already
@@ -142,7 +142,8 @@ Watch your system's default video folder:
 ```
 
 By default Scribe recognizes speech locally with WhisperX Turbo and Nemotron 3.
-Adding the paid GPT-Transcribe API gives slightly better text:
+Adding the paid GPT-Transcribe API gives slightly better text. It needs an OpenAI API key,
+also when a ChatGPT subscription pays for the text requests:
 
 ```bash
 ./scribe.sh --monitor-dir --transcription-model gpt-transcribe+whisperx
@@ -173,16 +174,30 @@ cd scribe
 cp -n .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in `.env`, then prepare the environment and the default models:
+Then prepare the environment and the default models. Setup first asks how you pay for the
+requests Scribe sends to OpenAI:
 
 ```bash
 ./scribe.sh --setup
 ```
 
-Setup is optional while you are online. Without it, the first `./scribe.sh` command prepares the
-same environment before it does anything else, and the first run that recognizes locally
-downloads its models; the Scribe window shows the size of that download. Only
-[`--offline`](docs/USAGE.md#fully-offline-mode) needs setup beforehand.
+There are two ways to pay for cloud requests:
+
+- **ChatGPT subscription.** Setup opens your browser for Sign in with ChatGPT, and text
+  requests then count against your plan's limits.
+- **OpenAI API key.** You put `OPENAI_API_KEY` into `.env` and pay per request.
+
+A third answer skips payment, for `--offline` transcripts only. GPT-Transcribe audio
+recognition needs the API key whichever way you pay for text. Scribe saves the answer in
+`.env` and never switches from the subscription to the key on its own.
+Details: [payment](docs/USAGE.md#payment-and-configuration).
+
+Setup is optional while you are online and `.env` already holds an API key. Without it, the
+first `./scribe.sh` command prepares the same environment before it does anything else, and the
+first run that recognizes locally downloads its models; the Scribe window shows the size of
+that download. Without setup the cloud stages work only with that API key: signing in with
+ChatGPT happens only in setup. [`--offline`](docs/USAGE.md#fully-offline-mode) always needs
+setup beforehand.
 
 Setup also installs the libraries of the Scribe window (about 13 MB). An existing installation
 gets them the first time it opens the window, which then takes a few seconds longer.
@@ -198,7 +213,8 @@ setup warns and prepares everything else, and `-f` and `--youtube` work without 
 Models are saved to `data/models`; the sizes exclude Python packages.
 On Linux x86_64 the first `./scribe.sh --setup` downloaded about 0.9 GB of Python packages and
 3.4 GB of models and left about 7.5 GB under `data/`, the pip cache included.
-Setup makes no paid API calls, and a repeat run reuses valid downloads.
+Setup makes no paid API calls: checking an API key is free, and after a ChatGPT sign-in one
+short test request counts against the plan. A repeat run reuses valid downloads.
 
 | Media component | Version | Approximate first-install download on Apple Silicon |
 | --- | --- | --- |
@@ -244,7 +260,9 @@ For `meeting.mkv`, Scribe writes these files to `./data`, to the watched folder 
 - Stage results are cached in `data/.cache/<source-sha256>/`. A rerun, a rename or a new output folder reuses them.
 - The log and HTML are exports: Scribe keeps your manual edits to the log but never reads them back.
 - If reconciliation keeps failing on a part, Scribe keeps the raw text for it and marks the result as partial.
-- The console ends each recording with one line of the API usage and estimated cost of that run.
+- The console starts each online run with one `Billing:` line that names what pays for it, and
+  ends each recording with one line of the API usage and estimated cost of that run. Requests
+  paid by a ChatGPT subscription show tokens and no dollar estimate.
 - Each run writes its console output to `./data/log/`.
 
 ```bash
@@ -304,12 +322,22 @@ Set defaults in `.env`:
 
 ```dotenv
 OPENAI_API_KEY=your-api-key
+# SCRIBE_BILLING=chatgpt-plan
 # SCRIBE_SUMMARIZE_MODEL=gpt-6.2-sol:xhigh
 # SCRIBE_JUDGE_MODEL=gpt-6.3-astra:max
 SCRIBE_REPORT_TABS=1,3,5,10
 ```
 
 A CLI option overrides an environment variable, which overrides `.env`, which overrides the built-in default.
+
+`SCRIBE_BILLING` is the answer `./scribe.sh --setup` saves; it has no CLI option.
+
+| `SCRIBE_BILLING` | What pays for OpenAI text requests |
+| --- | --- |
+| `chatgpt-plan` | Your ChatGPT subscription, after Sign in with ChatGPT in setup. |
+| `api-key` | `OPENAI_API_KEY`, per request. |
+| `none` | Nothing: text requests are not sent. Use `--offline`. |
+| not set | `OPENAI_API_KEY` when `.env` holds one, as before; otherwise nothing. |
 
 | Stage | Default model | Changed by |
 | --- | --- | --- |
@@ -327,7 +355,7 @@ A CLI option overrides an environment variable, which overrides `.env`, which ov
   the model: the judge runs when you pass `--judge`.
 
 Summaries follow the conversation's predominant language.
-See [configuration details](docs/USAGE.md#api-key-and-configuration) and
+See [payment and configuration details](docs/USAGE.md#payment-and-configuration) and
 [summary behaviour](docs/USAGE.md#summary-and-reconciliation-model).
 
 ## Summary detail
@@ -383,7 +411,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--verify-models` | Off | Check SHA-256 hashes as well as sizes when preparing local models. |
 | `--show-prompt` | Off | Print the combined summary prompt for the selected levels and exit. No processing or API calls. |
 | `--version` | — | Print the version. |
-| `--setup` | Off | Prepare the Python environment, media tools and selected models. Needs no recordings and makes no paid API calls. |
+| `--setup` | Off | Ask how to pay for OpenAI text requests, then prepare the Python environment, media tools and selected models. Needs no recordings. With `--offline`, or outside a terminal, the question is skipped. |
 
 - With options but without `-f`, `--youtube` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
 - `--transcribe-only` and `--summary-only` cannot be combined.
@@ -396,7 +424,7 @@ See [monitor behaviour](docs/USAGE.md#monitor-growing-obs-recordings).
 
 ## Documentation
 
-- [Usage guide](docs/USAGE.md): installation alternatives, Windows 11 through WSL2, paths, monitoring, retries and configuration.
+- [Usage guide](docs/USAGE.md): installation alternatives, Windows 11 through WSL2, payment, paths, monitoring, retries and configuration.
 - [Debate judge](docs/USAGE.md#debate-judge-in-the-pipeline): `./scribe.sh --judge` adds an evidence-linked debate report to a recording; [`./judge.sh`](docs/USAGE.md#standalone-debate-judge) does the same for an existing transcript, revises saved judgments and prints their grades, totals and turns in the console. Its design is in the [specification](docs/specs/ai-debate-judge.md).
 - [Glossary](GLOSSARY.md): the terms Scribe uses.
 - [Key design decisions](docs/adr/0001-key-design-decisions.md): why the pipeline works the way it does.
