@@ -275,9 +275,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         core.say("Report generation is disabled; nothing to do.")
         return 0
     if args.setup:
-        # Asked before the long model download, so the user can answer and leave.
+        # Asked before the long model download, so the user can answer and leave. A failed sign-in
+        # does not stop the download; it is repeated after it.
+        payment_error = None
         if not args.offline and sys.stdin is not None and sys.stdin.isatty():
-            billing.setup_dialogue()
+            try:
+                billing.setup_dialogue()
+            except core.AppError as exc:
+                payment_error = exc
         else:
             core.say("Skipped the question of how to pay for OpenAI requests; "
                      "./scribe.sh --setup in a terminal asks it.")
@@ -289,6 +294,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         model_setup.ensure_models(args.models_dir, args.offline, args.verify_models,
                       transcription_model=args.transcription_model, diarization_model=args.diarization_model)
         core.say("API-only mode needs no local models." if args.transcription_model == core.ONLINE_MODE else "Selected models are ready.")
+        if payment_error is not None:
+            print(f"WARNING: {payment_error}\n{billing.UNCHANGED}", file=sys.stderr)
         return 0
     if args.monitor_dir is not None:
         return recording_monitor.monitor_directory(args)

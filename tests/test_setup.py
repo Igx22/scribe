@@ -72,6 +72,30 @@ class SetupTests(unittest.TestCase):
                            "./scribe.sh --setup in a terminal asks it.\n")
                 self.assertEqual(skipped in output.getvalue(), not asked)
 
+    def test_a_failed_sign_in_still_prepares_the_models_and_is_reported_last(self):
+        for failure, stops in ((core.AppError("No sign-in arrived within 10 minutes. Run ./scribe.sh --setup to try again."),
+                                False), (KeyboardInterrupt(), True)):
+            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as temporary, \
+                    runtime_paths(models_dir=Path(temporary)), \
+                    patch.object(core, "load_env"), patch.dict(os.environ, {}, clear=True), \
+                    patch.object(sys, "stdin", io.StringIO()), patch.object(sys.stdin, "isatty", return_value=True), \
+                    patch.object(billing, "setup_dialogue", side_effect=failure), \
+                    patch.object(media_input, "ensure_media_tools") as media, \
+                    patch.object(model_setup, "ensure_models") as prepare, \
+                    contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO()) as errors:
+                if stops:
+                    with self.assertRaises(KeyboardInterrupt):
+                        app.main(["--setup"])
+                    media.assert_not_called()
+                    prepare.assert_not_called()
+                    continue
+                self.assertEqual(app.main(["--setup"]), 0)
+                media.assert_called_once()
+                prepare.assert_called_once()
+                self.assertTrue(output.getvalue().endswith("Selected models are ready.\n"))
+                self.assertEqual(errors.getvalue(), f"WARNING: {failure}\n"
+                                 "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n")
+
     def test_setup_help_names_the_payment_question(self):
         help_text = " ".join(app.build_parser().format_help().split())
         self.assertIn("Ask how to pay for OpenAI text requests (ChatGPT plan or API key)", help_text)

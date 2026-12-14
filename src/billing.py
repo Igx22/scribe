@@ -68,11 +68,14 @@ UNUSABLE_REFRESH = frozenset({"invalid_grant", "invalid_refresh_token", "token_e
 # The default models of the text stages, which a ChatGPT account may not offer. Kept here rather than
 # imported: billing depends only on core and openai_api. tests/test_billing.py compares them.
 PLAN_CHECK_MODEL = "gpt-6-luna"
-DEFAULT_MODELS = {"gpt-6.2-sol": "summaries and reconciliation", "gpt-6.3-astra": "the debate judge",
-                  "gpt-6-luna": "YouTube comment filtering"}
+# Each with the stages that use it and what to do when the account lacks it.
+DEFAULT_MODELS = {"gpt-6.2-sol": ("summaries and reconciliation", "choose another with --summarize-model"),
+                  "gpt-6.3-astra": ("the debate judge", "choose another with --judge-model"),
+                  "gpt-6-luna": ("YouTube comment filtering", "those requests will fail")}
 # SHA-256 DigestInfo prefix of an RSASSA-PKCS1-v1_5 signature (RFC 8017, section 9.2).
 SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
 EXPIRED = "ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again."
+NO_SIGN_IN = "No ChatGPT sign-in is saved. Run ./scribe.sh --setup to sign in."
 UNCHANGED = "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay."
 CALLBACK_PAGE = (b"<!doctype html><meta charset='utf-8'><title>Scribe</title>"
                  b"<p>Scribe received the sign-in. You can close this tab and return to the terminal.</p>")
@@ -557,13 +560,13 @@ def access_token() -> str:
     """
     record = load_credentials()
     if not signed_in(record):
-        raise SignInExpired(EXPIRED)
+        raise SignInExpired(NO_SIGN_IN)
     if fresh(record):
         return record["access_token"]
     with credentials_lock():
         record = load_credentials()  # another process may have refreshed while this one waited
         if not signed_in(record):
-            raise SignInExpired(EXPIRED)
+            raise SignInExpired(NO_SIGN_IN)
         if not fresh(record):
             record = refresh(record)
     return record["access_token"]
@@ -578,7 +581,7 @@ def renew(rejected: str) -> bool:
     with credentials_lock():
         record = load_credentials()
         if not signed_in(record):
-            raise SignInExpired(EXPIRED)
+            raise SignInExpired(NO_SIGN_IN)
         if record["access_token"] != rejected:
             return True
         refresh(record)
@@ -664,12 +667,13 @@ def resolve() -> openai_api.Auth | None:
 def payer() -> tuple[openai_api.BillingSource, str] | None:
     """The one description both payment lines show: what pays and the masked account, or None.
 
-    A chosen ChatGPT plan without a saved sign-in cannot pay, so it reads as not set up.
+    A chosen ChatGPT plan without saved tokens cannot pay, so it reads as not set up. The saved
+    tokens decide; a sign-in without an e-mail claim pays with an account of "".
     """
     state = status()
     if state.source == "api-key":
         return "api-key", ""
-    if state.source == "chatgpt-plan" and state.account:
+    if state.source == "chatgpt-plan" and signed_in(load_credentials()):
         return "chatgpt-plan", state.account
     return None
 
@@ -681,10 +685,11 @@ def console_line(*, audio_api: bool = False) -> str:
         return "Billing: not set up · run ./scribe.sh --setup"
     if paid[0] == "api-key":
         return "Billing: API key · pay per request"
+    line = "Billing: ChatGPT plan" + (f" · {paid[1]}" if paid[1] else "")
     if not audio_api:
-        return f"Billing: ChatGPT plan · {paid[1]}"
+        return line
     audio = "; GPT-Transcribe audio: API key" if status().api_key else "; GPT-Transcribe audio needs OPENAI_API_KEY"
-    return f"Billing: ChatGPT plan · {paid[1]}{audio}"
+    return line + audio
 
 
 def launcher_line() -> tuple[str, bool]:
@@ -694,13 +699,13 @@ def launcher_line() -> tuple[str, bool]:
         return "Payment is not set up · run ./scribe.sh --setup", True
     if paid[0] == "api-key":
         return "Pays with API key · per request", False
-    return f"Pays with ChatGPT plan · {paid[1]}", False
+    return "Pays with ChatGPT plan" + (f" · {paid[1]}" if paid[1] else ""), False
 
 
 # --- The question in --setup ---
 
-LABELS: dict[Choice, str] = {"chatgpt-plan": "ChatGPT plan", "api-key": "API key",
-                             "none": "Skip - offline transcripts only"}
+CURRENT_LABELS: dict[Choice, str] = {"chatgpt-plan": "ChatGPT plan", "api-key": "API key",
+                                     "none": "no payment (offline transcripts only)"}
 
 
 def env_file_value(path: Path, name: str) -> str | None:
@@ -790,12 +795,24 @@ def quietly[T](call: Callable[[], T]) -> T:
         return call()
 
 
+def first_sentence(error: Exception) -> str:
+    """A request error without the advice written for a recording run, such as "The transcript is saved"."""
+    text = str(error).strip()
+    end = re.search(r"[.!?]\s+(?=[A-Z])", text)
+    return text[:end.start() + 1] if end else text
+
+
+def signed_in_line(record: Credentials) -> str:
+    account = mask_email(record.get("email", ""))
+    return f"Signed in as {account}." if account else "Signed in."
+
+
 def choose_plan() -> bool:
     """Option 1: keep or make a sign-in, check plan usage and the models. True to save the choice."""
     record = load_credentials()
     kept = False
     if signed_in(record):
-        core.say(f"Signed in as {mask_email(record.get('email', ''))}.")
+        core.say(signed_in_line(record))
         if ask("Keep this account? [Y/n] ").lower() in ("", "y", "yes"):
             try:
                 access_token()  # refreshes a saved sign-in, or finds that it has expired
@@ -806,7 +823,7 @@ def choose_plan() -> bool:
             say_signed_out()
     if not kept:
         record = sign_in()
-        core.say(f"Signed in as {mask_email(record.get('email', ''))}.")
+        core.say(signed_in_line(record))
     auth = plan_auth()
     print("Checking plan usage... ", end="", flush=True)
     try:
@@ -814,12 +831,12 @@ def choose_plan() -> bool:
                                                "Reply with the word OK.", max_output_tokens=64))
     except openai_api.PlanNotEligible as exc:
         # No later request can succeed with this account, so the sign-in is of no use.
-        core.say(f"failed. {exc}")
+        core.say(f"failed. {first_sentence(exc)}")
         say_signed_out()
         core.say(UNCHANGED)
         return False
     except core.AppError as exc:  # a network problem or a spent limit passes; the plan itself can pay
-        core.say(f"failed. {exc}")
+        core.say(f"failed. {first_sentence(exc)}")
     else:
         core.say(f"OK ({PLAN_CHECK_MODEL} answered).")
     models = account_models(access_token())
@@ -827,10 +844,9 @@ def choose_plan() -> bool:
         core.say("Models for this account: the list could not be read.")
     else:
         core.say("Models for this account: " + (", ".join(models) or "none"))
-        for model, stages in DEFAULT_MODELS.items():
+        for model, (stages, remedy) in DEFAULT_MODELS.items():
             if model not in models:
-                core.say(f"Warning: this account does not list {model}, the default model for {stages}; "
-                         "those stages fail unless another model is chosen.")
+                core.say(f"Warning: this account does not list {model}, the default model for {stages}; {remedy}.")
     core.say(f"Scribe cannot read your plan type or remaining limits: {USAGE_URL}")
     core.say("Text requests, including --monitor-dir and Finder actions, now use your ChatGPT plan.")
     core.say("GPT-Transcribe audio recognition still needs OPENAI_API_KEY.")
@@ -859,7 +875,7 @@ def choose_key(env_path: Path) -> bool:
             env_path.write_text("OPENAI_API_KEY=\n", encoding="utf-8")
         env_path.chmod(0o600)
     while True:
-        ask(f"Put your key into {env_path} as OPENAI_API_KEY=..., then press Enter.")
+        ask(f"Put your key into {env_path} as OPENAI_API_KEY=..., then press Enter. ")
         # Read the file again: the environment holds the value from before the edit.
         key = (env_file_value(env_path, "OPENAI_API_KEY") or "").strip()
         if not key or key in PLACEHOLDER_KEYS:
@@ -881,11 +897,13 @@ def choose_key(env_path: Path) -> bool:
 def setup_dialogue() -> None:
     """Ask in --setup how the user pays, sign in or check the key, and save SCRIBE_BILLING to .env."""
     env_path = core.APP_DIR / ".env"
-    current = choice()
+    state = status()
+    # An installation that pays with its key without a saved choice keeps the key on Enter.
+    current = state.choice or ("api-key" if state.source == "api-key" else None)
     core.say("How will Scribe pay for OpenAI text requests?")
     if current is not None:
-        account = status().account if current == "chatgpt-plan" else ""
-        core.say("Current: " + LABELS[current] + (f" · {account}" if account else ""))
+        account = state.account if current == "chatgpt-plan" else ""
+        core.say("Current: " + CURRENT_LABELS[current] + (f" · {account}" if account else ""))
     core.say("")
     core.say("  1) ChatGPT subscription plan usage (Plus, Pro) - recommended")
     core.say(f"     Requires Sign in with ChatGPT. Usage: {USAGE_URL}")

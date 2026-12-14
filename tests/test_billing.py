@@ -431,8 +431,9 @@ class TokenTests(BillingTestCase):
 
     def test_resolve_pays_with_the_plan_and_checks_expiry_on_every_call(self):
         os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
-        with self.assertRaisesRegex(core.AppError, "ChatGPT sign-in expired"):
+        with self.assertRaises(billing.SignInExpired) as error:
             billing.resolve()
+        self.assertEqual(str(error.exception), "No ChatGPT sign-in is saved. Run ./scribe.sh --setup to sign in.")
         self.save(signed_in_record())
         auth = billing.resolve()
         assert auth is not None
@@ -647,7 +648,7 @@ class SetupDialogueTests(BillingTestCase):
             "Checking plan usage... OK (gpt-6-luna answered).\n"
             "Models for this account: gpt-6.3-astra, gpt-6-luna\n"
             "Warning: this account does not list gpt-6.2-sol, the default model for summaries and reconciliation; "
-            "those stages fail unless another model is chosen.\n"
+            "choose another with --summarize-model.\n"
             "Scribe cannot read your plan type or remaining limits: https://chatgpt.com/settings/usage\n"
             "Text requests, including --monitor-dir and Finder actions, now use your ChatGPT plan.\n"
             "GPT-Transcribe audio recognition still needs OPENAI_API_KEY.\n"
@@ -683,6 +684,42 @@ class SetupDialogueTests(BillingTestCase):
         self.assertNotIn("SCRIBE_BILLING", os.environ)
         self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
 
+    def test_an_installation_that_pays_with_its_key_keeps_it_on_enter(self):
+        self.env.write_text("OPENAI_API_KEY=sk-test\n")
+        os.environ["OPENAI_API_KEY"] = "sk-test"
+        output = self.run_dialogue("", "")
+        self.assertIn("Current: API key\n", output)
+        self.assertEqual(self.prompts[0], "Choice [2]: ")
+        self.assertEqual(self.signed_in, 0)
+        self.assertTrue(output.endswith(f"Checking the key... OK.\nSaved SCRIBE_BILLING=api-key in {self.env}\n"), output)
+
+    def test_missing_models_name_the_way_out_where_there_is_one(self):
+        self.openai.models = (200, {"models": []})
+        self.api_request.side_effect = core.AppError(
+            "OpenAI HTTP 503, code not provided. The transcript is saved; rerun after resolving the error.")
+        output = self.run_dialogue("1")
+        self.assertIn("Checking plan usage... failed. OpenAI HTTP 503, code not provided.\n", output)
+        self.assertNotIn("is saved", output)
+        self.assertIn("Models for this account: none\n"
+                      "Warning: this account does not list gpt-6.2-sol, the default model for summaries and "
+                      "reconciliation; choose another with --summarize-model.\n"
+                      "Warning: this account does not list gpt-6.3-astra, the default model for the debate judge; "
+                      "choose another with --judge-model.\n"
+                      "Warning: this account does not list gpt-6-luna, the default model for YouTube comment "
+                      "filtering; those requests will fail.\n", output)
+        self.assertEqual(billing.first_sentence(core.AppError("OpenAI: model x was not found. Select another.")),
+                         "OpenAI: model x was not found.")
+        self.assertEqual(billing.first_sentence(core.AppError("No period")), "No period")
+
+    def test_a_sign_in_without_an_e_mail_is_still_a_sign_in(self):
+        self.save(signed_in_record(email=""))
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        self.assertEqual(billing.console_line(), "Billing: ChatGPT plan")
+        self.assertEqual(billing.launcher_line(), ("Pays with ChatGPT plan", False))
+        output = self.run_dialogue("", "")
+        self.assertIn("Current: ChatGPT plan\n", output)
+        self.assertIn("\nSigned in.\nChecking plan usage... OK", output)
+
     def test_another_account_signs_out_first(self):
         self.save(signed_in_record())
         output = self.run_dialogue("1", "n")
@@ -706,9 +743,11 @@ class SetupDialogueTests(BillingTestCase):
             return ""
 
         output = self.run_dialogue("2", "", "", edit)
-        self.assertEqual(self.prompts, ["Choice [1]: ", f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter.",
+        # The old key pays already, so it is the current choice and the default.
+        self.assertIn("Current: API key\n", output)
+        self.assertEqual(self.prompts, ["Choice [2]: ", f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter. ",
                                         "Try again or skip? [T/s] ",
-                                        f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter."])
+                                        f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter. "])
         self.assertIn(f"Created {self.env} from .env.example.\nNo API key found in {self.env}.\n", output)
         self.assertTrue(output.endswith(f"Checking the key... OK.\nSaved SCRIBE_BILLING=api-key in {self.env}\n"), output)
         self.assertEqual(self.openai.calls[-1], (billing.MODELS_URL, {}, "sk-new-value"))
@@ -742,7 +781,7 @@ class SetupDialogueTests(BillingTestCase):
         self.assertTrue(output.endswith("OpenAI requests are off: run with --offline for a local transcript.\n"
                                         f"Saved SCRIBE_BILLING=none in {self.env}\n"), output)
         output = self.run_dialogue("4", "1")
-        self.assertIn("Current: Skip - offline transcripts only\n", output)
+        self.assertIn("Current: no payment (offline transcripts only)\n", output)
         self.assertEqual(self.prompts, ["Choice [3]: ", "Choice [3]: "])
         self.assertIn("Enter 1, 2 or 3.\n", output)
         self.assertEqual(self.signed_in, 1)
