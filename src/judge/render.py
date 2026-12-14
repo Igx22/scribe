@@ -202,7 +202,7 @@ class UsageRun(TypedDict):
     """One saved request of the case: the usage it returned and its price by the current price list.
 
     A token count the response did not report is None. Dollars are decimal strings, None when the
-    request has no price.
+    request has no price; for a request a ChatGPT plan paid they are its price at API rates, not charged.
     """
     mode: Literal["research", "revise"]
     model: str
@@ -217,12 +217,22 @@ class UsageRun(TypedDict):
     output_cost: str | None
     web_search_cost: str | None
     cost: str | None
-    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the request has no price
+    billing: NotRequired[Literal["chatgpt-plan"]]  # set when a ChatGPT plan paid: the dollars were not charged
+
+
+class PlanUsage(TypedDict):
+    """The requests a ChatGPT plan paid and their price at API rates; dollars are decimal strings."""
+    runs: int
+    priced: int  # the plan requests that have a price at API rates
+    input_cost: str
+    output_cost: str
+    web_search_cost: str
+    cost: str
 
 
 class UsageSection(TypedDict):
-    """What the judgment's own requests used. The totals add the reported tokens and the priced requests;
-    a request a ChatGPT plan paid has tokens and no price."""
+    """What the judgment's own requests used. The totals add the reported tokens and the priced requests
+    an API key paid; the requests a ChatGPT plan paid are priced at API rates apart and never added."""
     runs: list[UsageRun]
     input_tokens: int
     output_tokens: int
@@ -231,9 +241,9 @@ class UsageSection(TypedDict):
     output_cost: str
     web_search_cost: str
     cost: str
-    priced: int  # the requests that have a price
+    priced: int  # the requests an API key paid that have a price
     rates_checked: str | None  # the date of the price list
-    plan_runs: NotRequired[int]  # the requests a ChatGPT plan paid; absent when there are none
+    plan: NotRequired[PlanUsage]  # absent when no ChatGPT plan paid
 
 
 class SectionData(TypedDict):
@@ -338,19 +348,24 @@ def scoreboard(judge: model.Judgment) -> Scoreboard:
 
 
 def usage(report: model.JudgeReport) -> UsageSection:
-    """The saved runs with their prices. A rebuilt report prices them again by the price list of that day."""
+    """The saved runs with their prices. A rebuilt report prices them again by the price list of that day.
+
+    A request a ChatGPT plan paid is priced like an API-key request with the same usage; its price stays
+    out of the totals, which estimate what was charged."""
     pricing = report_usage.load_pricing()
     runs: list[UsageRun] = []
-    spent = report_usage.RequestCost(Decimal(0), Decimal(0), Decimal(0))
+    spent = plan_spent = report_usage.NO_COST
     for run in report["runs"]:
         returned = report_usage.object_fields(run.get("usage"))
         read = report_usage.object_fields(returned.get("input_tokens_details"))
         thought = report_usage.object_fields(returned.get("output_tokens_details"))
         searches = run.get("web_search_calls", 0)
         plan = run.get("billing") == "chatgpt-plan"
-        cost = None if plan else report_usage.request_cost(run["model"], run.get("service_tier"), returned, searches, pricing)
-        if cost:
-            spent = report_usage.RequestCost(*(total + part for total, part in zip(spent, cost)))
+        cost = report_usage.request_cost(run["model"], run.get("service_tier"), returned, searches, pricing)
+        if cost and plan:
+            plan_spent = plan_spent.plus(cost)
+        elif cost:
+            spent = spent.plus(cost)
         row: UsageRun = {
             "mode": run["mode"], "model": run["model"], "effort": run["effort"],
             "input_tokens": report_usage.token_count(returned.get("input_tokens")),
@@ -369,10 +384,12 @@ def usage(report: model.JudgeReport) -> UsageSection:
         "output_tokens": sum(run["output_tokens"] or 0 for run in runs),
         "web_search_calls": sum(run["web_search_calls"] for run in runs),
         "input_cost": str(spent.input), "output_cost": str(spent.output), "web_search_cost": str(spent.tools),
-        "cost": str(spent.total), "priced": sum(run["cost"] is not None for run in runs),
+        "cost": str(spent.total), "priced": sum(run["cost"] is not None and "billing" not in run for run in runs),
         "rates_checked": pricing.get("checked")}
-    if plan_runs := sum("billing" in run for run in runs):
-        section["plan_runs"] = plan_runs
+    if plan_runs := [run for run in runs if "billing" in run]:
+        section["plan"] = {"runs": len(plan_runs), "priced": sum(run["cost"] is not None for run in plan_runs),
+                           "input_cost": str(plan_spent.input), "output_cost": str(plan_spent.output),
+                           "web_search_cost": str(plan_spent.tools), "cost": str(plan_spent.total)}
     return section
 
 

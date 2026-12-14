@@ -1,5 +1,6 @@
 """Text requests paid by a ChatGPT plan sign-in: the sent body, error mapping, usage and the billing line."""
 import contextlib
+from decimal import Decimal
 import email.message
 import io
 import json
@@ -272,27 +273,127 @@ class PlanUsageTests(unittest.TestCase):
         self.assertEqual(list(rows[1])[-1], "billing")
         self.assertEqual(rows[1]["billing"], "chatgpt-plan")
 
-    def test_console_line_and_footer_name_the_plan_in_place_of_a_price(self):
+    def one_request_cost(self):
+        """What one recorded request costs through the API key, as every report prices it."""
+        return report_usage.request_cost("gpt-6.2-sol", "default", {"input_tokens": 1500, "output_tokens": 300}, 0,
+                                         report_usage.load_pricing())
+
+    def test_console_line_and_footer_price_plan_requests_at_api_rates_not_charged(self):
         run = self.recorded(plan_auth(), plan_auth())
-        self.assertEqual(report_usage.console_line(run),
-                         "API usage: 2 requests · 3,000 input · 600 output tokens · ChatGPT plan")
+        cost = self.one_request_cost()
+        assert cost is not None
+        both = cost.plus(cost)
+        self.assertEqual(report_usage.console_line(run), "API usage: 2 requests · 3,000 input · 600 output tokens · "
+                         f"ChatGPT plan · ≈ ${both.total:.3f} at API rates, not charged")
         footer = report_usage.render_usage(run)
-        self.assertIn('<span class="api-usage-total">ChatGPT plan</span>', footer)
-        self.assertIn("<td>ChatGPT plan</td>", footer)
-        self.assertNotIn("$", footer.replace('aria-hidden="true">$', ""))
+        self.assertIn('<span class="api-usage-total"><strong>ChatGPT plan</strong> <span class="api-usage-tag">not charged'
+                      f'</span> · <em>≈ ${both.total:.3f} at API rates</em></span>', footer)
+        self.assertIn(f"<strong>3,000</strong> input <small>· <em>${both.input:.3f}</em></small>", footer)
+        self.assertIn('<th scope="col">At API rates</th>', footer)
+        self.assertIn(f"<td><em>${both.total:.4f}</em><small>not charged</small></td>", footer)
+        self.assertIn(f"<td>3,000<small><em>${both.input:.4f}</em></small></td>", footer)
+        # No "$" icon and no estimate: nothing was charged.
+        self.assertNotIn("api-usage-amount", footer)
+        self.assertNotIn(" est.", footer)
         self.assertNotIn("Usage or pricing is unavailable", footer)
-        self.assertIn("Requests paid by the ChatGPT plan show tokens only", footer)
+        self.assertIn(report_usage.PLAN_NOTE, footer)
+
+    def test_a_mixed_run_keeps_the_plan_amount_out_of_the_estimate(self):
         mixed = self.recorded(openai_api.key_auth("unit-test-key"), plan_auth())
         alone = self.recorded(openai_api.key_auth("unit-test-key"))
+        cost = self.one_request_cost()
+        assert cost is not None
         price = report_usage.console_line(alone).rsplit(" · ", 1)[1]
-        self.assertRegex(price, r"^≈ \$\d+\.\d{3} est\.$")
-        self.assertEqual(report_usage.console_line(mixed),
-                         f"API usage: 2 requests · 3,000 input · 600 output tokens · {price} · 1 request on ChatGPT plan")
+        self.assertEqual(price, f"≈ ${cost.total:.3f} est.")
+        self.assertEqual(report_usage.console_line(mixed), "API usage: 2 requests · 3,000 input · 600 output tokens · "
+                         f"{price} · 1 request on ChatGPT plan: ≈ ${cost.total:.3f} at API rates, not charged")
         footer = report_usage.render_usage(mixed)
-        self.assertIn(" est. · 1 request on ChatGPT plan</span>", footer)
-        self.assertIn("<small>1 request on ChatGPT plan</small>", footer)
+        self.assertIn(f'aria-label="Approximately {cost.total:.3f} US dollars"', footer)
+        self.assertIn(f" est. · 1 request on ChatGPT plan: <em>≈ ${cost.total:.3f} at API rates</em> "
+                      '<span class="api-usage-tag">not charged</span></span>', footer)
+        # The amounts beside the token counts would mix two payers, so the line has none.
+        self.assertIn("<strong>3,000</strong> input</span>", footer)
+        self.assertIn(f"<small>1 request on ChatGPT plan: <em>${cost.total:.4f}</em>, not charged</small>", footer)
+        self.assertIn('<th scope="col">Estimated cost</th>', footer)
         self.assertEqual(report_usage.priced_usage(mixed)[1]["Video summaries"].cost,
                          report_usage.priced_usage(alone)[1]["Video summaries"].cost)
+
+    def test_a_plan_amount_is_the_price_of_the_same_usage_through_the_api_key(self):
+        usage = {"input_tokens": 480_346, "output_tokens": 91_843, "output_tokens_details": {"reasoning_tokens": 33_093},
+                 "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 21_327,
+                                          "cache_write_tokens_details": {"ttl_30m_tokens": 21_327, "ttl_12h_tokens": 0}}}
+        row = {"stage": "debate judge", "model": "gpt-6.3-astra", "effort": "max", "usage": usage,
+               "service_tier": "default", "web_search_calls": 93}
+        pricing = report_usage.load_pricing()
+        expected = report_usage.request_cost("gpt-6.3-astra", "default", usage, 93, pricing)
+        assert expected is not None
+        self.assertEqual(expected.total, Decimal("14.211424"))
+        plan = report_usage.summarize_usage(cast(core.DiagnosticRun, {"text_usage": [{**row, "billing": "chatgpt-plan"}]}),
+                                            pricing)["Debate judge"]
+        key = report_usage.summarize_usage(cast(core.DiagnosticRun, {"text_usage": [row]}), pricing)["Debate judge"]
+        self.assertEqual((plan.plan_cost, plan.plan_priced, plan.priced, plan.cost), (expected, 1, 0, 0))
+        self.assertEqual(report_usage.RequestCost(key.input_cost, key.output_cost, key.tool_cost), expected)
+        from tests.test_judge import report, research_run
+        saved = report()
+        saved["runs"] = [cast(model.JudgeRun, {**research_run(), "model": "gpt-6.3-astra", "effort": "max",
+                                               "usage": usage, "service_tier": "default", "web_search_calls": 93,
+                                               "billing": "chatgpt-plan"})]
+        section = render.usage(saved)
+        self.assertEqual(section["runs"][0]["cost"], str(expected.total))
+        self.assertEqual(section.get("plan"), {"runs": 1, "priced": 1, "input_cost": str(expected.input),
+                                               "output_cost": str(expected.output),
+                                               "web_search_cost": str(expected.tools), "cost": str(expected.total)})
+        self.assertEqual((section["priced"], section["cost"]), (0, "0"))
+
+    def test_a_plan_request_without_an_api_price_shows_the_plan_and_marks_the_amount_partial(self):
+        usage = {"input_tokens": 1500, "output_tokens": 300}
+        row = {"stage": "summary levels", "model": "gpt-6.2-sol", "effort": "low", "usage": usage,
+               "service_tier": "default", "billing": "chatgpt-plan"}
+        unpriced = cast(core.DiagnosticRun, {"text_usage": [{**row, "model": "plan-only-model"}]})
+        self.assertTrue(report_usage.console_line(unpriced).endswith(" · ChatGPT plan, not charged"))
+        footer = report_usage.render_usage(unpriced)
+        self.assertIn('<strong>ChatGPT plan</strong> <span class="api-usage-tag">not charged</span></span>', footer)
+        self.assertIn("<td>ChatGPT plan<small>not charged</small></td>", footer)
+        self.assertNotIn("<em>", footer)
+        self.assertIn("Usage or pricing is unavailable for some requests.", footer)
+        partial = cast(core.DiagnosticRun, {"text_usage": [row, {**row, "model": "plan-only-model"}]})
+        cost = self.one_request_cost()
+        assert cost is not None
+        self.assertTrue(report_usage.console_line(partial).endswith(
+            f" · ChatGPT plan · ≈ ${cost.total:.3f} partial est. at API rates, not charged"))
+        footer = report_usage.render_usage(partial)
+        self.assertIn(f"<em>≈ ${cost.total:.3f} partial est. at API rates</em>", footer)
+        self.assertIn(f"<em>${cost.total:.4f}</em> (partial)<small>not charged</small>", footer)
+
+    def test_api_key_usage_renders_as_before_plan_pricing(self):
+        """The footer, console line and judge usage blocks of API-key requests, byte for byte as rendered before
+        plan requests were priced (tests/golden/api-key-usage.txt)."""
+        from judge import render as judge_render
+        from tests.test_judge import report, research_run
+        usage = {"input_tokens": 6430, "input_tokens_details": {"cached_tokens": 1024, "cache_write_tokens": 300,
+                 "cache_write_tokens_details": {"ttl_30m_tokens": 300, "ttl_12h_tokens": 0}},
+                 "output_tokens": 4117, "output_tokens_details": {"reasoning_tokens": 1906}}
+        row = {"stage": "reconciliation", "model": "gpt-6.2-sol", "effort": "xhigh", "usage": usage, "service_tier": "default"}
+        run = cast(core.DiagnosticRun, {
+            "audio_usage": [{"model": "gpt-transcribe", "usage": {"seconds": 384.5}}],
+            "text_usage": [row, {**row, "stage": "summary level 1"}, {**row, "stage": "report header", "model": "unknown-model"},
+                           {**row, "stage": "debate judge", "model": "gpt-6.3-astra", "effort": "max",
+                            "web_search_calls": 93}]})
+        rendered = [report_usage.console_line(run), report_usage.render_usage(run)]
+        for language in ("en", "ru"):
+            saved = report()
+            saved["analysis"]["header"]["language"] = language
+            saved["runs"] = [cast(model.JudgeRun, {**research_run(), "model": "gpt-6.3-astra", "effort": "max",
+                                                   "usage": usage, "service_tier": "default", "web_search_calls": 93}),
+                             cast(model.JudgeRun, {**research_run(), "mode": "revise", "model": "gpt-6.2-astra",
+                                                   "usage": usage, "service_tier": None})]
+            judge = model.Judgment(saved)
+            html = judge_render.render(judge, judge_render.section_data(judge))
+            start = html.index('<aside class="usage"')
+            rendered.append(html[start:html.index("</aside>", start) + len("</aside>")])
+            self.assertNotIn("plan", judge_render.usage(saved))
+        golden = Path(__file__).with_name("golden") / "api-key-usage.txt"
+        self.assertEqual("\n".join(rendered) + "\n", golden.read_text(encoding="utf-8"))
 
     def test_receipt_names_the_plan_only_when_it_paid(self):
         message = {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "{}"}]}
@@ -306,7 +407,7 @@ class PlanUsageTests(unittest.TestCase):
         self.assertEqual(list(receipts[1])[-1], "billing")
         self.assertEqual({**receipts[1]}, {**receipts[0], "billing": "chatgpt-plan"})
 
-    def test_judge_usage_block_shows_plan_runs_without_a_price(self):
+    def test_judge_usage_block_prices_plan_runs_at_api_rates_beside_the_estimate(self):
         from tests.test_judge import report, research_run
         saved = report()
         usage = {"input_tokens": 100_000, "output_tokens": 10_000}
@@ -314,22 +415,62 @@ class PlanUsageTests(unittest.TestCase):
                                                "service_tier": "default"}),
                          cast(model.JudgeRun, {**research_run(), "mode": "revise", "model": "gpt-6.2-astra",
                                                "usage": usage, "service_tier": "default", "billing": "chatgpt-plan"})]
+        cost = report_usage.request_cost("gpt-6.2-astra", "default", usage, 0, report_usage.load_pricing())
+        assert cost is not None
         section = render.usage(saved)
-        self.assertIsNotNone(section["runs"][0]["cost"])
-        self.assertIsNone(section["runs"][1]["cost"])
+        self.assertEqual([run["cost"] for run in section["runs"]], [str(cost.total)] * 2)
         self.assertEqual(section["runs"][1].get("billing"), "chatgpt-plan")
-        self.assertEqual((section["cost"], section["priced"], section.get("plan_runs")),
-                         (section["runs"][0]["cost"], 1, 1))
+        self.assertEqual((section["cost"], section["priced"]), (str(cost.total), 1))
+        self.assertEqual(section.get("plan", {}).get("cost"), str(cost.total))
         self.assertEqual(section["input_tokens"], 200_000)
-        html = render.render(model.Judgment(saved), render.section_data(model.Judgment(saved)))
-        block = html[html.index('<aside class="usage"'):html.index("</aside>", html.index('<aside class="usage"'))]
-        self.assertIn(" est. · 1 on ChatGPT plan</span>", block)
-        self.assertIn("<td>ChatGPT plan</td>", block)
-        self.assertNotIn("partial", block)
+
+        def block(language="en"):
+            saved["analysis"]["header"]["language"] = language
+            html = render.render(model.Judgment(saved), render.section_data(model.Judgment(saved)))
+            return html[html.index('<aside class="usage"'):html.index("</aside>", html.index('<aside class="usage"'))]
+
+        mixed = block()
+        self.assertIn(f"<strong>≈ ${cost.total:.3f}</strong> est. · 1 on ChatGPT plan: <em>≈ ${cost.total:.3f} at API "
+                      'rates</em> <span class="usage-tag">not charged</span></span>', mixed)
+        self.assertIn("<strong>200,000</strong> input</span>", mixed)
+        self.assertIn(f"<td><em>${cost.total:.4f}</em><small>not charged</small></td>", mixed)
+        self.assertIn(f"<td>${cost.total:.4f}<small>1 on ChatGPT plan: <em>${cost.total:.4f}</em>, not charged</small></td>",
+                      mixed)
+        self.assertIn('<th scope="col">Estimated cost</th>', mixed)
+        self.assertNotIn("partial", mixed)
+        saved["runs"] = [{**saved["runs"][1], "mode": "research"}]
+        alone = block()
+        self.assertIn('<span class="usage-total"><strong>ChatGPT plan</strong> <span class="usage-tag">not charged</span>'
+                      f" · <em>≈ ${cost.total:.3f} at API rates</em></span>", alone)
+        self.assertIn(f"<strong>100,000</strong> input · <em>${cost.input:.3f}</em></span>", alone)
+        self.assertIn('<th scope="col">At API rates</th>', alone)
+        self.assertIn("Amounts in italics are what these requests would cost at API rates", alone)
+        russian = block("ru")
+        self.assertIn('<strong>подписка ChatGPT</strong> <span class="usage-tag">не списано</span>'
+                      f" · <em>≈ ${cost.total:.3f} по тарифам API</em>", russian)
+        self.assertIn('<th scope="col">По тарифам API</th>', russian)
         # A judgment the API key paid keeps its section as before: no plan keys.
-        saved["runs"] = saved["runs"][:1]
-        self.assertNotIn("plan_runs", render.usage(saved))
+        saved["runs"] = [{**saved["runs"][0]}]
+        del saved["runs"][0]["billing"]
+        self.assertNotIn("plan", render.usage(saved))
         self.assertNotIn("billing", render.usage(saved)["runs"][0])
+
+    def test_saved_plan_judgment_gets_its_amounts_on_render_without_a_rewrite(self):
+        from tests.test_judge import report, research_run
+        saved = report()
+        saved["runs"] = [cast(model.JudgeRun, {**research_run(), "model": "gpt-6.2-astra", "service_tier": "default",
+                                               "usage": {"input_tokens": 1000, "output_tokens": 100},
+                                               "billing": "chatgpt-plan"})]
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "case"
+            case.mkdir()
+            (case / "report.json").write_text(json.dumps(saved), encoding="utf-8")
+            before = (case / "report.json").read_bytes()
+            with patch.object(api, "call_once", side_effect=AssertionError("network during render")):
+                cli.execute(judge_options(["render", "--cache", str(case)]))
+            html = (case / "report.html").read_text(encoding="utf-8")
+            self.assertEqual((case / "report.json").read_bytes(), before)
+        self.assertIn('<span class="usage-tag">not charged</span> · <em>≈ $', html)
 
     def test_judge_run_in_a_recording_joins_its_usage_with_the_billing_source(self):
         from judge import show
@@ -542,7 +683,8 @@ class ReviewFixTests(unittest.TestCase):
                 core.CURRENT_RUN.reset(token)
         rows = diagnostics.run["text_usage"]
         self.assertEqual([row.get("billing") for row in rows], ["chatgpt-plan"])
-        self.assertTrue(report_usage.console_line(diagnostics.run).endswith(" · ChatGPT plan"))
+        self.assertRegex(report_usage.console_line(diagnostics.run),
+                         r" · ChatGPT plan · ≈ \$\d+\.\d{3} at API rates, not charged$")
 
     def test_error_lines_keep_file_names_that_look_like_keys(self):
         name = "desk-recording-2026.mkv"

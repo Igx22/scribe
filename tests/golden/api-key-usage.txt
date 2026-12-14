@@ -1,0 +1,84 @@
+API usage: 5 requests · 25,720 input · 16,468 output tokens · 384.5 s of audio · 93 web searches · ≈ $1.272 partial est.
+<section class="api-usage" aria-label="API usage for this run"><div class="api-usage-line"><span class="api-usage-heading"><strong>API usage</strong> · 5 requests</span><span><strong>25,720</strong> input <small>· $0.066</small></span><span><strong>16,468</strong> output <small>· $0.247</small></span><span class="api-usage-total"><span class="api-usage-amount" aria-hidden="true">$</span><strong aria-label="Approximately 1.272 US dollars">≈ 1.272</strong> partial est.</span></div><details><summary>Cost breakdown</summary><div class="api-usage-table" tabindex="0" role="region" aria-label="Usage by stage"><table><thead><tr><th scope="col">Stage</th><th scope="col" class="api-usage-model">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Estimated cost</th></tr></thead><tbody><tr><th scope="row">Cloud transcription <small>· 1</small></th><td class="api-usage-model"><div>gpt-transcribe<small>Reasoning not applicable</small></div></td><td colspan="2">384.5 s reported</td><td>$0.0288</td></tr><tr><th scope="row">Transcript reconciliation <small>· 1</small></th><td class="api-usage-model"><div>gpt-6.2-sol<small>Reasoning: xhigh</small></div></td><td>6,430<small>$0.0111</small></td><td>4,117<small>$0.0412</small></td><td>$0.0522</td></tr><tr><th scope="row">Video summaries <small>· 1</small></th><td class="api-usage-model"><div>gpt-6.2-sol<small>Reasoning: xhigh</small></div></td><td>6,430<small>$0.0111</small></td><td>4,117<small>$0.0412</small></td><td>$0.0522</td></tr><tr><th scope="row">Report header <small>· 1</small></th><td class="api-usage-model"><div>unknown-model<small>Reasoning: xhigh</small></div></td><td>6,430</td><td>4,117</td><td>Unavailable</td></tr><tr><th scope="row">Debate judge <small>· 1</small></th><td class="api-usage-model"><div>gpt-6.3-astra<small>Reasoning: max</small></div></td><td>6,430<small>$0.0443</small></td><td>4,117<small>$0.1647</small></td><td>$1.1389<small>incl. $0.9300 for 93 web searches</small></td></tr></tbody></table></div><p>Estimates use recorded API responses from this run. Reused Scribe checkpoints carry no new cost. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Usage or pricing is unavailable for some requests. Totals include reported tokens and priced requests. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p></details></section>
+<aside class="usage" id="usage" aria-label="API usage of this judgment">
+  <div class="usage-line">
+    <span><strong>API usage</strong> · requests: 2</span>
+    <span><strong>12,860</strong> input · $0.044</span>
+    <span><strong>8,234</strong> output · $0.165</span>
+    <span>web searches: <strong>93</strong> · $0.930</span>
+    <span class="usage-total"><strong>≈ $1.139</strong> partial est.</span>
+  </div>
+  <details>
+    <summary>Cost breakdown</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Request</th><th scope="col">Model / reasoning</th><th scope="col">Input tokens</th><th scope="col">Output tokens</th><th scope="col">Web searches</th><th scope="col">Estimated cost</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Research</th>
+          <td>gpt-6.3-astra<small>Reasoning: max</small></td>
+          <td>6,430<small>$0.0443</small><small>300 written to cache</small><small>1,024 read from cache</small></td>
+          <td>4,117<small>$0.1647</small><small>1,906 for reasoning</small></td>
+          <td>93<small>$0.9300</small></td>
+          <td>$1.1389</td>
+        </tr>
+        <tr>
+          <th scope="row">Revision 1</th>
+          <td>gpt-6.2-astra<small>Reasoning: low</small></td>
+          <td>6,430<small>300 written to cache</small><small>1,024 read from cache</small></td>
+          <td>4,117<small>1,906 for reasoning</small></td>
+          <td>—</td>
+          <td>Unavailable</td>
+        </tr>
+      </tbody>
+      <tfoot><tr>
+        <th scope="row">Total</th><td></td>
+        <td>12,860<small>$0.0443</small></td>
+        <td>8,234<small>$0.1647</small></td>
+        <td>93<small>$0.9300</small></td>
+        <td>$1.1389</td>
+      </tr></tfoot>
+    </table></div>
+    <p>Estimates use the usage returned by the requests saved with this judgment: the research and every revision. A request that failed before its answer was saved is not counted. Rebuilding the report sends no request. Output includes reasoning tokens. A web search has a fee per call; what it read is part of the input. Usage or pricing is unavailable for some requests; the totals include reported tokens and priced requests. Rates checked 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a></p>
+  </details>
+</aside>
+<aside class="usage" id="usage" aria-label="Расход API на это судейство">
+  <div class="usage-line">
+    <span><strong>Расход API</strong> · запросов: 2</span>
+    <span><strong>12 860</strong> входных · $0.044</span>
+    <span><strong>8 234</strong> выходных · $0.165</span>
+    <span>веб-поисков: <strong>93</strong> · $0.930</span>
+    <span class="usage-total"><strong>≈ $1.139</strong> частичная оценка</span>
+  </div>
+  <details>
+    <summary>Разбивка стоимости</summary>
+    <div class="tabwrap"><table>
+      <thead><tr><th scope="col">Запрос</th><th scope="col">Модель / рассуждение</th><th scope="col">Входные токены</th><th scope="col">Выходные токены</th><th scope="col">Веб-поиск</th><th scope="col">Оценка стоимости</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Исследование</th>
+          <td>gpt-6.3-astra<small>Рассуждение: max</small></td>
+          <td>6 430<small>$0.0443</small><small>300 записано в кэш</small><small>1 024 прочитано из кэша</small></td>
+          <td>4 117<small>$0.1647</small><small>1 906 на рассуждение</small></td>
+          <td>93<small>$0.9300</small></td>
+          <td>$1.1389</td>
+        </tr>
+        <tr>
+          <th scope="row">Правка 1</th>
+          <td>gpt-6.2-astra<small>Рассуждение: low</small></td>
+          <td>6 430<small>300 записано в кэш</small><small>1 024 прочитано из кэша</small></td>
+          <td>4 117<small>1 906 на рассуждение</small></td>
+          <td>—</td>
+          <td>Недоступно</td>
+        </tr>
+      </tbody>
+      <tfoot><tr>
+        <th scope="row">Всего</th><td></td>
+        <td>12 860<small>$0.0443</small></td>
+        <td>8 234<small>$0.1647</small></td>
+        <td>93<small>$0.9300</small></td>
+        <td>$1.1389</td>
+      </tr></tfoot>
+    </table></div>
+    <p>Оценка по расходу, который вернули сохранённые запросы этого судейства: исследование и все правки. Запрос, сорвавшийся до сохранения ответа, не учтён. Пересборка отчёта запросов не отправляет. Выходные токены включают рассуждение. Веб-поиск оплачивается за каждый вызов; прочитанное им входит во входные токены. Для части запросов нет расхода или тарифа; итоги включают сообщённые токены и оценённые запросы. Тарифы проверены 2026-12-13. <a href="https://developers.openai.com/api/docs/pricing">Тарифы OpenAI API</a></p>
+  </details>
+</aside>

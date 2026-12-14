@@ -87,6 +87,23 @@
   line-height: 1.5;
 }
 
+.usage-tag {
+  display: inline-block;
+  margin-inline: 4px 2px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.usage-total em {
+  color: var(--muted);
+}
+
 @media (max-width:850px) {
   .usage {
     width: calc(100% - 32px);

@@ -1411,3 +1411,20 @@ exec {shlex.quote(sys.executable)} "$@"
             result = run(JUDGE_TEST_PROBE="1")
             self.assertIn(f"-r {checkout}/src/judge/requirements.txt\n", result.stdout)
             self.assertTrue(result.stdout.endswith(f"{cwd} render --cache case\n"), result.stdout)
+
+
+class LocaleTests(unittest.TestCase):
+    def test_every_locale_has_the_english_keys_and_placeholders(self):
+        def shape(value):
+            """Keys in order, list lengths and the number of `{}` placeholders: what the templates rely on."""
+            if isinstance(value, dict):
+                return {key: shape(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [shape(item) for item in value]
+            return value.count("{}") if isinstance(value, str) else type(value).__name__
+
+        english = json.loads((model.ROOT / "locales" / "en.json").read_text(encoding="utf-8"))
+        for path in sorted((model.ROOT / "locales").glob("*.json")):
+            with self.subTest(locale=path.stem):
+                texts = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(json.dumps(shape(texts)), json.dumps(shape(english)))
