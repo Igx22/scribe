@@ -20,6 +20,8 @@ import webbrowser
 
 import billing
 import core
+import openai_api
+import tests
 
 # A 1024-bit RSA key pair generated offline for these tests only; it signs nothing else.
 TEST_N = int(
@@ -76,7 +78,7 @@ class FakeOpenAI:
         self.refresh_answer: object = (200, {"access_token": "access-2", "refresh_token": "refresh-2", "expires_in": 3600,
                                      "scope": billing.SCOPE, "token_type": "Bearer"})
         self.revocation: object = (200, {})
-        self.models = (200, {"models": []})
+        self.models: object = (200, {"models": []})
 
     def urls(self):
         return [url for url, _, _ in self.calls]
@@ -465,6 +467,215 @@ class SignOutTests(BillingTestCase):
     def test_without_a_sign_in_nothing_is_sent(self):
         self.assertIsNone(billing.sign_out())
         self.assertEqual(self.openai.calls, [])
+
+
+class EnvFileTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.env = Path(temporary.name) / ".env"
+
+    def rewrite(self, before, value="api-key"):
+        self.env.write_bytes(before)
+        self.env.chmod(0o640)
+        billing.write_env_setting(self.env, "SCRIBE_BILLING", value)
+        self.assertEqual(self.env.stat().st_mode & 0o777, 0o640)
+        return self.env.read_bytes()
+
+    def test_one_line_changes_and_every_other_byte_stays(self):
+        others = b'OPENAI_API_KEY="sk-test"\n\n# comment = kept\nSCRIBE_REPORT_TABS=1,5\n'
+        cases = {
+            "missing": (others, others + b"SCRIBE_BILLING=api-key\n"),
+            "no final newline": (b"A=1", b"A=1\nSCRIBE_BILLING=api-key\n"),
+            "crlf": (b"A=1\r\nB=2", b"A=1\r\nB=2\r\nSCRIBE_BILLING=api-key\r\n"),
+            "existing": (b"A=1\nSCRIBE_BILLING = none # old\nB=2\n", b"A=1\nSCRIBE_BILLING=api-key\nB=2\n"),
+            "commented": (b"A=1\n#  SCRIBE_BILLING=chatgpt-plan\nB=2\n", b"A=1\nSCRIBE_BILLING=api-key\nB=2\n"),
+            "first of two": (b"# SCRIBE_BILLING=none\nSCRIBE_BILLING=none\n", b"SCRIBE_BILLING=api-key\nSCRIBE_BILLING=none\n"),
+            "export": (b"export SCRIBE_BILLING=none\r\nA=1", b"export SCRIBE_BILLING=api-key\r\nA=1"),
+            "byte order mark": (b"\xef\xbb\xbfSCRIBE_BILLING=none\nA=\xff\n", b"\xef\xbb\xbfSCRIBE_BILLING=api-key\nA=\xff\n"),
+            "a similar name": (b"MY_SCRIBE_BILLING=x\n", b"MY_SCRIBE_BILLING=x\nSCRIBE_BILLING=api-key\n"),
+        }
+        for case, (before, after) in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.rewrite(before), after)
+
+    def test_a_new_file_is_private_and_the_value_reads_back(self):
+        billing.write_env_setting(self.env, "SCRIBE_BILLING", "none")
+        self.assertEqual(self.env.read_text(), "SCRIBE_BILLING=none\n")
+        self.assertEqual(self.env.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(billing.env_file_value(self.env, "SCRIBE_BILLING"), "none")
+        self.env.write_text("# SCRIBE_BILLING=none\nexport OPENAI_API_KEY='sk-file'\n")
+        self.assertIsNone(billing.env_file_value(self.env, "SCRIBE_BILLING"))
+        self.assertEqual(billing.env_file_value(self.env, "OPENAI_API_KEY"), "sk-file")
+        self.assertEqual(list(self.env.parent.iterdir()), [self.env])
+
+
+class SetupDialogueTests(BillingTestCase):
+    """The payment question in --setup, answered through a patched input()."""
+
+    def setUp(self):
+        super().setUp()
+        self.app = Path(tempfile.mkdtemp(dir=self.folder.parent))
+        self.env = self.app / ".env"
+        self.prompts = []
+        self.answers = []
+        self.signed_in = 0
+        for patcher in (patch.object(core, "APP_DIR", self.app),
+                        patch("builtins.input", side_effect=self.reply),
+                        patch.object(billing, "sign_in", side_effect=self.fake_sign_in),
+                        patch.object(openai_api, "api_request", return_value="OK")):
+            self.mocks = getattr(self, "mocks", []) + [patcher.start()]
+            self.addCleanup(patcher.stop)
+        self.api_request = self.mocks[-1]
+        self.openai.models = (200, {"models": [{"slug": "gpt-6.3-astra", "visibility": "list"},
+                                               {"slug": "gpt-6-luna", "visibility": "list"},
+                                               {"slug": "gpt-6.2-sol", "visibility": "hide"}]})
+
+    def reply(self, prompt=""):
+        self.prompts.append(prompt)
+        answer = self.answers.pop(0)
+        return answer() if callable(answer) else answer
+
+    def fake_sign_in(self):
+        self.signed_in += 1
+        record = signed_in_record(email="bob@example.org")
+        billing.save_credentials(record)
+        return record
+
+    def run_dialogue(self, *answers):
+        self.answers = list(answers)
+        self.prompts = []
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            tests.BILLING_SETUP_DIALOGUE()
+        self.assertEqual(self.answers, [], "every answer was asked for")
+        return output.getvalue()
+
+    def test_first_run_recommends_the_plan_and_signs_in(self):
+        output = self.run_dialogue("")
+        self.assertTrue(output.startswith(
+            "How will Scribe pay for OpenAI text requests?\n\n"
+            "  1) ChatGPT subscription plan usage (Plus, Pro) - recommended\n"
+            "     Requires Sign in with ChatGPT. Usage: https://chatgpt.com/settings/usage\n"
+            "  2) API credit usage - pay per request\n"
+            "     Billing: https://platform.openai.com/settings/organization/billing/overview\n"
+            "  3) Skip - offline transcripts only\n\n"), output)
+        self.assertEqual(self.prompts, ["Choice [1]: "])
+        self.assertEqual(self.signed_in, 1)
+        auth, model, effort = self.api_request.call_args.args[:3]
+        self.assertEqual((auth.source, auth.token(), model, effort), ("chatgpt-plan", "access-1", "gpt-6-luna", "none"))
+        self.assertTrue(output.endswith(
+            "Signed in as b***@example.org.\n"
+            "Checking plan usage... OK (gpt-6-luna answered).\n"
+            "Models for this account: gpt-6.3-astra, gpt-6-luna\n"
+            "Warning: this account does not list gpt-6.2-sol, the default model for summaries and reconciliation; "
+            "those stages fail unless another model is chosen.\n"
+            "Scribe cannot read your plan type or remaining limits: https://chatgpt.com/settings/usage\n"
+            "Text requests, including --monitor-dir and Finder actions, now use your ChatGPT plan.\n"
+            "GPT-Transcribe audio recognition still needs OPENAI_API_KEY.\n"
+            f"Saved SCRIBE_BILLING=chatgpt-plan in {self.env}\n"), output)
+        self.assertEqual(self.env.read_text(), "SCRIBE_BILLING=chatgpt-plan\n")
+        self.assertEqual(os.environ["SCRIBE_BILLING"], "chatgpt-plan")
+        self.assertNotIn("access-1", output)
+
+    def test_a_repeat_run_keeps_a_working_account_without_the_browser(self):
+        self.save(signed_in_record())
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        self.api_request.side_effect = core.AppError("OpenAI: the ChatGPT plan usage limit is reached.")
+        output = self.run_dialogue("", "")
+        self.assertIn("Current: ChatGPT plan · a***@example.com\n", output)
+        self.assertEqual(self.prompts, ["Choice [1]: ", "Keep this account? [Y/n] "])
+        self.assertEqual(self.signed_in, 0)
+        self.assertIn("Signed in as a***@example.com.\nChecking plan usage... failed. OpenAI: the ChatGPT plan usage "
+                      "limit is reached.\n", output)
+        self.assertIn("Saved SCRIBE_BILLING=chatgpt-plan", output)
+
+    def test_another_account_signs_out_first(self):
+        self.save(signed_in_record())
+        output = self.run_dialogue("1", "n")
+        self.assertEqual(self.signed_in, 1)
+        self.assertIn(REVOKE_URL, self.openai.urls())
+        self.assertIn("Signed in as a***@example.com.\nSigned out of ChatGPT.\nSigned in as b***@example.org.\n", output)
+
+    def test_an_expired_account_signs_in_again(self):
+        self.save(signed_in_record(saved_at=0))
+        self.openai.refresh_answer = (400, {"error": "refresh_token_expired"})
+        output = self.run_dialogue("1", "y")
+        self.assertIn("The saved sign-in has expired; sign in again.\nSigned in as b***@example.org.", output)
+        self.assertEqual(self.signed_in, 1)
+
+    def test_the_key_is_read_from_env_after_the_edit_and_checked(self):
+        (self.app / ".env.example").write_text("# Scribe settings\nOPENAI_API_KEY=PASTE_API_KEY_HERE\n")
+        os.environ["OPENAI_API_KEY"] = "sk-old-value"
+
+        def edit():
+            self.env.write_text(self.env.read_text().replace("PASTE_API_KEY_HERE", "sk-new-value"))
+            return ""
+
+        output = self.run_dialogue("2", "", "", edit)
+        self.assertEqual(self.prompts, ["Choice [1]: ", f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter.",
+                                        "Try again or skip? [T/s] ",
+                                        f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter."])
+        self.assertIn(f"Created {self.env} from .env.example.\nNo API key found in {self.env}.\n", output)
+        self.assertTrue(output.endswith(f"Checking the key... OK.\nSaved SCRIBE_BILLING=api-key in {self.env}\n"), output)
+        self.assertEqual(self.openai.calls[-1], (billing.MODELS_URL, {}, "sk-new-value"))
+        self.assertEqual(self.env.read_text(), "# Scribe settings\nOPENAI_API_KEY=sk-new-value\nSCRIBE_BILLING=api-key\n")
+        self.assertEqual(self.env.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(os.environ["OPENAI_API_KEY"], "sk-new-value")
+        self.assertNotIn("sk-new-value", output)
+
+    def test_a_rejected_key_can_be_skipped_and_nothing_changes(self):
+        self.env.write_text("OPENAI_API_KEY=sk-wrong\n")
+        self.openai.models = (401, {"error": {"code": "invalid_api_key"}})
+        output = self.run_dialogue("2", "", "", "", "s")
+        self.assertEqual(output.count("Checking the key... rejected.\n"), 2)
+        self.assertTrue(output.endswith("Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n"))
+        self.assertEqual(self.env.read_text(), "OPENAI_API_KEY=sk-wrong\n")
+        self.assertNotIn("SCRIBE_BILLING", os.environ)
+
+    def test_rechoosing_from_plan_to_key_to_skip_and_back(self):
+        before = 'OPENAI_API_KEY="sk-test"\nexport SCRIBE_BILLING=chatgpt-plan\nSCRIBE_REPORT_TABS=1,5\n'
+        self.env.write_text(before)
+        self.save(signed_in_record())
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        output = self.run_dialogue("2", "")
+        self.assertTrue(output.endswith(f"Checking the key... OK.\nSigned out of ChatGPT.\n"
+                                        f"Saved SCRIBE_BILLING=api-key in {self.env}\n"), output)
+        self.assertNotIn("access_token", self.saved())
+        output = self.run_dialogue("3")
+        self.assertIn("Current: API key\n", output)
+        self.assertEqual(self.prompts, ["Choice [2]: "])
+        self.assertNotIn("Signed out", output)
+        self.assertTrue(output.endswith("OpenAI requests are off: run with --offline for a local transcript.\n"
+                                        f"Saved SCRIBE_BILLING=none in {self.env}\n"), output)
+        output = self.run_dialogue("4", "1")
+        self.assertIn("Current: Skip - offline transcripts only\n", output)
+        self.assertEqual(self.prompts, ["Choice [3]: ", "Choice [3]: "])
+        self.assertIn("Enter 1, 2 or 3.\n", output)
+        self.assertEqual(self.signed_in, 1)
+        self.assertEqual(self.env.read_text(), before)
+        self.assertEqual(os.environ["SCRIBE_BILLING"], "chatgpt-plan")
+
+    def test_skip_signs_out_and_says_when_revocation_is_unconfirmed(self):
+        self.save(signed_in_record())
+        self.openai.revocation = OSError("offline")
+        output = self.run_dialogue("3")
+        self.assertIn("Signed out of ChatGPT.\nOpenAI did not confirm the sign-out. To be sure, disconnect Scribe in "
+                      "your ChatGPT settings.\n", output)
+        self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
+
+    def test_an_environment_value_that_overrides_env_is_named(self):
+        self.env.write_text("SCRIBE_BILLING=api-key\n")
+        os.environ["SCRIBE_BILLING"] = "api-key"  # as core.load_env read it from .env
+        self.assertNotIn("overrides", self.run_dialogue("3"))
+        os.environ["SCRIBE_BILLING"] = "api-key"  # from the shell this time: .env says none
+        output = self.run_dialogue("3")
+        self.assertIn("Note: SCRIBE_BILLING=api-key is set in the environment and overrides .env; "
+                      "unset it to use this choice.", output)
+
+    def test_end_of_input_stops_setup(self):
+        with self.assertRaisesRegex(core.AppError, "got no answer"):
+            self.run_dialogue(lambda: (_ for _ in ()).throw(EOFError()))
 
 
 class DefaultModelTests(unittest.TestCase):

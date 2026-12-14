@@ -1,5 +1,7 @@
 """Git-checkout setup, reusable venvs, and generated-file exclusions."""
+import contextlib
 import hashlib
+import io
 import os
 from pathlib import Path
 import shutil
@@ -7,8 +9,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+import billing
 import core
 import media_input
 import model_setup
@@ -17,6 +20,15 @@ import scribe as app
 import urllib.error
 import urllib.request
 from tests import runtime_paths
+
+
+def setUpModule():
+    """The console logger reads the ChatGPT sign-in under HOME to redact its tokens: give every run an empty one."""
+    home = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(home.cleanup)
+    environment = patch.dict(os.environ, {"HOME": home.name})
+    environment.start()
+    unittest.addModuleCleanup(environment.stop)
 
 
 class SetupTests(unittest.TestCase):
@@ -38,6 +50,32 @@ class SetupTests(unittest.TestCase):
                     prepare.assert_called_once_with(models.resolve(), offline, False, transcription_model="whisperx", diarization_model="nemotron")
                     self.assertEqual(media.call_count, 0 if offline else 1)
                     process.assert_not_called()
+
+    def test_setup_asks_how_to_pay_first_and_only_in_a_terminal_online(self):
+        for offline, terminal, asked in ((False, True, True), (False, False, False), (True, True, False)):
+            with self.subTest(offline=offline, terminal=terminal), tempfile.TemporaryDirectory() as temporary, \
+                    runtime_paths(models_dir=Path(temporary)), \
+                    patch.object(core, "load_env"), patch.dict(os.environ, {}, clear=True), \
+                    patch.object(sys, "stdin", io.StringIO()), patch.object(sys.stdin, "isatty", return_value=terminal), \
+                    patch.object(billing, "setup_dialogue") as dialogue, \
+                    patch.object(media_input, "ensure_media_tools") as media, \
+                    patch.object(model_setup, "ensure_models") as prepare, \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                order = Mock()
+                order.attach_mock(dialogue, "dialogue")
+                order.attach_mock(media, "media")
+                order.attach_mock(prepare, "models")
+                self.assertEqual(app.main(["--setup", *(["--offline"] if offline else [])]), 0)
+                self.assertEqual([name for name, _, _ in order.mock_calls][:2],
+                                 ["dialogue", "media"] if asked else ["models"] if offline else ["media", "models"])
+                skipped = ("Skipped the question of how to pay for OpenAI requests; "
+                           "./scribe.sh --setup in a terminal asks it.\n")
+                self.assertEqual(skipped in output.getvalue(), not asked)
+
+    def test_setup_help_names_the_payment_question(self):
+        help_text = " ".join(app.build_parser().format_help().split())
+        self.assertIn("Ask how to pay for OpenAI text requests (ChatGPT plan or API key)", help_text)
+        self.assertNotIn("API key required", help_text)
 
     def test_missing_download_size_counts_what_the_next_run_would_download(self):
         def item(group, size, **extra):

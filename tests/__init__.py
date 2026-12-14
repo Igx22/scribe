@@ -38,11 +38,18 @@ def isolate_launcher() -> None:
 isolate_launcher()
 
 
-def isolate_billing() -> None:
-    """No test reads or writes the real ChatGPT sign-in: CREDENTIALS points into an empty temporary folder.
+# The real billing.setup_dialogue, for the tests of the payment question.
+BILLING_SETUP_DIALOGUE: Callable[[], None] = lambda: None
 
-    A test of the sign-in patches billing.CREDENTIALS again with a folder of its own.
+
+def isolate_billing() -> None:
+    """No test reads or writes the real ChatGPT sign-in, or asks the payment question at the terminal that runs it.
+
+    CREDENTIALS points into an empty temporary folder; a test of the sign-in patches it again with a
+    folder of its own. --setup asks the question when standard input is a terminal, which it is when
+    the tests run from one, so setup_dialogue does nothing; BILLING_SETUP_DIALOGUE keeps the real one.
     """
+    global BILLING_SETUP_DIALOGUE
     import atexit
     import shutil
     import tempfile
@@ -51,6 +58,8 @@ def isolate_billing() -> None:
     folder = tempfile.mkdtemp(prefix="scribe-tests-")
     atexit.register(shutil.rmtree, folder, True)
     billing.CREDENTIALS = Path(folder) / "chatgpt.json"
+    BILLING_SETUP_DIALOGUE = billing.setup_dialogue
+    setattr(billing, "setup_dialogue", lambda: None)
 
 
 isolate_billing()

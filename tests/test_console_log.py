@@ -11,11 +11,20 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import console_log as console
 import core
 import scribe as app
+
+
+def setUpModule():
+    """The console logger reads the ChatGPT sign-in under HOME to redact its tokens: give every run an empty one."""
+    home = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(home.cleanup)
+    environment = patch.dict(os.environ, {"HOME": home.name})
+    environment.start()
+    unittest.addModuleCleanup(environment.stop)
 
 
 class DailyLogTests(unittest.TestCase):
@@ -129,6 +138,25 @@ class DailyLogTests(unittest.TestCase):
             self.assertIn("hf_filevalue", values)
             self.assertNotIn("file-key", values)
             self.assertNotIn("$(do-not-execute)", values)
+
+    def test_chatgpt_sign_in_tokens_are_redacted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sign_in = Path(tmp) / "chatgpt.json"
+            sign_in.write_text('{"client_id": "app-client", "access_token": "eyJaccess.token.part", '
+                               '"refresh_token": "rt_refresh-value", "id_token": "eyJid.token.part", "email": "a@b.c"}')
+            values = console.credential_values({}, Path(tmp) / ".env", sign_in)
+            self.assertEqual(set(values), {"eyJaccess.token.part", "rt_refresh-value", "eyJid.token.part"})
+            log = console.DailyRunLog(tmp, secrets=values)
+            log.write("token eyJaccess.token.part, refresh rt_refresh-value for app-client\n")
+            log.finish()
+            assert log.path is not None
+            self.assertEqual(log.path.read_text(), "token [redacted], refresh [redacted] for app-client\n")
+            for content in (None, "not json", "[1, 2]", '{"access_token": 5}'):
+                with self.subTest(content=content):
+                    sign_in.unlink(missing_ok=True)
+                    if content is not None:
+                        sign_in.write_text(content)
+                    self.assertEqual(console.credential_values({}, Path(tmp) / ".env", sign_in), [])
 
 
 class LegacyPythonTests(unittest.TestCase):

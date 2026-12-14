@@ -15,11 +15,14 @@ import hashlib
 import hmac
 import http.client
 import http.server
+import io
 import json
 import os
 import re
 import secrets
 import select
+import shutil
+import stat
 import sys
 import tempfile
 import time
@@ -28,7 +31,7 @@ import urllib.parse
 import urllib.request
 import uuid
 import webbrowser
-from collections.abc import Generator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from pathlib import Path
 from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 
@@ -634,6 +637,207 @@ def launcher_line() -> tuple[str, bool]:
     raise NotImplementedError("launcher billing line")
 
 
+# --- The question in --setup ---
+
+LABELS: dict[Choice, str] = {"chatgpt-plan": "ChatGPT plan", "api-key": "API key",
+                             "none": "Skip - offline transcripts only"}
+
+
+def env_file_value(path: Path, name: str) -> str | None:
+    """The value .env assigns to `name`, read as core.load_env reads it; None when no line sets it."""
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return None
+    for line in lines:
+        line = line.strip()
+        if line.startswith("export "):
+            line = line[7:].strip()
+        key, sep, value = line.partition("=")
+        if sep and key.strip() == name:
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            return value
+    return None
+
+
+def write_env_setting(path: Path, name: str, value: str) -> None:
+    """Set `name` in .env: replace the first line that sets it, even a commented-out one, or append one.
+
+    Every other byte of the file stays as it was. The file is replaced atomically and keeps its mode.
+    """
+    path = Path(os.path.realpath(path))  # a symlinked .env keeps its link
+    try:
+        data, mode = path.read_bytes(), stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        data, mode = b"", 0o600  # .env holds credentials
+    text = data.decode("utf-8", "surrogateescape")
+    lines = re.findall(r"[^\n]*\n|[^\n]+\Z", text)
+    pattern = re.compile(rf"(\ufeff?)[ \t]*(?:#[ \t]*)?(export[ \t]+)?{re.escape(name)}[ \t]*=")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    for index, line in enumerate(lines):
+        if match := pattern.match(line):
+            ending = line[len(line.rstrip("\r\n")):]
+            lines[index] = f"{match[1]}{match[2] or ''}{name}={value}{ending}"
+            break
+    else:
+        if lines and not lines[-1].endswith("\n"):
+            lines[-1] += newline
+        lines.append(f"{name}={value}{newline}")
+    fd, temporary = tempfile.mkstemp(prefix="." + path.name + ".", dir=path.parent)
+    try:
+        os.fchmod(fd, mode)
+        with os.fdopen(fd, "wb") as file:
+            file.write("".join(lines).encode("utf-8", "surrogateescape"))
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def ask(prompt: str) -> str:
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        raise core.AppError("Setup stopped: the payment question got no answer.") from None
+
+
+def save_choice(env_path: Path, selected: Choice) -> None:
+    """Write SCRIBE_BILLING to .env and to this process; say when the environment overrides .env."""
+    inherited, in_file = os.environ.get(ENV_NAME), env_file_value(env_path, ENV_NAME)
+    write_env_setting(env_path, ENV_NAME, selected)
+    os.environ[ENV_NAME] = selected
+    core.say(f"Saved {ENV_NAME}={selected} in {env_path}")
+    # core.load_env never overrides the environment: a value .env did not provide came from outside.
+    if inherited is not None and inherited != in_file and inherited.strip().lower() != selected:
+        core.say(f"Note: {ENV_NAME}={inherited} is set in the environment and overrides .env; "
+                 "unset it to use this choice.")
+
+
+def say_signed_out() -> None:
+    """Sign out when signed in, and say so."""
+    confirmed = sign_out()
+    if confirmed is None:
+        return
+    core.say("Signed out of ChatGPT.")
+    if not confirmed:
+        core.say("OpenAI did not confirm the sign-out. To be sure, disconnect Scribe in your ChatGPT settings.")
+
+
+def quietly[T](call: Callable[[], T]) -> T:
+    """Run a request without its progress lines: a setup check prints one result line."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        return call()
+
+
+def choose_plan() -> bool:
+    """Option 1: keep or make a sign-in, check plan usage and the models. True to save the choice."""
+    record = load_credentials()
+    kept = False
+    if signed_in(record):
+        core.say(f"Signed in as {mask_email(record.get('email', ''))}.")
+        if ask("Keep this account? [Y/n] ").lower() in ("", "y", "yes"):
+            try:
+                access_token()  # refreshes a saved sign-in, or finds that it has expired
+                kept = True
+            except SignInExpired:
+                core.say("The saved sign-in has expired; sign in again.")
+        else:
+            say_signed_out()
+    if not kept:
+        record = sign_in()
+        core.say(f"Signed in as {mask_email(record.get('email', ''))}.")
+    auth = openai_api.Auth("chatgpt-plan", access_token)
+    print("Checking plan usage... ", end="", flush=True)
+    try:
+        quietly(lambda: openai_api.api_request(auth, PLAN_CHECK_MODEL, "none", "Answer with one word.",
+                                               "Reply with the word OK.", max_output_tokens=64))
+    except core.AppError as exc:
+        core.say(f"failed. {exc}")
+    else:
+        core.say(f"OK ({PLAN_CHECK_MODEL} answered).")
+    models = account_models(access_token())
+    if models is None:
+        core.say("Models for this account: the list could not be read.")
+    else:
+        core.say("Models for this account: " + (", ".join(models) or "none"))
+        for model, stages in DEFAULT_MODELS.items():
+            if model not in models:
+                core.say(f"Warning: this account does not list {model}, the default model for {stages}; "
+                         "those stages fail unless another model is chosen.")
+    core.say(f"Scribe cannot read your plan type or remaining limits: {USAGE_URL}")
+    core.say("Text requests, including --monitor-dir and Finder actions, now use your ChatGPT plan.")
+    core.say("GPT-Transcribe audio recognition still needs OPENAI_API_KEY.")
+    return True
+
+
+def key_problem(key: str) -> str:
+    """Why OpenAI does not accept the key, from a free models request; "" for a working key."""
+    try:
+        status, _ = http_json(MODELS_URL, bearer=key)
+    except NETWORK_ERRORS:
+        return "could not reach OpenAI."
+    if status == 200:
+        return ""
+    return "rejected." if status in (401, 403) else f"OpenAI answered HTTP {status}."
+
+
+def choose_key(env_path: Path) -> bool:
+    """Option 2: wait for the key in .env and check it. True to save the choice; False when skipped."""
+    if not env_path.exists():
+        example = env_path.with_name(".env.example")
+        if example.is_file():
+            shutil.copyfile(example, env_path)
+            core.say(f"Created {env_path} from .env.example.")
+        else:
+            env_path.write_text("OPENAI_API_KEY=\n", encoding="utf-8")
+        env_path.chmod(0o600)
+    while True:
+        ask(f"Put your key into {env_path} as OPENAI_API_KEY=..., then press Enter.")
+        # Read the file again: the environment holds the value from before the edit.
+        key = (env_file_value(env_path, "OPENAI_API_KEY") or "").strip()
+        if not key or key in PLACEHOLDER_KEYS:
+            core.say(f"No API key found in {env_path}.")
+        else:
+            print("Checking the key... ", end="", flush=True)
+            problem = key_problem(key)
+            if not problem:
+                core.say("OK.")
+                os.environ["OPENAI_API_KEY"] = key
+                say_signed_out()
+                return True
+            core.say(problem)
+        if ask("Try again or skip? [T/s] ").lower() in ("s", "skip"):
+            core.say("Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.")
+            return False
+
+
 def setup_dialogue() -> None:
     """Ask in --setup how the user pays, sign in or check the key, and save SCRIBE_BILLING to .env."""
-    raise NotImplementedError("setup billing question")
+    env_path = core.APP_DIR / ".env"
+    current = choice()
+    core.say("How will Scribe pay for OpenAI text requests?")
+    if current is not None:
+        account = status().account if current == "chatgpt-plan" else ""
+        core.say("Current: " + LABELS[current] + (f" · {account}" if account else ""))
+    core.say("")
+    core.say("  1) ChatGPT subscription plan usage (Plus, Pro) - recommended")
+    core.say(f"     Requires Sign in with ChatGPT. Usage: {USAGE_URL}")
+    core.say("  2) API credit usage - pay per request")
+    core.say(f"     Billing: {API_BILLING_URL}")
+    core.say("  3) Skip - offline transcripts only")
+    core.say("")
+    default = str(CHOICES.index(current) + 1) if current is not None else "1"
+    while (answer := ask(f"Choice [{default}]: ") or default) not in ("1", "2", "3"):
+        core.say("Enter 1, 2 or 3.")
+    selected = CHOICES[int(answer) - 1]
+    if selected == "chatgpt-plan":
+        chosen = choose_plan()
+    elif selected == "api-key":
+        chosen = choose_key(env_path)
+    else:
+        say_signed_out()
+        core.say("OpenAI requests are off: run with --offline for a local transcript.")
+        chosen = True
+    if chosen:
+        save_choice(env_path, selected)

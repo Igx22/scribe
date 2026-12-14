@@ -9,6 +9,7 @@ from __future__ import annotations
 import codecs
 from datetime import datetime
 import errno
+import json
 import os
 from pathlib import Path
 import re
@@ -34,8 +35,21 @@ def supervised() -> bool:
     return os.environ.get(MARKER) == str(os.getppid())
 
 
-def credential_values(env: Mapping[str, str], env_file: str | Path) -> list[str]:
+def credential_values(env: Mapping[str, str], env_file: str | Path,
+                      sign_in_file: str | Path | None = None) -> list[str]:
+    """Secrets the log redacts: credential-named values of the environment and .env, and the tokens
+    of the ChatGPT sign-in. A token refreshed after this point is not known here; none is ever printed."""
     values = dict(env)
+    tokens: list[str] = []
+    if sign_in_file is not None:
+        # This script runs without Scribe's modules, so it reads billing.CREDENTIALS itself.
+        try:
+            saved = json.loads(Path(sign_in_file).read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError):
+            saved = None
+        if isinstance(saved, dict):
+            tokens = [value for name, value in saved.items()
+                      if name in ("access_token", "refresh_token", "id_token") and isinstance(value, str)]
     try:
         for line in Path(env_file).read_text(encoding="utf-8-sig").splitlines():
             line = line.strip()
@@ -50,7 +64,8 @@ def credential_values(env: Mapping[str, str], env_file: str | Path) -> list[str]
     except (OSError, UnicodeError):
         pass
     return sorted({value for name, value in values.items() if value and
-                   re.search(r"(?:KEY|TOKEN|PASSWORD|SECRET)$", name.upper())}, key=len, reverse=True)
+                   re.search(r"(?:KEY|TOKEN|PASSWORD|SECRET)$", name.upper())} | {token for token in tokens if token},
+                  key=len, reverse=True)
 
 
 class DailyRunLog:
@@ -331,7 +346,8 @@ def mirror(command: list[str], log: DailyRunLog) -> int:
 
 def run(command: list[str]) -> int:
     log = DailyRunLog(Path.cwd() / "data/log", secrets=credential_values(
-        os.environ, Path(__file__).resolve().parent.parent / ".env"))
+        os.environ, Path(__file__).resolve().parent.parent / ".env",
+        Path.home() / ".config" / "scribe" / "chatgpt.json"))
     return mirror(command, log)
 
 

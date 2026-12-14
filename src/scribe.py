@@ -20,6 +20,7 @@ SOURCE_DIR = Path(__file__).resolve().parent
 if str(SOURCE_DIR) not in sys.path:
     sys.path.insert(0, str(SOURCE_DIR))  # Isolated (-I) launcher imports local helpers explicitly.
 
+import billing
 import core
 import launcher
 import media_input
@@ -200,7 +201,9 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--summary-only", action="store_true", help="Generate HTML reports from internal final JSON; preserve existing log exports")
     p.add_argument("--offline", action="store_true", help="Force local recognition; no API calls, downloads, HTML reports or --youtube; retain explicit mlx, otherwise use whisperx")
     p.add_argument("--setup", action="store_true",
-                   help="Prepare media tools and local models and exit; scribe.sh also prepares data/.venv. No recordings or API key required")
+                   help="Ask how to pay for OpenAI text requests (ChatGPT plan or API key), prepare media tools and "
+                        "local models, and exit; scribe.sh also prepares data/.venv. No recordings required; "
+                        "with --offline, or outside a terminal, the payment question is skipped")
     p.add_argument("--verify-models", action="store_true", help="Verify model SHA-256 hashes as well as sizes")
     p.add_argument("--show-prompt", action="store_true", help="Print the summary prompt and exit")
     p.add_argument("--version", action="version", version=VERSION)
@@ -272,6 +275,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         core.say("Report generation is disabled; nothing to do.")
         return 0
     if args.setup:
+        # Asked before the long model download, so the user can answer and leave.
+        if not args.offline and sys.stdin is not None and sys.stdin.isatty():
+            billing.setup_dialogue()
+        else:
+            core.say("Skipped the question of how to pay for OpenAI requests; "
+                     "./scribe.sh --setup in a terminal asks it.")
         if not args.offline:
             try:
                 media_input.ensure_media_tools(core.say)
