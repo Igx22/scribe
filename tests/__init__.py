@@ -37,6 +37,24 @@ def isolate_launcher() -> None:
 
 isolate_launcher()
 
+
+def isolate_billing() -> None:
+    """No test reads or writes the real ChatGPT sign-in: CREDENTIALS points into an empty temporary folder.
+
+    A test of the sign-in patches billing.CREDENTIALS again with a folder of its own.
+    """
+    import atexit
+    import shutil
+    import tempfile
+    import billing
+
+    folder = tempfile.mkdtemp(prefix="scribe-tests-")
+    atexit.register(shutil.rmtree, folder, True)
+    billing.CREDENTIALS = Path(folder) / "chatgpt.json"
+
+
+isolate_billing()
+
 if TYPE_CHECKING:
     from judge import cli as judge_cli
     import recording_pipeline

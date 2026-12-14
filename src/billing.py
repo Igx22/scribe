@@ -1,10 +1,38 @@
-"""How a run pays for OpenAI text requests: a ChatGPT plan sign-in or an API key."""
+"""How a run pays for OpenAI text requests: a ChatGPT plan sign-in or an API key.
+
+The ChatGPT plan uses Sign in with ChatGPT: an OAuth authorization code with PKCE, answered on a
+loopback address. The tokens live in CREDENTIALS, never in .env; .env holds only the choice made in
+--setup (SCRIBE_BILLING). The access token lasts one hour, and the refresh token is single-use and
+rotates on every refresh, so a refresh runs under a file lock and re-reads the file first.
+"""
 from __future__ import annotations
 
+import base64
+import contextlib
+import errno
+import fcntl
+import hashlib
+import hmac
+import http.client
+import http.server
+import json
 import os
+import re
+import secrets
+import select
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+import webbrowser
+from collections.abc import Generator, Mapping
 from pathlib import Path
-from typing import Literal, NamedTuple
+from typing import Literal, NamedTuple, NotRequired, TypedDict, cast
 
+import core
 import openai_api
 
 ENV_NAME = "SCRIBE_BILLING"
@@ -15,6 +43,36 @@ PLACEHOLDER_KEYS = ("PASTE_API_KEY_HERE", "your-api-key", "sk-...")
 Choice = Literal["chatgpt-plan", "api-key", "none"]
 CHOICES: tuple[Choice, ...] = ("chatgpt-plan", "api-key", "none")
 
+ISSUER = "https://auth.openai.com"
+AUTHORIZE_URL = ISSUER + "/api/accounts/authorize"
+TOKEN_URL = ISSUER + "/api/accounts/oauth/token"
+OPENID_CONFIGURATION_URL = ISSUER + "/.well-known/openid-configuration"
+API_RESOURCE = "https://api.openai.com/v1"
+MODELS_URL = API_RESOURCE + "/models"
+SCOPE = "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"
+PLAN_SCOPE = "chatgpt.tokens.use.direct"  # without it a sign-in cannot spend plan usage
+DYNAMIC_CLIENT = "dynamic_agent_client"  # the client id of a first registration; OpenAI issues the real one
+AGENT_NAME = "Scribe"
+HOST = "127.0.0.1"  # not localhost: the registered redirect names the address
+PORT = 1455
+CALLBACK_PATH = "/auth/callback"
+SIGN_IN_SECONDS = 600
+REFRESH_MARGIN = 300  # refresh an access token that has less than five minutes left
+CLOCK_SKEW = 60
+USER_AGENT = "Scribe"
+UNUSABLE_REFRESH = frozenset({"invalid_grant", "invalid_refresh_token", "token_expired", "refresh_token_expired",
+                              "refresh_token_invalidated", "refresh_token_reused"})
+# The default models of the text stages, which a ChatGPT account may not offer. Kept here rather than
+# imported: billing depends only on core and openai_api. tests/test_billing.py compares them.
+PLAN_CHECK_MODEL = "gpt-6-luna"
+DEFAULT_MODELS = {"gpt-6.2-sol": "summaries and reconciliation", "gpt-6.3-astra": "the debate judge",
+                  "gpt-6-luna": "YouTube comment filtering"}
+# SHA-256 DigestInfo prefix of an RSASSA-PKCS1-v1_5 signature (RFC 8017, section 9.2).
+SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
+EXPIRED = "ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again."
+CALLBACK_PAGE = (b"<!doctype html><meta charset='utf-8'><title>Scribe</title>"
+                 b"<p>Scribe received the sign-in. You can close this tab and return to the terminal.</p>")
+
 
 class Status(NamedTuple):
     """What pays for this installation, from local facts only: no network request."""
@@ -22,6 +80,32 @@ class Status(NamedTuple):
     source: openai_api.BillingSource | None  # what pays for text requests; None when nothing can
     account: str  # masked e-mail of the ChatGPT sign-in; "" without one
     api_key: bool  # OPENAI_API_KEY holds a usable key
+
+
+class Credentials(TypedDict):
+    """`~/.config/scribe/chatgpt.json`. Signing out keeps only the two registration fields."""
+    ext_agent_host_id: NotRequired[str]  # this installation, created once before the first sign-in
+    client_id: NotRequired[str]  # issued by OpenAI at the first sign-in
+    access_token: NotRequired[str]
+    refresh_token: NotRequired[str]
+    id_token: NotRequired[str]
+    token_type: NotRequired[str]
+    expires_in: NotRequired[int]  # seconds the access token lasts from saved_at
+    saved_at: NotRequired[int]  # Unix time the tokens were received
+    scopes: NotRequired[list[str]]
+    subject: NotRequired[str]
+    email: NotRequired[str]
+    issuer: NotRequired[str]
+
+
+CREDENTIAL_TYPES: dict[str, type] = {
+    "ext_agent_host_id": str, "client_id": str, "access_token": str, "refresh_token": str, "id_token": str,
+    "token_type": str, "expires_in": int, "saved_at": int, "scopes": list, "subject": str, "email": str,
+    "issuer": str}
+
+
+class SignInExpired(core.AppError):
+    """The saved sign-in can no longer be refreshed; only a new sign-in in --setup helps."""
 
 
 def api_key() -> str:
@@ -36,14 +120,475 @@ def choice() -> Choice | None:
     return value if value in CHOICES else None
 
 
+def mask_email(email: str) -> str:
+    """The first character, asterisks and the domain: a***@example.com. "" without an address."""
+    local, at, domain = email.strip().rpartition("@")
+    if not at or not local:
+        return "***" if email.strip() else ""
+    return f"{local[0]}***@{domain}"
+
+
+# --- The credentials file ---
+
+def load_credentials() -> Credentials:
+    """The saved record; fields of an unexpected type are left out, and a missing file is an empty record."""
+    saved = core.read_json(CREDENTIALS)
+    if not isinstance(saved, dict):
+        return {}
+    record = {name: value for name, value in saved.items()
+              if name in CREDENTIAL_TYPES and type(value) is CREDENTIAL_TYPES[name]}
+    if not all(isinstance(scope, str) for scope in record.get("scopes", [])):
+        del record["scopes"]
+    return cast(Credentials, record)  # each field's type is checked above
+
+
+def save_credentials(record: Credentials) -> None:
+    """Write the record readable by its owner only, through a temporary file, so no reader sees half of it."""
+    CREDENTIALS.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, temporary = tempfile.mkstemp(prefix="." + CREDENTIALS.name + ".", dir=CREDENTIALS.parent)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(record, file, indent=1)
+        os.replace(temporary, CREDENTIALS)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+@contextlib.contextmanager
+def credentials_lock() -> Generator[None]:
+    """Exclusive among processes: the recording monitor and a manual run may refresh at the same time."""
+    CREDENTIALS.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd = os.open(CREDENTIALS.with_name(CREDENTIALS.name + ".lock"), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(fd)  # closing releases the lock
+
+
+def signed_in(record: Credentials) -> bool:
+    return bool(record.get("access_token") and record.get("refresh_token") and record.get("client_id"))
+
+
+def forget_tokens(record: Credentials) -> None:
+    """Delete the tokens and keep the registration, which the next sign-in reuses. Call under the lock."""
+    kept: Credentials = {}
+    if "ext_agent_host_id" in record:
+        kept["ext_agent_host_id"] = record["ext_agent_host_id"]
+    if "client_id" in record:
+        kept["client_id"] = record["client_id"]
+    save_credentials(kept)
+
+
+def fresh(record: Credentials) -> bool:
+    """The access token has more than REFRESH_MARGIN seconds left."""
+    expires = record.get("saved_at", 0) + record.get("expires_in", 0)
+    return expires - REFRESH_MARGIN > time.time()
+
+
+# --- HTTP ---
+
+def http_json(url: str, *, form: Mapping[str, str] | None = None, bearer: str = "") -> tuple[int, object]:
+    """One request: a form POST when `form` is given, else a GET. The HTTP status and the JSON body.
+
+    A body that is empty or not JSON is {}. Network failures raise OSError or HTTPException.
+    """
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+    data = None
+    if form is not None:
+        data = urllib.parse.urlencode(form).encode("ascii")
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    if bearer:
+        headers["Authorization"] = "Bearer " + bearer
+    request = urllib.request.Request(url, data=data, headers=headers, method="GET" if form is None else "POST")
+    try:
+        with urllib.request.urlopen(request, timeout=60, context=core.ssl_context()) as response:
+            return int(response.status), json_body(response.read())
+    except urllib.error.HTTPError as exc:
+        try:
+            return exc.code, json_body(exc.read())
+        except (OSError, http.client.HTTPException):
+            return exc.code, {}
+        finally:
+            exc.close()
+
+
+def json_body(raw: bytes) -> object:
+    try:
+        return json.loads(raw) if raw.strip() else {}
+    except ValueError:
+        return {}
+
+
+def error_code(body: object) -> str:
+    """The error code of an OAuth (`error`: str) or API (`error.code`) body, reduced to safe characters."""
+    error = body.get("error") if isinstance(body, dict) else None
+    if isinstance(error, dict):
+        error = error.get("code")
+    return re.sub(r"[^A-Za-z0-9_.-]", "", error)[:80] if isinstance(error, str) else ""
+
+
+NETWORK_ERRORS = (OSError, http.client.HTTPException)
+
+
+def openid_endpoint(name: str) -> str:
+    """An https URL that OpenAI's OpenID configuration names, for example `jwks_uri`."""
+    try:
+        status, body = http_json(OPENID_CONFIGURATION_URL)
+    except NETWORK_ERRORS:
+        raise core.AppError("Could not reach OpenAI's sign-in service. Check the connection and try again.") from None
+    url = body.get(name) if isinstance(body, dict) else None
+    if status != 200 or not isinstance(url, str) or not url.startswith("https://"):
+        raise core.AppError(f"OpenAI's sign-in configuration has no usable {name}.")
+    return url
+
+
+# --- ID token ---
+
+def b64url_decode(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def verify_id_token(token: str, keys: object, *, client_id: str, nonce: str,
+                    now: float | None = None) -> dict[str, object]:
+    """The claims of an RS256 ID token whose signature, issuer, audience, expiry and nonce are valid.
+
+    `keys` is a JWKS document. Raises ValueError naming what failed; never includes the token.
+    """
+    try:
+        header_part, claims_part, signature_part = token.split(".")
+        header: object = json.loads(b64url_decode(header_part))
+        claims: object = json.loads(b64url_decode(claims_part))
+        signature = b64url_decode(signature_part)
+    except ValueError:
+        raise ValueError("the ID token is malformed") from None
+    if not isinstance(header, dict) or not isinstance(claims, dict):
+        raise ValueError("the ID token is malformed")
+    claims = cast(dict[str, object], claims)  # a JSON object; each claim is checked below
+    if header.get("alg") != "RS256":
+        raise ValueError("the ID token is not signed with RS256")
+    entries = keys.get("keys") if isinstance(keys, dict) else None
+    key = next((entry for entry in entries or [] if isinstance(entry, dict) and entry.get("kid") == header.get("kid")
+                and entry.get("kty") == "RSA" and entry.get("use", "sig") == "sig"), None)
+    if key is None or not isinstance(key.get("n"), str) or not isinstance(key.get("e"), str):
+        raise ValueError("OpenAI's signing key for the ID token was not found")
+    try:
+        modulus = int.from_bytes(b64url_decode(key["n"]), "big")
+        exponent = int.from_bytes(b64url_decode(key["e"]), "big")
+    except ValueError:
+        raise ValueError("OpenAI's signing key is malformed") from None
+    size = (modulus.bit_length() + 7) // 8
+    value = int.from_bytes(signature, "big")
+    if len(signature) != size or value >= modulus or size < len(SHA256_DIGEST_INFO) + 32 + 11:
+        raise ValueError("the ID token signature is invalid")
+    # RSASSA-PKCS1-v1_5 verification: the signature to the public exponent is the padded digest.
+    digest = SHA256_DIGEST_INFO + hashlib.sha256(f"{header_part}.{claims_part}".encode("ascii")).digest()
+    expected = b"\x00\x01" + b"\xff" * (size - len(digest) - 3) + b"\x00" + digest
+    if not hmac.compare_digest(pow(value, exponent, modulus).to_bytes(size, "big"), expected):
+        raise ValueError("the ID token signature is invalid")
+    audience = claims.get("aud")
+    if claims.get("iss") != ISSUER:
+        raise ValueError("the ID token has another issuer")
+    if client_id not in (audience if isinstance(audience, list) else [audience]):
+        raise ValueError("the ID token was issued for another app")
+    expiry = claims.get("exp")
+    if type(expiry) not in (int, float) or cast(float, expiry) + CLOCK_SKEW < (time.time() if now is None else now):
+        raise ValueError("the ID token has expired")
+    if claims.get("nonce") != nonce:
+        raise ValueError("the ID token does not belong to this sign-in")
+    return claims
+
+
+# --- Sign-in ---
+
+class CallbackServer(http.server.HTTPServer):
+    """The loopback listener; it keeps the query of the first request to CALLBACK_PATH."""
+    query: dict[str, str] | None = None
+
+
+class CallbackHandler(http.server.BaseHTTPRequestHandler):
+    timeout = 10  # a connection that sends nothing must not block the wait
+
+    def do_GET(self) -> None:
+        parts = urllib.parse.urlsplit(self.path)
+        if parts.path != CALLBACK_PATH:
+            self.send_error(404)
+            return
+        cast(CallbackServer, self.server).query = query_fields(parts.query)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(CALLBACK_PAGE)))
+        self.end_headers()
+        self.wfile.write(CALLBACK_PAGE)
+
+    def log_message(self, format: str, *args: object) -> None:
+        """Log nothing: the query holds the authorization code."""
+
+
+def query_fields(query: str) -> dict[str, str]:
+    return {name: values[0] for name, values in urllib.parse.parse_qs(query).items()}
+
+
+def pasted_callback(text: str) -> dict[str, str] | None:
+    """The fields of a callback address pasted from a browser's address bar; None for anything else."""
+    parts = urllib.parse.urlsplit(text.strip())
+    if not parts.path.endswith(CALLBACK_PATH):
+        return None
+    fields = query_fields(parts.query)
+    return fields if "state" in fields else None
+
+
+def listen() -> CallbackServer:
+    try:
+        return CallbackServer((HOST, PORT), CallbackHandler)
+    except OSError as exc:
+        if exc.errno == errno.EADDRINUSE:
+            raise core.AppError(f"Port {PORT} on this computer is in use, so the sign-in cannot receive its answer. "
+                                "Close the program that uses it, for example another sign-in, "
+                                "and run ./scribe.sh --setup again.") from None
+        raise core.AppError(f"Cannot listen for the sign-in on {HOST}:{PORT}: {exc.strerror or exc}.") from None
+
+
+def wait_for_callback(server: CallbackServer, deadline: float) -> dict[str, str] | None:
+    """The callback from the browser, or an address pasted into the terminal; None after the deadline.
+
+    Standard input is read from its descriptor: a text wrapper would buffer pasted lines out of select's sight.
+    """
+    listener = server.fileno()
+    try:
+        terminal: int | None = int(sys.stdin.fileno())
+    except (AttributeError, ValueError, OSError):  # no usable standard input: wait for the browser only
+        terminal = None
+    pending = b""
+    while (remaining := deadline - time.monotonic()) > 0:
+        watched = [listener] if terminal is None else [listener, terminal]
+        try:
+            readable = select.select(watched, [], [], min(remaining, 1.0))[0]
+        except (ValueError, OSError):
+            terminal = None
+            continue
+        if listener in readable:
+            server.handle_request()
+            if server.query is not None:
+                return server.query
+        if terminal is not None and terminal in readable:
+            chunk = os.read(terminal, 65536)
+            if not chunk:
+                terminal, chunk = None, b"\n"  # end of input: the last line needs no newline
+            pending += chunk
+            while b"\n" in pending:
+                line, pending = pending.split(b"\n", 1)
+                text = line.decode("utf-8", "replace")
+                if (fields := pasted_callback(text)) is not None:
+                    return fields
+                if text.strip():
+                    core.say(f"That is not the sign-in address. Paste the whole address that starts with "
+                             f"http://{HOST}:{PORT}{CALLBACK_PATH}")
+    return None
+
+
+def open_browser(url: str) -> None:
+    try:
+        webbrowser.open(url)
+    except (webbrowser.Error, OSError):
+        pass  # the URL is printed; the user opens it
+
+
+def callback_client(callback: Mapping[str, str], state: str, issued: str) -> str:
+    """The issued client id after checking the callback; core.AppError for a failed or foreign answer."""
+    if callback.get("state") != state:
+        raise core.AppError("Sign-in failed: the answer does not belong to this sign-in. "
+                            "Run ./scribe.sh --setup to try again.")
+    if "error" in callback:
+        code = error_code({"error": callback["error"]}) or "not provided"
+        if code == "access_denied":
+            raise core.AppError("Sign-in was cancelled or access was denied. Run ./scribe.sh --setup to try again.")
+        raise core.AppError(f"Sign-in failed, code {code}. Run ./scribe.sh --setup to try again.")
+    returned = callback.get("client_id", "")
+    if issued and returned and returned != issued:
+        raise core.AppError("Sign-in failed: OpenAI answered for another app registration. "
+                            "Run ./scribe.sh --setup to try again.")
+    client_id = returned or issued
+    if not client_id or client_id == DYNAMIC_CLIENT or not callback.get("code"):
+        raise core.AppError("Sign-in failed: OpenAI's answer carries no app registration or code. "
+                            "Run ./scribe.sh --setup to try again.")
+    return client_id
+
+
+def sign_in() -> Credentials:
+    """Sign in with ChatGPT in the browser and save the tokens; core.AppError when that fails."""
+    with credentials_lock():
+        record = load_credentials()
+        if not record.get("ext_agent_host_id"):
+            record["ext_agent_host_id"] = "urn:uuid:" + str(uuid.uuid4())
+            save_credentials(record)  # the installation id exists before the first sign-in
+    issued = record.get("client_id", "")
+    verifier = secrets.token_urlsafe(64)
+    state, nonce = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
+    server = listen()  # listener first, browser second
+    try:
+        redirect_uri = f"http://{HOST}:{server.server_port}{CALLBACK_PATH}"
+        params = {"client_id": issued or DYNAMIC_CLIENT, "ext_agent_host_id": record["ext_agent_host_id"],
+                  "response_type": "code", "redirect_uri": redirect_uri, "scope": SCOPE, "resource": API_RESOURCE,
+                  "state": state, "nonce": nonce, "code_challenge_method": "S256",
+                  "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+                  .rstrip(b"=").decode("ascii")}
+        if not issued:
+            params["agent_name_hint"] = AGENT_NAME
+        url = AUTHORIZE_URL + "?" + urllib.parse.urlencode(params)
+        core.say(f'Continue with ChatGPT: a browser opens. Approve access for "{AGENT_NAME}".')
+        core.say("  " + url)
+        core.say("If the browser cannot reach this computer, paste the address from its address bar here.")
+        core.say(f"Waiting for sign-in (up to {SIGN_IN_SECONDS // 60} minutes)...")
+        open_browser(url)
+        callback = wait_for_callback(server, time.monotonic() + SIGN_IN_SECONDS)
+    finally:
+        server.server_close()
+    if callback is None:
+        raise core.AppError(f"No sign-in arrived within {SIGN_IN_SECONDS // 60} minutes. "
+                            "Run ./scribe.sh --setup to try again.")
+    client_id = callback_client(callback, state, issued)
+    if client_id != issued:
+        with credentials_lock():
+            record = load_credentials()
+            record["client_id"] = client_id  # registered now, even if a later step fails
+            save_credentials(record)
+    try:
+        status, tokens = http_json(TOKEN_URL, form={
+            "grant_type": "authorization_code", "client_id": client_id, "code": callback["code"],
+            "code_verifier": verifier, "redirect_uri": redirect_uri, "resource": API_RESOURCE})
+    except NETWORK_ERRORS:
+        raise core.AppError("Sign-in failed: could not reach OpenAI. Run ./scribe.sh --setup to try again.") from None
+    if (status != 200 or not isinstance(tokens, dict)
+            or not all(isinstance(tokens.get(name), str) and tokens[name] for name in
+                       ("access_token", "refresh_token", "id_token"))):
+        raise core.AppError(f"Sign-in failed: OpenAI returned no tokens (HTTP {status}, "
+                            f"code {error_code(tokens) or 'not provided'}). Run ./scribe.sh --setup to try again.")
+    try:
+        status, keys = http_json(openid_endpoint("jwks_uri"))
+    except NETWORK_ERRORS:
+        raise core.AppError("Sign-in failed: could not reach OpenAI. Run ./scribe.sh --setup to try again.") from None
+    try:
+        claims = verify_id_token(tokens["id_token"], keys if status == 200 else {}, client_id=client_id, nonce=nonce)
+    except ValueError as exc:
+        raise core.AppError(f"Sign-in failed: {exc}. Run ./scribe.sh --setup to try again.") from None
+    scope = tokens.get("scope") or callback.get("scope") or ""
+    scopes = sorted(scope.split()) if isinstance(scope, str) else []
+    if PLAN_SCOPE not in scopes:
+        raise core.AppError("This sign-in does not allow Scribe to use your ChatGPT plan. "
+                            "Run ./scribe.sh --setup to try again, or choose the API key.")
+    expires_in = tokens.get("expires_in")
+    with credentials_lock():
+        record = load_credentials()
+        record.update({
+            "client_id": client_id, "access_token": tokens["access_token"], "refresh_token": tokens["refresh_token"],
+            "id_token": tokens["id_token"], "token_type": str(tokens.get("token_type") or "Bearer"),
+            "expires_in": expires_in if type(expires_in) is int else 3600, "saved_at": int(time.time()),
+            "scopes": scopes, "subject": str(claims.get("sub") or ""), "email": str(claims.get("email") or ""),
+            "issuer": ISSUER})
+        save_credentials(record)
+    return record
+
+
+def refresh(record: Credentials) -> Credentials:
+    """Exchange the single-use refresh token for new tokens and save them. Call under the lock."""
+    try:
+        status, tokens = http_json(TOKEN_URL, form={
+            "grant_type": "refresh_token", "client_id": record.get("client_id", ""),
+            "refresh_token": record.get("refresh_token", ""), "resource": API_RESOURCE})
+    except NETWORK_ERRORS:
+        raise core.AppError("Could not reach OpenAI to refresh the ChatGPT sign-in. "
+                            "Check the connection and try again.") from None
+    code = error_code(tokens)
+    if code in UNUSABLE_REFRESH:
+        forget_tokens(record)
+        raise SignInExpired(EXPIRED)
+    access = tokens.get("access_token") if isinstance(tokens, dict) else None
+    if status != 200 or not isinstance(access, str) or not access:
+        raise core.AppError(f"Could not refresh the ChatGPT sign-in: HTTP {status}, code {code or 'not provided'}. "
+                            "Try again later, or run ./scribe.sh --setup to sign in again.")
+    tokens = cast(dict[str, object], tokens)
+    # The refresh token is single-use: replace it together with the access token, expiry and scopes.
+    updated: Credentials = {**record, "access_token": access, "saved_at": int(time.time())}
+    expires_in, scope = tokens.get("expires_in"), tokens.get("scope")
+    updated["expires_in"] = expires_in if type(expires_in) is int else 3600
+    if isinstance(scope, str) and scope.split():
+        updated["scopes"] = sorted(scope.split())
+    for name in ("refresh_token", "id_token", "token_type"):
+        if isinstance(value := tokens.get(name), str) and value:
+            updated[name] = value
+    save_credentials(updated)
+    return updated
+
+
+def access_token() -> str:
+    """The current access token, refreshed when it has less than five minutes left.
+
+    Called before every request: a recording run outlasts the one-hour token. Raises SignInExpired
+    when the user has to sign in again in --setup.
+    """
+    record = load_credentials()
+    if not signed_in(record):
+        raise SignInExpired(EXPIRED)
+    if fresh(record):
+        return record["access_token"]
+    with credentials_lock():
+        record = load_credentials()  # another process may have refreshed while this one waited
+        if not signed_in(record):
+            raise SignInExpired(EXPIRED)
+        if not fresh(record):
+            record = refresh(record)
+    return record["access_token"]
+
+
+def sign_out() -> bool | None:
+    """Revoke the refresh token and delete the tokens; the registration stays for the next sign-in.
+
+    None when there was no sign-in; otherwise whether OpenAI confirmed the revocation.
+    """
+    with credentials_lock():
+        record = load_credentials()
+        token = record.get("refresh_token", "")
+        if not token and not record.get("access_token"):
+            return None
+        confirmed = False
+        if token and record.get("client_id"):
+            try:
+                status, _ = http_json(openid_endpoint("revocation_endpoint"), form={
+                    "token": token, "token_type_hint": "refresh_token", "client_id": record["client_id"]})
+                confirmed = status == 200
+            except (core.AppError, *NETWORK_ERRORS):
+                confirmed = False
+        forget_tokens(record)
+    return confirmed
+
+
+def account_models(token: str) -> list[str] | None:
+    """The models the signed-in account lists; None when the list cannot be read."""
+    try:
+        status, body = http_json(MODELS_URL, bearer=token)
+    except NETWORK_ERRORS:
+        return None
+    models = body.get("models") if isinstance(body, dict) else None
+    if status != 200 or not isinstance(models, list):
+        return None
+    return [entry["slug"] for entry in models if isinstance(entry, dict) and entry.get("visibility") == "list"
+            and isinstance(entry.get("slug"), str)]
+
+
+# --- What pays ---
+
 def status() -> Status:
     chosen, key = choice(), bool(api_key())
+    record = load_credentials()
+    account = mask_email(record.get("email", "")) if signed_in(record) else ""
     if chosen == "chatgpt-plan":
-        return Status(chosen, "chatgpt-plan", "", key)
+        return Status(chosen, "chatgpt-plan", account, key)
     if chosen == "none":
-        return Status(chosen, None, "", key)
+        return Status(chosen, None, account, key)
     # "api-key", or no choice yet: an installation that already has a key keeps paying with it.
-    return Status(chosen, "api-key" if key else None, "", key)
+    return Status(chosen, "api-key" if key else None, account, key)
 
 
 def resolve() -> openai_api.Auth | None:
@@ -56,19 +601,32 @@ def resolve() -> openai_api.Auth | None:
     if source == "api-key":
         return openai_api.key_auth(api_key())
     if source == "chatgpt-plan":
-        raise NotImplementedError("ChatGPT plan sign-in")
+        access_token()  # fail before a long recognition, not at the first text request
+        return openai_api.Auth("chatgpt-plan", access_token)
+    return None
+
+
+def payer() -> tuple[openai_api.BillingSource, str] | None:
+    """The one description both payment lines show: what pays and the masked account, or None.
+
+    A chosen ChatGPT plan without a saved sign-in cannot pay, so it reads as not set up.
+    """
+    state = status()
+    if state.source == "api-key":
+        return "api-key", ""
+    if state.source == "chatgpt-plan" and state.account:
+        return "chatgpt-plan", state.account
     return None
 
 
 def console_line(*, audio_api: bool = False) -> str:
     """The line a run prints at its start. `audio_api`: this run sends audio to GPT-Transcribe."""
-    state = status()
-    if state.source == "api-key":
+    paid = payer()
+    if paid is None:
+        return "Billing: not set up · run ./scribe.sh --setup"
+    if paid[0] == "api-key":
         return "Billing: API key · pay per request"
-    if state.source == "chatgpt-plan":
-        line = f"Billing: ChatGPT plan · {state.account}" if state.account else "Billing: ChatGPT plan"
-        return line + ("; GPT-Transcribe audio: API key" if audio_api else "")
-    return "Billing: not set up · run ./scribe.sh --setup"
+    return f"Billing: ChatGPT plan · {paid[1]}" + ("; GPT-Transcribe audio: API key" if audio_api else "")
 
 
 def launcher_line() -> tuple[str, bool]:
