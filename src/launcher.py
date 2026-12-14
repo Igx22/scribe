@@ -20,6 +20,7 @@ import threading
 from typing import Literal, NamedTuple, NoReturn, TypedDict
 import webbrowser
 
+import billing
 import core
 import media_input
 import model_setup
@@ -27,7 +28,7 @@ import recording_monitor
 
 PAGE = core.SOURCE_DIR / "launcher.html"
 TITLE = "Scribe"
-WIDTH, HEIGHT = 420, 470
+WIDTH, HEIGHT = 420, 492  # the content area is 28 px shorter on macOS
 FILE_TYPES = ("Video (*.mkv;*.mp4;*.webm)",)
 # A selected link may lack its scheme, for example youtu.be/VIDEO_ID.
 YOUTUBE_HOSTS = ("youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com")
@@ -93,6 +94,12 @@ class FileInfo(TypedDict):
     size: int | None
 
 
+class BillingLine(TypedDict):
+    """The window's line about what pays for OpenAI requests; the window only shows it."""
+    text: str
+    warning: bool
+
+
 class WindowState(TypedDict):
     """What launcher.html shows when it opens."""
     mode: Literal["file", "youtube"]
@@ -102,6 +109,7 @@ class WindowState(TypedDict):
     browsers: list[BrowserChoice]
     error: str
     notice: str
+    billing: BillingLine
 
 
 class Choice(TypedDict):
@@ -245,7 +253,7 @@ def initial_state(file: str | None, url: str | None, data_dir: Path,
     state: WindowState = {"mode": "youtube" if url is not None else "file",
                           "file": file_info(file) if file else None, "url": url or "",
                           "data_dir": str(data_dir), "browsers": browsers, "error": "",
-                          "notice": models_notice(missing_models)}
+                          "notice": models_notice(missing_models), "billing": {"text": "", "warning": False}}
     if file is not None or url is not None:
         state["error"] = choice_error({"mode": state["mode"], "file": file or "", "url": url or "",
                                        "judge": False, "cookies": False, "browser": ""}, browsers)
@@ -291,6 +299,8 @@ class Api:
         return self._arguments
 
     def state(self) -> WindowState:
+        text, warning = native_billing_line()
+        self._state["billing"] = {"text": text, "warning": warning}
         return self._state
 
     def choose_file(self, current: str = "") -> FileInfo | None:
@@ -381,6 +391,11 @@ def native_show_window(api: Api) -> None:
     except webview.WebViewException as exc:
         # On Linux: neither GTK with WebKitGTK nor Qt is importable.
         raise core.AppError(f"The launcher window cannot start: {exc}") from None
+
+
+def native_billing_line() -> tuple[str, bool]:
+    """What pays for a run: the saved choice, the API key and the ChatGPT sign-in file; no network request."""
+    return billing.launcher_line()
 
 
 def native_exit(status: int) -> NoReturn:

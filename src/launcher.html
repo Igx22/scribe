@@ -21,6 +21,7 @@
     --btn: #ffffff;
     --btn-hover: #f3f3f5;
     --danger: #c9302c;
+    --warning: #a35c00;
   }
   :root[data-theme="dark"] {
     --accent: #2f8bff;
@@ -37,6 +38,7 @@
     --btn: #3a3a3f;
     --btn-hover: #46464c;
     --danger: #ff6b66;
+    --warning: #ffb340;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
@@ -102,6 +104,10 @@
   .dest { display: flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 12px; margin-top: 12px; white-space: nowrap; }
   .dest svg { width: 14px; height: 14px; }
   .dest b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
+  /* The payment line repeats the look of .dest; the window only shows it, setup changes it. */
+  .dest.billing { margin-top: 5px; }
+  .dest.billing span { overflow: hidden; text-overflow: ellipsis; }
+  .dest.billing.warning, .dest.billing.warning b { color: var(--warning); }
 
   /* One line under the form: the error, or the notice while there is no error. */
   .status { font-size: 12px; min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
@@ -178,6 +184,10 @@
       <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
       Saves to <b id="dest"></b>
     </div>
+    <div class="dest billing" id="billing" hidden>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h3"/></svg>
+      <span id="billing-label"></span><b id="billing-value"></b><span id="billing-rest"></span>
+    </div>
   </div>
 
   <div class="status">
@@ -220,6 +230,20 @@ function showFile(info) {
   const size = info.size === null ? "" : (info.size / 1048576).toFixed(1) + " MB · ";
   $("file-sub").textContent = size + folder;
   $("file-sub").title = info.path;
+}
+
+// "Pays with ChatGPT plan · a***@example.com": grey label, the payer emphasized, the rest grey.
+function showBilling(billing) {
+  const [head, ...rest] = billing.text.split(" · ");
+  const label = "Pays with ";
+  const paid = head.startsWith(label);
+  $("billing").hidden = !billing.text;
+  $("billing").classList.toggle("warning", billing.warning);
+  $("billing").title = billing.text;
+  $("billing-label").textContent = paid ? label.trim() : head;
+  $("billing-value").textContent = paid ? head.slice(label.length) : "";
+  $("billing-value").hidden = !paid;
+  $("billing-rest").textContent = rest.length ? "· " + rest.join(" · ") : "";
 }
 
 function showBrowsers(browsers) {
@@ -294,6 +318,7 @@ async function start() {
   const state = await api.state();
   $("dest").textContent = state.data_dir;
   $("dest").title = state.data_dir;
+  showBilling(state.billing);
   showBrowsers(state.browsers);
   showFile(state.file);
   $("url").value = state.url;

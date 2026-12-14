@@ -10,6 +10,7 @@ from typing import cast
 import unittest
 from unittest.mock import Mock, patch
 
+import billing
 import core
 import launcher
 import model_setup
@@ -176,6 +177,46 @@ class ApiTests(unittest.TestCase):
     def test_the_page_sees_only_its_api(self):
         public = {name for name in dir(self.api) if not name.startswith("_")}
         self.assertEqual(public, {"state", "choose_file", "run", "cancel"})
+
+
+class BillingLineTests(unittest.TestCase):
+    def test_the_window_shows_what_pays_from_local_facts_only(self):
+        native = LAUNCHER_NATIVES["native_billing_line"]
+        plan = ("Pays with ChatGPT plan · a***@example.com", False)
+        key = ("Pays with API key · per request", False)
+        unset = ("Payment is not set up · run ./scribe.sh --setup", True)
+        record = cast(billing.Credentials, {"client_id": "issued", "access_token": "access", "refresh_token": "refresh",
+                                            "expires_in": 3600, "saved_at": 0, "email": "alice@example.com"})
+        cases = [({"SCRIBE_BILLING": "chatgpt-plan"}, record, plan),
+                 ({"SCRIBE_BILLING": "chatgpt-plan", "OPENAI_API_KEY": "sk-test"}, None, unset),
+                 ({"SCRIBE_BILLING": "api-key", "OPENAI_API_KEY": "sk-test"}, record, key),
+                 ({"OPENAI_API_KEY": "sk-test"}, None, key),
+                 ({"OPENAI_API_KEY": "PASTE_API_KEY_HERE"}, None, unset),
+                 ({"SCRIBE_BILLING": "none", "OPENAI_API_KEY": "sk-test"}, record, unset),
+                 ({}, None, unset)]
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch.object(billing, "CREDENTIALS", Path(temporary) / "chatgpt.json"), \
+                patch.object(billing, "http_json", side_effect=AssertionError("Network forbidden")), \
+                patch.object(launcher, "native_billing_line", native):
+            for environment, saved, expected in cases:
+                with self.subTest(environment=environment, signed_in=saved is not None), \
+                        patch.dict(os.environ, environment, clear=True):
+                    billing.CREDENTIALS.unlink(missing_ok=True)
+                    if saved is not None:
+                        billing.save_credentials(saved)
+                    api = launcher.Api(launcher.initial_state(None, None, Path(temporary), []))
+                    self.assertEqual(api.state()["billing"], {"text": expected[0], "warning": expected[1]})
+                    # The console line of a run describes the same payer.
+                    console = billing.console_line()
+                    self.assertEqual(console == "Billing: not set up · run ./scribe.sh --setup", expected[1])
+                    self.assertEqual(expected[0].removeprefix("Pays with ").split(" · ")[0] in console, not expected[1])
+
+    def test_the_page_shows_the_line_under_the_destination_and_never_blocks_run(self):
+        page = launcher.PAGE.read_text(encoding="utf-8")
+        self.assertLess(page.index('id="dest"'), page.index('id="billing"'), "the line sits under Saves to")
+        self.assertLess(page.index('id="billing"'), page.index('class="status"'))
+        self.assertIn("showBilling(state.billing)", page)
+        self.assertNotIn('$("run").disabled', page)
 
 
 class RunTests(unittest.TestCase):

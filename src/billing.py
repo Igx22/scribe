@@ -634,7 +634,12 @@ def console_line(*, audio_api: bool = False) -> str:
 
 def launcher_line() -> tuple[str, bool]:
     """The launcher window's line about payment, and whether it is a warning."""
-    raise NotImplementedError("launcher billing line")
+    paid = payer()
+    if paid is None:
+        return "Payment is not set up · run ./scribe.sh --setup", True
+    if paid[0] == "api-key":
+        return "Pays with API key · per request", False
+    return f"Pays with ChatGPT plan · {paid[1]}", False
 
 
 # --- The question in --setup ---
