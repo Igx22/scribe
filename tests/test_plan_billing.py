@@ -503,19 +503,24 @@ class ReviewFixTests(unittest.TestCase):
             args.cache_dir = Path(tmp) / ".cache"
             settings = cast(recognition.RecognitionSettings, {"source": core.source_signature(source)})
             local = {"duration": 1, "words": [], "voices": [], "turns": []}
-            for choice, sent in (("none", ""), ("api-key", "sk-saved-key")):
+            missing = recognition.MissingKey("OPENAI_API_KEY is not configured for GPT-Transcribe.")
+            for choice, sent, warning in (("none", "", "SCRIBE_BILLING is none, so no audio is sent to GPT-Transcribe."),
+                                          ("api-key", "sk-saved-key", "OPENAI_API_KEY is not configured")):
                 with self.subTest(choice), patch.object(billing, "choice", return_value=choice), \
                         patch.object(billing, "api_key", return_value="sk-saved-key"), \
                         patch.object(recognition, "local_checkpoints", return_value=(None, None)), \
                         patch.object(recognition, "extract_audio"), patch.object(recognition, "forecast_local"), \
                         patch.object(core, "source_unchanged", return_value=True), \
-                        patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("no key")) as gpt, \
+                        patch.object(recognition, "transcribe_gpt", side_effect=missing) as gpt, \
                         patch.object(recognition, "local_recognition", return_value=local), \
-                        patch.object(recording_pipeline, "reconcile_final", return_value="final"), patch.object(core, "say"):
+                        patch.object(recording_pipeline, "reconcile_final", return_value="final"), \
+                        patch.object(core, "say") as say:
                     recording_pipeline.compute_final(source, args, None, Path(tmp), settings,
                                                      {"transcription_model": core.COMBINED_MODE},
                                                      core.source_snapshot(source), False)
                     self.assertEqual(gpt.call_args.args[3], sent)
+                    # The warning names the saved choice, not a missing key, when .env still holds one.
+                    self.assertIn(warning, say.call_args.args[0])
 
     def test_comment_filter_paid_by_the_plan_is_recorded_as_plan_usage(self):
         from tests.test_youtube_comments import VIDEO, row

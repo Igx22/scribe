@@ -92,7 +92,7 @@ This is the question on an installation that has nothing to pay with yet. Once t
 
 - Answer 3, and answer 2 once its key is accepted, also sign out of ChatGPT when a sign-in exists.
 - The question comes back on every `./scribe.sh --setup` in a terminal, and Enter keeps what the `Current:` line names. An installation that already pays with a key in `.env` therefore keeps the key on Enter, also when it was set up before this question existed. With answer 1 and a saved sign-in, setup asks `Keep this account? [Y/n]` and opens no browser when you keep it.
-- A sign-in that fails, or gets no answer within the 10 minutes, does not stop setup. Setup still prepares the media tools and the models, ends successfully, and prints as its last lines `WARNING:` with the error and `Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.` Run setup again to sign in or to choose another answer. Ctrl+C stops setup at once.
+- A sign-in that fails, or gets no answer within the 10 minutes, does not stop setup. Setup still prepares the media tools and the models, ends successfully, and prints as its last lines `WARNING:` with the error and `No choice was saved. Run ./scribe.sh --setup again to choose how to pay.` Run setup again to sign in or to choose another answer. Ctrl+C stops setup at once.
 - The question is not asked with `--setup --offline`, or when setup does not run in a terminal, for example from a script. Setup then prints `Skipped the question of how to pay for OpenAI requests; ./scribe.sh --setup in a terminal asks it.` and prepares everything else.
 
 [Payment and configuration](#payment-and-configuration) describes both ways to pay, the sign-in and what each one covers.
@@ -716,7 +716,7 @@ Saved SCRIBE_BILLING=chatgpt-plan in /path/to/scribe/.env
 ```
 
 - `Checking plan usage` is one short request to `gpt-6-luna`, and it counts against your plan. If it fails, setup prints `failed.` with the first sentence of the error.
-  - When the error is that the account cannot use its plan in apps, no later request could succeed. Setup signs out, saves nothing and prints `Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.`
+  - When the error is that the account cannot use its plan in apps, no later request could succeed. Setup signs out, saves nothing and prints `No choice was saved. Run ./scribe.sh --setup again to choose how to pay.`
   - After any other failure, such as a network problem or a reached plan limit, setup still saves the choice, because the plan itself can pay. Read the reason before you rely on it.
 - The model list is what the account offers. If it lacks a default model of a stage, setup prints a warning that names the model, the stage and the way out: `choose another with --summarize-model` for `gpt-6.2-sol` ([summaries and reconciliation](#summary-and-reconciliation-model)), `choose another with --judge-model` for `gpt-6.3-astra` (the debate judge), and `those requests will fail` for `gpt-6-luna` (YouTube comment filtering), which no option replaces.
 - Scribe learns the account's e-mail and its model list. It cannot read the plan type or the remaining limits, so it shows neither. A sign-in that carries no e-mail is reported as `Signed in.` and shown without an account.

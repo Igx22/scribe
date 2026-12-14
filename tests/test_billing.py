@@ -678,7 +678,7 @@ class SetupDialogueTests(BillingTestCase):
             "Signed in as b***@example.org.\n"
             "Checking plan usage... failed. OpenAI: this ChatGPT account cannot use its plan in apps.\n"
             "Signed out of ChatGPT.\n"
-            "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n"), output)
+            "No choice was saved. Run ./scribe.sh --setup again to choose how to pay.\n"), output)
         self.assertNotIn("now use your ChatGPT plan", output)
         self.assertFalse(self.env.exists())
         self.assertNotIn("SCRIBE_BILLING", os.environ)
@@ -761,7 +761,7 @@ class SetupDialogueTests(BillingTestCase):
         self.openai.models = (401, {"error": {"code": "invalid_api_key"}})
         output = self.run_dialogue("2", "", "", "", "s")
         self.assertEqual(output.count("Checking the key... rejected.\n"), 2)
-        self.assertTrue(output.endswith("Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n"))
+        self.assertTrue(output.endswith("No choice was saved. Run ./scribe.sh --setup again to choose how to pay.\n"))
         self.assertEqual(self.env.read_text(), "OPENAI_API_KEY=sk-wrong\n")
         self.assertNotIn("SCRIBE_BILLING", os.environ)
 

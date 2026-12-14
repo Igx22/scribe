@@ -839,11 +839,15 @@ def transcript_text(source: Path, duration: float, turns: Sequence[AnyTurn], pro
     return "\n".join(lines).rstrip() + "\n"
 
 
+class MissingKey(core.AppError):
+    """GPT-Transcribe was asked to send audio without an API key."""
+
+
 def gpt_audio_request(wav_path: Path, key: str, language: str,
                       vocabulary: str) -> GptTranscription:  # ty: ignore[invalid-implicit-return]  # the third attempt returns or raises
     """Transcribe one WAV under the upload limit. Never echo credentials."""
     if not key:
-        raise core.AppError("OPENAI_API_KEY is not configured for GPT-Transcribe.")
+        raise MissingKey("OPENAI_API_KEY is not configured for GPT-Transcribe.")
     if wav_path.stat().st_size > 24_000_000:
         raise core.AppError("Audio chunk exceeds the conservative 24 MB upload limit.")
     languages = ["en", "ru"] if language == "auto" else [language]

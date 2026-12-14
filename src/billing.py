@@ -76,7 +76,7 @@ DEFAULT_MODELS = {"gpt-6.2-sol": ("summaries and reconciliation", "choose anothe
 SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
 EXPIRED = "ChatGPT sign-in expired. Run ./scribe.sh --setup to sign in again."
 NO_SIGN_IN = "No ChatGPT sign-in is saved. Run ./scribe.sh --setup to sign in."
-UNCHANGED = "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay."
+UNCHANGED = "No choice was saved. Run ./scribe.sh --setup again to choose how to pay."
 CALLBACK_PAGE = (b"<!doctype html><meta charset='utf-8'><title>Scribe</title>"
                  b"<p>Scribe received the sign-in. You can close this tab and return to the terminal.</p>")
 
@@ -764,7 +764,7 @@ def ask(prompt: str) -> str:
     try:
         return input(prompt).strip()
     except EOFError:
-        raise core.AppError("Setup stopped: the payment question got no answer.") from None
+        raise core.AppError("The payment question got no answer.") from None
 
 
 def save_choice(env_path: Path, selected: Choice) -> None:

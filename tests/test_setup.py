@@ -94,7 +94,7 @@ class SetupTests(unittest.TestCase):
                 prepare.assert_called_once()
                 self.assertTrue(output.getvalue().endswith("Selected models are ready.\n"))
                 self.assertEqual(errors.getvalue(), f"WARNING: {failure}\n"
-                                 "Payment is unchanged. Run ./scribe.sh --setup again to choose how to pay.\n")
+                                 "No choice was saved. Run ./scribe.sh --setup again to choose how to pay.\n")
 
     def test_setup_help_names_the_payment_question(self):
         help_text = " ".join(app.build_parser().format_help().split())

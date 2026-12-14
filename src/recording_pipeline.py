@@ -973,9 +973,14 @@ def compute_final(source: Path, args: scribe.Options, auth: openai_api.Auth | No
                     gpt_chunks = None
                     raise core.AppError("GPT-Transcribe returned no usable text.")
             except (core.AppError, OSError, ValueError) as exc:
+                error: Exception = exc
+                if isinstance(exc, recognition.MissingKey) and billing.choice() == "none":
+                    # .env may hold a key: name the saved choice, not a missing key, as what kept the audio here.
+                    error = core.AppError("SCRIBE_BILLING is none, so no audio is sent to GPT-Transcribe. "
+                                          "Choose how to pay in ./scribe.sh --setup.")
                 if args.transcription_model == core.ONLINE_MODE:
-                    raise
-                gpt_error = core.redacted(str(exc), key)
+                    raise error from None
+                gpt_error = core.redacted(str(error), key)
                 core.diagnostic("cloud recognition", gpt_error)
                 core.say("  WARNING: " + gpt_error + " Using local text for final reconciliation.")
         if args.transcription_model != core.ONLINE_MODE:

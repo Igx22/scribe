@@ -143,7 +143,7 @@ end
 scribe -> scribe : Prepare the media tools\nand the local models
 group#DBEAFE #EFF6FF Ticket 5 additions
   opt The sign-in failed
-    scribe --> term : WARNING with the error;\nPayment is unchanged
+    scribe --> term : WARNING with the error;\nNo choice was saved
   end
 end
 @enduml
