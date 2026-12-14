@@ -27,9 +27,13 @@ class Auth:
 
     `token` returns the credential to send now: an API key as it is, or the current access
     token of a ChatGPT sign-in, which its owner refreshes when it is about to expire.
+    `renew` is called with a bearer the server has just refused (HTTP 401) and returns True
+    when `token` now returns another one, so the request is worth sending once more; an API
+    key has none.
     """
     source: BillingSource
     token: Callable[[], str]
+    renew: Callable[[str], bool] | None = None
 
 
 def key_auth(key: str | None) -> Auth | None:
@@ -364,6 +368,10 @@ PLAN_SIGNIN = "ChatGPT sign-in was not accepted. Run ./scribe.sh --setup to sign
 PLAN_RETRY_CODES = ("subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable")
 
 
+class PlanNotEligible(core.AppError):
+    """The signed-in ChatGPT account cannot spend its plan in apps: no later request can succeed."""
+
+
 def plan_error(code: str | None) -> core.AppError | None:
     """Map ChatGPT plan error codes that must not be retried to user-facing errors.
 
@@ -375,7 +383,7 @@ def plan_error(code: str | None) -> core.AppError | None:
     if code == "subscription_sharing_invalid_user":
         return core.AppError(PLAN_SIGNIN)
     if code == "subscription_sharing_user_not_eligible":
-        return core.AppError("This ChatGPT account cannot use its plan in apps. Choose the API key in ./scribe.sh --setup.")
+        return PlanNotEligible("This ChatGPT account cannot use its plan in apps. Choose the API key in ./scribe.sh --setup.")
     return None
 
 
