@@ -10,13 +10,32 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from contextvars import ContextVar
+from dataclasses import dataclass
 from typing import Literal, NotRequired, Self, TypedDict, cast
 
 import core
 
 API_URL = "https://api.openai.com/v1/responses"
+BillingSource = Literal["api-key", "chatgpt-plan"]
+
+
+@dataclass(frozen=True)
+class Auth:
+    """What pays for a text request, with the bearer credential that proves it.
+
+    `token` returns the credential to send now: an API key as it is, or the current access
+    token of a ChatGPT sign-in, which its owner refreshes when it is about to expire.
+    """
+    source: BillingSource
+    token: Callable[[], str]
+
+
+def key_auth(key: str | None) -> Auth | None:
+    """Pay with an OpenAI API key; None when there is no key."""
+    key = (key or "").strip()
+    return Auth("api-key", lambda: key) if key else None
 
 
 class Reasoning(TypedDict):
