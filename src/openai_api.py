@@ -357,29 +357,80 @@ class StreamError(Exception):
         self.code = code
 
 
+NO_BILLING = ("No payment method is set up for OpenAI requests. Run ./scribe.sh --setup to choose one, "
+              "or use --offline for a local transcript.")
+PLAN_SIGNIN = "ChatGPT sign-in was not accepted. Run ./scribe.sh --setup to sign in again."
+# A ChatGPT plan that is busy for a moment answers HTTP 503 with one of these codes; they are retried.
+PLAN_RETRY_CODES = ("subscription_sharing_usage_unavailable", "subscription_sharing_user_unavailable")
+
+
+def plan_error(code: str | None) -> core.AppError | None:
+    """Map ChatGPT plan error codes that must not be retried to user-facing errors.
+
+    A spent plan limit never falls back to the API key: that would charge money the user did not choose to spend."""
+    if code == "subscription_sharing_usage_limit_exceeded":
+        return core.AppError("ChatGPT plan limit reached. Manage usage: https://chatgpt.com/settings/usage. "
+                             "Completed stages are saved; run the same command again later. "
+                             "To pay per request instead, choose the API key in ./scribe.sh --setup.")
+    if code == "subscription_sharing_invalid_user":
+        return core.AppError(PLAN_SIGNIN)
+    if code == "subscription_sharing_user_not_eligible":
+        return core.AppError("This ChatGPT account cannot use its plan in apps. Choose the API key in ./scribe.sh --setup.")
+    return None
+
+
 def code_error(code: str | None, model: str) -> core.AppError | None:
     """Map OpenAI error codes that must not be retried to user-facing errors."""
     if code in ("insufficient_quota", "credit_balance_exhausted", "billing_hard_limit_reached"):
         return core.AppError("OpenAI: API credits or the spending limit are exhausted. Check API Billing.")
     if code == "context_length_exceeded":
         return core.ContextBudgetError(f"OpenAI: the request exceeds the context limit for {model}.")
-    return None
+    return plan_error(code)
 
 
-def http_error_code(exc: urllib.error.HTTPError) -> str | None:
-    """Read the OpenAI error code from an HTTP error body, then close the body.
+def failed_plan_code(result: object) -> str | None:
+    """The ChatGPT plan error code of a `response.failed` final event; None for any other result."""
+    if not isinstance(result, dict) or result.get("status") != "failed" or not isinstance(result.get("error"), dict):
+        return None
+    code = result["error"].get("code")
+    return code if isinstance(code, str) and code.startswith("subscription_sharing_") else None
 
-    An unreadable or malformed body has no code, so the caller's status-code handling decides; so
+
+def http_error_detail(exc: urllib.error.HTTPError) -> tuple[str | None, str | None]:
+    """Read the OpenAI error code and the parameter it names from an HTTP error body, then close the body.
+
+    An unreadable or malformed body has neither, so the caller's status-code handling decides; so
     has a body of the form {"detail": "..."}, whose text is never shown."""
     try:
         body: object = json.loads(exc.read())
     except (ValueError, OSError, http.client.HTTPException):
-        return None
+        return None, None
     finally:
         exc.close()
     error = body.get("error") if isinstance(body, dict) else None
     code = error.get("code") if isinstance(error, dict) else None
-    return code if isinstance(code, str) else None
+    param = error.get("param") if isinstance(error, dict) else None
+    return code if isinstance(code, str) else None, param if isinstance(param, str) else None
+
+
+def http_error_code(exc: urllib.error.HTTPError) -> str | None:
+    """Read the OpenAI error code from an HTTP error body, then close the body."""
+    return http_error_detail(exc)[0]
+
+
+def drops_output_limit(auth: Auth, status: int, code: str | None, param: str | None) -> bool:
+    """Whether the ChatGPT plan refused `max_output_tokens`; the request is then sent once more without it.
+
+    Measured in December 2026, the plan route accepts and honors the limit, although OpenAI documents it
+    as unsupported there."""
+    return (auth.source == "chatgpt-plan" and status == 400
+            and code == "subscription_sharing_unsupported_capability" and param == "max_output_tokens")
+
+
+def redaction_key(auth: Auth | None) -> str:
+    """The API key `auth` sends, to redact from messages; "" for a ChatGPT sign-in, whose tokens
+    core.redacted already knows."""
+    return auth.token() if auth is not None and auth.source == "api-key" else ""
 
 
 def record_text_usage(result: Response, model: str, effort: str | None, service_tier: str | None = None,
@@ -415,23 +466,43 @@ def record_report_models(models: set[str] | None, settings: Mapping[str, object]
         models.add(label)
 
 
-def http_request(key: str, params: Request, *, compact: bool = False) -> tuple[urllib.request.Request, int]:
+def plan_body(params: Request, *, output_limit: bool = True) -> dict[str, object]:
+    """The body the ChatGPT plan route accepts for `params`: a string `input` becomes one user message,
+    and `service_tier`, which the plan ignores, is left out.
+
+    Only the sent body changes: cache keys and request hashes are built from `params` and stay the same
+    whichever billing source pays."""
+    body: dict[str, object] = {key: value for key, value in params.items()
+                               if key != "service_tier" and (output_limit or key != "max_output_tokens")}
+    if isinstance(text := params.get("input"), str):
+        body["input"] = [{"role": "user", "content": text}]
+    return body
+
+
+def http_request(auth: Auth, params: Request, *, compact: bool = False,
+                 output_limit: bool = True) -> tuple[urllib.request.Request, int]:
     """The POST that sends one Responses API request, and the size of its body in bytes.
 
-    `compact` drops the spaces of the JSON body: the judge sends that form, the pipeline stages the
-    default one."""
-    text = compact_json(params) if compact else json.dumps(params, ensure_ascii=False)
+    The bearer is read from `auth` now, so build the request right before each attempt. `compact` drops
+    the spaces of the JSON body: the judge sends that form, the pipeline stages the default one.
+    `output_limit=False` leaves `max_output_tokens` out of a ChatGPT plan request."""
+    plan = auth.source == "chatgpt-plan"
+    body: Mapping[str, object] = plan_body(params, output_limit=output_limit) if plan else params
+    text = compact_json(body) if compact else json.dumps(body, ensure_ascii=False)
     data = text.encode("utf-8")
-    request = urllib.request.Request(API_URL, data=data, method="POST", headers={
-        "Authorization": "Bearer " + key, "Content-Type": "application/json"})
-    return request, len(data)
+    token = auth.token()
+    headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
+    if plan:
+        core.add_secret(token)
+        headers["Accept"] = "text/event-stream"
+    return urllib.request.Request(API_URL, data=data, method="POST", headers=headers), len(data)
 
 
-def api_request(key: str | None, model: str, effort: str, instructions: str, text: str,
+def api_request(auth: Auth | None, model: str, effort: str, instructions: str, text: str,
                 schema: Mapping[str, object] | None = None, max_output_tokens: int = 12000, *,
                 service_tier: str | None = None) -> str:
-    if not key:
-        raise core.AppError("OPENAI_API_KEY is required for text fusion and summaries; the local log is saved.")
+    if auth is None:
+        raise core.AppError(NO_BILLING + " The local log is saved.")
     payload: Request = {"model": model, "reasoning": {"effort": effort},
                         "instructions": instructions, "input": text, "max_output_tokens": max_output_tokens,
                         "store": False, "stream": True}
@@ -440,37 +511,55 @@ def api_request(key: str | None, model: str, effort: str, instructions: str, tex
     if schema is not None:
         payload["text"] = {"format": {"type": "json_schema", "name": "reconciled_transcript",
                                       "strict": True, "schema": schema}}
-    request, size = http_request(key, payload)
+    plan = auth.source == "chatgpt-plan"
     # Whole-recording answers can legitimately take longer than small parts. With streaming
     # this bounds silence between events, not the whole answer.
     timeout = max(600, min(3600, math.ceil(max_output_tokens / 40)))
-    for attempt in range(3):
+    attempt, output_limit = 0, True
+
+    def pause(reason: str) -> None:
+        nonlocal attempt
+        delay = 5 * (attempt + 1)
+        core.say(f"  OpenAI {reason}; retrying in {delay} seconds.")
+        time.sleep(delay)
+        attempt += 1
+
+    while True:
+        request, size = http_request(auth, payload, output_limit=output_limit)
         try:
             with StreamProgress(request_bytes=size) as progress, \
                     urllib.request.urlopen(request, timeout=timeout, context=core.ssl_context()) as response:
                 result = read_stream(response, progress)
+            if code := failed_plan_code(result):
+                raise StreamError(code)
             break
         except StreamError as exc:
             core.diagnostic("text API", f"stream error {exc.code or 'not provided'}", model=model, effort=effort,
                             attempt=attempt + 1)
             if error := code_error(exc.code, model):
                 raise error from None
+            if exc.code in PLAN_RETRY_CODES and attempt < 2:
+                pause(f"stream error {exc.code}")
+                continue
             raise core.AppError(f"OpenAI stream error, code {exc.code or 'not provided'}. "
                            "The transcript is saved; rerun after resolving the error.") from None
         except urllib.error.HTTPError as exc:
             core.diagnostic("text API", f"HTTP {exc.code}", model=model, effort=effort, attempt=attempt + 1)
-            code = http_error_code(exc)
+            code, param = http_error_detail(exc)
             if exc.code == 401:
-                raise core.AppError("OpenAI: invalid API key. Check OPENAI_API_KEY in .env.") from None
+                raise core.AppError(PLAN_SIGNIN if plan else
+                                    "OpenAI: invalid API key. Check OPENAI_API_KEY in .env.") from None
             if mapped := code_error(code, model):
                 raise mapped from None
+            if output_limit and drops_output_limit(auth, exc.code, code, param):
+                output_limit = False
+                continue
             if exc.code == 404:
-                raise core.AppError(f"OpenAI: model {model} was not found or is unavailable to this API key. "
+                account = "this ChatGPT account" if plan else "this API key"
+                raise core.AppError(f"OpenAI: model {model} was not found or is unavailable to {account}. "
                                "Select an available model with --summarize-model MODEL:EFFORT.") from None
             if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
-                delay = 5 * (attempt + 1)
-                core.say(f"  OpenAI HTTP {exc.code}; retrying in {delay} seconds.")
-                time.sleep(delay)
+                pause(f"HTTP {exc.code}")
                 continue
             # Do not echo server messages which might include fragments of input or secrets.
             raise core.AppError(f"OpenAI HTTP {exc.code}, code {code or 'not provided'}. "
@@ -480,9 +569,6 @@ def api_request(key: str | None, model: str, effort: str, instructions: str, tex
                            "Rerun to reuse the transcript without processing the audio again.") from None
         except ValueError:
             raise core.AppError("OpenAI returned an invalid response. The transcript is saved.") from None
-    else:
-        # Unreachable: the last attempt breaks or raises; this only shows ty that `result` is bound.
-        raise core.AppError("OpenAI returned an invalid response. The transcript is saved.")
     if not isinstance(result, dict):
         raise core.AppError("OpenAI returned an invalid response. The transcript is saved.")
     result = cast(Response, result)  # an object (checked above); its fields follow the Responses API

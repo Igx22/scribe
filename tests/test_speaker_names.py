@@ -41,7 +41,7 @@ class SpeakerNameTests(unittest.TestCase):
                 seen.append(json.loads(data))
             return json.dumps(response)
         with tempfile.TemporaryDirectory() as tmp:
-            return reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "key", "model", "medium",
+            return reconciliation.fuse_transcripts(chunks, turns, Path(tmp), openai_api.key_auth("key"), "model", "medium",
                                         call=reply)
 
     def test_two_person_reciprocal_address_needs_no_self_introductions(self):
@@ -84,7 +84,7 @@ class SpeakerNameTests(unittest.TestCase):
                                          for a in fixed_anchors(payload)],
                                "unassigned_text": "", "speaker_names": []})
         with tempfile.TemporaryDirectory() as tmp:
-            fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=reply)
+            fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), openai_api.key_auth("k"), "m", "medium", call=reply)
         self.assertEqual(len(seen), 1)
         for payload in seen:
             self.assertEqual(payload["speaker_context"], {"speaker_ids": ["A", "B", "C"],
@@ -144,7 +144,7 @@ class SpeakerNameTests(unittest.TestCase):
                                "unassigned_text": "", "speaker_names": claims})
         with tempfile.TemporaryDirectory() as tmp:
             for _ in range(2):
-                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
+                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), openai_api.key_auth("k"), "m", "medium", call=fake)
                 self.assertEqual([t.get("speaker_name") for t in fused], ["Bob", None, "Bob", "Bob"])
         self.assertEqual(len(calls), 1)
         self.assertEqual([a["id"] for a in fixed_anchors(calls[0])], [0, 1, 2, 3])
@@ -268,12 +268,12 @@ class SpeakerNameTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(openai_api, "api_request", return_value=json.dumps(response)) as fusion, \
                     patch.object(summarization, "summarize", side_effect=summary_answers("Alice and Bob discussed the plan.")) as summary:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
                 log, summary_path = recording_pipeline.output_paths(source, args.output_dir)
                 self.assertIn("] Alice\n", log.read_text())
                 self.assertIn("] Bob\n", summary.call_args.args[0])
                 self.assertIn("Alice and Bob", summary_path.read_text())
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
                 fusion.assert_called_once(); summary.assert_called_once()
             schema = fusion.call_args.kwargs["schema"]
             self.assertIn("speaker_names", schema["required"])

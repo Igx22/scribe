@@ -15,6 +15,7 @@ from unittest.mock import patch
 import wave
 
 import core
+import openai_api
 import model_setup
 import recognition
 import reconciliation
@@ -229,7 +230,7 @@ class NemotronTests(unittest.TestCase):
             args.cache_dir = root/"cache"
             chunks=[{"index":0,"start":0,"end":4,"text":"Saved cloud words"}]
             with patch.object(recognition, "extract_audio"), patch.object(recognition, "transcribe_gpt", return_value=chunks):
-                recording_pipeline.process_file(source,args,"key")
+                recording_pipeline.process_file(source,args,openai_api.key_auth("key"))
             log,_=recording_pipeline.output_paths(source,args.output_dir)
             before=log.read_bytes(),log.stat().st_mtime_ns
             state_path=next(args.cache_dir.glob("*/outputs/*/state.json"))
@@ -239,7 +240,7 @@ class NemotronTests(unittest.TestCase):
             core.save_json(state_path,state)
             with patch.object(recognition, "extract_audio") as extract, patch.object(recognition, "transcribe_gpt") as cloud, \
                     patch.object(recognition, "diarize") as voice:
-                recording_pipeline.process_file(source,args,"key")
+                recording_pipeline.process_file(source,args,openai_api.key_auth("key"))
                 extract.assert_not_called(); cloud.assert_not_called(); voice.assert_not_called()
             self.assertEqual((log.read_bytes(),log.stat().st_mtime_ns),before)
 
@@ -260,7 +261,7 @@ class NemotronTests(unittest.TestCase):
             before=log.read_bytes(),log.stat().st_mtime_ns
             with patch.object(recognition,'extract_audio') as extract, patch.object(recognition,'diarize') as voice:
                 with self.assertRaisesRegex(core.AppError,'settings changed'):
-                    recording_pipeline.process_file(source,args,'')
+                    recording_pipeline.process_file(source,args,None)
                 extract.assert_not_called(); voice.assert_not_called()
             self.assertEqual((log.read_bytes(),log.stat().st_mtime_ns),before)
 

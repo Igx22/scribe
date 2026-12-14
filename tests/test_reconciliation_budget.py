@@ -38,7 +38,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
         original = copy.deepcopy(turns)
         calls = []
         with tempfile.TemporaryDirectory() as tmp:
-            result, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL,
+            result, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), None, reconciliation.DEFAULT_MODEL,
                                                 'medium', call=self.echo(calls), single_source=True)
         self.assertEqual(len(calls), 1)
         self.assertEqual([a['id'] for a in fixed_anchors(calls[0][0])], list(range(8)))
@@ -55,7 +55,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
         calls = []
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)):
-            result, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL, 'medium',
+            result, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), None, reconciliation.DEFAULT_MODEL, 'medium',
                                             additional_turns=turns, call=self.echo(calls))
         self.assertEqual(len(calls), 3)
         returned = []
@@ -93,7 +93,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
                     patch.object(openai_api, 'model_limits', return_value=limits):
                 call = Mock()
                 with self.assertRaisesRegex(core.AppError, message):
-                    reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL, 'medium', call=call)
+                    reconciliation.fuse_transcripts(chunks, turns, Path(tmp), None, reconciliation.DEFAULT_MODEL, 'medium', call=call)
                 call.assert_not_called()
 
     def test_late_context_and_budget_changes_invalidate_cached_parts(self):
@@ -103,17 +103,17 @@ class ReconciliationBudgetTests(unittest.TestCase):
                 patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)):
             cache = Path(tmp)
             for _ in range(2):
-                reconciliation.fuse_transcripts(chunks, turns, cache, '', reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
+                reconciliation.fuse_transcripts(chunks, turns, cache, None, reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
             self.assertEqual(len(calls), 3)
             originals = {p: p.read_bytes() for p in cache.glob('reconciliation.part-*.json')}
             turns[-1]['text'] += ' Later clarification.'
             chunks[-1]['text'] = turns[-1]['text']
-            reconciliation.fuse_transcripts(chunks, turns, cache, '', reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
+            reconciliation.fuse_transcripts(chunks, turns, cache, None, reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
             self.assertEqual(len(calls), 6)
             for path, data in originals.items():
                 self.assertEqual(path.read_bytes(), data)
             with patch.object(openai_api, 'model_limits', return_value=(1050000, 2600)):
-                reconciliation.fuse_transcripts(chunks, turns, cache, '', reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
+                reconciliation.fuse_transcripts(chunks, turns, cache, None, reconciliation.DEFAULT_MODEL, 'medium', call=self.echo(calls))
             self.assertEqual(len(calls), 9)
 
     def test_name_evidence_can_come_from_the_far_end_of_the_recording(self):
@@ -130,7 +130,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
             return json.dumps(result)
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)):
-            result, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL, 'medium', call=reply)
+            result, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), None, reconciliation.DEFAULT_MODEL, 'medium', call=reply)
         self.assertEqual([t['speaker_name'] for t in result], ['Alice'] * 3)
         self.assertEqual(calls[1][0]['established_speaker_names'], {'A': 'Alice'})
 
@@ -140,7 +140,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
         args = partial_options(transcription_model='whisperx', diarization_model='nemotron', offline=False, force=False)
         selection = cast(recording_pipeline.RequestSelection, {'fusion': {'model': reconciliation.DEFAULT_MODEL, 'effort': 'medium'}})
         with tempfile.TemporaryDirectory() as tmp, patch.object(openai_api, 'api_request', side_effect=core.AppError('Network unavailable')) as call:
-            result = recording_pipeline.reconcile_final(Path('meeting.mkv'), args, '', Path(tmp), selection, local, None)
+            result = recording_pipeline.reconcile_final(Path('meeting.mkv'), args, None, Path(tmp), selection, local, None)
         self.assertEqual(call.call_count, 1)
         self.assertEqual(result['status'], 'fallback')
         self.assertEqual(result['source_mode'], 'unreconciled-fallback')
@@ -184,7 +184,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
         calls = []
         with tempfile.TemporaryDirectory() as tmp, \
                 patch.object(openai_api, 'model_limits', return_value=(1050000, 2500)):
-            reconciliation.fuse_transcripts(chunks, turns, Path(tmp), '', reconciliation.DEFAULT_MODEL, 'medium',
+            reconciliation.fuse_transcripts(chunks, turns, Path(tmp), None, reconciliation.DEFAULT_MODEL, 'medium',
                                             additional_turns=turns, call=self.echo(calls))
         self.assertEqual(len(calls), 3)
         for payload, _ in calls:
@@ -201,7 +201,7 @@ class ReconciliationBudgetTests(unittest.TestCase):
             with self.subTest(budget=budget), \
                     patch.object(urllib.request, 'urlopen', return_value=io.StringIO('data: ' + json.dumps({'type': 'response.completed', 'response': response}) + '\n\n')) as request, \
                     patch.object(core, 'ssl_context', return_value=None):
-                answer = openai_api.api_request('fixture-key', reconciliation.DEFAULT_MODEL, 'medium', 'Prompt', 'Text', max_output_tokens=budget)
+                answer = openai_api.api_request(openai_api.key_auth('fixture-key'), reconciliation.DEFAULT_MODEL, 'medium', 'Prompt', 'Text', max_output_tokens=budget)
             self.assertEqual(answer, 'Reviewed')
             timeout = request.call_args.kwargs['timeout']
             if budget == 12000:

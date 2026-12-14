@@ -274,9 +274,20 @@ def save_json(path: str | Path, value: object) -> None:
     atomic_write(path, json.dumps(value, ensure_ascii=False, indent=2))
 
 
+# Credentials that arrive while the process runs, such as the access tokens of a ChatGPT sign-in;
+# redacted wherever the API key is.
+SECRETS: set[str] = set()
+
+
+def add_secret(value: str) -> None:
+    if value:
+        SECRETS.add(value)
+
+
 def redacted[T](value: T, key: str = "") -> T:
     text = json.dumps(value, ensure_ascii=False, default=str)
-    for secret in (key, os.getenv("OPENAI_API_KEY", ""), os.getenv("HF_TOKEN", "")):
+    # tuple() copies the set in one step, so a token added by another thread cannot break the loop.
+    for secret in (key, os.getenv("OPENAI_API_KEY", ""), os.getenv("HF_TOKEN", ""), *tuple(SECRETS)):
         if secret:
             text = text.replace(json.dumps(secret)[1:-1], "[redacted]")
     text = re.sub(r"sk-[A-Za-z0-9_-]{8,}", "[redacted]", text)

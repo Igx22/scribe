@@ -51,9 +51,9 @@ class ReconciliationModeTests(unittest.TestCase):
                 patch.object(recognition, 'local_recognition', side_effect=lambda *a, **k: copy.deepcopy(self.local())) as local, \
                 patch.object(recognition, 'transcribe_gpt', return_value=chunks) as audio, \
                 patch.object(openai_api, 'api_request', side_effect=call) as api:
-            recording_pipeline.process_file(source, args, 'fixture-key')
+            recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
             first_count = api.call_count
-            recording_pipeline.process_file(source, args, 'fixture-key')
+            recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
         return source, args, payloads, first_count, api.call_count, local.call_count, audio.call_count
 
     @apple_silicon()
@@ -121,7 +121,7 @@ class ReconciliationModeTests(unittest.TestCase):
             with self.subTest(replacement=replacement, extra=extra), tempfile.TemporaryDirectory() as tmp:
                 result = dict(turns=[dict(id=0, text=replacement)], unassigned_text=extra, speaker_names=[])
                 issues = []
-                fused, extra = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), 'key', 'model', 'medium',
+                fused, extra = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), openai_api.key_auth('key'), 'model', 'medium',
                                          single_source=True, issues=issues, call=lambda *a, **k: json.dumps(result))
                 self.assertEqual(fused, turns)
                 self.assertEqual(extra, [])

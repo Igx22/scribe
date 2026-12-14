@@ -218,7 +218,7 @@ class AppTests(unittest.TestCase):
                 {"type": "message", "content": [{"type": "output_text", "text": "Conversation outcome."}]}],
                 "usage": {"input_tokens": 100, "output_tokens": 200}})
         with patch.object(urllib.request, "urlopen", fake):
-            self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "high", "Prompt", "Text"), "Conversation outcome.")
+            self.assertEqual(openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "high", "Prompt", "Text"), "Conversation outcome.")
         payload = json.loads(seen[0].data)
         # The API-key route sends this exact body and these headers.
         self.assertEqual(seen[0].data, json.dumps(
@@ -239,7 +239,7 @@ class AppTests(unittest.TestCase):
                       {"status": "completed", "output": []}]:
             with self.subTest(value=value), patch.object(urllib.request, "urlopen", return_value=self.stream(value)):
                 with self.assertRaises(core.AppError):
-                    openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+                    openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "medium", "Prompt", "Text")
 
     def test_stream_without_final_event_or_with_error_event_fails(self):
         cut = io.BytesIO(b'data: {"type": "response.output_text.delta", "delta": "Part"}\n\n')
@@ -247,7 +247,7 @@ class AppTests(unittest.TestCase):
         for body, pattern in ((cut, "invalid response"), (quota, "credits")):
             with self.subTest(pattern=pattern), patch.object(urllib.request, "urlopen", return_value=body):
                 with self.assertRaisesRegex(core.AppError, pattern):
-                    openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+                    openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "medium", "Prompt", "Text")
 
     def test_stream_progress_estimates_visible_bytes_and_reports_silence(self):
         progress = openai_api.StreamProgress(interval=15, request_bytes=401)
@@ -332,7 +332,7 @@ class AppTests(unittest.TestCase):
         with patch.object(urllib.request, "urlopen", side_effect=connect), patch.object(core, "say", record), \
                 patch.object(core, "PROGRESS_INTERVAL", .02):
             with self.assertRaisesRegex(core.AppError, "incomplete"):
-                openai_api.api_request("test-key", "test", "low", "Prompt", "Text")
+                openai_api.api_request(openai_api.key_auth("test-key"), "test", "low", "Prompt", "Text")
         self.assertIn("input tokens pending", lines[0])
         self.assertIn("OpenAI incomplete", lines[-1])
         self.assertIn("input tokens not reported", lines[-1])
@@ -345,7 +345,7 @@ class AppTests(unittest.TestCase):
         with patch.object(urllib.request, "urlopen", return_value=body), \
                 patch.object(core, "PROGRESS_INTERVAL", 3600), \
                 patch.object(core, "say", side_effect=lines.append):
-            self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text"), "Done.")
+            self.assertEqual(openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "medium", "Prompt", "Text"), "Done.")
         self.assertFalse([line for line in lines if "OpenAI progress" in line])
         self.assertEqual(len([line for line in lines if "OpenAI completed" in line]), 1)
 
@@ -354,7 +354,7 @@ class AppTests(unittest.TestCase):
             self.response({"error": {"code": "credit_balance_exhausted"}}))
         with patch.object(urllib.request, "urlopen", side_effect=error) as request, patch.object(time, "sleep") as sleep:
             with self.assertRaisesRegex(core.AppError, "credits"):
-                openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+                openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "medium", "Prompt", "Text")
             request.assert_called_once()
             sleep.assert_not_called()
 
@@ -368,7 +368,7 @@ class AppTests(unittest.TestCase):
                                                io.BytesIO(body))
                 with patch.object(urllib.request, "urlopen", side_effect=error) as request:
                     with self.assertRaisesRegex(core.AppError, r"^OpenAI HTTP 400, code not provided\. "):
-                        openai_api.api_request("unit-test-key", "gpt-6.1-sol", "medium", "Prompt", "Text")
+                        openai_api.api_request(openai_api.key_auth("unit-test-key"), "gpt-6.1-sol", "medium", "Prompt", "Text")
                     request.assert_called_once()
 
     def test_long_recording_sends_entire_transcript_in_one_request(self):
@@ -377,7 +377,7 @@ class AppTests(unittest.TestCase):
         def fake(key, model, effort, instructions, data, **kwargs):
             calls.append((instructions, data))
             return '{"summary_1":"Outcome.","summary_10":"Detailed outcome."}'
-        result = summarization.summarize(text, "test", "gpt-6.2-sol", "xhigh", call=fake, levels=[1, 10])
+        result = summarization.summarize(text, openai_api.key_auth("test"), "gpt-6.2-sol", "xhigh", call=fake, levels=[1, 10])
         self.assertEqual(result, {1: "Outcome.", 10: "Detailed outcome."})
         self.assertEqual(calls, [(summarization.summary_batch_prompt([1, 10]), text)])
 
@@ -393,12 +393,12 @@ class AppTests(unittest.TestCase):
             seed_final(source, args)
             with patch.object(summarization, "summarize", side_effect=core.AppError("network")), patch.object(recognition, "extract_audio") as extract:
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, "test-key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
                 extract.assert_not_called()
             self.assertTrue(log.is_file()); self.assertFalse(summary.exists())
             with patch.object(summarization, "summarize", side_effect=summary_answers("Completed summary")) as summarize:
-                recording_pipeline.process_file(source, args, "test-key")
-                recording_pipeline.process_file(source, args, "test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
+                recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
                 summarize.assert_called_once()
             self.assertIn("Completed summary", summary.read_text())
 

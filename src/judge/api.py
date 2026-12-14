@@ -166,19 +166,35 @@ def payload(algorithm: str, content: RequestInput, engine: str, effort: str, out
     return params
 
 
-def call_once(params: openai_api.Request, key: str | None) -> tuple[object, Receipt]:
-    if not key:
-        raise ValueError("Set OPENAI_API_KEY in the environment or in the project's .env.")
-    request, size = openai_api.http_request(key, params, compact=True)
-    try:
-        with openai_api.StreamProgress(request_bytes=size) as progress, \
-                urllib.request.urlopen(request, context=core.ssl_context(), timeout=1800) as response:
-            result = openai_api.read_stream(response, progress)
-    except urllib.error.HTTPError as exc:
-        code = openai_api.http_error_code(exc)
-        raise ValueError(f"OpenAI HTTP {exc.code} ({code or 'no code'}).") from None
-    except (OSError, http.client.HTTPException, openai_api.StreamError) as exc:
-        raise ValueError(f"OpenAI connection or stream failed ({type(exc).__name__}).") from None
+def call_once(params: openai_api.Request, auth: openai_api.Auth | None) -> tuple[object, Receipt]:
+    if auth is None:
+        raise ValueError(openai_api.NO_BILLING)
+    output_limit = True
+    while True:
+        request, size = openai_api.http_request(auth, params, compact=True, output_limit=output_limit)
+        try:
+            with openai_api.StreamProgress(request_bytes=size) as progress, \
+                    urllib.request.urlopen(request, context=core.ssl_context(), timeout=1800) as response:
+                result = openai_api.read_stream(response, progress)
+            break
+        except urllib.error.HTTPError as exc:
+            code, param = openai_api.http_error_detail(exc)
+            if auth.source == "chatgpt-plan" and exc.code == 401:
+                raise core.AppError(openai_api.PLAN_SIGNIN) from None
+            if mapped := openai_api.plan_error(code):
+                raise mapped from None
+            if output_limit and openai_api.drops_output_limit(auth, exc.code, code, param):
+                output_limit = False
+                continue
+            raise ValueError(f"OpenAI HTTP {exc.code} ({code or 'no code'}).") from None
+        except openai_api.StreamError as exc:
+            if mapped := openai_api.plan_error(exc.code):
+                raise mapped from None
+            raise ValueError(f"OpenAI connection or stream failed ({type(exc).__name__}).") from None
+        except (OSError, http.client.HTTPException) as exc:
+            raise ValueError(f"OpenAI connection or stream failed ({type(exc).__name__}).") from None
+    if mapped := openai_api.plan_error(openai_api.failed_plan_code(result)):
+        raise mapped
     model.require(isinstance(result, dict), "The API returned no response object.")
     result = cast(openai_api.Response, result)  # an object (required above); its fields follow the Responses API
     if result.get("status") != "completed":

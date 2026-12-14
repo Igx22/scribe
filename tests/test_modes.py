@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import core
+import openai_api
 import model_setup
 import recognition
 import reconciliation
@@ -66,7 +67,7 @@ class ModeTests(unittest.TestCase):
                     patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")), \
                     patch.object(recognition, "transcribe_gpt") as gpt, patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
                     patch.object(summarization, "summarize") as summary:
-                recording_pipeline.process_file(source, args, "configured-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("configured-key"))
             self.assertEqual(args.transcription_model, "whisperx")
             self.assertIsNone(args.summarize_model)
             gpt.assert_not_called(); fuse.assert_not_called(); summary.assert_not_called()
@@ -81,7 +82,7 @@ class ModeTests(unittest.TestCase):
             with patch.object(recognition, "extract_audio"), patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(recognition, "local_recognition") as local, patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
                     patch.object(summarization, "summarize") as summary:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             local.assert_not_called(); fuse.assert_called_once(); summary.assert_not_called()
             self.assertTrue(fuse.call_args.kwargs["single_source"])
             log, summary_path = recording_pipeline.output_paths(source, args.output_dir)
@@ -97,7 +98,7 @@ class ModeTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("credits exhausted")), \
                     patch.object(recognition, "local_recognition") as local, patch.object(summarization, "summarize") as summary:
                 with self.assertRaisesRegex(core.AppError, "credits exhausted"):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             local.assert_not_called(); summary.assert_not_called()
             self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[0].exists())
 
@@ -108,7 +109,7 @@ class ModeTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(reconciliation, "fuse_transcripts", return_value=(local["turns"], [])) as fuse, \
                     patch.object(summarization, "summarize") as summary:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertEqual(fuse.call_args.args[4:6], ("gpt-6.2-sol", "medium"))
             summary.assert_not_called()
 
@@ -123,7 +124,7 @@ class ModeTests(unittest.TestCase):
             with patch.object(recording_pipeline, "_process_file") as process, patch.object(model_setup, "ensure_models") as models, \
                     patch.object(core, "load_env"), patch.object(Path, "cwd", return_value=root), \
                     patch.object(urllib.request, "urlopen", side_effect=AssertionError("Network forbidden")):
-                recording_pipeline.process_file(source, args, "")
+                recording_pipeline.process_file(source, args, None)
                 self.assertEqual(app.main(["-f", str(source), "--report-tabs", "10"]), 0)
             process.assert_not_called(); models.assert_not_called()
             self.assertFalse(args.cache_dir.exists())
@@ -139,7 +140,7 @@ class ModeTests(unittest.TestCase):
             core.atomic_write(summary_path, "Previous summary")
             with patch.object(summarization, "summarize", side_effect=summary_answers("New summary")) as summary, \
                     patch.object(recognition, "extract_audio") as extract:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             extract.assert_not_called()
             self.assertEqual(summary.call_args.args[2:], ("gpt-6-luna", "high"))
             self.assertEqual(summary.call_args.kwargs["levels"], [5])

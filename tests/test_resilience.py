@@ -99,7 +99,7 @@ class RecoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
             issues = []
-            fused, _ = reconciliation.fuse_transcripts(chunks, turns, cache, 'secret-key', 'model', 'high', call=call, issues=issues)
+            fused, _ = reconciliation.fuse_transcripts(chunks, turns, cache, openai_api.key_auth('secret-key'), 'model', 'high', call=call, issues=issues)
             self.assertEqual([t['text'] for t in fused], ['Corrected 0', turns[1]['text'], 'Corrected 2'])
             self.assertEqual([t['start'] for t in fused], [0, 600, 1200])
             self.assertEqual(len(requests), 5)
@@ -109,7 +109,7 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(len(rejected), 3)
             self.assertIn('{bad JSON', rejected[0].read_text())
             requests.clear()
-            reconciliation.fuse_transcripts(chunks, turns, cache, 'secret-key', 'model', 'high', call=call)
+            reconciliation.fuse_transcripts(chunks, turns, cache, openai_api.key_auth('secret-key'), 'model', 'high', call=call)
             self.assertEqual(len(requests), 3, 'Successful parts must use checkpoints')
 
     def test_marker_loss_keeps_corrected_words_without_spending_a_retry(self):
@@ -118,7 +118,7 @@ class RecoveryTests(unittest.TestCase):
                                                    unassigned_text='', speaker_names=[])))
         with tempfile.TemporaryDirectory() as tmp:
             issues = []
-            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), '', 'm', 'medium', call=reply, issues=issues)
+            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), None, 'm', 'medium', call=reply, issues=issues)
         self.assertEqual(reply.call_count, 1)
         self.assertEqual(fused[0]['text'], '[speaker uncertain: Исправленные слова]')
         self.assertEqual(issues, [])
@@ -130,13 +130,13 @@ class RecoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             reply = Mock(side_effect=['{}', good])
             issues = []
-            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), '', 'm', 'medium', call=reply, issues=issues)
+            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), None, 'm', 'medium', call=reply, issues=issues)
             self.assertEqual(fused[0]['text'], 'Fixed'); self.assertFalse(issues)
             self.assertEqual(reply.call_count, 2)
         with tempfile.TemporaryDirectory() as tmp:
             reply = Mock(side_effect=core.AppError('Quota exhausted'))
             issues = []
-            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), '', 'm', 'medium', call=reply, issues=issues)
+            fused, _ = reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, Path(tmp), None, 'm', 'medium', call=reply, issues=issues)
             self.assertEqual(reply.call_count, 1)
             self.assertEqual(fused, turns)
             self.assertEqual(len(issues), 1)
@@ -158,7 +158,7 @@ class ErrorHistoryTests(unittest.TestCase):
             with patch.object(summarization, 'summarize', side_effect=core.AppError('failed private-api-key hf_secret')), \
                     patch.dict(os.environ, {'HF_TOKEN': 'hf_secret'}):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, 'private-api-key')
+                    recording_pipeline.process_file(source, args, openai_api.key_auth('private-api-key'))
             self.assertEqual(report.read_text(), 'Existing HTML\n')
             self.assertNotIn('private-api-key', err.read_text()); self.assertNotIn('hf_secret', err.read_text())
             entry = cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]
@@ -167,12 +167,12 @@ class ErrorHistoryTests(unittest.TestCase):
             self.assertEqual(entry['events'][0]['model'], args.summarize_model[0])
             with patch.object(summarization, 'summarize', side_effect=summary_answers('Summary')), \
                     patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'private-api-key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('private-api-key'))
             history = cast(core.DiagnosticsDocument, core.read_json(err))['runs']
             self.assertEqual([r['status'] for r in history], ['failed', 'complete'])
             before = err.read_bytes(), err.stat().st_mtime_ns
             args.summary_only = False
-            recording_pipeline.process_file(source, args, 'private-api-key')
+            recording_pipeline.process_file(source, args, openai_api.key_auth('private-api-key'))
             self.assertEqual(before, (err.read_bytes(), err.stat().st_mtime_ns))
 
     def test_clean_run_has_no_error_file_and_unknown_or_symlink_file_is_protected(self):
@@ -180,24 +180,24 @@ class ErrorHistoryTests(unittest.TestCase):
             root = Path(tmp)
             source, args, err = self.fixture(root)
             with patch.object(recording_pipeline, '_process_file'):
-                recording_pipeline.process_file(source, args, '')
+                recording_pipeline.process_file(source, args, None)
             self.assertFalse(err.exists())
             core.atomic_write(err, 'Private existing content')
             with patch.object(recording_pipeline, '_process_file') as work, self.assertRaisesRegex(core.AppError, 'ownership'):
-                recording_pipeline.process_file(source, args, '')
+                recording_pipeline.process_file(source, args, None)
             work.assert_not_called()
             self.assertEqual(err.read_text(), 'Private existing content\n')
             target = root / 'other'; target.write_text('Preserved')
             err.unlink(); err.symlink_to(target)
             with self.assertRaisesRegex(core.AppError, 'symlink'):
-                recording_pipeline.process_file(source, args, '')
+                recording_pipeline.process_file(source, args, None)
             self.assertEqual(target.read_text(), 'Preserved')
 
     def test_extraction_failure_is_recorded_before_log_or_html_exists(self):
         with tempfile.TemporaryDirectory() as tmp:
             source, args, err = self.fixture(Path(tmp))
             with patch.object(recognition, 'extract_audio', side_effect=core.AppError('Damaged audio')):
-                with self.assertRaises(core.AppError): recording_pipeline.process_file(source, args, '')
+                with self.assertRaises(core.AppError): recording_pipeline.process_file(source, args, None)
             run = cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]
             self.assertEqual(run['events'][0]['stage'], 'audio extraction')
             self.assertFalse(recording_pipeline.output_paths(source, args.output_dir)[1].exists())
@@ -207,15 +207,15 @@ class ErrorHistoryTests(unittest.TestCase):
             source, args, err = self.fixture(Path(tmp))
             with patch.object(model_setup, 'ensure_models', side_effect=core.AppError('Missing offline asset')):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, '', prepare_models=True)
+                    recording_pipeline.process_file(source, args, None, prepare_models=True)
             self.assertEqual(cast(core.DiagnosticsDocument, core.read_json(err))['runs'][0]['events'][0]['stage'], 'model preparation')
             turns = RecoveryTests().turns()[:1]
             good = json.dumps(dict(turns=[dict(id=0, text='Recovered')], unassigned_text='', speaker_names=[]))
             def work(*a, **k):
                 return reconciliation.fuse_transcripts(reconciliation.transcript_chunks(turns), turns, args.cache_dir,
-                                            'secret-key', 'm', 'high', call=Mock(side_effect=['secret-key', good]))
+                                            openai_api.key_auth('secret-key'), 'm', 'high', call=Mock(side_effect=['secret-key', good]))
             with patch.object(recording_pipeline, '_process_file', side_effect=work):
-                recording_pipeline.process_file(source, args, 'secret-key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('secret-key'))
             history = cast(core.DiagnosticsDocument, core.read_json(err))['runs']
             self.assertEqual([r['status'] for r in history], ['failed', 'complete'])
             self.assertEqual(history[1]['events'][0]['response'], '[redacted]')
@@ -237,9 +237,9 @@ class ErrorHistoryTests(unittest.TestCase):
                     patch.object(recognition, 'transcribe_gpt', return_value=chunks), patch.object(openai_api, 'api_request', side_effect=reply), \
                     patch.object(summarization, 'summarize', side_effect=summary_answers('Summary')), \
                     patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
                 args.summary_only = True
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             state = cast(recording_pipeline.OutputState, core.read_json(next(args.cache_dir.glob('*/outputs/*/state.json'))))
             self.assertFalse(state['pipeline_complete'])
@@ -265,7 +265,7 @@ class ErrorHistoryTests(unittest.TestCase):
                     patch.object(openai_api, 'api_request', side_effect=core.AppError('Quota exhausted')), \
                     patch.object(summarization, 'summarize', side_effect=summary_answers('Summary')), \
                     patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             self.assertEqual(report_html.final_transcript_badge(log.read_text()), 'WhisperX Turbo')
             self.assertIn('RECONCILIATION INCOMPLETE', log.read_text())

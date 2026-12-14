@@ -135,8 +135,8 @@ class ReportDropdownTests(unittest.TestCase):
 
             with patch.object(summarization, 'summarize', side_effect=summarize) as generate, \
                     patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Meeting', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'fixture-key')
-                recording_pipeline.process_file(source, args, 'fixture-key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
+                recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
                 generate.assert_called_once()
             content = report.read_text()
             elements = Elements(content).elements

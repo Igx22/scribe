@@ -10,6 +10,7 @@ from unittest.mock import patch
 import wave
 
 import core
+import openai_api
 import model_setup
 import recognition
 import reconciliation
@@ -57,7 +58,7 @@ class AllModeTests(unittest.TestCase):
              patch.object(reconciliation, 'fuse_transcripts', side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
              patch.object(summarization, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summarize, \
              patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Recognition comparison', 'roles': {}}):
-            recording_pipeline.process_file(source, args, 'fixture-key')
+            recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
         return extract, cloud, asr, diarize, fuse, summarize
 
     @apple_silicon()

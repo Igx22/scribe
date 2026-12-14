@@ -294,10 +294,10 @@ class DownloadTests(unittest.TestCase):
         with patch.object(report_html, "extract_report_metadata") as header, \
                 patch.object(openai_api, "api_request") as api, \
                 patch.object(self.media, "fetch_youtube_comments", return_value=("empty", [])):
-            recording_pipeline.process_file(source, args, "example-key")
+            recording_pipeline.process_file(source, args, openai_api.key_auth("example-key"))
             assert args.youtube_metadata is not None
             del args.youtube_metadata["title"]
-            recording_pipeline.process_file(source, args, "example-key")
+            recording_pipeline.process_file(source, args, openai_api.key_auth("example-key"))
         header.assert_not_called()
         api.assert_not_called()
         path = recording_pipeline.output_paths(source, self.output)[1]

@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 from typing import Literal, TypedDict, cast
 
+import billing
 import core
 import openai_api
 
@@ -166,7 +167,7 @@ def respond(args: Options, params: openai_api.Request, request_hash: str, when: 
                       "or delete the file to discard the response.")
         print("Reusing completed OpenAI response. API requests: 0.")
         return pending["analysis"], pending["receipt"]
-    candidate, receipt = api.call_once(params, os.getenv("OPENAI_API_KEY"))
+    candidate, receipt = api.call_once(params, billing.resolve())
     # Within a Scribe recording run the paid request joins that run's usage; a replayed response adds none.
     openai_api.record_text_usage({"id": receipt.get("response_id"), "usage": receipt.get("usage"), "status": "completed"},
                                  receipt.get("model"), receipt.get("effort"), receipt.get("service_tier"),
@@ -265,7 +266,7 @@ def revise(args: Options) -> model.Judgment:
 
 
 def main() -> int:
-    core.load_env()  # Before the parser: .env supplies the model default as well as the API key.
+    core.load_env()  # Before the parser: .env supplies the model default as well as the billing settings.
     args = parser().parse_args(namespace=Options())
     try:
         path = execute(args)

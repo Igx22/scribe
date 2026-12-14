@@ -9,6 +9,7 @@ from unittest.mock import patch
 import wave
 
 import core
+import openai_api
 import recognition
 import reconciliation
 import recording_pipeline
@@ -49,7 +50,7 @@ class BackendTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", side_effect=core.AppError("credits exhausted")), \
                     patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
                     patch.object(summarization, "summarize", side_effect=summary_answers("Local-only summary")) as summarize:
-                recording_pipeline.process_file(source, args, "unit-test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("unit-test-key"))
                 fuse.assert_called_once()
                 self.assertTrue(fuse.call_args.kwargs["single_source"])
                 self.assertIn("Local source text.", summarize.call_args.args[0])
@@ -66,10 +67,10 @@ class BackendTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", return_value=chunks) as gpt, \
                     patch.object(reconciliation, "fuse_transcripts", return_value=(fused, [])) as fuse, \
                     patch.object(summarization, "summarize", side_effect=summary_answers("Final summary")) as summarize:
-                recording_pipeline.process_file(source, args, "unit-test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("unit-test-key"))
                 self.assertIn("Corrected final text.", summarize.call_args.args[0])
                 self.assertNotIn("Local source text.", summarize.call_args.args[0])
-                recording_pipeline.process_file(source, args, "unit-test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("unit-test-key"))
                 summarize.assert_called_once(); fuse.assert_called_once(); gpt.assert_called_once()
 
     def test_text_api_failure_still_saves_local_log(self):
@@ -80,7 +81,7 @@ class BackendTests(unittest.TestCase):
                     patch.object(reconciliation, "fuse_transcripts", side_effect=core.AppError("quota")), \
                     patch.object(summarization, "summarize", side_effect=core.AppError("quota")):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, "unit-test-key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("unit-test-key"))
             log, summary = recording_pipeline.output_paths(source, args.output_dir)
             self.assertIn("Local source text.", log.read_text())
             self.assertFalse(summary.exists())
@@ -95,10 +96,10 @@ class BackendTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(reconciliation, "fuse_transcripts", return_value=(fused, [])), \
                     patch.object(summarization, "summarize", side_effect=summary_answers("Old fused summary")):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
                 args.transcription_model, args.transcribe_only = "mlx", True
                 args.force = True
-                recording_pipeline.process_file(source, args, "")
+                recording_pipeline.process_file(source, args, None)
             _, summary = recording_pipeline.output_paths(source, args.output_dir)
             self.assertFalse(summary.exists())
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.html")))
@@ -110,12 +111,12 @@ class BackendTests(unittest.TestCase):
             source, args, local = self.make_pipeline(root)
             args.transcription_model, args.transcribe_only = "mlx", True
             with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local):
-                recording_pipeline.process_file(source, args, "")
+                recording_pipeline.process_file(source, args, None)
                 args.output_dir = root / "another-output"
                 log, _ = recording_pipeline.output_paths(source, args.output_dir)
                 core.atomic_write(log, "Do not replace this unrelated log.")
                 with self.assertRaisesRegex(core.AppError, "ownership"):
-                    recording_pipeline.process_file(source, args, "")
+                    recording_pipeline.process_file(source, args, None)
                 self.assertIn("unrelated", log.read_text())
 
     def test_fusion_failure_uses_local_and_keeps_gpt_source(self):
@@ -126,7 +127,7 @@ class BackendTests(unittest.TestCase):
                     patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(reconciliation, "fuse_transcripts", side_effect=core.AppError("invalid anchors")), \
                     patch.object(summarization, "summarize", side_effect=summary_answers("Summary")) as summarize:
-                recording_pipeline.process_file(source, args, "unit-test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("unit-test-key"))
                 self.assertIn("Local source text.", summarize.call_args.args[0])
             self.assertTrue(any(args.cache_dir.glob("*/reconciliation.final-transcript.*.json")))
 
@@ -139,7 +140,7 @@ class BackendTests(unittest.TestCase):
                 with patch.object(recognition, "extract_audio"), patch.object(recognition, "local_recognition", return_value=local), \
                         patch.object(recognition, "transcribe_gpt") as gpt, patch.object(reconciliation, "fuse_transcripts", side_effect=lambda chunks, turns, *a, **k: (turns, [])) as fuse, \
                         patch.object(summarization, "summarize") as summarize:
-                    recording_pipeline.process_file(source, args, "")
+                    recording_pipeline.process_file(source, args, None)
                     gpt.assert_not_called(); fuse.assert_called_once(); summarize.assert_not_called()
                     self.assertTrue(fuse.call_args.kwargs["single_source"])
 
@@ -153,7 +154,7 @@ class BackendTests(unittest.TestCase):
                                "speaker_names": []})
         with tempfile.TemporaryDirectory() as tmp:
             for _ in range(2):
-                fused, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", call=fake)
+                fused, extra = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), openai_api.key_auth("k"), "m", "medium", call=fake)
                 self.assertEqual(fused[0]["speaker"], 2)
                 self.assertEqual((fused[0]["start"], fused[0]["end"]), (1, 2))
                 self.assertEqual(fused[0]["text"], "Correct term.")
@@ -169,7 +170,7 @@ class BackendTests(unittest.TestCase):
                        {"turns": [{"id": 0, "text": "Words"}], "unassigned_text": "", "speaker_names": []}]:
             with self.subTest(result=result), tempfile.TemporaryDirectory() as tmp:
                 issues = []
-                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), "k", "m", "medium", issues=issues,
+                fused, _ = reconciliation.fuse_transcripts(chunks, turns, Path(tmp), openai_api.key_auth("k"), "m", "medium", issues=issues,
                         call=lambda *a, **k: json.dumps(result))
                 self.assertIn('speaker uncertain', fused[0]['text'])
                 self.assertEqual(bool(issues), not bool(result['turns']))

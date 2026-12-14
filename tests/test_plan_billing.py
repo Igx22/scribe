@@ -1,0 +1,294 @@
+"""Text requests paid by a ChatGPT plan sign-in: the sent body, error mapping, usage and the billing line."""
+import contextlib
+import email.message
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+from typing import cast
+import unittest
+from unittest.mock import patch
+import urllib.error
+import urllib.request
+
+import billing
+import core
+import openai_api
+import recording_pipeline
+from judge import api, cli
+from tests import judge_options, parse_options
+
+TOKEN = "plan-access-token-for-unit-tests"
+
+
+def plan_auth(calls=None):
+    def token():
+        if calls is not None:
+            calls.append(TOKEN)
+        return TOKEN
+    return openai_api.Auth("chatgpt-plan", token)
+
+
+def stream(response, items=()):
+    events = [{"type": "response.output_item.done", "item": item} for item in items]
+    kind = {"completed": "response.completed", "failed": "response.failed"}.get(response.get("status"), "response.incomplete")
+    events.append({"type": kind, "response": response})
+    return io.BytesIO("".join(f"data: {json.dumps(event)}\n\n" for event in events).encode())
+
+
+def answer(text="Done."):
+    return stream({"status": "completed", "output": [
+        {"type": "message", "content": [{"type": "output_text", "text": text}]}]})
+
+
+def http_error(status, body):
+    return urllib.error.HTTPError(openai_api.API_URL, status, "error", email.message.Message(),
+                                  io.BytesIO(json.dumps(body).encode()))
+
+
+def error_body(code, param=None):
+    return {"error": {"code": code, "param": param, "message": "server text that must not be shown"}}
+
+
+class PlanRequestTests(unittest.TestCase):
+    def setUp(self):
+        secrets = patch.object(core, "SECRETS", set())
+        secrets.start()
+        self.addCleanup(secrets.stop)
+        quiet = patch.object(core, "say")
+        quiet.start()
+        self.addCleanup(quiet.stop)
+
+    def request(self, auth, **kwargs):
+        return openai_api.api_request(auth, "gpt-6-luna", "none", "Prompt", "Text", **kwargs)
+
+    def test_plan_body_wraps_string_input_and_drops_service_tier(self):
+        seen = []
+        with patch.object(urllib.request, "urlopen", side_effect=lambda request, **kw: seen.append(request) or answer()):
+            self.assertEqual(self.request(plan_auth(), service_tier="priority", max_output_tokens=500), "Done.")
+        body = json.loads(seen[0].data)
+        self.assertEqual(body, {"model": "gpt-6-luna", "reasoning": {"effort": "none"}, "instructions": "Prompt",
+                                "input": [{"role": "user", "content": "Text"}], "max_output_tokens": 500,
+                                "store": False, "stream": True})
+        self.assertEqual(seen[0].get_header("Authorization"), "Bearer " + TOKEN)
+        self.assertEqual(seen[0].get_header("Accept"), "text/event-stream")
+        # The API-key route keeps the string input and the tier.
+        with patch.object(urllib.request, "urlopen", side_effect=lambda request, **kw: seen.append(request) or answer()):
+            self.request(openai_api.key_auth("unit-test-key"), service_tier="priority")
+        body = json.loads(seen[1].data)
+        self.assertEqual((body["input"], body["service_tier"]), ("Text", "priority"))
+        self.assertIsNone(seen[1].get_header("Accept"))
+
+    def test_plan_body_leaves_the_request_itself_unchanged(self):
+        params = cast(openai_api.Request, {"model": "m", "input": "Text", "service_tier": "priority",
+                                           "max_output_tokens": 10})
+        before = json.dumps(params)
+        self.assertEqual(openai_api.plan_body(params, output_limit=False),
+                         {"model": "m", "input": [{"role": "user", "content": "Text"}]})
+        self.assertEqual(json.dumps(params), before)
+
+    def test_token_is_read_once_per_attempt_and_redacted(self):
+        calls = []
+        error = http_error(503, error_body("subscription_sharing_usage_unavailable"))
+        with patch.object(urllib.request, "urlopen", side_effect=[error, answer()]) as post, \
+                patch.object(time, "sleep") as sleep:
+            self.assertEqual(self.request(plan_auth(calls)), "Done.")
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual(len(calls), 2)
+        sleep.assert_called_once()
+        self.assertEqual(core.redacted(f"failed with {TOKEN}"), "failed with [redacted]")
+
+    def test_unsupported_output_limit_is_resent_once_without_it(self):
+        refused = error_body("subscription_sharing_unsupported_capability", "max_output_tokens")
+        seen = []
+
+        def post(request, **kwargs):
+            seen.append(json.loads(request.data))
+            if len(seen) == 1:
+                raise http_error(400, refused)
+            return answer()
+
+        with patch.object(urllib.request, "urlopen", side_effect=post):
+            self.assertEqual(self.request(plan_auth()), "Done.")
+        self.assertEqual([("max_output_tokens" in body) for body in seen], [True, False])
+        # A second refusal is not resent again, and the API-key route never resends.
+        for auth in (plan_auth(), openai_api.key_auth("unit-test-key")):
+            with self.subTest(source=cast(openai_api.Auth, auth).source), \
+                    patch.object(urllib.request, "urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(
+                        http_error(400, refused))) as request:
+                with self.assertRaisesRegex(core.AppError, r"^OpenAI HTTP 400, code subscription_sharing_unsupported"):
+                    self.request(auth)
+                self.assertEqual(request.call_count, 2 if cast(openai_api.Auth, auth).source == "chatgpt-plan" else 1)
+
+    def test_plan_limit_is_neither_retried_nor_paid_with_the_api_key(self):
+        limit = "subscription_sharing_usage_limit_exceeded"
+        message = (r"^ChatGPT plan limit reached\. Manage usage: https://chatgpt\.com/settings/usage\. "
+                   r"Completed stages are saved; run the same command again later\. "
+                   r"To pay per request instead, choose the API key in \./scribe\.sh --setup\.$")
+        failures = {
+            "HTTP 429": lambda: (_ for _ in ()).throw(http_error(429, error_body(limit))),
+            "error event": lambda: io.BytesIO(f'data: {{"type": "error", "code": "{limit}"}}\n\n'.encode()),
+            "failed response": lambda: stream({"status": "failed", "error": {"code": limit}}),
+        }
+        for name, failure in failures.items():
+            seen = []
+            with self.subTest(name), patch.dict(os.environ, {"OPENAI_API_KEY": "sk-unit-test-key-0000"}), \
+                    patch.object(urllib.request, "urlopen", side_effect=lambda request, **kw: seen.append(request) or failure()), \
+                    patch.object(time, "sleep") as sleep:
+                with self.assertRaisesRegex(core.AppError, message):
+                    self.request(plan_auth())
+                self.assertEqual([request.get_header("Authorization") for request in seen], ["Bearer " + TOKEN])
+                sleep.assert_not_called()
+
+    def test_plan_errors_have_their_own_messages(self):
+        cases = {
+            "HTTP 401": (http_error(401, {}), r"^ChatGPT sign-in was not accepted\. Run \./scribe\.sh --setup to sign in again\.$"),
+            "invalid user": (http_error(403, error_body("subscription_sharing_invalid_user")), r"^ChatGPT sign-in was not accepted\."),
+            "not eligible": (http_error(403, error_body("subscription_sharing_user_not_eligible")),
+                             r"^This ChatGPT account cannot use its plan in apps\. Choose the API key in \./scribe\.sh --setup\.$"),
+            "model": (http_error(404, {}), "unavailable to this ChatGPT account"),
+        }
+        for name, (error, pattern) in cases.items():
+            with self.subTest(name), patch.object(urllib.request, "urlopen", side_effect=error) as post:
+                with self.assertRaisesRegex(core.AppError, pattern) as raised:
+                    self.request(plan_auth())
+                post.assert_called_once()
+                self.assertNotIn("server text", str(raised.exception))
+        with patch.object(urllib.request, "urlopen", side_effect=http_error(401, {})):
+            with self.assertRaisesRegex(core.AppError, r"^OpenAI: invalid API key\. Check OPENAI_API_KEY in \.env\.$"):
+                self.request(openai_api.key_auth("unit-test-key"))
+
+    def test_unavailable_plan_is_retried_mid_stream_too(self):
+        busy = stream({"status": "failed", "error": {"code": "subscription_sharing_user_unavailable"}})
+        with patch.object(urllib.request, "urlopen", side_effect=[busy, answer()]) as post, \
+                patch.object(time, "sleep") as sleep:
+            self.assertEqual(self.request(plan_auth()), "Done.")
+        self.assertEqual(post.call_count, 2)
+        sleep.assert_called_once()
+
+    def test_no_payment_method_stops_before_any_request(self):
+        with patch.object(urllib.request, "urlopen", side_effect=AssertionError("network")):
+            with self.assertRaisesRegex(core.AppError, r"^No payment method is set up for OpenAI requests\. "
+                                        r"Run \./scribe\.sh --setup to choose one, or use --offline for a local "
+                                        r"transcript\. The local log is saved\.$"):
+                self.request(None)
+            with self.assertRaisesRegex(ValueError, r"^No payment method is set up for OpenAI requests\. "
+                                        r"Run \./scribe\.sh --setup to choose one, or use --offline for a local transcript\.$"):
+                api.call_once(cast(openai_api.Request, {"model": "test"}), None)
+
+
+class PlanJudgeTests(unittest.TestCase):
+    def setUp(self):
+        secrets = patch.object(core, "SECRETS", set())
+        secrets.start()
+        self.addCleanup(secrets.stop)
+
+    def test_judge_sends_the_adapted_compact_body_and_maps_plan_errors(self):
+        params = cast(openai_api.Request, {"model": "test", "input": '{"mode":"research"}', "max_output_tokens": 9})
+        completed = {"status": "completed", "model": "test", "id": "rsp", "reasoning": {"effort": "low"}, "output": []}
+        message = {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "{}"}]}
+        seen = []
+        with patch.object(urllib.request, "urlopen",
+                          side_effect=lambda request, **kw: seen.append(request) or stream(completed, [message])), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(api.call_once(params, plan_auth())[0], {})
+        self.assertEqual(seen[0].data, openai_api.compact_json(
+            {"model": "test", "input": [{"role": "user", "content": '{"mode":"research"}'}], "max_output_tokens": 9}).encode())
+        cases = {
+            "limit": (http_error(429, error_body("subscription_sharing_usage_limit_exceeded")), "ChatGPT plan limit reached"),
+            "sign-in": (http_error(401, {}), "ChatGPT sign-in was not accepted"),
+            "failed response": (None, "This ChatGPT account cannot use its plan in apps"),
+        }
+        for name, (error, pattern) in cases.items():
+            failed = stream({"status": "failed", "error": {"code": "subscription_sharing_user_not_eligible"}})
+            with self.subTest(name), patch.object(urllib.request, "urlopen", side_effect=error, return_value=failed) as post, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(core.AppError, pattern):
+                    api.call_once(params, plan_auth())
+                post.assert_called_once()
+        refused = http_error(400, error_body("subscription_sharing_unsupported_capability", "max_output_tokens"))
+        with patch.object(urllib.request, "urlopen", side_effect=[refused, stream(completed, [message])]) as post, \
+                contextlib.redirect_stdout(io.StringIO()):
+            api.call_once(params, plan_auth())
+        self.assertNotIn("max_output_tokens", json.loads(post.call_args.args[0].data))
+
+    def test_request_hash_does_not_depend_on_the_billing_source(self):
+        receipt = {"model": "test", "response_id": "rsp", "effort": "low", "usage": None, "service_tier": None,
+                   "web_search_calls": 0, "web_urls": []}
+        from tests.test_judge import TRANSCRIPT, example
+        hashes, used = [], []
+        for auth in (openai_api.key_auth("unit-test-key"), plan_auth()):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                log = root / "talk.log.md"
+                log.write_text(TRANSCRIPT)
+                args = judge_options(["research", "--log", str(log), "--cache", str(root / "case"), "--language", "en",
+                                      "--no-search", "--assessed-on", "2026-12-01"])
+
+                def call(params, paid, auth=auth):
+                    used.append(paid)
+                    return example(), {**receipt}
+
+                with patch.object(billing, "resolve", return_value=auth), patch.object(api, "call_once", side_effect=call), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    cli.execute(args)
+                hashes.append(json.loads((root / "case/report.json").read_text())["runs"][0]["request_sha256"])
+        self.assertEqual(hashes[0], hashes[1])
+        self.assertEqual([auth.source for auth in used], ["api-key", "chatgpt-plan"])
+
+
+class PipelineBillingTests(unittest.TestCase):
+    def run_files(self, *options, auth=None, key=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "talk.mkv"
+            source.write_bytes(b"fixture")
+            args = parse_options(["-f", str(source), "--output-dir", tmp, "--transcription-model", core.ONLINE_MODE,
+                                  *options])
+            args.cache_dir = Path(tmp) / ".cache"
+            lines = []
+            with patch.dict(os.environ), patch.object(billing, "resolve", return_value=auth) as resolve, \
+                    patch.object(billing, "api_key", return_value=key), \
+                    patch.object(recording_pipeline, "process_file") as process, \
+                    patch.object(core, "say", side_effect=lines.append):
+                result = recording_pipeline.process_files([source], args)
+            return result, resolve, process, lines
+
+    def test_text_stages_receive_the_resolved_payment_once(self):
+        auth = plan_auth()
+        result, resolve, process, _ = self.run_files(auth=auth)
+        self.assertEqual(result, 0)
+        resolve.assert_called_once()
+        self.assertIs(process.call_args.args[2], auth)
+
+    def test_offline_resolves_nothing(self):
+        with patch.object(recording_pipeline, "check_platform_mode"), patch.object(core, "require_platform"):
+            result, resolve, process, _ = self.run_files("--offline")
+        resolve.assert_not_called()
+        self.assertIsNone(process.call_args.args[2])
+
+    def test_summary_only_needs_a_payment_method(self):
+        with self.assertRaisesRegex(core.AppError, r"^No payment method is set up for OpenAI requests\."):
+            self.run_files("--summary-only")
+
+    def test_errors_redact_the_key_and_the_plan_token(self):
+        failure = core.AppError(f"Upstream echoed sk-unit-test-key-0000 and {TOKEN}.")
+        with patch.object(core, "SECRETS", {TOKEN}):
+            with tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / "talk.mkv"
+                source.write_bytes(b"fixture")
+                args = parse_options(["-f", str(source), "--output-dir", tmp, "--transcription-model", core.ONLINE_MODE])
+                args.cache_dir = Path(tmp) / ".cache"
+                lines = []
+                with patch.dict(os.environ), patch.object(billing, "resolve", return_value=plan_auth()), \
+                        patch.object(billing, "api_key", return_value="sk-unit-test-key-0000"), \
+                        patch.object(recording_pipeline, "process_file", side_effect=failure), \
+                        patch.object(core, "say", side_effect=lines.append):
+                    self.assertEqual(recording_pipeline.process_files([source], args), 1)
+        error = next(line for line in lines if line.startswith("ERROR:"))
+        self.assertEqual(error, "ERROR: Upstream echoed [key redacted] and [redacted].")
+
+
+if __name__ == "__main__":
+    unittest.main()

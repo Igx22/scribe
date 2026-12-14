@@ -17,6 +17,7 @@ import wave
 import zipfile
 
 import core
+import openai_api
 import model_setup
 import recognition
 import recording_pipeline
@@ -125,7 +126,7 @@ class WhisperXTests(unittest.TestCase):
             args.offline = False
             with patch.object(recognition, 'extract_audio') as extract:
                 with self.assertRaisesRegex(core.AppError, 'internal final JSON|matching output state'):
-                    recording_pipeline.process_file(source, args, '')
+                    recording_pipeline.process_file(source, args, None)
                 extract.assert_not_called()
             self.assertEqual((log.read_bytes(), log.stat().st_mtime_ns), before)
 

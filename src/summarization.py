@@ -208,14 +208,14 @@ def summary_batch_prompt(levels: Iterable[int]) -> str:
     )
 
 
-def summarize(transcript: str, key: str | None, model: str, effort: str, call: Callable[..., str] | None = None, *,
+def summarize(transcript: str, auth: openai_api.Auth | None, model: str, effort: str, call: Callable[..., str] | None = None, *,
               levels: Sequence[int]) -> dict[int, str]:
     fields = {f"summary_{level}": {"type": "string"} for level in levels}
     schema = {"type": "object", "additionalProperties": False, "properties": fields, "required": list(fields)}
     word_budget = sum(summary_limits(level)[1] for level in levels)
     _, output_limit = openai_api.model_limits(model)
     output_budget = min(output_limit, 6 * word_budget + 12_000)
-    reply = (call or openai_api.api_request)(key, model, effort, summary_batch_prompt(levels), transcript,
+    reply = (call or openai_api.api_request)(auth, model, effort, summary_batch_prompt(levels), transcript,
                                   schema=schema, max_output_tokens=output_budget)
     try:
         result = json.loads(reply)
@@ -234,7 +234,7 @@ def summarize(transcript: str, key: str | None, model: str, effort: str, call: C
 
 
 def recording_summaries(transcript: str, transcript_hash: str, reference: core.ArtifactRef, cache: Path,
-                        args: scribe.Options, key: str | None) -> tuple[dict[int, str], set[str]]:
+                        args: scribe.Options, auth: openai_api.Auth | None) -> tuple[dict[int, str], set[str]]:
     levels = summary_levels(args.report_tabs)
     if not levels:
         return {}, set()
@@ -288,7 +288,7 @@ def recording_summaries(transcript: str, transcript_hash: str, reference: core.A
         responses = []
         token = openai_api.CURRENT_RESPONSES.set(responses)
         try:
-            answers = summarize(transcript, key, model, effort, levels=missing)
+            answers = summarize(transcript, auth, model, effort, levels=missing)
         finally:
             openai_api.CURRENT_RESPONSES.reset(token)
         updated = {str(level): text for level, text in answers.items()}

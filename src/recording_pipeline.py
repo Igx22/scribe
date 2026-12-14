@@ -12,10 +12,12 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict, cast, overload
 
+import billing
 import core
 import launcher
 import media_input
 import model_setup
+import openai_api
 import recognition
 import reconciliation
 import recording_monitor
@@ -433,7 +435,9 @@ def saved_source_reports(state: PreviousOutputState, transcript: str) -> list[So
     return cast(list[SourceReport], reports)  # validated above
 
 
-def process_file(source: Path, args: scribe.Options, key: str, *, prepare_models: bool = False) -> None:
+def process_file(source: Path, args: scribe.Options, auth: openai_api.Auth | None, *,
+                 prepare_models: bool = False) -> None:
+    """Process one recording; `auth` pays for its text requests, None when nothing can."""
     configure_mode(args)
     if completed_pair(source, args):
         core.say(f"  Skipping {source.name}: the log and a summary (.md or .html) already exist.")
@@ -451,7 +455,7 @@ def process_file(source: Path, args: scribe.Options, key: str, *, prepare_models
         if completed_pair(source, args):
             core.say(f"  Skipping {source.name}: both output files already exist.")
             return
-        diagnostics = core.RunDiagnostics(source, output_paths(source, args.output_dir)[1], key)
+        diagnostics = core.RunDiagnostics(source, output_paths(source, args.output_dir)[1], openai_api.redaction_key(auth))
         diagnostics.run["transcription_model"] = args.transcription_model
         model, effort = args.summarize_model or (reconciliation.DEFAULT_MODEL, reconciliation.DEFAULT_EFFORT)
         diagnostics.run["text_model"] = {"model": model, "effort": effort}
@@ -459,7 +463,7 @@ def process_file(source: Path, args: scribe.Options, key: str, *, prepare_models
         timing_token = stage_progress.CURRENT_TIMING.set(stage_progress.TimingHistory(args.cache_dir / "timings.json"))
         try:
             core.processing_stage("output validation")
-            result = _process_file(source, args, "" if args.offline else key, prepare_models=prepare_models)
+            result = _process_file(source, args, None if args.offline else auth, prepare_models=prepare_models)
         except BaseException as exc:
             diagnostics.event(diagnostics.stage, str(exc) or type(exc).__name__, **diagnostics.details)
             diagnostics.finish("interrupted" if isinstance(exc, KeyboardInterrupt) else "failed")
@@ -674,7 +678,7 @@ def migrate_legacy_final(source: Path, args: scribe.Options, cache: Path, state:
                                 {k: v for k, v in settings.items() if k != "additional_recognizers"})
             mlx_settings["recognizer"] = settings["additional_recognizers"]["mlx"]
             mlx_local = restore(mlx_settings)
-    final = reconcile_final(source, old_args, "", cache, selection, local, gpt_chunks, mlx_local,
+    final = reconcile_final(source, old_args, None, cache, selection, local, gpt_chunks, mlx_local,
                             state.get("gpt_error"), cache_only=True)
     if (final_sources(source, final) != state.get("source_reports", {}).get("reports")
             or hashlib.sha256(render_final(source, final).encode()).hexdigest() != state.get("transcript_sha256")):
@@ -686,7 +690,8 @@ def migrate_legacy_final(source: Path, args: scribe.Options, cache: Path, state:
     return reference
 
 
-def _process_file(source: Path, args: scribe.Options, key: str, *, prepare_models: bool = False) -> None:
+def _process_file(source: Path, args: scribe.Options, auth: openai_api.Auth | None, *,
+                  prepare_models: bool = False) -> None:
     if args.monitor_dir is not None and recording_monitor.monitor_snapshot(source) != args.monitor_expected_snapshot:
         raise core.AppError("Source changed after the monitor readiness check; waiting for a new stable version.")
     snapshot = core.source_snapshot(source)
@@ -710,13 +715,14 @@ def _process_file(source: Path, args: scribe.Options, key: str, *, prepare_model
         token = core.CURRENT_LEGACY.set(context)
         artifacts_token = core.CURRENT_ARTIFACTS.set({})
         try:
-            return _process_cached(source, args, key, cache, signature, snapshot, prepare_models)
+            return _process_cached(source, args, auth, cache, signature, snapshot, prepare_models)
         finally:
             core.CURRENT_ARTIFACTS.reset(artifacts_token)
             core.CURRENT_LEGACY.reset(token)
 
 
-def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, signature: core.SourceSignature,
+def _process_cached(source: Path, args: scribe.Options, auth: openai_api.Auth | None, cache: Path,
+                    signature: core.SourceSignature,
                     snapshot: core.SourceSnapshot, prepare_models: bool) -> None:
     log_path, summary_path = output_paths(source, args.output_dir)
     all_summaries = summary_paths(source, args.output_dir)
@@ -790,7 +796,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
             final = saved["payload"]
             core.say("  Reusing the internal final transcript JSON.")
         else:
-            final = compute_final(source, args, key, cache, settings, selection, snapshot, prepare_models)
+            final = compute_final(source, args, auth, cache, settings, selection, snapshot, prepare_models)
             reference = persist_final(cache, request, final)
         reference = cast(core.ArtifactRef, reference)  # final_reference accepted it, or persist_final returned it
         select_final(cache, reference, log_path, request)
@@ -845,7 +851,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
         return
     top_comments = youtube_comments.youtube_comments_snapshot(cache, youtube["id"], args, top=True) if youtube is not None else None
     model, effort = args.summarize_model
-    summaries, summary_models = summarization.recording_summaries(transcript, transcript_hash, reference, cache, args, key)
+    summaries, summary_models = summarization.recording_summaries(transcript, transcript_hash, reference, cache, args, auth)
     comment_digests: dict[int, list[youtube_comments.CommentTheme]] = {}
     unranked_comment_levels: set[int] = set()
     best_comments: list[youtube_comments.SmartestComment] | None = None
@@ -857,7 +863,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
         language = youtube_comments.discussion_language(final)
         try:
             selected, comment_filter = youtube_comments.filter_youtube_comments(
-                cache, discussion, video.get("title") or "", key, args.force, models=filter_models)
+                cache, discussion, video.get("title") or "", auth, args.force, models=filter_models)
         except (core.AppError, OSError) as exc:
             core.say("  YouTube comment filter unavailable; keeping the original discussion for the digests.")
             core.diagnostic("YouTube comment filter", exc, fallback="keep original")
@@ -866,7 +872,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
             comment_filter = {"kept": len(discussion["comments"]), "unfiltered": len(discussion["comments"])}
         try:
             comment_digests = youtube_comments.youtube_comment_digests(
-                cache, selected, language, summaries, key, youtube_comments.COMMENT_SUMMARY_MODEL, youtube_comments.COMMENT_SUMMARY_EFFORT,
+                cache, selected, language, summaries, auth, youtube_comments.COMMENT_SUMMARY_MODEL, youtube_comments.COMMENT_SUMMARY_EFFORT,
                 args.force, models=comment_models, unranked_levels=unranked_comment_levels)
         except (core.AppError, OSError) as exc:
             core.say("  Comment summaries unavailable.")
@@ -874,7 +880,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
         try:
             video_context = (video.get("title") or "") + "\n\n" + summaries[min(summaries)]
             best_models = set()
-            best_comments = youtube_comments.youtube_best_comments(cache, selected, video_context, language, key,
+            best_comments = youtube_comments.youtube_best_comments(cache, selected, video_context, language, auth,
                                                  youtube_comments.COMMENT_SUMMARY_MODEL, youtube_comments.COMMENT_SUMMARY_EFFORT, args.force,
                                                  models=best_models)
             comment_models.update(best_models)
@@ -884,7 +890,7 @@ def _process_cached(source: Path, args: scribe.Options, key: str, cache: Path, s
     extracted: report_html.ReportHeaderInput = {}
     if youtube is None:
         core.processing_stage("report header", model=report_html.REPORT_HEADER_MODEL, effort=report_html.REPORT_HEADER_EFFORT)
-        extracted = report_html.extract_report_metadata(transcript, key, report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT,
+        extracted = report_html.extract_report_metadata(transcript, auth, report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT,
                                             cache, args.force)
     judge_failure: core.AppError | OSError | None = None
     if args.judge:
@@ -927,7 +933,8 @@ def model_preparation_key(args: scribe.Options) -> tuple[str, str, str, bool, bo
     return (args.transcription_model, args.diarization_model, str(args.models_dir), args.offline, args.verify_models)
 
 
-def compute_final(source: Path, args: scribe.Options, key: str, cache: Path, settings: recognition.RecognitionSettings,
+def compute_final(source: Path, args: scribe.Options, auth: openai_api.Auth | None, cache: Path,
+                  settings: recognition.RecognitionSettings,
                   selection: RequestSelection, snapshot: core.SourceSnapshot, prepare_models: bool) -> FinalTranscript:
     needs_models = False
     if args.transcription_model != core.ONLINE_MODE:
@@ -956,6 +963,8 @@ def compute_final(source: Path, args: scribe.Options, key: str, cache: Path, set
         if args.transcription_model in (core.ONLINE_MODE, core.COMBINED_MODE, core.ALL_MODE):
             gpt_settings: GptTranscribeSettings = {"source": settings["source"], "language": args.language,
                             "vocabulary": args.vocabulary, "model": "gpt-transcribe", "request_version": 1}
+            # GPT-Transcribe takes audio only with an API key, whichever billing source pays for text.
+            key = billing.api_key()
             try:
                 core.processing_stage("cloud recognition")
                 gpt_chunks = recognition.transcribe_gpt(wav_path, cache, gpt_settings, key, args.language, args.vocabulary, args.force)
@@ -975,10 +984,11 @@ def compute_final(source: Path, args: scribe.Options, key: str, cache: Path, set
                                     {k: v for k, v in settings.items() if k != "additional_recognizers"})
                 mlx_settings["recognizer"] = settings["additional_recognizers"]["mlx"]
                 mlx_local = recognition.local_recognition(wav_path, cache, mlx_settings, args, voice_intervals=local["voices"])
-    return reconcile_final(source, args, key, cache, selection, local, gpt_chunks, mlx_local, gpt_error)
+    return reconcile_final(source, args, auth, cache, selection, local, gpt_chunks, mlx_local, gpt_error)
 
 
-def reconcile_final(source: Path, args: scribe.Options, key: str, cache: Path, selection: RequestSelection,
+def reconcile_final(source: Path, args: scribe.Options, auth: openai_api.Auth | None, cache: Path,
+                    selection: RequestSelection,
                     local: recognition.LocalRecognition | None, gpt_chunks: list[recognition.GptChunk] | None,
                     mlx_local: recognition.LocalRecognition | None = None, gpt_error: str | None = None, *,
                     cache_only: bool = False) -> FinalTranscript:
@@ -1013,7 +1023,7 @@ def reconcile_final(source: Path, args: scribe.Options, key: str, cache: Path, s
             options["additional_turns"] = mlx_local["turns"]
         chunks = gpt_chunks if gpt_chunks is not None else reconciliation.transcript_chunks(anchors)
         restore = reconciliation.restore_legacy_turns if cache_only else reconciliation.fuse_transcripts
-        turns, supplements = restore(chunks, anchors, cache, key, model, effort, args.force, **options)
+        turns, supplements = restore(chunks, anchors, cache, auth, model, effort, args.force, **options)
         all_failed = bool(issues) and len(issues) == issues[0].get("total_parts", len(chunks))
         if not all_failed:
             provenance = (provenance if single_source else
@@ -1029,7 +1039,7 @@ def reconcile_final(source: Path, args: scribe.Options, key: str, cache: Path, s
     except (core.AppError, OSError, ValueError) as exc:
         if cache_only:
             raise
-        message = core.redacted(str(exc), key)
+        message = core.redacted(str(exc), openai_api.redaction_key(auth))
         core.diagnostic("reconciliation", message, model=model, effort=effort)
         final["fusion_error"] = message
         core.say("  WARNING: " + message + " Final reconciliation failed; retaining source text.")
@@ -1094,21 +1104,21 @@ def process_files(files: Sequence[Path], args: scribe.Options) -> int:
         check_platform_mode(args.transcription_model)
         if system == "macos-arm64" and tuple(map(int, platform.mac_ver()[0].split(".")[:1])) < (14,):
             raise core.AppError("macOS 14 or newer is required.")
-    key = "" if args.offline else os.getenv("OPENAI_API_KEY", "").strip()
-    if key in ("PASTE_API_KEY_HERE", "your-api-key", "sk-..."):
-        key = ""
-    if args.summary_only and not key:
-        raise core.AppError("OPENAI_API_KEY is required for --summary-only. Set it in .env.")
+    # Checked once, before the long work: an expired ChatGPT sign-in stops the run here.
+    auth = None if args.offline else billing.resolve()
+    key = "" if args.offline else billing.api_key()
+    if args.summary_only and auth is None:
+        raise core.AppError(openai_api.NO_BILLING)
     errors = 0
     for i, source in enumerate(pending, 1):
         core.say(f"\n[{i}/{len(pending)}] {source}")
         try:
-            process_file(source, args, key,
+            process_file(source, args, auth,
                          prepare_models=getattr(args, "_prepared_models", None) != model_preparation_key(args))
         except (core.AppError, OSError, RuntimeError, ValueError, ImportError) as exc:
             errors += 1
-            # Key is never intentionally logged; redact it even from third-party errors.
-            message = str(exc).replace(key, "[key redacted]") if key else str(exc)
+            # Credentials are never intentionally logged; redact them even from third-party errors.
+            message = core.redacted(str(exc).replace(key, "[key redacted]") if key else str(exc))
             core.say(f"ERROR: {message}")
     core.say(f"\nDone: {len(pending) - errors}; skipped: {skipped}; failed: {errors}.")
     return 1 if errors else 0

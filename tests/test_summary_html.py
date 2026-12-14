@@ -152,7 +152,7 @@ class SummaryHtmlTests(unittest.TestCase):
             before = [(path.read_bytes(), path.stat().st_mtime_ns) for path in (log, markdown)]
             with patch.object(summarization, "summarize", side_effect=summary_answers(lambda detail: f"Summary for {detail}.")) as summarize, \
                     patch.object(recognition, "extract_audio") as extract, patch.object(reconciliation, "fuse_transcripts") as fusion:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summarize.assert_called_once()
             self.assertEqual(summarize.call_args.kwargs["levels"], [1, 5, 10])
             self.assertEqual(summarize.call_args.args[0], log.read_text())
@@ -215,7 +215,7 @@ class SummaryHtmlTests(unittest.TestCase):
             transcript = "DETAILED TRANSCRIPT\n\n[00:00–00:02] Alice\nOriginal words & uncertainty [speaker uncertain: retained].\n"
             transcript = seed_final(source, args, transcript)
             with patch.object(summarization, "summarize", side_effect=summary_answers("Summary.")) as summarize:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summarize.assert_called_once()
             shared = Path(tmp) / "shared" / "report.html"
             shared.parent.mkdir(); shared.write_bytes(summary.read_bytes())
@@ -228,23 +228,23 @@ class SummaryHtmlTests(unittest.TestCase):
             source, args, log, summary = self.setup_case(Path(tmp), "--summary-only")
             args.report_tabs = [1]
             with patch.object(summarization, "summarize", side_effect=summary_answers("Brief.")):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             args.report_tabs = [1, 5, 10]
             core.atomic_write(summary, "Previous HTML")
             before = (summary.read_bytes(), summary.stat().st_mtime_ns)
             with patch.object(summarization, "summarize", side_effect=core.AppError("timeout")) as summarize:
                 with self.assertRaisesRegex(core.AppError, "timeout"):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertEqual(summarize.call_args.kwargs["levels"], [5, 10])
             self.assertEqual(before, (summary.read_bytes(), summary.stat().st_mtime_ns))
             with patch.object(summarization, "summarize", return_value={5: "Expanded.", 10: "Detailed."}) as summarize:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summarize.assert_called_once()
             self.assertEqual(summarize.call_args.kwargs["levels"], [5, 10])
             self.assertIn("Brief.", summary.read_text())
             # Successful levels remain reusable after publication.
             with patch.object(summarization, "summarize", side_effect=summary_answers("Fresh.")) as summarize:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertEqual(summarize.call_count, 0)
 
     def test_summary_levels_reuse_only_matching_content_model_and_prompts(self):
@@ -253,7 +253,7 @@ class SummaryHtmlTests(unittest.TestCase):
                 source, args, log, summary = self.setup_case(Path(tmp), "--summary-only")
                 args.report_tabs = [1]
                 with patch.object(summarization, "summarize", side_effect=summary_answers("Old brief.")):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
                 args.report_tabs = [1, 5, 10]
                 if change == "transcript":
                     core.atomic_write(log, "Edited conversation.")
@@ -270,7 +270,7 @@ class SummaryHtmlTests(unittest.TestCase):
                 prompt = summarization.SUMMARY_CONTENT_RULES + (" Changed." if change == "prompt" else "")
                 with patch.object(summarization, "SUMMARY_CONTENT_RULES", prompt), \
                         patch.object(summarization, "summarize", side_effect=summary_answers("Fresh.")) as summarize:
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
                 reusable = change in ("transcript", "details", "order")
                 expected = [level for level in summarization.summary_levels(args.report_tabs) if not reusable or level != 1]
                 self.assertEqual([call.kwargs["levels"] for call in summarize.call_args_list], [expected])
@@ -285,7 +285,7 @@ class SummaryHtmlTests(unittest.TestCase):
                 before = [(p.read_bytes(), p.stat().st_mtime_ns) for p in (log, existing)]
                 with patch.object(recording_pipeline, "_process_file") as process, patch.object(model_setup, "ensure_models") as models, \
                         patch.object(core, "load_env"), patch.dict(os.environ, {"OPENAI_API_KEY": ""}):
-                    recording_pipeline.process_file(source, args, "")
+                    recording_pipeline.process_file(source, args, None)
                     self.assertEqual(app.main(["-f", str(source), "--output-dir", str(args.output_dir),
                                                "--report-tabs", "1,5,10"]), 0)
                 process.assert_not_called(); models.assert_not_called()
@@ -336,7 +336,7 @@ class SummaryHtmlTests(unittest.TestCase):
             with patch.object(recognition, 'extract_audio') as extract, patch.object(recognition, 'transcribe_gpt') as cloud, \
                  patch.object(recognition, 'local_recognition') as local, patch.object(reconciliation, 'fuse_transcripts') as fusion, \
                  patch.object(summarization, 'summarize', side_effect=summary_answers('REGENERATED_SUMMARY')) as summarize:
-                recording_pipeline.process_file(source, args, 'fixture-key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
             for stage in (extract, cloud, local, fusion):
                 stage.assert_not_called()
             summarize.assert_called_once()
@@ -352,7 +352,7 @@ class SummaryHtmlTests(unittest.TestCase):
             args.report_tabs = [1]
             with patch.object(recognition, "extract_audio") as extract:
                 with self.assertRaisesRegex(core.AppError, "ownership"):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             extract.assert_not_called()
             self.assertEqual(summary.read_text(), "Keep this report\n")
 
@@ -362,7 +362,7 @@ class SummaryHtmlTests(unittest.TestCase):
             markdown = summary.with_suffix(".md")
             core.atomic_write(markdown, "Summary of the old conversation")
             with patch.object(summarization, "summarize", side_effect=summary_answers("Old HTML summary.")):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             old_html = summary.read_bytes()
             seed_final(source, args, "Changed internal conversation.")
             # Retain prior report identity while selecting a new internal final.
@@ -372,11 +372,11 @@ class SummaryHtmlTests(unittest.TestCase):
             core.save_json(state_path, state)
             with patch.object(summarization, "summarize", side_effect=core.AppError("timeout")):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertEqual(summary.read_bytes(), old_html)
             self.assertTrue(markdown.is_file())
             with patch.object(summarization, "summarize", side_effect=summary_answers("Summary of edited conversation.")):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertFalse(markdown.exists())
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.md")))
             self.assertIn("Summary of edited conversation.", summary.read_text())
@@ -390,7 +390,7 @@ class SummaryHtmlTests(unittest.TestCase):
             with patch.object(recognition, "extract_audio"), patch.object(recognition, "transcribe_gpt", return_value=chunks), \
                     patch.object(summarization, "summarize", side_effect=core.AppError("timeout")):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             self.assertTrue(all(not path.exists() for path in recording_pipeline.summary_paths(source, args.output_dir)))
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.html")))
             self.assertTrue(any(args.cache_dir.glob("*/outputs/*/previous-*.summary.md")))

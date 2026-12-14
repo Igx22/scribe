@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import core
+import openai_api
 import media_input
 import recording_pipeline
 import report_html
@@ -143,17 +144,17 @@ class ReportHeaderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp)
             for _ in range(2):
-                result = report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
+                result = report_html.extract_report_metadata(self.log(), openai_api.key_auth("key"), "model", "medium", cache, call=call)
                 self.assertEqual(result["roles"], {"Alice": "product manager", "Bob": "platform engineer"})
             self.assertEqual(len(calls), 1)
-            report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, force=True, call=call)
+            report_html.extract_report_metadata(self.log(), openai_api.key_auth("key"), "model", "medium", cache, force=True, call=call)
             self.assertEqual(len(calls), 2)
             path = next(cache.glob("summary.header.*.json"))
             saved = json.loads(path.read_text()); saved["payload"]["result"]["topic_evidence"] = []
             saved["payload_sha256"] = core.json_identity(saved["payload"])
             core.save_json(path, saved)
             with self.assertRaisesRegex(core.AppError, "unsupported evidence"):
-                report_html.extract_report_metadata(self.log(), "key", "model", "medium", cache, call=call)
+                report_html.extract_report_metadata(self.log(), openai_api.key_auth("key"), "model", "medium", cache, call=call)
 
     def test_long_log_covers_final_turns_and_conflicting_roles_remain_absent(self):
         transcript = ("[00:00–00:01] Alice\nI'm a product manager. We discussed deployment. " + "word " * 14000 +
@@ -178,7 +179,7 @@ class ReportHeaderTests(unittest.TestCase):
                     evidence = [{"turn_id": turn["id"], "quote": topic}]
             return json.dumps({"topic": topic, "topic_evidence": evidence, "participant_roles": roles})
         with tempfile.TemporaryDirectory() as tmp:
-            result = report_html.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
+            result = report_html.extract_report_metadata(transcript, openai_api.key_auth("key"), "model", "medium", Path(tmp), call=call)
         self.assertEqual(result["topic"], "Deployment and security planning.")
         self.assertEqual(result["roles"], {})
         self.assertGreater(sum("turns" in payload for payload in payloads), 1)
@@ -211,7 +212,7 @@ class ReportHeaderTests(unittest.TestCase):
                     {"turn_id": 0, "quote": "Bob is our platform engineer."},
                     {"turn_id": 1, "quote": "Yes, that's my role."}]}]})
         with tempfile.TemporaryDirectory() as tmp:
-            result = report_html.extract_report_metadata(transcript, "key", "model", "medium", Path(tmp), call=call)
+            result = report_html.extract_report_metadata(transcript, openai_api.key_auth("key"), "model", "medium", Path(tmp), call=call)
         self.assertGreater(len(parts), 1)
         self.assertTrue(parts[0]["context_turns"])
         self.assertEqual(result["roles"], {"Bob": "platform engineer"})
@@ -228,12 +229,12 @@ class ReportHeaderTests(unittest.TestCase):
             with patch.object(summarization, "summarize", side_effect=summary_answers("New summary.")) as summaries, \
                     patch.object(report_html, "extract_report_metadata", side_effect=core.AppError("Invalid topic")):
                 with self.assertRaises(core.AppError):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summaries.assert_called_once()
             self.assertEqual(before, (report.read_bytes(), report.stat().st_mtime_ns))
             with patch.object(summarization, "summarize") as summaries, patch.object(report_html, "extract_report_metadata",
                     return_value={"topic": "Deployment planning.", "roles": {"Bob": "platform engineer"}}):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summaries.assert_not_called()
             self.assertIn("Deployment planning.", report.read_text())
             self.assertIn("platform engineer", report.read_text())
@@ -250,7 +251,7 @@ class ReportHeaderTests(unittest.TestCase):
             with patch.object(summarization, "summarize", side_effect=summary_answers("Plain summary.")) as summarize, \
                     patch.object(report_html, "extract_report_metadata", return_value={
                         "topic": "Deployment planning.", "roles": {"Bob": "platform engineer"}}) as metadata:
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             metadata.assert_called_once()
             self.assertEqual(metadata.call_args.args[2:4], ("gpt-6.2-sol", "medium"))
             self.assertEqual(summarize.call_args.args[2:4], ("gpt-6.3-astra", "xhigh"))
@@ -271,12 +272,12 @@ class ReportHeaderTests(unittest.TestCase):
             with patch.object(summarization, "summarize", side_effect=summary_answers("Completed summary.")) as summary, \
                     patch.object(report_html, "extract_report_metadata", side_effect=core.AppError("header failed")):
                 with self.assertRaisesRegex(core.AppError, "header failed"):
-                    recording_pipeline.process_file(source, args, "key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summary.assert_called_once()
             self.assertEqual(before, (report.read_bytes(), report.stat().st_mtime_ns))
             with patch.object(summarization, "summarize") as summary, patch.object(report_html, "extract_report_metadata",
                     return_value={"topic": "Deployment planning.", "roles": {}}):
-                recording_pipeline.process_file(source, args, "key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
             summary.assert_not_called()
             self.assertIn("Completed summary.", report.read_text())
             self.assertFalse(report.with_suffix(".md").exists())

@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import TYPE_CHECKING, BinaryIO, NoReturn, TypedDict, cast
 
+import billing
 import core
 import recording_pipeline
 
@@ -267,8 +268,8 @@ def monitor_directory(args: scribe.Options) -> NoReturn:
                         try:
                             result = recording_pipeline.process_files([source], args)
                         except (core.AppError, OSError, RuntimeError, ValueError, ImportError) as exc:
-                            key = os.getenv("OPENAI_API_KEY", "").strip()
-                            core.say("ERROR: " + (str(exc).replace(key, "[key redacted]") if key else str(exc)))
+                            key = billing.api_key()
+                            core.say("ERROR: " + core.redacted(str(exc).replace(key, "[key redacted]") if key else str(exc)))
                             result = 1
                         entry["handled"] = True
                         core.say(f"Monitor: {'processing failed' if result else 'processing finished'} for {source.name}.")

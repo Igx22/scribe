@@ -1003,7 +1003,7 @@ class JudgeTests(unittest.TestCase):
         event = {"type": "response.completed", "response": response}
         stream = io.BytesIO(("data: " + json.dumps(event) + "\n\n").encode())
         with patch.object(api.urllib.request, "urlopen", return_value=stream) as post:
-            actual, receipt = api.call_once(params, "synthetic-key")
+            actual, receipt = api.call_once(params, openai_api.key_auth("synthetic-key"))
         self.assertEqual(actual, data)
         self.assertEqual(receipt["web_search_calls"], 1)
         self.assertEqual(receipt["web_urls"], ["https://example.org/paper"])
@@ -1035,7 +1035,7 @@ class JudgeTests(unittest.TestCase):
         stream = io.BytesIO(("data: " + json.dumps(event) + "\n\n").encode())
         with patch.object(api.urllib.request, "urlopen", return_value=stream) as post:
             with self.assertRaisesRegex(ValueError, "max_output_tokens"):
-                api.call_once(cast(openai_api.Request, {"model": "test"}), "synthetic-key")
+                api.call_once(cast(openai_api.Request, {"model": "test"}), openai_api.key_auth("synthetic-key"))
             post.assert_called_once()
 
     def test_malformed_http_error_body_reports_status_without_code(self):
@@ -1045,7 +1045,7 @@ class JudgeTests(unittest.TestCase):
                                                io.BytesIO(body))
                 with patch.object(api.urllib.request, "urlopen", side_effect=error):
                     with self.assertRaisesRegex(ValueError, r"^OpenAI HTTP 400 \(no code\)\.$"):
-                        api.call_once(cast(openai_api.Request, {"model": "test"}), "synthetic-key")
+                        api.call_once(cast(openai_api.Request, {"model": "test"}), openai_api.key_auth("synthetic-key"))
 
     def test_research_accepts_a_transcript_held_by_the_caller(self):
         with tempfile.TemporaryDirectory() as tmp:

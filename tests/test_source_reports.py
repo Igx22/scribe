@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import core
+import openai_api
 import recognition
 import reconciliation
 import recording_pipeline
@@ -75,7 +76,7 @@ class SourceReportTests(unittest.TestCase):
                           return_value=(fused, [])) as fusion, \
              patch.object(summarization, 'summarize', side_effect=summary_answers(lambda detail: f'Summary {detail}')) as summary, \
              patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
-            recording_pipeline.process_file(source, args, 'fixture-key')
+            recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
         return cloud.call_count, fusion.call_count, summary.call_count
 
     def test_combined_report_embeds_both_original_sources_and_fixed_voice_intervals(self):
@@ -145,7 +146,7 @@ class SourceReportTests(unittest.TestCase):
                  patch.object(reconciliation, 'fuse_transcripts', side_effect=AssertionError('No fusion')), \
                  patch.object(summarization, 'summarize', side_effect=summary_answers('Updated summary')), \
                  patch.object(report_html, 'extract_report_metadata', return_value={'topic': 'Test conversation', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'fixture-key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
             self.assertEqual(PanelText(report.read_text()).text, original)
             self.assertEqual((log.read_bytes(), log.stat().st_mtime_ns), before)
             self.assertNotIn('STALE_OTHER_RUN', report.read_text())

@@ -139,7 +139,7 @@ class ReportUsageTests(unittest.TestCase):
             with patch.object(summarization, "summarize", side_effect=summarize) as call, \
                     patch.object(openai_api, "api_request", side_effect=header_request) as header_call:
                 with contextlib.redirect_stdout(io.StringIO()) as console:
-                    recording_pipeline.process_file(source, args, "test-key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
                 # The console ends the recording with the same total as the report footer.
                 self.assertEqual(console.getvalue().splitlines()[-1],
                                  "  API usage: 2 requests · 3,000 input · 600 output tokens · ≈ $0.039 est.")
@@ -150,7 +150,7 @@ class ReportUsageTests(unittest.TestCase):
                 self.assertIn("gpt-6.2-sol<small>Reasoning: medium", html)
                 self.assertFalse(summary.with_suffix(".err").exists())
                 with contextlib.redirect_stdout(io.StringIO()) as console:
-                    recording_pipeline.process_file(source, args, "test-key")
+                    recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
                 self.assertEqual(console.getvalue().splitlines()[-1], "  API usage: no new requests.")
                 call.assert_called_once()
                 header_call.assert_called_once()
@@ -175,6 +175,6 @@ class ReportUsageTests(unittest.TestCase):
 
             with patch.object(summarization, "summarize", side_effect=summarize), \
                     contextlib.redirect_stdout(io.StringIO()) as console, self.assertRaises(core.AppError):
-                recording_pipeline.process_file(source, args, "test-key")
+                recording_pipeline.process_file(source, args, openai_api.key_auth("test-key"))
             self.assertEqual(console.getvalue().splitlines()[-1],
                              "  API usage: 1 request · 2,000 input · 500 output tokens · ≈ $0.036 est.")

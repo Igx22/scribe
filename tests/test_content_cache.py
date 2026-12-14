@@ -346,7 +346,7 @@ class ContentCacheTests(unittest.TestCase):
                 with patch.object(recognition, 'extract_audio') as extract, patch.object(reconciliation, 'fuse_transcripts') as fusion, \
                      patch.object(recognition, 'local_recognition') as local, patch.object(recognition, 'transcribe_gpt') as cloud:
                     with self.assertRaisesRegex(core.AppError, 'internal final JSON|manifest'):
-                        recording_pipeline.process_file(source, args, 'key')
+                        recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
                 for stage in (extract, fusion, local, cloud): stage.assert_not_called()
 
     @apple_silicon()
@@ -383,7 +383,7 @@ class ContentCacheTests(unittest.TestCase):
             with (lock_dir / ('source-' + core.digest_file(source) + '.lock')).open('w') as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 with patch.object(recognition, 'extract_audio') as extract, self.assertRaisesRegex(core.AppError, 'recording content'):
-                    recording_pipeline.process_file(source, args, 'fixture-key')
+                    recording_pipeline.process_file(source, args, openai_api.key_auth('fixture-key'))
                 extract.assert_not_called()
             self.run_pipeline(source, args)
             self.assertIsNotNone(cast(core.Manifest, core.read_json(cache / 'manifest.json'))['selected_final'])
@@ -408,7 +408,7 @@ class ContentCacheTests(unittest.TestCase):
                 os.utime(source, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
             with patch.object(recognition, 'extract_audio', side_effect=changed), patch.object(recognition, 'transcribe_gpt') as cloud, \
                  patch.object(recognition, 'local_recognition') as local, self.assertRaisesRegex(core.AppError, 'changed during audio extraction'):
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             cloud.assert_not_called(); local.assert_not_called()
 
     @apple_silicon()
@@ -419,11 +419,11 @@ class ContentCacheTests(unittest.TestCase):
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             log.write_text('Edited export')
             with patch.object(recognition, 'extract_audio') as extract, self.assertRaisesRegex(core.AppError, 'edited'):
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             extract.assert_not_called(); self.assertEqual(log.read_text(), 'Edited export')
             target = source.parent / 'private'; target.write_text('keep')
             log.unlink(); log.symlink_to(target); args.force = True
-            with self.assertRaisesRegex(core.AppError, 'symlink'): recording_pipeline.process_file(source, args, 'key')
+            with self.assertRaisesRegex(core.AppError, 'symlink'): recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             self.assertEqual(target.read_text(), 'keep')
 
 
@@ -450,7 +450,7 @@ class LegacyCacheTests(unittest.TestCase):
             core.save_json(old / 'fusion' / (identity + '.json'), json.loads(reply))
         token = core.CURRENT_LEGACY.set(cast(core.LegacyContext, {'directory': old}))
         try:
-            final = recording_pipeline.reconcile_final(source, args, 'key', old, selection, local, None, cache_only=True)
+            final = recording_pipeline.reconcile_final(source, args, openai_api.key_auth('key'), old, selection, local, None, cache_only=True)
         finally:
             core.CURRENT_LEGACY.reset(token)
         for path in old.glob('reconciliation.part-*.json'):
@@ -479,7 +479,7 @@ class LegacyCacheTests(unittest.TestCase):
                  patch.object(reconciliation, 'fuse_transcripts') as fusion, patch.object(recognition, 'local_recognition') as local, \
                  patch.object(summarization, 'summarize', side_effect=summary_answers('Summary')), \
                  patch.object(report_html, 'extract_report_metadata', return_value={'topic': '', 'roles': {}}):
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             extract.assert_not_called(); api.assert_not_called(); fusion.assert_not_called(); local.assert_not_called()
             log, report = recording_pipeline.output_paths(source, args.output_dir)
             self.assertEqual(log.read_text(), 'MANUAL EXPORT EDITS\n')
@@ -505,7 +505,7 @@ class LegacyCacheTests(unittest.TestCase):
                     core.save_json(path, state)
                 with patch.object(recognition, 'extract_audio') as extract, patch.object(openai_api, 'api_request') as api, \
                      self.assertRaisesRegex(core.AppError, 'Legacy JSON|Legacy reconciliation'):
-                    recording_pipeline.process_file(source, args, 'key')
+                    recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
                 extract.assert_not_called(); api.assert_not_called()
                 self.assertEqual(recording_pipeline.output_paths(source, args.output_dir)[0].read_text(), 'MANUAL EXPORT EDITS\n')
 
@@ -593,7 +593,7 @@ class LegacySummaryCacheTests(unittest.TestCase):
             result = {'topic': 'Conversation review', 'topic_evidence': [{'turn_id': 0, 'quote': 'Corrected words.'}],
                       'participant_roles': []}
             scratch = old / 'fixture-header'
-            report_html.extract_report_metadata(expected, 'key', report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT, scratch,
+            report_html.extract_report_metadata(expected, openai_api.key_auth('key'), report_html.REPORT_HEADER_MODEL, report_html.REPORT_HEADER_EFFORT, scratch,
                                         call=lambda *a, **k: json.dumps(result))
             for path in scratch.glob('*.json'):
                 saved = cast(core.Artifact, core.read_json(path))
@@ -603,7 +603,7 @@ class LegacySummaryCacheTests(unittest.TestCase):
             scratch.rmdir()
             originals = {p: p.read_bytes() for p in old.rglob('*.json')}
             with patch.object(openai_api, 'api_request') as api, patch.object(summarization, 'summarize') as summary:
-                recording_pipeline.process_file(source, args, 'key')
+                recording_pipeline.process_file(source, args, openai_api.key_auth('key'))
             api.assert_not_called(); summary.assert_not_called()
             report = recording_pipeline.output_paths(source, args.output_dir)[1].read_text()
             self.assertIn('Previously completed summary.', report)

@@ -38,7 +38,7 @@ class SummaryDetailTests(unittest.TestCase):
     def test_combined_schema_and_budget_cover_selected_levels(self):
         answer = {"summary_1": "Brief.", "summary_5": "fact " * 1500}
         with patch.object(openai_api, "api_request", return_value=json.dumps(answer)) as request:
-            result = summarization.summarize("source " * 8000, "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
+            result = summarization.summarize("source " * 8000, openai_api.key_auth("key"), "gpt-6.2-sol", "xhigh", levels=[1, 5])
         request.assert_called_once()
         self.assertEqual(request.call_args.args[1:3], ("gpt-6.2-sol", "xhigh"))
         self.assertEqual(request.call_args.kwargs["schema"]["required"], ["summary_1", "summary_5"])
@@ -48,7 +48,7 @@ class SummaryDetailTests(unittest.TestCase):
 
     def test_short_answer_is_not_expanded_to_meet_page_guide(self):
         with patch.object(openai_api, "api_request", return_value='{"summary_10":"No decision was reached."}') as request:
-            result = summarization.summarize("Brief source.", "key", "gpt-6.2-sol", "xhigh", levels=[10])
+            result = summarization.summarize("Brief source.", openai_api.key_auth("key"), "gpt-6.2-sol", "xhigh", levels=[10])
         self.assertEqual(result, {10: "No decision was reached."})
         request.assert_called_once()
 
@@ -57,14 +57,14 @@ class SummaryDetailTests(unittest.TestCase):
                        json.dumps({"summary_1": "One.", "summary_5": "fact " * 2300})):
             with self.subTest(answer=answer[:50]), patch.object(openai_api, "api_request", return_value=answer) as request:
                 with self.assertRaisesRegex(core.AppError, "existing summaries are preserved"):
-                    summarization.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=[1, 5])
+                    summarization.summarize("Transcript.", openai_api.key_auth("key"), "gpt-6.2-sol", "xhigh", levels=[1, 5])
                 request.assert_called_once()
 
     def test_output_budget_is_capped_at_model_limit(self):
         levels = list(range(1, 11))
         reply = json.dumps({f"summary_{level}": "Summary." for level in levels})
         with patch.object(openai_api, "api_request", return_value=reply) as request:
-            summarization.summarize("Transcript.", "key", "gpt-6.2-sol", "xhigh", levels=levels)
+            summarization.summarize("Transcript.", openai_api.key_auth("key"), "gpt-6.2-sol", "xhigh", levels=levels)
         self.assertEqual(request.call_args.kwargs["max_output_tokens"], 128000)
 
 

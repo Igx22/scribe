@@ -483,7 +483,7 @@ def comment_parent_context(row: CommentNode, parents: Mapping[str, str]) -> str:
     return parent[:400] if parent is not None and row["parent"] != row["id"] else ""
 
 
-def filter_youtube_comments(cache: Path, snapshot: CommentSnapshot, title: str, key: str | None, force: bool = False,
+def filter_youtube_comments(cache: Path, snapshot: CommentSnapshot, title: str, auth: openai_api.Auth | None, force: bool = False,
                             *, models: set[str] | None = None) -> tuple[FilteredCommentSnapshot, CommentFilterCounts]:
     """Save reusable filter decisions separately from the original discussion."""
     comments = snapshot["comments"]
@@ -521,7 +521,7 @@ def filter_youtube_comments(cache: Path, snapshot: CommentSnapshot, title: str, 
         responses: list[openai_api.Response] = []
         token = openai_api.CURRENT_RESPONSES.set(responses)
         try:
-            raw = openai_api.api_request(key, COMMENT_FILTER_MODEL, COMMENT_FILTER_EFFORT, COMMENT_FILTER_PROMPT,
+            raw = openai_api.api_request(auth, COMMENT_FILTER_MODEL, COMMENT_FILTER_EFFORT, COMMENT_FILTER_PROMPT,
                               openai_api.compact_json(payload), schema=schema, max_output_tokens=COMMENT_FILTER_OUTPUT_TOKENS,
                               service_tier=COMMENT_FILTER_TIER)
             verdicts = json.loads(raw)
@@ -704,7 +704,7 @@ def comment_request_limit(model: str, output_tokens: int) -> int:
 
 
 def request_comment_json(stage: str, settings: CommentRequestSettings, payload: CommentRequestInput,
-                         ids: Collection[str], key: str | None, *, output_tokens: int,
+                         ids: Collection[str], auth: openai_api.Auth | None, *, output_tokens: int,
                          schema_for: Callable[[dict[str, str]], Mapping[str, object]]
                          ) -> tuple[object, dict[str, str], list[openai_api.Response]]:
     request_payload, source_ids = comment_request_ids(payload, ids)
@@ -718,7 +718,7 @@ def request_comment_json(stage: str, settings: CommentRequestSettings, payload: 
     responses: list[openai_api.Response] = []
     token = openai_api.CURRENT_RESPONSES.set(responses)
     try:
-        answer = openai_api.api_request(key, settings["model"], settings["effort"], settings["prompt"], text,
+        answer = openai_api.api_request(auth, settings["model"], settings["effort"], settings["prompt"], text,
                              schema=schema, max_output_tokens=output_tokens)
     finally:
         openai_api.CURRENT_RESPONSES.reset(token)
@@ -729,7 +729,7 @@ def request_comment_json(stage: str, settings: CommentRequestSettings, payload: 
 
 
 def comment_model_stage(cache: Path, stage: str, settings: CommentRequestSettings, payload: CommentRequestInput,
-                        ids: Collection[str], key: str | None, *, output_tokens: int, force: bool = False,
+                        ids: Collection[str], auth: openai_api.Auth | None, *, output_tokens: int, force: bool = False,
                         note_limit: int | None = None, experience_sources: Mapping[str, str] | None = None,
                         models: set[str] | None = None) -> list[CommentTheme]:
     coverage: list[CoveredComment] = [{"id": row["id"], "part": row.get("part", 1)} for row in payload.get("comments", ())]
@@ -753,7 +753,7 @@ def comment_model_stage(cache: Path, stage: str, settings: CommentRequestSetting
                 openai_api.record_report_models(models, settings, saved.get("responses") or [])
                 return themes
     result, source_ids, responses = request_comment_json(
-        stage, settings, payload, ids, key, output_tokens=output_tokens,
+        stage, settings, payload, ids, auth, output_tokens=output_tokens,
         schema_for=lambda aliases: comment_themes_schema(
             experience=experience_sources is not None, support_ids=aliases))
     provided = validate_comment_themes(result, source_ids)
@@ -846,7 +846,7 @@ def comment_batches(ordered: Iterable[tuple[RequestComment, int]], limit: int) -
 
 
 def digest_from_comment_notes(cache: Path, ordered: Sequence[tuple[RequestComment, int]], common: DiscussionSettings,
-                              key: str | None, *, output_tokens: int,
+                              auth: openai_api.Auth | None, *, output_tokens: int,
                               digest: Callable[[CommentRequestInput, set[str]], dict[int, list[CommentTheme]]]
                               ) -> dict[int, list[CommentTheme]] | None:
     prompt_overhead = len(COMMENT_NOTES_PROMPT.encode()) + 1024
@@ -868,7 +868,7 @@ def digest_from_comment_notes(cache: Path, ordered: Sequence[tuple[RequestCommen
         split_stage = "youtube.comment-notes-split"
         if not middle or core.artifact_payload(cache, split_stage, settings) != {"split": True}:
             try:
-                return comment_model_stage(cache, "youtube.comment-notes", settings, batch, support, key,
+                return comment_model_stage(cache, "youtube.comment-notes", settings, batch, support, auth,
                                            output_tokens=output_tokens, note_limit=note_limit)
             except (CommentNotesBudgetError, core.ContextBudgetError):
                 if not middle:
@@ -905,7 +905,7 @@ def digest_from_comment_notes(cache: Path, ordered: Sequence[tuple[RequestCommen
 
 
 def youtube_comment_digests(cache: Path, snapshot: FilteredCommentSnapshot, language: str, levels: Iterable[int],
-                            key: str | None, model: str, effort: str, force: bool = False, *,
+                            auth: openai_api.Auth | None, model: str, effort: str, force: bool = False, *,
                             models: set[str] | None = None,
                             unranked_levels: set[int] | None = None) -> dict[int, list[CommentTheme]]:
     levels = sorted(set(levels))
@@ -982,7 +982,7 @@ def youtube_comment_digests(cache: Path, snapshot: FilteredCommentSnapshot, lang
         _, output_limit = openai_api.model_limits(model)
         try:
             result, aliases, responses = request_comment_json(
-                "youtube.comment-scores", score_settings, score_input, missing, key,
+                "youtube.comment-scores", score_settings, score_input, missing, auth,
                 output_tokens=min(output_limit, 1024 + 24 * len(missing)), schema_for=score_schema)
         except (core.AppError, OSError) as exc:
             core.diagnostic("YouTube comment scores", exc, missing=len(missing))
@@ -1039,7 +1039,7 @@ def youtube_comment_digests(cache: Path, snapshot: FilteredCommentSnapshot, lang
     def digest(request_payload: CommentRequestInput, support: Collection[str]) -> dict[int, list[CommentTheme]]:
         request_output = min(max_output, base_output + 20 * len(support))
         result, aliases, responses = request_comment_json(
-            stage, settings, request_payload, support, key, output_tokens=request_output, schema_for=schema_for)
+            stage, settings, request_payload, support, auth, output_tokens=request_output, schema_for=schema_for)
         digests, values = checked_result(result, aliases)
         if request_payload.get("notes") and any(not digests[field] for field in fields):
             raise core.AppError("Comment summary discarded all substantive notes at a requested level.")
@@ -1049,7 +1049,7 @@ def youtube_comment_digests(cache: Path, snapshot: FilteredCommentSnapshot, lang
         return digest(payload, ids)
     except core.ContextBudgetError:
         core.say("  Comment discussion exceeds the direct request budget; preparing notes in batches.")
-    return (digest_from_comment_notes(cache, ordered, common, key, output_tokens=min(max_output, 16000), digest=digest)
+    return (digest_from_comment_notes(cache, ordered, common, auth, output_tokens=min(max_output, 16000), digest=digest)
             or {level: [] for level in levels})
 
 
@@ -1064,7 +1064,7 @@ def best_comment_candidates[C: media_input.YouTubeComment](comments: Iterable[C]
 
 
 def youtube_best_comments(cache: Path, snapshot: FilteredCommentSnapshot, video_context: str, language: str,
-                          key: str | None, model: str, effort: str, force: bool = False, *,
+                          auth: openai_api.Auth | None, model: str, effort: str, force: bool = False, *,
                           models: set[str] | None = None) -> list[SmartestComment]:
     candidates = best_comment_candidates(snapshot["comments"])
     if not candidates:
@@ -1088,7 +1088,7 @@ def youtube_best_comments(cache: Path, snapshot: FilteredCommentSnapshot, video_
         sources = {row["id"]: row["text"] for row in batch}
         settings: SmartestCommentsSettings = {"video_id": snapshot["video_id"], "model": model, "effort": effort,
                     "prompt": prompt, "source": core.json_identity(payload)}
-        themes = comment_model_stage(cache, "youtube.best-comments", settings, payload, sources.keys(), key,
+        themes = comment_model_stage(cache, "youtube.best-comments", settings, payload, sources.keys(), auth,
                                      output_tokens=min(output, 16000), force=force, experience_sources=sources,
                                      models=models)
         chosen.update((theme["comment_ids"][0], theme) for theme in themes)

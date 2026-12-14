@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 import core
+import openai_api
 import recognition
 import recording_pipeline
 import report_html
@@ -64,7 +65,7 @@ class JudgeStageTests(unittest.TestCase):
 
         with patch.object(summarization, "summarize", side_effect=summarize), \
                 patch.object(api, "call_once", side_effect=research), contextlib.redirect_stdout(io.StringIO()):
-            recording_pipeline.process_file(source, args, "key")
+            recording_pipeline.process_file(source, args, openai_api.key_auth("key"))
 
     def test_judge_follows_the_summaries_and_the_summary_links_its_report(self):
         with tempfile.TemporaryDirectory() as tmp:

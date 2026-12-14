@@ -655,7 +655,8 @@ def plan_reconciliation(chunks: Sequence[SourceAChunk], local_turns: Sequence[So
     return parts
 
 
-def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns: Sequence[T], cache: Path, key: str,
+def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns: Sequence[T], cache: Path,
+                                    auth: openai_api.Auth | None,
                                     model: str, effort: str, force: bool = False, call: Callable[..., str] | None = None,
                                     *, single_source: bool = False, additional_turns: Sequence[SourceTurn] | None = None,
                                     issues: list[ReconciliationIssue] | None = None) -> tuple[list[T], list[Supplement]]:
@@ -707,7 +708,7 @@ def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns:
                         if (reconciliation_input_tokens(request, prompt) + part["max_output_tokens"]
                                 + part["policy"]["context_reserve"] > part["policy"]["context_tokens"]):
                             raise core.AppError("Reconciliation context and reserved output exceed the model budget; source text retained.")
-                        answer = call(key, model, effort, prompt, openai_api.compact_json(request),
+                        answer = call(auth, model, effort, prompt, openai_api.compact_json(request),
                                       schema=fusion_schema(), max_output_tokens=part["max_output_tokens"])
                     finally:
                         openai_api.CURRENT_RESPONSES.reset(token)
@@ -725,7 +726,7 @@ def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns:
                             "attempt": attempt + 1, "model": model, "effort": effort,
                             "error": failure, "response": answer if answer is not None else result}
                 core.save_artifact(cache, "reconciliation.rejected", {"signature": signature, "attempt": time.time_ns()},
-                              core.redacted({**rejected, "responses": responses}, key))
+                              core.redacted({**rejected, "responses": responses}, openai_api.redaction_key(auth)))
                 core.diagnostic("reconciliation", failure, **{k: v for k, v in rejected.items() if k != "error"})
                 # Transport/auth/quota failures already have their own policy in
                 # api_request; corrective retries are for returned content only.
@@ -746,7 +747,7 @@ def fuse_transcripts[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns:
             break
         if failure:
             issue: ReconciliationIssue = {"part": position + 1, "total_parts": len(parts), "start": chunk["start"],
-                     "end": chunk["end"], "error": core.redacted(failure, key)}
+                     "end": chunk["end"], "error": core.redacted(failure, openai_api.redaction_key(auth))}
             if issues is not None:
                 issues.append(issue)
             corrected.update({a["id"]: a["text"] for a in primary})
@@ -773,7 +774,7 @@ def restored_turns[T: SourceTurn](local_turns: Sequence[T], corrected: Mapping[i
 
 
 def restore_legacy_turns[T: SourceTurn](chunks: Sequence[SourceAChunk], local_turns: Sequence[T], cache: Path,
-                                        key: str, model: str, effort: str, force: bool = False, *,
+                                        auth: openai_api.Auth | None, model: str, effort: str, force: bool = False, *,
                                         single_source: bool = False,
                                         additional_turns: Sequence[SourceTurn] | None = None,
                                         issues: list[ReconciliationIssue] | None = None

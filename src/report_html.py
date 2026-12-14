@@ -228,7 +228,7 @@ def validate_report_metadata(result: object, turns: Iterable[ReportTurn], roster
     return {"topic": topic.strip(), "roles": roles}
 
 
-def extract_report_metadata(transcript: str, key: str | None, model: str, effort: str, cache: Path,
+def extract_report_metadata(transcript: str, auth: openai_api.Auth | None, model: str, effort: str, cache: Path,
                             force: bool = False, call: Callable[..., str] | None = None) -> ReportMetadata:
     """Extract one header from every part of the log, with independently reusable checkpoints."""
     call = call or openai_api.api_request
@@ -271,7 +271,7 @@ def extract_report_metadata(transcript: str, key: str | None, model: str, effort
         responses: list[openai_api.Response] = []
         token = openai_api.CURRENT_RESPONSES.set(responses)
         try:
-            text = call(key, model, effort, prompt, json.dumps(payload, ensure_ascii=False),
+            text = call(auth, model, effort, prompt, json.dumps(payload, ensure_ascii=False),
                         schema=schema, max_output_tokens=8000)
         finally:
             openai_api.CURRENT_RESPONSES.reset(token)
