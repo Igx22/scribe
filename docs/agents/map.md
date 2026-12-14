@@ -41,14 +41,22 @@ local data lives. For one module's scope, read the first line of its docstring:
   turn IDs into links. `render.referrers` reads every prose field, so a field shown
   without `rich` prints a raw `TURN` ID and leaves that turn's link back with nowhere
   to land.
-- `src/judge/anchors.js` is the report's only script: it opens folded groups, leads a
+- `src/judge/anchors.js` is the report's script for links: it opens folded groups, leads a
   link back from the transcript to the links that cite the turn, shows a
   quotation's link back to its claim, and shows the tip of a link to a record or a turn, of
   a transcript link back, and of an element that names its tip in `data-tip` (grey words,
   chess pieces) from `RECORD_TIPS`, which `render.record_tips` builds.
+- The outline in the left margin is `sections/outline/`: `template.html` lists the
+  title, the sections in the order of `nav` in the locale files, the issues and the `h3`
+  sub-headings named in its `inner` map, from data the other sections already receive;
+  `script.js`, the report's second script, marks the entry the reader is in and opens the
+  panel on a tap. It has no section data of its own: `render.PARTS` adds its `style.css`.
+  A new section or a new `h3[id]` needs its entry there; a test compares the outline with
+  the page's headings.
 - Tests: `tests/test_judge.py`. With Node.js installed it runs
   `tests/judge_anchors_check.cjs`, which follows a reader's clicks through a rendered
-  report; extend it when `anchors.js` or a link's markup changes.
+  report, the outline's included; extend it when `anchors.js`, the outline's script or a
+  link's markup changes.
 
 ### Debate judge method
 
@@ -309,8 +317,9 @@ Check a rendered report yourself before showing it:
    `docs/examples/judge-russell-copleston.html` is not a plain copy of its cache case:
    voice `A` is shown as "Father Copleston". It was rendered from the case's
    `report.json` after replacing that label in `analysis.speakers`, in the verdict lead,
-   in one limitation note and in the transcript's turn headers, with the transcript
-   hash recomputed. `judge.sh render` on the case writes the report with `A` again.
+   in one limitation note and in the transcript's turn headers, adding
+   `A = Father Copleston, ` before `B = Lord Russell` in the transcript's speaker names
+   line, with the transcript hash recomputed. `judge.sh render` on the case writes the report with `A` again.
 3. Links, folded groups and hover show in no screenshot. Check them along the
    reader's path: start from the page, click the link, then click the link back. A
    URL fragment typed by hand skips the click and proves nothing about it. Serve the

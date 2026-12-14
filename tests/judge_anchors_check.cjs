@@ -32,7 +32,10 @@ class Element {
     return siblings[siblings.indexOf(this) + 1] || null;
   }
   scrollIntoView(options) { scrolls.push({node: this, options}); }
-  getBoundingClientRect() { return {left: 900, right: 940, top: 700, bottom: 720}; }
+  // A check may place an element by setting its rect; any other element lies in the middle of the window.
+  getBoundingClientRect() { return this.rect || {left: 900, right: 940, top: 700, bottom: 720}; }
+  setAttribute(name, value) { this.attrs[name] = String(value); }
+  removeAttribute(name) { delete this.attrs[name]; }
   matches(selector) {
     return selector.split(',').some(one => {
       const parts = one.trim().split(/\s+/);
@@ -92,13 +95,17 @@ const document = {
   body: root.querySelectorAll('body')[0],
   querySelectorAll: selector => root.querySelectorAll(selector),
   getElementById: id => named.get(id) || null,
+  // The window shows 800 of these pixels from scrollY 2000: the page goes on below it.
+  documentElement: {scrollHeight: 10000},
 };
 const location = {hash: ''};
 const listeners = {};
 const timers = [];
+const frames = [];
 const context = {document, location, innerWidth: 1000, innerHeight: 800, scrollX: 0, scrollY: 2000,
   addEventListener: (type, handler) => (listeners[type] ||= []).push(handler),
-  setTimeout: handler => timers.push(handler), clearTimeout: number => { if (number) timers[number - 1] = null; }};
+  setTimeout: handler => timers.push(handler), clearTimeout: number => { if (number) timers[number - 1] = null; },
+  requestAnimationFrame: handler => frames.push(handler)};
 for (const script of root.querySelectorAll('script')) vm.runInNewContext(script.text, context);
 
 const fire = (type, event = {}) => (listeners[type] || []).forEach(handler => handler(event));
@@ -260,4 +267,64 @@ fire('mouseout', {target: grey});
 timers.splice(0).forEach(handler => handler && handler());
 assert.ok(!tip.classList.contains('shown'), 'grey words passed over show their tip');
 
-console.log(`${tipped} tips (${waited} after a rest, ${untipped} section links without), ${returns} returns, ${quotations} quotations and ${agreements} agreements followed`);
+// The outline marks the entry whose heading last reached the top of the window, and the section of an issue or a
+// sub-heading as its parent. A tap on its ticks opens it; a tap on a heading closes it and leads there.
+const outline = document.getElementById('outline');
+const rows = outline.querySelectorAll('.outline-row');
+const ticks = outline.querySelectorAll('.outline-ticks i');
+const flush = () => frames.splice(0).forEach(handler => handler());
+assert.ok(rows.length > 1 && rows.length === ticks.length, 'the outline has no tick for each heading');
+flush();
+assert.ok(rows[0].classList.contains('current'), 'at the top of the report the title is not marked');
+const headings = rows.map(row => document.getElementById(row.hash.slice(1)));
+headings.forEach((heading, index) => assert.ok(heading, `${rows[index].hash}: the outline leads nowhere`));
+let entries = 0;
+rows.forEach((row, index) => {
+  const name = row.hash;
+  // The reader scrolls until this heading has passed the line where a heading counts as reached.
+  headings.forEach((heading, other) => { heading.rect = {top: other <= index ? 100 - 300 * (index - other) : 300 + 50 * other}; });
+  fire('scroll');
+  flush();
+  const current = rows.filter(one => one.classList.contains('current'));
+  assert.ok(current.length === 1 && current[0] === row, `${name}: the outline marks ${current.map(one => one.hash)}`);
+  assert.equal(row.attrs['aria-current'], 'location', `${name}: the current heading is not announced`);
+  assert.equal(rows.filter(one => 'aria-current' in one.attrs).length, 1, `${name}: another heading is announced as current`);
+  assert.ok(ticks[index].classList.contains('current') && ticks.filter(one => one.classList.contains('current')).length === 1,
+            `${name}: the tick of the heading is not the only one marked`);
+  let section = index;
+  while (rows[section].classList.contains('sub')) section -= 1;
+  const parents = ticks.filter(one => one.classList.contains('parent'));
+  assert.deepEqual(parents, section === index ? [] : [ticks[section]], `${name}: the tick of its section is marked wrongly`);
+  // On a touch screen the reader taps the ticks, then the heading.
+  click(ticks[index]);
+  assert.ok(outline.classList.contains('open'), `${name}: a tap on the ticks does not open the outline`);
+  click(row);
+  assert.ok(!outline.classList.contains('open'), `${name}: the outline stays open after a heading was chosen`);
+  assert.equal(location.hash, name, `${name}: the heading leads elsewhere`);
+  entries += 1;
+});
+// At the end of the page the last two headings are in the window but short of the line: the last one is marked,
+// unless the reader followed a link to the one before it.
+const last = rows.length - 1;
+headings.forEach((heading, index) => { heading.rect = {top: index < last - 1 ? -100 * (last - index) : 300 + 100 * (index - last)}; });
+fire('scroll');
+flush();
+assert.ok(rows[last - 2].classList.contains('current'), 'before the end of the page a heading short of the line is marked');
+document.documentElement.scrollHeight = 2800;
+go('');
+flush();
+assert.ok(rows[last].classList.contains('current'), 'at the end of the page the last heading is not marked');
+go(rows[last - 1].hash);
+flush();
+assert.ok(rows[last - 1].classList.contains('current'), 'at the end of the page the heading the reader chose is not marked');
+document.documentElement.scrollHeight = 10000;
+headings.forEach(heading => delete heading.rect);
+// A second tap on the ticks or a tap elsewhere closes the outline.
+click(ticks[0]);
+click(ticks[0]);
+assert.ok(!outline.classList.contains('open'), 'a second tap on the ticks leaves the outline open');
+click(ticks[0]);
+click(document.getElementById('verdict'));
+assert.ok(!outline.classList.contains('open'), 'a tap outside the outline leaves it open');
+
+console.log(`${tipped} tips (${waited} after a rest, ${untipped} section links without), ${returns} returns, ${quotations} quotations and ${agreements} agreements followed, ${entries} outline entries marked`);

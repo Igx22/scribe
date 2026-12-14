@@ -39,6 +39,7 @@
   },
   "skip": "К вердикту",
   "nav_label": "Разделы отчёта",
+  "outline_label": "Оглавление отчёта",
   "conversation": "Разговор",
   "excerpt_turns": "Реплик в выборке —",
   "full_recording": "Вся запись —",

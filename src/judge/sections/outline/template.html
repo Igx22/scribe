@@ -1,0 +1,26 @@
+{# The outline in the left margin: a tick for every heading the reader can jump to, and the headings themselves while
+   the ticks are pointed at, focused or tapped. The title leads to the top of the report; each section in the order of
+   the navigation row is followed by its issues and its named sub-headings. Its script marks the entry the reader is in. #}
+{% set inner = {"sources": ["derivations", "transcript"], "limits": ["resolution"]} %}
+{% set ns = namespace(entries=[{"target": "top", "sub": false, "record": "", "text": s.heading.title}]) %}
+{% for id in l.nav %}
+  {% set ns.entries = ns.entries + [{"target": id, "sub": false, "record": "", "text": l[id]}] %}
+  {% if id == "questions" %}
+    {% for issue in s.questions.issues %}
+      {% set ns.entries = ns.entries + [{"target": issue.id, "sub": true, "record": issue.id, "text": issue.question}] %}
+    {% endfor %}
+  {% endif %}
+  {% for name in inner.get(id, []) %}
+    {% set ns.entries = ns.entries + [{"target": name, "sub": true, "record": "", "text": l[name]}] %}
+  {% endfor %}
+{% endfor %}
+<div class="outline" id="outline" style="--entries: {{ ns.entries|length }}">
+  <button class="outline-ticks" type="button" aria-label="{{ l.outline_label }}">
+    {%- for e in ns.entries %}<i{% if e.sub %} class="sub"{% endif %}></i>{% endfor -%}
+  </button>
+  <nav class="outline-panel" aria-label="{{ l.outline_label }}">
+    {% for e in ns.entries %}
+    <a class="outline-row{% if e.sub %} sub{% endif %}" href="#{{ e.target }}" title="{{ e.record ~ '. ' if e.record else '' }}{{ e.text }}"><i></i><span>{% if e.record %}<b class="record">{{ e.record }}</b>{% endif %}{{ e.text }}</span></a>
+    {% endfor %}
+  </nav>
+</div>

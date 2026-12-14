@@ -8,9 +8,10 @@
   <title>{{ s.heading.title }} · {{ s.heading.conversation_date|localdate }}</title>
   <style>{{ css }}</style>
 </head>
-<body>
+<body id="top">
   {% import "macros.html" as t with context %}
   {% include "sections/heading/template.html" %}
+  {% include "sections/outline/template.html" %}
   <main>
     {% include "sections/verdict/template.html" %}
     {% include "sections/scores/template.html" %}
@@ -27,5 +28,6 @@
   <div class="tip" id="record-tip" role="tooltip"><b class="tip-head"></b><span class="tip-status"></span><span class="tip-text"></span></div>
   <script>const RECORD_TIPS = {{ tips|tojson }};
 {% include "anchors.js" %}</script>
+  <script>{% include "sections/outline/script.js" %}</script>
 </body>
 </html>

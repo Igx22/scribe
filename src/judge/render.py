@@ -19,6 +19,8 @@ from . import model
 
 SECTIONS = ("heading", "verdict", "scores", "agreed", "questions", "claims", "arguments", "sources",
             "derivations", "transcript", "limits", "resolution", "usage", "footer")
+# Report parts drawn from the data of the sections above: a template and a style, but no section data of their own.
+PARTS = ("outline",)
 FORMAT_VERSION = 1
 TURN_WITH_TIMES = re.compile(rf"\b(TURN[1-9]\d*) \(({model.STAMP})[–-]({model.STAMP})\)")
 # A passage written as its first and last turn covers every turn between them.
@@ -728,7 +730,7 @@ def render(judge: model.Judgment, sections: SectionData) -> str:
                        # Thousands are set apart by a comma in English and by a no-break space in Russian.
                        count=lambda v: f"{v:,}".replace(",", "\u00a0" if lang == "ru" else ","),
                        usd=lambda v, places=4: f"${Decimal(v):.{places}f}")
-    css = [model.ROOT / "base.css", *(model.ROOT / "sections" / s / "style.css" for s in SECTIONS),
+    css = [model.ROOT / "base.css", *(model.ROOT / "sections" / s / "style.css" for s in (*SECTIONS, *PARTS)),
            model.ROOT / "responsive.css"]
     styles = "\n".join(p.read_text(encoding="utf-8").strip() for p in css if p.is_file())
     return env.get_template("report.html").render(s=sections, l=labels, axes=model.AXES, css=Markup(styles),

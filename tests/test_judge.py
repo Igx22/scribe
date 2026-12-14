@@ -201,6 +201,53 @@ class JudgeTests(unittest.TestCase):
                 self.assertNotIn("data:text/plain", html)
                 self.assertEqual([t["id"] for t in judge.cited_rows()], ["TURN1", "TURN2", "TURN3"])
 
+    def test_the_outline_leads_to_every_heading_in_page_order(self):
+        class Headings(HTMLParser):
+            """The targets the outline must list, in page order: the top, each section, its issues and named h3s."""
+            def __init__(self, source):
+                super().__init__()
+                self.targets = []
+                self.feed(source)
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if (tag in ("body", "section") or (tag == "article" and attrs.get("class") == "issue")
+                        or (tag == "h3" and "id" in attrs)):
+                    self.targets.append(attrs["id"])
+
+        for language in ("en", "ru"):
+            with self.subTest(language=language):
+                data = agreed_example()
+                data["header"]["language"] = language
+                data["issues"][1]["question"] = "Is a <pair> two?"
+                judge = model.Judgment(report(data))
+                html = render.render(judge, render.section_data(judge))
+                labels = json.loads((model.ROOT / "locales" / f"{language}.json").read_text(encoding="utf-8"))
+                outline = html.split('<div class="outline" id="outline"')[1].split("</div>")[0]
+                rows = re.findall(r'<a class="outline-row( sub)?" href="#([\w-]+)" title="([^"]*)"><i></i><span>(.*?)</span></a>',
+                                  outline)
+                targets = [target for _, target, _, _ in rows]
+                self.assertEqual(targets, Headings(html).targets)
+                self.assertEqual(targets, ["top", "verdict", "scores", "agreed", "questions", "ISSUE7", "ISSUE8", "claims",
+                                           "arguments", "sources", "derivations", "transcript", "limits", "resolution"])
+                self.assertIn('<body id="top">', html)
+                # Sections are long ticks; issues and sub-headings are short ones under their section.
+                subs = [target for sub, target, _, _ in rows if sub]
+                self.assertEqual(subs, ["ISSUE7", "ISSUE8", "derivations", "transcript", "resolution"])
+                ticks = re.findall(r'<i( class="sub")?></i>', outline.split("</button>")[0])
+                self.assertEqual([bool(tick) for tick in ticks], [bool(sub) for sub, _, _, _ in rows])
+                self.assertIn(f'style="--entries: {len(rows)}"', html)
+                # A row shows its heading's text: the title, a section's heading, an issue's ID and question.
+                shown = {target: (title, text) for _, target, title, text in rows}
+                self.assertEqual(shown["top"], ("Alice and Bob", "Alice and Bob"))
+                for target, heading in (("verdict", "<h2>{}</h2>"), ("limits", "<h2>{}</h2>"),
+                                        ("transcript", '<h3 id="transcript">{}</h3>')):
+                    self.assertEqual(shown[target], (labels[target], labels[target]))
+                    self.assertIn(heading.format(markupsafe.escape(labels[target])), html)
+                self.assertEqual(shown["ISSUE8"], ("ISSUE8. Is a &lt;pair&gt; two?",
+                                                   '<b class="record">ISSUE8</b>Is a &lt;pair&gt; two?'))
+                self.assertEqual(outline.count(f'aria-label="{labels["outline_label"]}"'), 2)
+
     def test_usage_block_prices_every_saved_request_by_the_current_price_list(self):
         pricing = {"checked": "2026-01-01", "tool_usd_per_call": {"web_search": "0.01"},
                    "text_usd_per_million": {"gpt-6.2-astra": {"input": "8", "cached_input": "0.40", "output": "40"}}}

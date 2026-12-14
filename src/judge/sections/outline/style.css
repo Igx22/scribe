@@ -1,0 +1,185 @@
+.outline {
+  position: fixed;
+  left: 4px;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+}
+
+/* The ticks fit the 32px page margin; the gap shrinks so that a long outline still fits the window. */
+.outline-ticks {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px,calc((100vh - 120px) / var(--entries) - 2px),9px);
+  margin: 0;
+  padding: 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.94);
+  cursor: pointer;
+}
+
+.outline-ticks:focus-visible {
+  outline: 3px solid #d37e41;
+  outline-offset: 2px;
+}
+
+.outline i {
+  display: block;
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: #b3c4bf;
+}
+
+.outline-ticks .sub {
+  width: 7px;
+  margin-left: 2px;
+}
+
+.outline-ticks .parent {
+  background: var(--muted);
+}
+
+.outline-ticks .current {
+  background: var(--teal);
+  box-shadow: 0 0 0 .5px var(--teal);
+}
+
+/* The panel is a nav: its own rules replace those of the navigation row under the header. */
+.outline-panel {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: min(384px,calc(100vw - 16px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 10px 32px rgba(16,60,64,.2);
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s,visibility 0s .2s;
+}
+
+/* Keyboard focus opens the panel; the focus a click leaves on a heading does not keep it open. */
+.outline:hover .outline-panel,.outline:has(:focus-visible) .outline-panel,.outline.open .outline-panel {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.outline-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 10px 4px 7px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 620;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.outline-row.sub {
+  font-weight: 400;
+}
+
+.outline-row i {
+  width: 18px;
+}
+
+.outline-row.sub i {
+  width: 10px;
+  margin: 0 17px 0 3px;
+}
+
+.outline-row span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.outline-row .record {
+  margin-right: .55em;
+  color: var(--teal);
+  font-size: .76em;
+}
+
+.outline-row:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.outline-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.outline-row.current {
+  background: var(--pale);
+  color: var(--dark);
+  font-weight: 680;
+}
+
+.outline-row.current i {
+  background: var(--teal);
+}
+
+@media (min-width:1300px) {
+  .outline {
+    left: 6px;
+  }
+
+  .outline-ticks {
+    padding: 11px 6px;
+    border-radius: 9px;
+  }
+
+  .outline-ticks i {
+    width: 18px;
+  }
+
+  .outline-ticks .sub {
+    width: 10px;
+    margin-left: 3px;
+  }
+}
+
+/* The page margin is 16px: the ticks hang from the window's edge and stay clear of the text. */
+@media (max-width:850px) {
+  .outline {
+    left: 0;
+  }
+
+  .outline-ticks {
+    padding: 9px 2px;
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .outline-ticks i {
+    width: 7px;
+  }
+
+  .outline-ticks .sub {
+    width: 4px;
+    margin-left: 2px;
+  }
+
+  .outline-panel {
+    left: 0;
+    width: min(384px,calc(100vw - 8px));
+  }
+}
+
+@media print {
+  .outline {
+    display: none;
+  }
+}

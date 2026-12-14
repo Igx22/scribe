@@ -39,6 +39,7 @@
   },
   "skip": "Skip to verdict",
   "nav_label": "Report sections",
+  "outline_label": "Report outline",
   "conversation": "Conversation",
   "excerpt_turns": "Selected turns —",
   "full_recording": "Full recording —",
