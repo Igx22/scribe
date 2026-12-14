@@ -1009,6 +1009,11 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(receipt["web_urls"], ["https://example.org/paper"])
         self.assertEqual(receipt["usage"], response["usage"])
         post.assert_called_once()
+        sent = post.call_args.args[0]
+        self.assertEqual(sent.data, openai_api.compact_json(params).encode())
+        self.assertEqual((sent.full_url, sent.get_method()), (openai_api.API_URL, "POST"))
+        self.assertEqual(sent.header_items(), [("Authorization", "Bearer synthetic-key"),
+                                               ("Content-type", "application/json")])
 
     def test_cache_mismatch_and_incomplete_response_do_not_start_another_request(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1034,7 +1039,7 @@ class JudgeTests(unittest.TestCase):
             post.assert_called_once()
 
     def test_malformed_http_error_body_reports_status_without_code(self):
-        for body in (b"[]", b'{"error": "quota"}'):
+        for body in (b"[]", b'{"error": "quota"}', b'{"detail": "Input must be a list"}'):
             with self.subTest(body=body):
                 error = urllib.error.HTTPError(openai_api.API_URL, 400, "bad", email.message.Message(),
                                                io.BytesIO(body))

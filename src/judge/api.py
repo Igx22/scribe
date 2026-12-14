@@ -169,11 +169,9 @@ def payload(algorithm: str, content: RequestInput, engine: str, effort: str, out
 def call_once(params: openai_api.Request, key: str | None) -> tuple[object, Receipt]:
     if not key:
         raise ValueError("Set OPENAI_API_KEY in the environment or in the project's .env.")
-    body = openai_api.compact_json(params).encode("utf-8")
-    request = urllib.request.Request(openai_api.API_URL, data=body,
-                                     headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    request, size = openai_api.http_request(key, params, compact=True)
     try:
-        with openai_api.StreamProgress(request_bytes=len(body)) as progress, \
+        with openai_api.StreamProgress(request_bytes=size) as progress, \
                 urllib.request.urlopen(request, context=core.ssl_context(), timeout=1800) as response:
             result = openai_api.read_stream(response, progress)
     except urllib.error.HTTPError as exc:

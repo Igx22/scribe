@@ -220,6 +220,13 @@ class AppTests(unittest.TestCase):
         with patch.object(urllib.request, "urlopen", fake):
             self.assertEqual(openai_api.api_request("unit-test-key", "gpt-6.1-sol", "high", "Prompt", "Text"), "Conversation outcome.")
         payload = json.loads(seen[0].data)
+        # The API-key route sends this exact body and these headers.
+        self.assertEqual(seen[0].data, json.dumps(
+            {"model": "gpt-6.1-sol", "reasoning": {"effort": "high"}, "instructions": "Prompt", "input": "Text",
+             "max_output_tokens": 12000, "store": False, "stream": True}, ensure_ascii=False).encode())
+        self.assertEqual(seen[0].get_method(), "POST")
+        self.assertEqual(seen[0].header_items(), [("Authorization", "Bearer unit-test-key"),
+                                                  ("Content-type", "application/json")])
         self.assertEqual(seen[0].full_url, "https://api.openai.com/v1/responses")
         self.assertEqual(payload["reasoning"], {"effort": "high"})
         self.assertFalse(payload["store"])
@@ -283,6 +290,23 @@ class AppTests(unittest.TestCase):
                       "web calls 2", "total 1,700", "cache read 300", "cache write 0"):
             self.assertIn(field, line)
 
+    def test_streamed_items_fill_an_empty_final_output_and_attribution_is_dropped(self):
+        message = {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Answer."}]}
+        search = {"id": "ws_1", "type": "web_search_call", "action": {"type": "search"}}
+        usage = {"input_tokens": 10, "output_tokens": 2, "attribution": {"large": ["block"]}}
+        events = [{"type": "response.output_item.done", "output_index": 0, "item": search},
+                  {"type": "response.output_item.done", "output_index": 1, "item": message},
+                  {"type": "response.completed", "response": {"status": "completed", "output": [], "usage": usage}}]
+        body = "".join(f"data: {json.dumps(event)}\n\n" for event in events).encode()
+        final = openai_api.read_stream(io.BytesIO(body), openai_api.StreamProgress())
+        self.assertEqual(final, {"status": "completed", "output": [search, message],
+                                 "usage": {"input_tokens": 10, "output_tokens": 2}})
+        # A final output that has items keeps them; streamed items do not replace them.
+        events[-1] = {"type": "response.completed", "response": {"status": "completed", "output": [message]}}
+        body = "".join(f"data: {json.dumps(event)}\n\n" for event in events).encode()
+        self.assertEqual(openai_api.read_stream(io.BytesIO(body), openai_api.StreamProgress()),
+                         {"status": "completed", "output": [message]})
+
     def test_incomplete_stream_labels_intermediate_counts(self):
         progress = openai_api.StreamProgress()
         progress.event({"type": "response.in_progress", "response": {
@@ -337,7 +361,7 @@ class AppTests(unittest.TestCase):
     def test_malformed_http_error_body_reports_status_without_code(self):
         bodies = {"list": b"[]", "string": b'"quota"', "error string": b'{"error": "quota"}',
                   "error list": b'{"error": ["quota"]}', "numeric code": b'{"error": {"code": 5}}',
-                  "not JSON": b"<html>"}
+                  "not JSON": b"<html>", "detail": b'{"detail": "Input must be a list"}'}
         for name, body in bodies.items():
             with self.subTest(name):
                 error = urllib.error.HTTPError(openai_api.API_URL, 400, "bad", cast(email.message.Message, {}),

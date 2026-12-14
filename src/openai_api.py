@@ -310,8 +310,13 @@ class StreamProgress:
 
 
 def read_stream(response: Iterable[bytes | str], progress: StreamProgress) -> object:
-    """Return the final response object from a Responses API server-sent event stream."""
-    final, data = None, []
+    """Return the final response object from a Responses API server-sent event stream.
+
+    A final event with an empty `output` takes the items that `response.output_item.done` events
+    streamed, and `usage.attribution` is dropped, so a saved response has the same shape whichever
+    billing source paid for it.
+    """
+    final, data, items = None, [], []
 
     def dispatch() -> None:
         nonlocal final
@@ -323,6 +328,8 @@ def read_stream(response: Iterable[bytes | str], progress: StreamProgress) -> ob
         progress.event(event)
         if kind == "error":
             raise StreamError(event.get("code") or (event.get("error") or {}).get("code") or "")
+        if kind == "response.output_item.done" and isinstance(event.get("item"), dict):
+            items.append(event["item"])
         if kind in TERMINAL_EVENTS:
             final = event.get("response")
 
@@ -336,6 +343,11 @@ def read_stream(response: Iterable[bytes | str], progress: StreamProgress) -> ob
         dispatch()
     if final is None:
         raise ValueError("stream ended without a final response")
+    if isinstance(final, dict):
+        if not final.get("output") and items:
+            final["output"] = items
+        if isinstance(usage := final.get("usage"), dict):
+            usage.pop("attribution", None)
     return final
 
 
@@ -357,7 +369,8 @@ def code_error(code: str | None, model: str) -> core.AppError | None:
 def http_error_code(exc: urllib.error.HTTPError) -> str | None:
     """Read the OpenAI error code from an HTTP error body, then close the body.
 
-    An unreadable or malformed body has no code, so the caller's status-code handling decides."""
+    An unreadable or malformed body has no code, so the caller's status-code handling decides; so
+    has a body of the form {"detail": "..."}, whose text is never shown."""
     try:
         body: object = json.loads(exc.read())
     except (ValueError, OSError, http.client.HTTPException):
@@ -402,6 +415,18 @@ def record_report_models(models: set[str] | None, settings: Mapping[str, object]
         models.add(label)
 
 
+def http_request(key: str, params: Request, *, compact: bool = False) -> tuple[urllib.request.Request, int]:
+    """The POST that sends one Responses API request, and the size of its body in bytes.
+
+    `compact` drops the spaces of the JSON body: the judge sends that form, the pipeline stages the
+    default one."""
+    text = compact_json(params) if compact else json.dumps(params, ensure_ascii=False)
+    data = text.encode("utf-8")
+    request = urllib.request.Request(API_URL, data=data, method="POST", headers={
+        "Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    return request, len(data)
+
+
 def api_request(key: str | None, model: str, effort: str, instructions: str, text: str,
                 schema: Mapping[str, object] | None = None, max_output_tokens: int = 12000, *,
                 service_tier: str | None = None) -> str:
@@ -415,15 +440,13 @@ def api_request(key: str | None, model: str, effort: str, instructions: str, tex
     if schema is not None:
         payload["text"] = {"format": {"type": "json_schema", "name": "reconciled_transcript",
                                       "strict": True, "schema": schema}}
-    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(API_URL, data=data, method="POST", headers={
-        "Authorization": "Bearer " + key, "Content-Type": "application/json"})
+    request, size = http_request(key, payload)
     # Whole-recording answers can legitimately take longer than small parts. With streaming
     # this bounds silence between events, not the whole answer.
     timeout = max(600, min(3600, math.ceil(max_output_tokens / 40)))
     for attempt in range(3):
         try:
-            with StreamProgress(request_bytes=len(data)) as progress, \
+            with StreamProgress(request_bytes=size) as progress, \
                     urllib.request.urlopen(request, timeout=timeout, context=core.ssl_context()) as response:
                 result = read_stream(response, progress)
             break
