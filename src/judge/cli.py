@@ -272,6 +272,8 @@ def main() -> int:
     try:
         if args.mode in ("research", "revise"):
             print(billing.console_line())
+            if models := billing.models_line():
+                print(models)
         path = execute(args)
     except (ValueError, KeyError, OSError, core.AppError) as exc:
         print(f"judge: {exc}", file=sys.stderr)

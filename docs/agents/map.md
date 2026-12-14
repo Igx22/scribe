@@ -153,7 +153,9 @@ local data lives. For one module's scope, read the first line of its docstring:
 - The `Billing:` line: `recording_pipeline.say_billing`, called from `process_files` and once
   from `recording_monitor.monitor_directory`, and `judge/cli.py` `main` for `research` and
   `revise`. The window's line: `launcher.native_billing_line` → `WindowState.billing` →
-  `#billing` in `launcher.html`. Both come from `billing.payer`.
+  `#billing` in `launcher.html`. Both come from `billing.payer`. On the ChatGPT plan `say_billing` and
+  the judge's `main` print `billing.models_line` under it: the account's models, read with one
+  request that waits at most `billing.MODELS_LINE_TIMEOUT` seconds.
 - Usage: only a plan request carries `billing` in `core.TextUsage` and in
   `judge.api.Receipt`. `report_usage.summarize_usage`, `console_line` and `render_usage`, and
   the judge's `render.usage` with `sections/usage/template.html` and the `usage` wording in

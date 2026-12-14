@@ -59,9 +59,29 @@ video file or a YouTube link, and its options before a run. It only prepares the
 itself happens in a console window, the same as one started from the command line.
 _Avoid_: dialog, GUI (as names for it)
 
-**Billing source** is what pays for the text requests Scribe sends to OpenAI: the person's
-ChatGPT subscription, whose limits the requests count against, or an OpenAI API key, charged
-per request. The person chooses it during setup, and Scribe never changes it on its own.
+**Billing source** is what pays for the text requests Scribe sends to OpenAI: a **ChatGPT plan**
+or an **API key**. The person chooses it during setup, and Scribe never changes it on its own.
+A person who chooses neither has no billing source: Scribe then sends no request to OpenAI and
+only offline transcripts remain.
+
+**ChatGPT plan** is the person's own paid ChatGPT subscription, for example Plus or Pro, used as
+a **Billing source** after a **Sign-in**. A request counts against the plan's usage and has no
+price of its own, so reports show its tokens and no cost. Scribe can see neither which plan the
+person has nor how much of it is left.
+_Avoid_: subscription (on its own), package
+
+**API key** is an OpenAI API account used as a **Billing source**: every request is charged at
+the model's rates, and reports show an estimated cost. Cloud speech recognition is paid with the
+API key whichever billing source pays for text.
+
+**Sign-in** is the approval a person gives in their browser, with their ChatGPT account, that
+lets this installation of Scribe spend their **ChatGPT plan**. It lasts until the person signs
+out or it expires unused.
+_Avoid_: login, authorization (as names for it)
+
+**Plan limit** is the amount of usage a **ChatGPT plan** allows within a period. When a request
+meets it, Scribe stops, keeps every finished stage as a **Checkpoint** and never pays with the
+**API key** instead.
 
 **Checkpoint** is a saved result from a processing stage. For example, if report
 generation fails after transcription finishes, Scribe can reuse the saved

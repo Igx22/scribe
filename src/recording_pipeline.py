@@ -1082,10 +1082,13 @@ def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
 
 
 def say_billing(args: scribe.Options) -> None:
-    """Print once per run what pays for its OpenAI requests; nothing with --offline, which sends none."""
+    """Print once per run what pays for its OpenAI requests and, on the ChatGPT plan, the models the
+    account offers; nothing with --offline, which sends none."""
     if not args.offline:
         audio = not args.summary_only and args.transcription_model in (core.ONLINE_MODE, core.COMBINED_MODE, core.ALL_MODE)
         core.say(billing.console_line(audio_api=audio))
+        if models := billing.models_line():
+            core.say(models)
 
 
 def process_files(files: Sequence[Path], args: scribe.Options) -> int:

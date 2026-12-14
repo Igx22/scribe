@@ -533,6 +533,13 @@ data/log/2026-11-08_151005-345678_4162_c3d4e5f6.log
   ```
 
   The second and third forms appear in the modes that send audio to GPT-Transcribe: the second when `.env` holds a usable key, the third when it holds none, so that cloud recognition cannot run. The e-mail is masked to its first character and its domain, so the full address is not in the log; a sign-in that carries no e-mail shows `Billing: ChatGPT plan` without an account. `--monitor-dir` prints the line once at its start, and `./judge.sh` prints it for `research` and `revise`. The line comes from the saved settings alone, with no network request. Details: [payment](#payment-and-configuration).
+- When a ChatGPT subscription pays, a second line follows with the models the account offers at that moment, the same list setup prints:
+
+  ```text
+  Models for this account: gpt-6.3-astra, gpt-6.2-sol, gpt-6-luna
+  ```
+
+  A model missing from the list cannot be used on the plan; choose another with `--summarize-model` or `--judge-model`. Reading the list is one short request to OpenAI that calls no model. Scribe waits up to 10 seconds for it and goes on without the line when the list cannot be read. An API key gets no such line.
 - Known credentials and recognizable API tokens are redacted, and so are the tokens of a ChatGPT sign-in. A log can still contain private file names and conversation excerpts. Git ignores the folder.
 - Logging is best-effort. If the file cannot be written, Scribe warns on stderr and continues with the same exit status. The launcher needs any Python 3.9+ for logging; without one it warns and continues.
 

@@ -68,6 +68,8 @@ UNUSABLE_REFRESH = frozenset({"invalid_grant", "invalid_refresh_token", "token_e
 # The default models of the text stages, which a ChatGPT account may not offer. Kept here rather than
 # imported: billing depends only on core and openai_api. tests/test_billing.py compares them.
 PLAN_CHECK_MODEL = "gpt-6-luna"
+MODELS_LABEL = "Models for this account: "
+MODELS_LINE_TIMEOUT = 10  # seconds a run waits for the list at its start before going on without the line
 # Each with the stages that use it and what to do when the account lacks it.
 DEFAULT_MODELS = {"gpt-6.2-sol": ("summaries and reconciliation", "choose another with --summarize-model"),
                   "gpt-6.3-astra": ("the debate judge", "choose another with --judge-model"),
@@ -205,7 +207,8 @@ def fresh(record: Credentials) -> bool:
 
 # --- HTTP ---
 
-def http_json(url: str, *, form: Mapping[str, str] | None = None, bearer: str = "") -> tuple[int, object]:
+def http_json(url: str, *, form: Mapping[str, str] | None = None, bearer: str = "",
+              timeout: float = 60) -> tuple[int, object]:
     """One request: a form POST when `form` is given, else a GET. The HTTP status and the JSON body.
 
     A body that is empty or not JSON is {}. Network failures raise OSError or HTTPException.
@@ -219,7 +222,7 @@ def http_json(url: str, *, form: Mapping[str, str] | None = None, bearer: str = 
         headers["Authorization"] = "Bearer " + bearer
     request = urllib.request.Request(url, data=data, headers=headers, method="GET" if form is None else "POST")
     try:
-        with urllib.request.urlopen(request, timeout=60, context=core.ssl_context()) as response:
+        with urllib.request.urlopen(request, timeout=timeout, context=core.ssl_context()) as response:
             return int(response.status), json_body(response.read())
     except urllib.error.HTTPError as exc:
         try:
@@ -615,10 +618,10 @@ def sign_out() -> bool | None:
     return confirmed
 
 
-def account_models(token: str) -> list[str] | None:
+def account_models(token: str, *, timeout: float = 60) -> list[str] | None:
     """The models the signed-in account lists; None when the list cannot be read."""
     try:
-        status, body = http_json(MODELS_URL, bearer=token)
+        status, body = http_json(MODELS_URL, bearer=token, timeout=timeout)
     except NETWORK_ERRORS:
         return None
     models = body.get("models") if isinstance(body, dict) else None
@@ -690,6 +693,23 @@ def console_line(*, audio_api: bool = False) -> str:
         return line
     audio = "; GPT-Transcribe audio: API key" if status().api_key else "; GPT-Transcribe audio needs OPENAI_API_KEY"
     return line + audio
+
+
+def models_line() -> str:
+    """The line a run on the ChatGPT plan prints under its billing line: the models the account offers.
+
+    It costs one short request, so it is "" when the plan does not pay, when the sign-in needs
+    attention or when OpenAI does not answer in time: the line informs, and what stops a run is
+    decided where the run resolves its payment.
+    """
+    paid = payer()
+    if paid is None or paid[0] != "chatgpt-plan":
+        return ""
+    try:
+        models = account_models(access_token(), timeout=MODELS_LINE_TIMEOUT)
+    except core.AppError:
+        return ""
+    return MODELS_LABEL + ", ".join(models) if models else ""
 
 
 def launcher_line() -> tuple[str, bool]:
@@ -841,9 +861,9 @@ def choose_plan() -> bool:
         core.say(f"OK ({PLAN_CHECK_MODEL} answered).")
     models = account_models(access_token())
     if models is None:
-        core.say("Models for this account: the list could not be read.")
+        core.say(MODELS_LABEL + "the list could not be read.")
     else:
-        core.say("Models for this account: " + (", ".join(models) or "none"))
+        core.say(MODELS_LABEL + (", ".join(models) or "none"))
         for model, (stages, remedy) in DEFAULT_MODELS.items():
             if model not in models:
                 core.say(f"Warning: this account does not list {model}, the default model for {stages}; {remedy}.")

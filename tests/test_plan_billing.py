@@ -585,7 +585,9 @@ class ReviewFixTests(unittest.TestCase):
 class BillingLineTests(unittest.TestCase):
     LINE = "Billing: ChatGPT plan · a***@example.com"
 
-    def run_files(self, *options, count=2):
+    MODELS = "Models for this account: gpt-6.3-astra, gpt-6-luna"
+
+    def run_files(self, *options, count=2, models=""):
         with tempfile.TemporaryDirectory() as tmp:
             sources = [Path(tmp) / f"talk-{n}.mkv" for n in range(count)]
             for source in sources:
@@ -596,6 +598,7 @@ class BillingLineTests(unittest.TestCase):
             with patch.dict(os.environ), patch.object(billing, "resolve", return_value=plan_auth()), \
                     patch.object(billing, "api_key", return_value=""), \
                     patch.object(billing, "console_line", return_value=self.LINE) as line, \
+                    patch.object(billing, "models_line", return_value=models), \
                     patch.object(recording_pipeline, "process_file"), \
                     patch.object(recording_pipeline, "check_platform_mode"), patch.object(core, "require_platform"), \
                     patch.object(core, "say", side_effect=lines.append):
@@ -612,8 +615,17 @@ class BillingLineTests(unittest.TestCase):
                 self.assertLess(lines.index(self.LINE), next(i for i, text in enumerate(lines) if text.startswith("\n[1/2]")))
                 line.assert_called_once_with(audio_api=audio)
 
+    def test_the_account_models_follow_the_billing_line_once_when_there_is_a_list(self):
+        lines, _ = self.run_files(models=self.MODELS)
+        self.assertEqual(lines[lines.index(self.LINE) + 1], self.MODELS)
+        self.assertEqual(lines.count(self.MODELS), 1)
+        lines, _ = self.run_files()
+        self.assertFalse(any(text.startswith("Models for this account") for text in lines))
+        self.assertNotIn("", lines)
+
     def test_offline_prints_no_billing_line(self):
-        lines, line = self.run_files("--offline")
+        with patch.object(billing, "models_line", side_effect=AssertionError("no request with --offline")):
+            lines, line = self.run_files("--offline")
         line.assert_not_called()
         self.assertNotIn(self.LINE, lines)
 

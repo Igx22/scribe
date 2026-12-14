@@ -79,12 +79,14 @@ class FakeOpenAI:
                                      "scope": billing.SCOPE, "token_type": "Bearer"})
         self.revocation: object = (200, {})
         self.models: object = (200, {"models": []})
+        self.timeouts = []
 
     def urls(self):
         return [url for url, _, _ in self.calls]
 
-    def __call__(self, url, *, form=None, bearer=""):
+    def __call__(self, url, *, form=None, bearer="", timeout=60):
         self.calls.append((url, dict(form or {}), bearer))
+        self.timeouts.append(timeout)
         if url == billing.OPENID_CONFIGURATION_URL:
             return 200, {"jwks_uri": JWKS_URL, "revocation_endpoint": REVOKE_URL}
         if url == JWKS_URL:
@@ -102,6 +104,8 @@ class FakeOpenAI:
                 raise self.revocation
             return self.revocation
         if url == billing.MODELS_URL:
+            if isinstance(self.models, Exception):
+                raise self.models
             return self.models
         raise AssertionError(f"Unexpected request to {url}")
 
@@ -507,6 +511,32 @@ class TokenTests(BillingTestCase):
         self.assertEqual(billing.status().account, "")
         self.assertEqual(billing.console_line(), "Billing: not set up · run ./scribe.sh --setup")
         self.assertEqual(self.openai.calls, [])
+
+    def test_models_line_lists_what_the_account_offers_only_when_the_plan_pays(self):
+        self.openai.models = (200, {"models": [{"slug": "gpt-6.3-astra", "visibility": "list"},
+                                               {"slug": "gpt-reserve", "visibility": "hide"},
+                                               {"slug": "gpt-6-luna", "visibility": "list"}]})
+        os.environ["OPENAI_API_KEY"] = "sk-test"
+        self.assertEqual(billing.models_line(), "")  # the API key pays
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        self.assertEqual(billing.models_line(), "")  # the plan is chosen, no sign-in is saved
+        self.assertEqual(self.openai.calls, [])
+        self.save(signed_in_record())
+        self.assertEqual(billing.models_line(), "Models for this account: gpt-6.3-astra, gpt-6-luna")
+        self.assertEqual(self.openai.calls, [(billing.MODELS_URL, {}, "access-1")])
+        self.assertEqual(self.openai.timeouts, [billing.MODELS_LINE_TIMEOUT])
+
+    def test_models_line_is_empty_when_the_list_cannot_be_read(self):
+        os.environ["SCRIBE_BILLING"] = "chatgpt-plan"
+        self.save(signed_in_record())
+        for answer in ((503, {}), (200, {"models": []}), OSError("no network")):
+            with self.subTest(answer=answer):
+                self.openai.models = answer
+                self.assertEqual(billing.models_line(), "")
+        # A sign-in that cannot be refreshed gives no line either; resolving the payment reports it.
+        self.save(signed_in_record(saved_at=int(time.time()) - 7200))
+        self.openai.refresh_answer = (400, {"error": "invalid_grant"})
+        self.assertEqual(billing.models_line(), "")
 
     def test_masking_keeps_the_first_character_and_the_domain(self):
         for email, masked in (("alice@example.com", "a***@example.com"), ("A.B@mail.example.org", "A***@mail.example.org"),
