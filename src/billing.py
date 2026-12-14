@@ -898,7 +898,7 @@ def setup_dialogue() -> None:
     """Ask in --setup how the user pays, sign in or check the key, and save SCRIBE_BILLING to .env."""
     env_path = core.APP_DIR / ".env"
     state = status()
-    # An installation that pays with its key without a saved choice keeps the key on Enter.
+    # What pays now: an installation without a saved choice may already pay with its key.
     current = state.choice or ("api-key" if state.source == "api-key" else None)
     core.say("How will Scribe pay for OpenAI text requests?")
     if current is not None:
@@ -911,7 +911,9 @@ def setup_dialogue() -> None:
     core.say(f"     Billing: {API_BILLING_URL}")
     core.say("  3) Skip - offline transcripts only")
     core.say("")
-    default = str(CHOICES.index(current) + 1) if current is not None else "1"
+    # Enter keeps a choice an earlier setup saved. Until one is saved it takes the recommended answer,
+    # also on an installation that has paid with its key so far.
+    default = str(CHOICES.index(state.choice) + 1) if state.choice is not None else "1"
     while (answer := ask(f"Choice [{default}]: ") or default) not in ("1", "2", "3"):
         core.say("Enter 1, 2 or 3.")
     selected = CHOICES[int(answer) - 1]

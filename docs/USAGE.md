@@ -75,13 +75,14 @@ How will Scribe pay for OpenAI text requests?
 Choice [1]:
 ```
 
-This is the question on an installation that has nothing to pay with yet. Once there is something, a line under the question names it and the default follows it:
+This is the question on an installation that has nothing to pay with yet. Once there is something, a line under the question names it. Enter keeps an answer that an earlier setup saved; until one is saved, Enter takes answer 1:
 
 | Line | When | Default |
 | --- | --- | --- |
 | (no line) | No choice is saved and `.env` holds no usable key | `1` |
+| `Current: API key` | No choice is saved and `.env` holds a usable key | `1` |
 | `Current: ChatGPT plan · a***@example.com` | The plan is chosen; the account is shown while a sign-in is saved | `1` |
-| `Current: API key` | The key is chosen, or no choice is saved and `.env` holds a usable key | `2` |
+| `Current: API key` | The key is chosen | `2` |
 | `Current: no payment (offline transcripts only)` | Answer 3 is saved | `3` |
 
 | Answer | What setup does | Line saved in `.env` |
@@ -91,7 +92,7 @@ This is the question on an installation that has nothing to pay with yet. Once t
 | `3` | Nothing to pay with: OpenAI requests are off, text and audio alike, and you run Scribe with [`--offline`](#fully-offline-mode). | `SCRIBE_BILLING=none` |
 
 - Answer 3, and answer 2 once its key is accepted, also sign out of ChatGPT when a sign-in exists.
-- The question comes back on every `./scribe.sh --setup` in a terminal, and Enter keeps what the `Current:` line names. An installation that already pays with a key in `.env` therefore keeps the key on Enter, also when it was set up before this question existed. With answer 1 and a saved sign-in, setup asks `Keep this account? [Y/n]` and opens no browser when you keep it.
+- The question comes back on every `./scribe.sh --setup` in a terminal, and Enter keeps the answer saved by an earlier setup. An installation set up before this question existed has no saved answer: it shows `Current: API key` when `.env` holds a key, and Enter takes answer 1, so type `2` to keep paying with the key. With answer 1 and a saved sign-in, setup asks `Keep this account? [Y/n]` and opens no browser when you keep it.
 - A sign-in that fails, or gets no answer within the 10 minutes, does not stop setup. Setup still prepares the media tools and the models, ends successfully, and prints as its last lines `WARNING:` with the error and `No choice was saved. Run ./scribe.sh --setup again to choose how to pay.` Run setup again to sign in or to choose another answer. Ctrl+C stops setup at once.
 - The question is not asked with `--setup --offline`, or when setup does not run in a terminal, for example from a script. Setup then prints `Skipped the question of how to pay for OpenAI requests; ./scribe.sh --setup in a terminal asks it.` and prepares everything else.
 

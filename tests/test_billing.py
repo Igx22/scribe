@@ -684,9 +684,18 @@ class SetupDialogueTests(BillingTestCase):
         self.assertNotIn("SCRIBE_BILLING", os.environ)
         self.assertEqual(self.saved(), {"ext_agent_host_id": "urn:uuid:host", "client_id": ISSUED})
 
-    def test_an_installation_that_pays_with_its_key_keeps_it_on_enter(self):
+    def test_a_key_without_a_saved_choice_is_named_and_the_plan_stays_the_default(self):
         self.env.write_text("OPENAI_API_KEY=sk-test\n")
         os.environ["OPENAI_API_KEY"] = "sk-test"
+        output = self.run_dialogue("")
+        self.assertIn("Current: API key\n", output)
+        self.assertEqual(self.prompts, ["Choice [1]: "])
+        self.assertEqual(self.signed_in, 1)
+        self.assertTrue(output.endswith(f"Saved SCRIBE_BILLING=chatgpt-plan in {self.env}\n"), output)
+
+    def test_a_saved_key_choice_is_kept_on_enter(self):
+        self.env.write_text("OPENAI_API_KEY=sk-test\nSCRIBE_BILLING=api-key\n")
+        os.environ.update(OPENAI_API_KEY="sk-test", SCRIBE_BILLING="api-key")
         output = self.run_dialogue("", "")
         self.assertIn("Current: API key\n", output)
         self.assertEqual(self.prompts[0], "Choice [2]: ")
@@ -743,9 +752,9 @@ class SetupDialogueTests(BillingTestCase):
             return ""
 
         output = self.run_dialogue("2", "", "", edit)
-        # The old key pays already, so it is the current choice and the default.
+        # The old key pays already, so it is named; with no saved choice the default is still the plan.
         self.assertIn("Current: API key\n", output)
-        self.assertEqual(self.prompts, ["Choice [2]: ", f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter. ",
+        self.assertEqual(self.prompts, ["Choice [1]: ", f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter. ",
                                         "Try again or skip? [T/s] ",
                                         f"Put your key into {self.env} as OPENAI_API_KEY=..., then press Enter. "])
         self.assertIn(f"Created {self.env} from .env.example.\nNo API key found in {self.env}.\n", output)
