@@ -277,8 +277,6 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
   case with `report.json`, `report.html` and `sections/`.
 - `data/log/`: console logs, one per run.
 - `data/comparison/<experiment>/`: experiment outputs, kept apart from ordinary results.
-- `data/comparison/siwc-probe/`: the script and the raw answers of the Sign in with ChatGPT
-  probe that `docs/adr/research-chatgpt-plan-billing.md` reports.
 - `data/*.log.md`, `*.summary.html`, `*.judge.html`: results of runs started from the
   repository root.
 - `.local/testrecords/`: recordings and transcripts for live runs, when present.

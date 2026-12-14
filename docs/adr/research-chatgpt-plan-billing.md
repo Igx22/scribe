@@ -12,9 +12,9 @@ Measured results, OpenAI's documentation and what nobody measured are kept apart
 One probe on 2026-12-13 with one ChatGPT Pro account, against the real service: a standalone
 script signed in with ChatGPT and sent short Responses API requests with the tokens it
 received. **This is one account on one day.** It shows what that account was allowed then,
-not what another plan, another account or a later date allows. The script and the raw
-answers are in `data/comparison/siwc-probe/`, which git ignores. The probe ran before the
-feature was written.
+not what another plan, another account or a later date allows. The script and its raw
+answers were not kept: this table is the record. The probe ran before the feature was
+written.
 
 | Check | Result |
 | --- | --- |
