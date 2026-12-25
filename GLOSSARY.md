@@ -34,7 +34,7 @@ leaves the **Final transcript** unchanged.
 skips it until reprocessing is requested.
 
 **Final report** is the single, self-contained `.summary.html` file Scribe generates
-from a local recording or a YouTube video. It embeds the summaries, final transcript,
+from a local recording or a YouTube or Telegram video. It embeds the summaries, final transcript,
 available source views and any included YouTube comments. The file contains all
 the content, styles and scripts a browser needs to display it offline.
 

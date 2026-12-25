@@ -162,12 +162,11 @@ OpenAI's documentation and was not observed:
 
 ## TDL is a pinned separate program
 
-Telegram videos that need an account are downloaded by TDL, a Go program under AGPL-3.0. Scribe,
-under MIT, neither contains nor redistributes it: it downloads one pinned release on first use,
-checks it against a SHA-256 in the code and starts it as a child process, also when the user has
-TDL installed, because it depends on the text this version prints and logs. The alternatives were a
-Go code base in this repository, or Telethon, which makes every user register an application with
-Telegram. The facts Scribe relies on: [Telegram video](../specs/telegram-video.md#what-tdl-does).
+Telegram videos that need an account are downloaded by TDL, a Go program under AGPL-3.0 that Scribe,
+under MIT, neither contains nor redistributes: it fetches one release pinned by SHA-256 on first use
+and runs it as a child process. It never uses a TDL the user has installed, because it depends on the
+[text this version prints and logs](../specs/research-telegram-tdl.md). The alternatives were a Go code
+base in this repository, or Telethon, which makes every user register an application with Telegram.
 
 ## The Telegram session lives outside `data/`
 

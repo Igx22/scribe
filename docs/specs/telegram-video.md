@@ -1,6 +1,6 @@
 # Telegram video download
 
-Specification, implemented (#57–#62), tracked in [#56](https://github.com/Igx22/scribe/issues/56). Still open: the owner's live checks, listed at the end of [Testing Decisions](#testing-decisions).
+Specification, implemented ([#57](https://github.com/Igx22/scribe/issues/57)–[#62](https://github.com/Igx22/scribe/issues/62)), tracked in [#56](https://github.com/Igx22/scribe/issues/56). Still open: the owner's live checks, listed at the end of [Testing Decisions](#testing-decisions).
 
 ## Problem Statement
 
@@ -30,7 +30,8 @@ Scribe asks the user to sign in to Telegram only when it has to:
 
 1. If this installation is already signed in, Scribe downloads the video with TDL.
 2. If it is not signed in and the post is public, Scribe first tries to download the video anonymously from Telegram's public web page.
-3. If the web page does not offer the file, or the post is in a private channel, Scribe explains why it needs a sign-in, shows a QR code in the terminal and then downloads the video. The sign-in is saved, so this happens once.
+3. If Telegram no longer accepts the saved sign-in, Scribe goes on as if it were not signed in, so a public post may still need no new one.
+4. If the web page does not offer the file, or the post is in a private channel, Scribe explains why it needs a sign-in, shows a QR code in the terminal and then downloads the video. The sign-in is saved, so this happens once.
 
 The user has to know one limit in advance: **a public channel does not guarantee a download without a sign-in.** Telegram's public web page offers only small files. For larger videos it shows "Media is too big", without a link to the file.
 
@@ -49,7 +50,11 @@ User -> Scribe : --tg-video URL or\n--tg-video-download URL
 group#DBEAFE #EFF6FF Telegram video additions
   Scribe -> Scribe : validate the link, lock the post,\nlook for a verified earlier download
   alt no earlier download
-    opt not signed in and the post is public
+    opt a sign-in is saved
+      Scribe -> TDL : download one post
+      TDL --> Scribe : video, or the session was rejected
+    end
+    opt still no file and the post is public
       Scribe -> Web : anonymous request (yt-dlp)
       Web --> Scribe : small video file, or no file
     end
@@ -57,7 +62,7 @@ group#DBEAFE #EFF6FF Telegram video additions
       opt TDL is not installed
         Scribe -> Scribe : download the pinned TDL release,\ncheck its SHA-256, install it
       end
-      opt not signed in
+      opt no other run has signed in meanwhile
         Scribe -> User : explain the access, show the QR code
         User -> API : approve in the Telegram app
         API --> TDL : session, saved for later runs
@@ -171,6 +176,7 @@ end
 - Verification, publishing without overwriting, the per-video lock, the saved record with the file hash, and the reuse of a verified file already exist for YouTube. They are generalised and shared instead of being copied. The on-disk format and names of existing YouTube downloads must not change.
 - Telegram records live in `.scribe-telegram` inside the output folder, beside the existing `.scribe-youtube`.
 - The published name is the video's title or original file name followed by the post identity in square brackets, cleaned by the same rules as YouTube names.
+- TDL writes the original file name into the name of its scratch file, which may have 255 bytes. A name of up to 240 bytes stays whole. A longer one is cut to 60 characters and loses its extension with the rest, so no part of the extension reaches the title. TDL puts `!` in place of characters that file names cannot hold, such as `/` and `:`. Scribe keeps the `!`, because it cannot tell it from one the sender wrote.
 - Both options apply the same check as YouTube: a readable MKV, MP4 or WebM file with picture and sound. A video without sound or in another container is reported as unsupported.
 - `--tg-video` passes the video to the ordinary pipeline as a local recording. The report has no Telegram link, no post text and no comments in this version.
 
@@ -178,7 +184,7 @@ end
 
 - It uses the Telegram extractor of the yt-dlp version that Scribe already installs, limited to that extractor.
 - An empty extractor result means "not available anonymously" and leads to the sign-in. A network error is reported as a network error and never leads to a sign-in request.
-- The route is skipped when a session is saved: TDL also handles posts the web page does not offer.
+- The route is skipped while a saved session works: TDL also handles posts the web page does not offer. After Telegram rejected the session, a public post takes this route like one without a session.
 
 ### TDL as a separate program
 
@@ -194,12 +200,13 @@ end
 - Scribe always uses its own copy, even when TDL is installed on the system. One pinned version means one tested behaviour. This differs from FFmpeg on purpose: Scribe depends on the text TDL prints, which can change between versions.
 - TDL runs without an attached terminal, with its question about resuming turned off, for one post, into a new scratch folder. Every attempt starts from the beginning.
 - TDL gets only the environment variables it needs. Scribe's own hold API keys, and `TDL_STORAGE` or `TDL_NS` would lead TDL to another session. `TDL_PROXY` is passed on, because TDL ignores the usual proxy variables.
-- **The exit code alone does not prove success.** [TDL exits with 0](#what-tdl-does) for a deleted post, for a post without media and after an interrupt, which can leave an incomplete file under its final name. Success means all of these: exit code 0, no signal from Scribe, a line in the output that reports the end of the transfer, no download error in the log of this run, and exactly one finished file in the scratch folder, which then passes Scribe's check.
-- Scribe follows TDL's log while TDL runs. After an error inside the file TDL would wait forever, so Scribe stops it, deletes the scratch folder and names the cause from the log. The scratch folder of a run that was killed is deleted by the next run for the same post.
+- **The exit code alone does not prove success.** [TDL exits with 0](research-telegram-tdl.md#results-that-cannot-be-taken-at-face-value) for a deleted post, for a post without media and after an interrupt, which can leave an incomplete file under its final name. Success means all of these: exit code 0, no signal from Scribe, a line in the output that reports the end of the transfer, no download error in the log of this run, and exactly one finished file in the scratch folder, which then passes Scribe's check.
+- Scribe follows TDL's log while TDL runs. After an error inside the file TDL would wait forever, so Scribe stops it, deletes the scratch folder and names the cause from the log.
+- Ctrl+C, SIGTERM and SIGHUP, which a closed terminal window sends, end Scribe only after it has stopped TDL and deleted the scratch folder, in the sign-in and the chat list too. Further signals do not cut this cleanup short. The exit status stays the same as in the rest of Scribe, where SIGTERM and SIGHUP end the run at once, and a run started with `nohup` still ignores SIGHUP. SIGKILL cannot be handled: the next run for the same post deletes the scratch folder that such a run left.
 - TDL redraws a coloured progress bar several times a second. Scribe reads the output, shows its own progress lines at its usual interval and never forwards the raw text, because it contains chat names. If the progress cannot be parsed, Scribe reports the elapsed time only.
-- TDL reconnects without a time limit, and Scribe ends a download when the number of received bytes has not changed for 10 minutes. TDL does not say when Telegram asks to wait, so this message names both possible causes: Telegram may be limiting requests, or the connection may be down.
+- TDL reconnects without a time limit, and Scribe ends a download when for 10 minutes neither the number of received bytes in TDL's output has changed nor the file in the scratch folder has grown. A download whose output cannot be parsed is therefore not taken for a stalled one. TDL does not say when Telegram asks to wait, so this message names both possible causes: Telegram may be limiting requests, or the connection may be down.
 - Failures are sorted into a short list with one message each: not signed in, no access to the channel, no such channel, post deleted or without a video, no data for 10 minutes, network, disk, anything else. The last message names the location of TDL's own log.
-- A photo or another file that is not a video gets the message for a post without a video.
+- A photo, a voice recording or another file that is not a video gets the message for a post without a video. Voice recordings (`.m4a`) and photos (`.heic`) can use the container of MP4, so Scribe looks for a video track in it. A video without sound has one and keeps its own message.
 
 ### Session
 
@@ -212,8 +219,8 @@ end
 - The sign-in talks directly to the controlling terminal instead of Scribe's standard output, because Scribe copies its output to a log file. The log receives one line saying that the sign-in succeeded or failed, without the account name.
 - The QR code renews itself until the user scans it or presses Ctrl+C, and Scribe says so. Ctrl+C means a cancelled sign-in, whatever TDL's exit code is. Scribe restores the terminal settings after every sign-in, because TDL stopped at the password question leaves the terminal without echo.
 - Without a terminal, or in the background, a required sign-in is an error that names the command to run in a terminal.
-- If TDL reports that the saved session is not authorised, Scribe offers one new sign-in and repeats the download once.
-- Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so. After the wait it uses the sign-in that the first run saved. The lock is held only while TDL is needed: the public web page, a saved video and the processing of a video do not wait for it.
+- If Telegram rejects the saved session, Scribe goes on as if it were not signed in. For a public post it says so and tries the anonymous web page first; only if the page does not offer the video does it ask for a sign-in. For a private post it asks at once. A run asks for at most one sign-in and never tries the web page twice.
+- Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so. After the wait it uses the sign-in that the first run saved. The lock is held only while TDL is needed: the public web page, a saved video and the processing of a video do not wait for it. After the web page Scribe takes the lock again and first looks whether another run has signed in meanwhile.
 
 ### The launcher window
 
@@ -252,12 +259,13 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
 
 - A good test here checks what the user can observe: the exit code, the files in the output folder, the messages and whether processing started. It does not check which internal function was called.
 - **One seam:** tests call the command-line entry point with real arguments. The outside programs are replaced where Scribe meets them. A small stand-in script takes the place of the TDL binary and is started as a real child process, so the arguments, environment, file permissions, output parsing and exit codes are all exercised. yt-dlp is replaced at its public class, as existing tests do. The step that processes one recording is replaced as in the YouTube tests, so no model or API is used.
-- The stand-in TDL plays these cases: success, success without a file, a rejected session, no access, a private link that works only after the chats were listed, a stall, a partial file, an endless wait after an error inside the file with an incomplete file under its final name, unreadable output, and exit code 0 after an interrupt. The time limits can be shortened in tests.
+- The stand-in TDL plays these cases: success, success without a file, a rejected session, no access, a private link that works only after the chats were listed, a stall, a partial file, a silent wait in each command, a file that grows while the output is unreadable, an endless wait after an error inside the file with an incomplete file under its final name, unreadable output, and exit code 0 after an interrupt. The time limits can be shortened in tests.
 - Behaviour to cover:
   - `--tg-video` processes and opens the report; `--tg-video-download` does neither and works with no billing source;
   - each invalid combination of options fails before any network access;
   - each accepted and rejected form of link;
-  - the order of the routes: saved session, anonymous, sign-in;
+  - the order of the routes: saved session, anonymous, sign-in, also after a rejected session;
+  - a kill, a closed terminal window and a repeated Ctrl+C in a download, in the chat list and in the sign-in, checked on Scribe as a process of its own;
   - the reuse of one download by both options, also after the file was renamed, and a new download when the file is damaged;
   - no unfinished file in the output folder and no overwritten file;
   - permissions of the session folder and files;
@@ -277,64 +285,66 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
 
 The work is split into six tickets under [#56](https://github.com/Igx22/scribe/issues/56). The issues only name the result; the acceptance criteria are here. Every ticket also brings its own tests, usage guide text, README changes and glossary, ADR or code map entries, as described above.
 
+A ticked box is confirmed in the code and by tests, in which a stand-in plays TDL and made-up pages play Telegram's; the launcher page was also checked in a browser. A box that only a live check can prove stays open and says so.
+
 ### Share the verified download code: [#57](https://github.com/Igx22/scribe/issues/57)
 
 Blocked by nothing.
 
-- [ ] Verification, publishing without overwriting, the per-video lock, the saved record and the reuse of a file can serve a source other than YouTube.
-- [ ] YouTube downloads made before this change are still reused; their record format and file names are unchanged.
-- [ ] The existing YouTube tests pass without a change in what they expect.
+- [x] Verification, publishing without overwriting, the per-video lock, the saved record and the reuse of a file can serve a source other than YouTube.
+- [x] YouTube downloads made before this change are still reused; their record format and file names are unchanged.
+- [x] The existing YouTube tests pass without a change in what they expect.
 
 ### `--tg-video-download` without a sign-in: [#58](https://github.com/Igx22/scribe/issues/58)
 
 Blocked by [#57](https://github.com/Igx22/scribe/issues/57).
 
-- [ ] A small public video is saved, checked and named by the rules above. Scribe prints its path and the command that processes it.
-- [ ] The run needs no billing source and no speech models, and sends no OpenAI request.
-- [ ] A repeated run reuses the file, also after it was renamed.
-- [ ] Every rejected link and every invalid combination of options fails with its own message before any network access.
-- [ ] When the web page does not offer the file, or the channel is private, Scribe says that this video needs a Telegram sign-in, which is not supported yet. A network error is reported as a network error.
+- [x] A small public video is saved, checked and named by the rules above. Scribe prints its path and the command that processes it.
+- [x] The run needs no billing source and no speech models, and sends no OpenAI request.
+- [x] A repeated run reuses the file, also after it was renamed.
+- [x] Every rejected link and every invalid combination of options fails with its own message before any network access.
+- [x] When the web page does not offer the file, or the channel is private, Scribe says that this video needs a Telegram sign-in, which is not supported yet. A network error is reported as a network error. ([#60](https://github.com/Igx22/scribe/issues/60) replaced "is not supported yet" with the sign-in itself; without a terminal the message names the command to run in one.)
 
 ### `--tg-video`: [#59](https://github.com/Igx22/scribe/issues/59)
 
 Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
 
-- [ ] The video goes through the ordinary pipeline, and the reports open after a successful run.
-- [ ] The processing options work as they do with `--youtube`, including `--judge` and `--summary-only`.
-- [ ] A video saved with `--tg-video-download` is not downloaded again.
-- [ ] A failed recognition or report leaves the video in place.
+- [x] The video goes through the ordinary pipeline, and the reports open after a successful run.
+- [x] The processing options work as they do with `--youtube`, including `--judge` and `--summary-only`.
+- [x] A video saved with `--tg-video-download` is not downloaded again.
+- [x] A failed recognition or report leaves the video in place.
 
 ### Sign-in and download with TDL: [#60](https://github.com/Igx22/scribe/issues/60)
 
 Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
 
-- [ ] First, before the rest is built: the pinned TDL release file, downloaded by a program, starts on macOS. If it does not, work stops and the owner decides how to go on.
-- [ ] TDL is downloaded only when it is needed. With a wrong checksum nothing is unpacked or started.
-- [ ] Scribe explains the access, shows the QR code and accepts the two-step verification password. Later runs need no sign-in. Without a terminal, Scribe stops with an error.
-- [ ] A video from a private channel and a public video that the web page does not offer are downloaded, with progress lines.
-- [ ] With a saved session Scribe uses TDL at once; without one it tries the anonymous route first for a public post.
-- [ ] Exit code 0 without a finished file is a failure, and Scribe never publishes an unfinished file.
-- [ ] Only the owner can read the session files. The user's own `~/.tdl` is untouched.
-- [ ] The console log contains no QR code, password, account name or chat name.
+- [ ] First, before the rest is built: the pinned TDL release file, downloaded by a program, starts on macOS. If it does not, work stops and the owner decides how to go on. *Open: only a live check proves it. One passed on 2026-12-25, see [Further Notes](#what-was-checked-on-2026-12-25); the start after Scribe's own download is still to be checked.*
+- [x] TDL is downloaded only when it is needed. With a wrong checksum nothing is unpacked or started.
+- [ ] Scribe explains the access, shows the QR code and accepts the two-step verification password. Later runs need no sign-in. Without a terminal, Scribe stops with an error. *Open: confirmed with the stand-in; a scan and a password with the real TDL and Telegram need a live check.*
+- [ ] A video from a private channel and a public video that the web page does not offer are downloaded, with progress lines. *Open: confirmed with the stand-in; the real downloads need a live check.*
+- [x] With a saved session Scribe uses TDL at once; without one it tries the anonymous route first for a public post.
+- [x] Exit code 0 without a finished file is a failure, and Scribe never publishes an unfinished file.
+- [x] Only the owner can read the session files. The user's own `~/.tdl` is untouched.
+- [x] The console log contains no QR code, password, account name or chat name.
 
 ### Failures and parallel runs: [#61](https://github.com/Igx22/scribe/issues/61)
 
 Blocked by [#60](https://github.com/Igx22/scribe/issues/60).
 
-- [ ] Each kind of failure listed under "TDL as a separate program" has its own message that says what to do.
-- [ ] When the saved session is no longer authorised, Scribe offers one new sign-in and repeats the download once.
-- [ ] A second run waits for the first and says so.
-- [ ] An interrupted run leaves no scratch files and no lock that blocks the next run.
+- [x] Each kind of failure listed under "TDL as a separate program" has its own message that says what to do. (The texts by which Scribe tells them apart come from TDL's source and offline runs; what the real service causes is listed under [Not checked yet](#not-checked-yet).)
+- [x] When the saved session is no longer authorised, Scribe offers one new sign-in and repeats the download once. (Since the review, a public post tries the web page before the sign-in.)
+- [x] A second run waits for the first and says so.
+- [x] An interrupted run leaves no scratch files and no lock that blocks the next run.
 
 ### Telegram tab in the launcher window: [#62](https://github.com/Igx22/scribe/issues/62)
 
 Blocked by [#59](https://github.com/Igx22/scribe/issues/59) and [#60](https://github.com/Igx22/scribe/issues/60).
 
-- [ ] The tab looks and behaves as described under "The launcher window", in both themes, and the window keeps its size.
-- [ ] Run starts `--tg-video` or, with **Download only**, `--tg-video-download`. The second command never contains `--judge`.
-- [ ] The File and YouTube tabs work as before.
+- [x] The tab looks and behaves as described under "The launcher window", in both themes, and the window keeps its size.
+- [x] Run starts `--tg-video` or, with **Download only**, `--tg-video-download`. The second command never contains `--judge`.
+- [x] The File and YouTube tabs work as before.
 
-The live checks under "Testing Decisions" remain the condition for closing #56 itself.
+The live checks under "Testing Decisions" remain the condition for closing [#56](https://github.com/Igx22/scribe/issues/56) itself.
 
 ## Out of Scope
 
@@ -364,20 +374,7 @@ These are single observations, not benchmarks:
 
 ### What TDL does
 
-These facts about v0.20.4 shaped the decisions above. "Source" means read in the source code at that tag. "Offline" means measured on macOS without a Telegram server, with a build of that source or with its download code over a simulated Telegram. None of them has been seen with the real service.
-
-| Behaviour | Evidence |
-| --- | --- |
-| After an error inside the file, for example a full disk or an ended session, TDL waits forever and leaves an incomplete file under its final name. Only the log names the error. | Source, offline |
-| An interrupt ends a download and a QR sign-in with exit code 0 and no message. | Source, offline |
-| A deleted post and a post without media end with exit code 0 and no file. | Source, offline |
-| When Telegram asks to wait, TDL waits silently for the full time, without an upper limit. | Source, offline |
-| A link to a private channel needs the channel's access key in TDL's database. A new sign-in has none; `tdl chat ls` stores them. | Source |
-| The three causes of an unknown private channel, no access, a wrong number and a missing access key, print the same text. | Source, offline |
-| The session database exists also after a failed sign-in, and a new sign-in overwrites the old session before the code is scanned. | Source; the first part offline |
-| The password question works only when standard input and output are a terminal. | Source, offline |
-| TDL registers as Telegram Desktop on Windows, not under its own name. | Source |
-| By default TDL gives up when the connection drops more than 5 minutes after the last connect. | Source |
+The facts about v0.20.4 that shaped the decisions above, each with its evidence, are in [What TDL v0.20.4 does as a child process](research-telegram-tdl.md).
 
 ### Not checked yet
 

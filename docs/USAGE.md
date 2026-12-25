@@ -359,8 +359,8 @@ It accepts only `--output-dir`. Any other option, such as `--judge` or `--offlin
 Both options save the video by the same rules:
 
 - Without `--output-dir`, the video goes to `./data` in the launch directory.
-- The file name is the text of the post or, after a Telegram sign-in, the original name of the file, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten.
-- Scribe records the link and the verified file hash in `.scribe-telegram` inside the output folder. A repeat run reuses the video, also after you rename it, as long as the name still ends with `[channel-123]` and the file stays in the folder. A damaged or interrupted download is never reused.
+- The file name is the text of the post or, after a Telegram sign-in, the original name of the file, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten. A `!` in an original name can stand for a character that file names cannot hold, such as `/` or `:`.
+- Scribe records the link and the verified file hash in `.scribe-telegram` inside the output folder. A repeat run reuses the video, also after you rename it, as long as the name still ends with `[channel-123]` and the file stays in the folder. A damaged or interrupted download is never reused. `Ctrl+C`, a closed terminal window or a `kill` during a download with a Telegram sign-in also stops TDL and deletes the unfinished file.
 - The file must be a readable MKV, MP4 or WebM video with picture and sound. A video without sound is rejected.
 
 **Which links work.** To copy a link in Telegram, open the menu of the post that holds the video and choose **Copy Link** or **Copy Post Link**. Scribe accepts:
@@ -386,7 +386,7 @@ Run the command in a terminal. Scribe says why it needs the sign-in and shows a 
 
 A run without a terminal, for example from a script or in the background, does not wait. It stops with an error that contains the command to run in a terminal.
 
-If you ended the session in Telegram, Scribe asks for one new sign-in during the next download and then repeats the download.
+If you ended the session in Telegram, the next download says that Telegram no longer accepts the saved sign-in and goes on as if you had never signed in. A public video is first tried on the public web page, and Scribe asks for a new sign-in only if the page does not offer it. For a private channel it asks at once. A run asks for at most one sign-in.
 
 Only one run at a time can use the sign-in. A second run says that it is waiting, continues when the first has finished signing in and downloading, and needs no sign-in of its own if the first one saved it. Small public videos downloaded without a sign-in, videos saved earlier and the processing of a video do not wait.
 
@@ -406,7 +406,7 @@ What you agree to:
 | --- | --- |
 | Downloading the video needs a Telegram sign-in, and this run has no terminal | Run the printed command in a terminal. Later runs then need no terminal. |
 | The Telegram sign-in did not succeed | Run the command again. If you typed a password, check it. |
-| Telegram no longer accepts the saved sign-in | Scan the new QR code. If the run ended with this message, run the command again in a terminal and sign in. |
+| Telegram no longer accepts the saved sign-in | Nothing if the run goes on with the public web page. Otherwise scan the new QR code. If the run ended with this message, run the command again in a terminal and sign in. |
 | Your Telegram account has no access to the channel of this post | Open the link in Telegram with the same account. Join the channel, then run the command again. |
 | This post was deleted or holds no video | Open the link in Telegram and copy the link of the post that holds the video. |
 | No data arrived from Telegram for 10 minutes | Telegram may be limiting your requests, or the connection may be down. Check the network and try again later. |

@@ -111,14 +111,14 @@ local data lives. For one module's scope, read the first line of its docstring:
   `tests/__init__.py` replaces all of them before any test runs; `tests.LAUNCHER_NATIVES`
   keeps the real ones for tests that replace the system calls inside them.
 - Report opening after `-f`, `--youtube` and `--tg-video`: `recording_pipeline.open_reports`, called from
-  `scribe.main`, `recording_pipeline.process_youtube` and `process_telegram`, and
+  `scribe.main` and `recording_pipeline.process_download`, which both downloads share, and
   `launcher.native_open_reports`. `--monitor-dir` calls `process_files` directly and opens
   nothing.
 - Notice of the first model download: `model_setup.missing_download_size` (the same file
   selection as `ensure_models`) → `launcher.models_notice` → `WindowState.notice` → `#notice`
   in the page, which shares the line under the form with `#error`.
 - Telegram tab: `telegram_video.telegram_post` checks the link, `launcher.choice_error` shortens its
-  message to the window's hint, `telegram_video.signed_in` → `WindowState.telegram` → `#telegram`.
+  message to the window's hint, `launcher.native_telegram_line` → `WindowState.telegram` → `#telegram`.
   `showProcessing` in the page switches off what **Download only** does not need. Approved
   layout: `docs/specs/telegram-launcher-tab.png`.
 - Tests: `tests/test_launcher.py`; installation in `tests/test_setup.py`. Documented in
@@ -136,21 +136,23 @@ local data lives. For one module's scope, read the first line of its docstring:
 ### Telegram videos
 
 - `src/telegram_video.py` holds the feature: `telegram_post` checks the link, `obtain` picks
-  the way to get the video, `download_from_web` is the anonymous one, `sign_in` and
-  `download_with_session` use the TDL program, `download_only` is `--tg-video-download`.
+  the way to get the video, `download_from_web` is the anonymous one,
+  `download_with_saved_session` and `download_after_sign_in` use the TDL program,
+  `download_only` is `--tg-video-download`.
   `scribe.download_telegram_video` checks its options. `--tg-video` is
   `recording_pipeline.process_telegram`; `scribe.main` checks its options beside those of
   `--youtube`.
 - The lock, verification, publishing, record and reuse are shared with YouTube:
-  `media_input.VideoSource`, `video_lock`, `reuse_video`, `publish_video`.
+  `media_input.VideoSource`, `video_lock`, `downloaded_file`, `reuse_video`, `publish_video`.
 - `scribe.sh` repeats the `--offline` check, before it prepares the environment, and installs
   nothing for an option that the Telegram option does not accept.
 - TDL: `tdl_program` installs the pinned release (`TDL_VERSION`, `TDL_RELEASES`), `tdl` starts
   it with the session folder `SESSION` as its home, `follow` reads its output and `TdlLog` its
   log, `tdl_failure` sorts the errors. A new version of TDL can change all of this text; what
-  is known about it is in the specification, "What TDL does". `signed_in` is a local check.
-- `download_with_account` holds `session_lock` around every start of TDL and allows one new
-  sign-in per run. A run takes the lock of its post first, then that of the session; both are
+  is known about it: `docs/specs/research-telegram-tdl.md`. `signed_in` is a local check.
+- Every use of TDL is inside `cleaned_up`, which stops it on Ctrl+C, SIGTERM and SIGHUP before
+  Scribe ends, and `session_lock`. A sign-in happens only in `download_after_sign_in`, at most
+  once per run. A run takes the lock of its post first, then that of the session; both are
   `media_input.waiting_lock`.
 - Tests: `tests/test_telegram_video.py` runs the real yt-dlp extractor on made-up pages and
   replaces only its network access. `tests/test_telegram_session.py` starts
@@ -214,7 +216,8 @@ local data lives. For one module's scope, read the first line of its docstring:
   `tests/test_launcher.py` (the window's line), `tests/test_console_log.py` (log redaction).
 - Documented in README "Install" and "Configuration", and in USAGE "Prepare dependencies and
   models", "Payment and configuration", "The launcher window" and "Console logs". Decisions:
-  the last two entries of ADR 0001. Measurements, what was not measured and the sign-in
+  ADR 0001 "The billing source stays out of cache keys and request hashes" and "A spent plan
+  limit never falls back to the API key". Measurements, what was not measured and the sign-in
   sequence diagram: `docs/adr/research-chatgpt-plan-billing.md`.
 
 ### macOS Services launchers

@@ -1,6 +1,6 @@
 # scribe
 
-Scribe turns YouTube videos and MKV, MP4 or WebM recordings into speaker-labelled transcripts and standalone HTML summaries.
+Scribe turns YouTube and Telegram videos and MKV, MP4 or WebM recordings into speaker-labelled transcripts and standalone HTML summaries.
 It handles English, Russian and mixed conversations and reads only the first audio track.
 
 ## Example report
