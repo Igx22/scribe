@@ -3,7 +3,9 @@
 A stand-in for TDL (tests/tdl_stand_in.py) is installed from a made-up release archive and runs as a
 real child process; the terminal is a pseudo-terminal of the test.
 """
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
+import fcntl
 import hashlib
 import io
 import json
@@ -12,6 +14,7 @@ from pathlib import Path
 import platform
 import select
 import shlex
+import signal
 import subprocess
 import sys
 import tarfile
@@ -25,6 +28,7 @@ import urllib.error
 
 import core
 import media_input
+import recording_pipeline
 import scribe as app
 import telegram_video
 import tests
@@ -33,17 +37,17 @@ from tests import test_telegram_video
 PRIVATE = "https://t.me/c/1234567890/123"
 PUBLIC = "https://t.me/Example_Talks/123"
 VIDEO = test_telegram_video.VIDEO
-STAND_IN = Path(__file__).with_name("tdl_stand_in.py")
+WAITING = "Another Scribe run is using the Telegram session. Waiting until it ends"
+PROGRAM = f"#!{sys.executable} -IBS\n" + Path(__file__).with_name("tdl_stand_in.py").read_text(encoding="utf-8")
 # What must never reach the console, which is copied to a log file.
 SECRETS = ("QR-CODE", "█", "correct horse", "alice_account", "secret chat", "Alice & Bob")
 
 
-def release(control, *, name="tdl"):
-    """A TDL release archive whose program is the stand-in, played by the files in `control`."""
-    script = STAND_IN.read_text(encoding="utf-8").replace("@CONTROL@", str(control))
+def release():
+    """A TDL release archive whose program is the stand-in."""
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w:gz") as tar:
-        for member, content in (("LICENSE", "AGPL"), ("../escape", "never unpacked"), (name, f"#!{sys.executable} -IBS\n{script}")):
+        for member, content in (("LICENSE", "AGPL"), ("../escape", "never unpacked"), ("tdl", PROGRAM)):
             info = tarfile.TarInfo(member)
             info.size = len(content.encode())
             tar.addfile(info, io.BytesIO(content.encode()))
@@ -85,6 +89,17 @@ class Terminal:
 
 class SessionCase(test_telegram_video.TelegramCase):
     terminal: Terminal
+    installed: Path
+
+    @classmethod
+    def setUpClass(cls):
+        """One installed TDL for the tests that are not about its installation: macOS checks each new program for 0.2 s."""
+        super().setUpClass()
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        cls.installed = Path(folder.name) / "tdl"
+        cls.installed.write_text(PROGRAM, encoding="utf-8")
+        cls.installed.chmod(0o755)
 
     def setUp(self):
         super().setUp()
@@ -98,7 +113,7 @@ class SessionCase(test_telegram_video.TelegramCase):
         (self.control / "video").write_bytes(VIDEO)
         self.plan(login="ok", password="", download="ok", name="Alice talks.mp4", lists_needed=1, pause=0)
         self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123", link=False))
-        self.archive = release(self.control)
+        self.archive = release()
         self.releases = []
 
         def download_release(url):
@@ -107,7 +122,7 @@ class SessionCase(test_telegram_video.TelegramCase):
 
         self.replace(patch.object(telegram_video, "SESSION", self.session), patch.object(telegram_video, "TDL_FOLDER", self.programs),
                      patch.object(telegram_video, "download_release", download_release),
-                     patch.object(telegram_video, "STOP_WAIT", .3),
+                     patch.object(telegram_video, "STOP_WAIT", 5),
                      patch.dict(telegram_video.TDL_RELEASES, {
                          platform: (file, hashlib.sha256(self.archive).hexdigest())
                          for platform, (file, _) in telegram_video.TDL_RELEASES.items()}))
@@ -124,21 +139,35 @@ class SessionCase(test_telegram_video.TelegramCase):
         calls = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
         return [call for call in calls if command is None or call["arguments"][0] == command]
 
-    def open_terminal(self, password="correct horse"):
-        """Give the runs of this test a terminal, as in a console window."""
+    def open_terminal(self, password="correct horse", *, installed=True):
+        """Give the runs of this test a terminal, as in a console window, and by default an installed TDL."""
+        if installed and not self.programs.exists():
+            self.programs.mkdir(parents=True)
+            os.link(self.installed, self.programs / f"tdl-{telegram_video.TDL_VERSION}")
         terminal = self.terminal = Terminal(password)
         self.addCleanup(terminal.close)
         self.replace(patch.object(telegram_video, "open_terminal", lambda: os.dup(terminal.slave)))
 
+    def save_session(self, **state):
+        """What TDL keeps in its database."""
+        database = self.session / ".tdl/data/default"
+        database.parent.mkdir(parents=True, exist_ok=True)
+        database.write_text(json.dumps(state))
+
     def signed_in(self):
-        """A session saved by an earlier run, whose calls and requests are forgotten."""
+        """The files that an earlier run with a sign-in leaves, and a terminal for another one."""
         self.open_terminal()
-        self.assertEqual(self.download("https://t.me/c/1234567890/1")[0], 0)
-        for path in self.output.glob("*.mp4"):
-            path.unlink()
-        (self.control / "calls.jsonl").unlink()
-        self.requests.clear()
-        self.releases.clear()
+        self.save_session(authorized=True, lists=1)
+        (self.session / telegram_video.SIGNED_IN).touch()
+
+    def commands(self):
+        return [call["arguments"][0] for call in self.calls()]
+
+    def until(self, happened):
+        deadline = time.monotonic() + 20
+        while not happened():
+            self.assertLess(time.monotonic(), deadline, "waited in vain")
+            time.sleep(.005)
 
     def assert_nothing_left(self):
         """No video, no scratch folder and no secret of the run."""
@@ -148,15 +177,15 @@ class SessionCase(test_telegram_video.TelegramCase):
 
 class SignInTests(SessionCase):
     def test_private_video_is_downloaded_after_a_sign_in_and_later_ones_need_none(self):
-        self.open_terminal()
+        self.open_terminal(installed=False)
         self.plan(password="correct horse")
         code, out, err = self.download(PRIVATE)
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(self.videos(), ["Alice talks [1234567890-123].mp4"])
         self.assertEqual((self.output / self.videos()[0]).read_bytes(), VIDEO)
-        self.assertEqual([call["arguments"][0] for call in self.calls()], ["login", "chat", "dl"])
+        self.assertEqual(self.commands(), ["login", "chat", "dl"])
         self.assertEqual(self.download("https://t.me/c/1234567890/124")[0], 0)
-        self.assertEqual([call["arguments"][0] for call in self.calls()], ["login", "chat", "dl", "dl"])
+        self.assertEqual(self.commands(), ["login", "chat", "dl", "dl"])
         self.assertEqual(len(self.releases), 1)
         self.assertEqual(self.requests, [])
 
@@ -173,7 +202,7 @@ class SignInTests(SessionCase):
             self.assertIn(expected, explanation)
         self.assertIn("2FA Password", code_and_later)
         self.assertNotIn("secret chat", screen)
-        self.assertIn("private channel. Downloading it needs a Telegram sign-in.", out)
+        self.assertIn("private channel. Downloading the video needs a Telegram sign-in.", out)
         self.assertEqual(out.count("Signed in to Telegram."), 1)
         for secret in SECRETS:
             self.assertNotIn(secret, out + err)
@@ -187,7 +216,7 @@ class SignInTests(SessionCase):
         self.assertEqual(self.videos(), ["Alice talks [example_talks-123].mp4"])
 
     def test_small_public_video_needs_neither_a_sign_in_nor_tdl(self):
-        self.open_terminal()
+        self.open_terminal(installed=False)
         self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123"))
         self.assertEqual(self.download(PUBLIC)[0], 0)
         self.assertEqual((self.releases, self.calls()), ([], []))
@@ -197,7 +226,7 @@ class SignInTests(SessionCase):
         self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123"))
         self.assertEqual(self.download(PUBLIC)[0], 0)
         self.assertEqual(self.requests, [])
-        self.assertEqual([call["arguments"][0] for call in self.calls()], ["dl"])
+        self.assertEqual(self.commands(), ["dl"])
 
     def test_without_a_terminal_a_needed_sign_in_is_an_error_that_names_the_command(self):
         for url in (PUBLIC, PRIVATE):
@@ -235,23 +264,48 @@ class SignInTests(SessionCase):
             app.main(["--tg-video-download", PRIVATE, "--output-dir", str(self.output)])
         self.assertIn("The Telegram sign-in was cancelled.", out.getvalue())
         self.assertFalse(telegram_video.signed_in())
-        self.assertEqual([call["arguments"][0] for call in self.calls()], ["login"])
+        self.assertEqual(self.commands(), ["login"])
         self.assert_nothing_left()
 
-    def test_a_new_sign_in_is_needed_when_telegram_ended_the_session(self):
+    def test_when_telegram_ended_the_session_one_new_sign_in_repeats_the_download(self):
         self.signed_in()
-        for play in ("session ended", "fails inside the file: rpc error code 401: SESSION_REVOKED"):
-            with self.subTest(play):
-                self.plan(download=play)
+        for number, state in ((123, {}), (124, {"authorized": True, "lists": 1, "ends inside the file": True})):
+            with self.subTest(state):
+                self.save_session(**state)
+                (self.control / "calls.jsonl").unlink(missing_ok=True)
+                code, out, err = self.download(f"https://t.me/c/1234567890/{number}")
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn("Telegram no longer accepts the saved sign-in.", out)
+                self.assertEqual(self.commands(), ["dl", "login", "chat", "dl"])
+                self.assertIn(f"Alice talks [1234567890-{number}].mp4", self.videos())
+                self.assertTrue(telegram_video.signed_in())
+
+    def test_a_session_rejected_after_a_new_sign_in_is_an_error_and_never_a_loop(self):
+        self.plan(download="session ended")
+        self.open_terminal()
+        for expected in (["login", "chat", "dl"], ["dl", "login", "chat", "dl"]):
+            with self.subTest(expected):
                 code, _, err = self.download(PRIVATE)
                 self.assertEqual(code, 2)
                 self.assertIn("Telegram no longer accepts the saved sign-in", err)
+                self.assertEqual(self.commands(), expected)
                 self.assertFalse(telegram_video.signed_in())
-                self.plan(download="ok")
-                self.assertEqual(self.download("https://t.me/c/1234567890/124")[0], 0)
-                self.assertTrue(telegram_video.signed_in())
-                (self.output / "Alice talks [1234567890-124].mp4").unlink()
                 self.assert_nothing_left()
+            self.signed_in()
+            (self.control / "calls.jsonl").unlink()
+
+    def test_without_a_terminal_a_rejected_session_is_an_error_that_names_the_command(self):
+        self.signed_in()
+        self.save_session()
+        with patch.object(telegram_video, "open_terminal", lambda: None):
+            code, _, err = self.download(PRIVATE)
+        self.assertEqual(code, 2)
+        self.assertIn("Telegram no longer accepts the saved sign-in.", err)
+        self.assertIn("this run has no terminal", err)
+        self.assertEqual(shlex.split(err.splitlines()[-1])[1:3], ["--tg-video-download", PRIVATE])
+        self.assertEqual(self.commands(), ["dl"])
+        self.assertFalse(telegram_video.signed_in())
+        self.assert_nothing_left()
 
     def test_only_the_owner_can_read_the_session(self):
         old = os.umask(0)
@@ -336,7 +390,7 @@ fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 import console_log
 raise SystemExit(console_log.mirror([sys.executable, "-I", "-B", "-c", {worker!r}], console_log.DailyRunLog({str(logs)!r})))
 """
-        self.open_terminal()
+        self.open_terminal(installed=False)
         slave = self.terminal.slave
         result = subprocess.run([sys.executable, "-I", "-B", "-c", logger], stdin=slave, stdout=slave, stderr=slave,
                                 start_new_session=True, timeout=60)
@@ -350,9 +404,85 @@ raise SystemExit(console_log.mirror([sys.executable, "-I", "-B", "-c", {worker!r
             self.assertNotIn(secret, log)
 
 
+class ParallelRunTests(SessionCase):
+    def arguments(self, url):
+        return ["--tg-video-download", url, "--output-dir", str(self.output)]
+
+    def start(self, pool, url):
+        return pool.submit(app.main, self.arguments(url))
+
+    def test_a_second_run_waits_for_the_sign_in_of_the_first_and_uses_it(self):
+        self.open_terminal()
+        self.plan(login="scanned later")
+        out = io.StringIO()
+        with redirect_stdout(out), ThreadPoolExecutor(2) as pool:
+            try:
+                first = self.start(pool, PRIVATE)
+                self.until(self.calls)
+                second = self.start(pool, "https://t.me/c/1234567890/124")
+                self.until(lambda: WAITING in out.getvalue() or second.done())
+            finally:
+                (self.control / "scanned").touch()
+            self.assertEqual((first.result(), second.result()), (0, 0))
+        self.assertEqual(out.getvalue().count(WAITING), 1)
+        self.assertEqual(self.commands(), ["login", "chat", "dl", "dl"])
+        self.assertEqual(self.videos(), ["Alice talks [1234567890-123].mp4", "Alice talks [1234567890-124].mp4"])
+
+    def test_a_web_download_a_saved_video_and_processing_leave_the_session_to_other_runs(self):
+        self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123"))
+        with telegram_video.session_lock(), ThreadPoolExecutor(1) as pool:
+            for expected in ("Saved Telegram video", "Reusing verified Telegram video"):
+                out = io.StringIO()
+                with redirect_stdout(out):
+                    run = self.start(pool, PUBLIC)
+                    self.until(lambda: run.done() or WAITING in out.getvalue())
+                self.assertNotIn(WAITING, out.getvalue())
+                self.assertIn(expected, out.getvalue())
+
+        def process(sources, args):
+            with patch.object(core, "say", side_effect=AssertionError("the run still holds the session")), telegram_video.session_lock():
+                return 1
+
+        self.signed_in()
+        with patch.object(recording_pipeline, "process_files", side_effect=process) as processed, \
+                patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "SCRIBE_BILLING": "api-key"}):
+            code, _, err = self.run_scribe("--tg-video", PRIVATE, "--output-dir", str(self.output),
+                                           "--transcription-model", "gpt-transcribe-online")
+        self.assertEqual((code, err), (1, ""))
+        processed.assert_called_once()
+
+    def test_a_run_that_waited_for_a_session_rejected_meanwhile_says_so(self):
+        self.signed_in()
+        out = io.StringIO()
+        with redirect_stdout(out), ThreadPoolExecutor(1) as pool, patch.object(telegram_video, "open_terminal", lambda: None):
+            with telegram_video.session_lock():
+                run = self.start(pool, PUBLIC)
+                self.until(lambda: WAITING in out.getvalue() or run.done())
+                (self.session / telegram_video.SIGNED_IN).unlink()
+            with self.assertRaisesRegex(core.AppError, "no longer accepts the saved sign-in(?s:.*)this run has no terminal"):
+                run.result()
+        self.assertEqual((self.requests, self.calls()), ([], []))
+
+    def test_ctrl_c_ends_the_wait(self):
+        self.signed_in()
+        out = io.StringIO()
+        waiter = threading.get_ident()
+
+        def interrupt():
+            self.until(lambda: WAITING in out.getvalue())
+            signal.pthread_kill(waiter, signal.SIGINT)
+
+        with telegram_video.session_lock(), redirect_stdout(out), ThreadPoolExecutor(1) as pool:
+            pool.submit(interrupt)
+            with self.assertRaises(KeyboardInterrupt):
+                app.main(self.arguments(PRIVATE))
+        self.assert_nothing_left()
+        self.assertEqual(self.download(PRIVATE)[0], 0)
+
+
 class TdlProgramTests(SessionCase):
     def test_a_wrong_checksum_unpacks_and_starts_nothing(self):
-        self.open_terminal()
+        self.open_terminal(installed=False)
         self.archive += b"changed"
         code, _, err = self.download(PRIVATE)
         self.assertEqual(code, 2)
@@ -361,7 +491,7 @@ class TdlProgramTests(SessionCase):
         self.assertFalse(self.programs.exists())
 
     def test_the_pinned_release_of_the_platform_is_downloaded_and_only_its_program_kept(self):
-        self.open_terminal()
+        self.open_terminal(installed=False)
         for system, machine, file in (("Darwin", "arm64", "tdl_MacOS_arm64.tar.gz"), ("Linux", "x86_64", "tdl_Linux_64bit.tar.gz")):
             with self.subTest(system), patch.object(platform, "system", return_value=system), \
                     patch.object(platform, "machine", return_value=machine):
@@ -374,7 +504,7 @@ class TdlProgramTests(SessionCase):
                 self.releases.clear()
 
     def test_a_failed_download_of_tdl_is_an_error(self):
-        self.open_terminal()
+        self.open_terminal(installed=False)
         with patch.object(telegram_video, "download_release", tests.TELEGRAM_DOWNLOAD_RELEASE), \
                 patch("urllib.request.urlopen", side_effect=urllib.error.URLError("refused")):
             code, _, err = self.download(PRIVATE)
@@ -427,12 +557,22 @@ class SessionDownloadTests(SessionCase):
             with self.subTest(error):
                 self.fails(f"error: {error}", expected)
         self.fails("killed", "did not download a complete video")
+        with (self.session / ".tdl/data/default").open() as database:  # as by a TDL that outlived a killed Scribe
+            fcntl.flock(database, fcntl.LOCK_EX)
+            self.fails("ok", "Another program is using the Telegram session")
 
     def test_a_download_without_new_data_ends_although_tdl_keeps_printing(self):
-        with patch.object(telegram_video, "STALL_LIMIT", .3):
+        pid = self.control / "pid"
+
+        def run_out_of_time():
+            self.until(lambda: pid.exists() and pid.read_text())
+            setattr(telegram_video, "STALL_LIMIT", .05)
+
+        with patch.multiple(telegram_video, STALL_LIMIT=600, STOP_WAIT=.05), ThreadPoolExecutor(1) as pool:
+            pool.submit(run_out_of_time)
             self.fails("stalled", "No data arrived from Telegram for")
         with self.assertRaises(ProcessLookupError):
-            os.kill(int((self.control / "pid").read_text()), 0)
+            os.kill(int(pid.read_text()), 0)
 
     def test_an_interrupted_run_stops_tdl_and_leaves_nothing(self):
         self.plan(download="interrupted")
@@ -441,20 +581,33 @@ class SessionDownloadTests(SessionCase):
         self.assertTrue((self.control / "stopped").exists())
         self.assert_nothing_left()
         self.assertTrue(telegram_video.signed_in())
+        self.plan(download="ok")
+        code, out, _ = self.download(PRIVATE)
+        self.assertEqual(code, 0)
+        self.assertNotIn(WAITING, out)
+
+    def test_the_scratch_folder_of_a_killed_run_is_deleted_by_the_next_one(self):
+        state = self.output / ".scribe-telegram"
+        killed, other = state / "1234567890-123-x1y2", state / "1234567890-1234-x1y2"
+        for folder in (killed, other):
+            (folder / "tdl-z").mkdir(parents=True)
+            (folder / "tdl-z" / "123_Alice talks.mp4.tmp").write_bytes(b"part")
+        self.assertEqual(self.download(PRIVATE)[0], 0)
+        self.assertEqual([path for path in state.iterdir() if path.is_dir()], [other])
 
     def test_a_channel_joined_after_the_sign_in_is_found_by_listing_the_chats_once_more(self):
         self.plan(lists_needed=2)
         self.assertEqual(self.download(PRIVATE)[0], 0)
-        self.assertEqual([call["arguments"][0] for call in self.calls()], ["dl", "chat", "dl"])
+        self.assertEqual(self.commands(), ["dl", "chat", "dl"])
         self.plan(lists_needed=9)
         code, _, err = self.download("https://t.me/c/1234567890/124")
         self.assertEqual(code, 2)
         self.assertIn("Your Telegram account has no access to the channel", err)
-        self.assertEqual([call["arguments"][0] for call in self.calls()][3:], ["dl", "chat", "dl"])
+        self.assertEqual(self.commands()[3:], ["dl", "chat", "dl"])
 
     def test_progress_is_reported_without_the_text_of_tdl(self):
-        self.plan(download="slow", pause=.5)
-        with patch.object(core, "PROGRESS_INTERVAL", .1):
+        self.plan(download="slow", pause=.25)
+        with patch.object(core, "PROGRESS_INTERVAL", .05):
             code, out, err = self.download(PRIVATE)
         self.assertEqual((code, err), (0, ""))
         self.assertRegex(out, r"Telegram download · elapsed \d+s · 4\.2 MB \(10%\)")

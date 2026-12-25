@@ -1,9 +1,10 @@
 """A stand-in for the TDL program, which the Telegram tests install and start as a real child process.
 
 It prints what TDL v0.20.4 prints and ends the way TDL ends, as far as its source and offline runs
-show. CONTROL, replaced when a test builds the release archive, is the folder that holds plan.json
-(what to play) and calls.jsonl (what Scribe did). It never opens a network connection.
+show. The folder "control" beside the test's "config" folder holds plan.json (what to play) and
+calls.jsonl (what Scribe did). It never opens a network connection.
 """
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -12,8 +13,8 @@ import sys
 import termios
 import time
 
-CONTROL = Path("@CONTROL@")
-HOME = Path(os.environ["HOME"])
+HOME = Path(os.environ["HOME"])  # config/telegram
+CONTROL = HOME.parent.parent / "control"
 SESSION = HOME / ".tdl" / "data" / "default"
 LOG = HOME / ".tdl" / "log" / "latest.log"
 CHAT = "Alice & Bob: secret chat na~"
@@ -78,6 +79,9 @@ def login():
         raise SystemExit(0)
     if plan["login"] == "not scanned":
         raise SystemExit(0)
+    if plan["login"] == "scanned later":
+        while not (CONTROL / "scanned").exists():
+            time.sleep(.01)
     if plan["password"]:
         settings = termios.tcgetattr(0)
         hidden = termios.tcgetattr(0)
@@ -110,6 +114,8 @@ def download():
     play, known = plan["download"], session()
     if play == "session ended" or not known.get("authorized"):
         fail("not authorized. please login first")
+    if known.get("ends inside the file"):
+        play = "fails inside the file: rpc error code 401: SESSION_REVOKED"
     if "/c/" in link and known["lists"] < plan["lists_needed"]:
         fail("failed to get result from 1234567890：get chats: rpc error code 400: CHAT_ID_INVALID")
     if play.startswith("error: "):
@@ -135,8 +141,8 @@ def download():
             progress("10.0", "4.00 MB")
             time.sleep(.02)
     if play == "stalled":
-        (CONTROL / "pid").write_text(str(os.getpid()))
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        (CONTROL / "pid").write_text(str(os.getpid()))
         while True:
             progress("10.0", "4.00 MB")
             time.sleep(.02)
@@ -168,9 +174,14 @@ def download():
 
 for name in ("data", "log", "extensions/data"):
     (HOME / ".tdl" / name).mkdir(parents=True, exist_ok=True)
-os.close(os.open(SESSION, os.O_CREAT | os.O_RDWR, 0o777))  # TDL creates its database for everyone
+database = os.open(SESSION, os.O_CREAT | os.O_RDWR, 0o777)  # TDL creates its database for everyone
 LOG.touch()
 record()
+try:
+    fcntl.flock(database, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    say("Current database is used by another process, please terminate it first")
+    raise SystemExit(1) from None
 if arguments[:3] == ["login", "-T", "qr"]:
     login()
 elif arguments[:2] == ["chat", "ls"]:

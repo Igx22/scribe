@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 import selectors
 import shlex
+import shutil
 import signal
 import subprocess
 import tarfile
@@ -69,6 +70,7 @@ UNITS = {unit: 1024 ** power for power, unit in enumerate(("B", "KB", "MB", "GB"
 NO_CONNECTION = "The connection to Telegram failed. Check the network and try again."
 NOT_WRITTEN = "Could not write the Telegram download. Check the output directory permissions and disk space."
 NO_VIDEO = "This post was deleted or holds no video. Check in Telegram that the link is that of the post with the video."
+REJECTED = "Telegram no longer accepts the saved sign-in."
 NO_ACCESS = ("Your Telegram account has no access to the channel of this post. Open the link in Telegram, join the channel "
              "if you can, and run the command again.")
 SIGN_IN_EXPLANATION = """
@@ -266,6 +268,18 @@ def tdl(*arguments: str, output: int = subprocess.DEVNULL, terminal: int | None 
 
 # --- The session ---
 
+@contextmanager
+def session_lock() -> Generator[None]:
+    """Hold the one lock of the session: TDL lets a single process use it. Every start of TDL needs this lock.
+
+    The file is beside the session folder, so that deleting the folder to sign out leaves the lock in place.
+    """
+    SESSION.parent.mkdir(parents=True, exist_ok=True)
+    with media_input.waiting_lock(SESSION.with_name(SESSION.name + ".lock"),
+                                  "Another Scribe run is using the Telegram session. Waiting until it ends...", core.say):
+        yield
+
+
 def signed_in() -> bool:
     """Whether a sign-in is saved. Only a request can tell whether Telegram still accepts it."""
     return (SESSION / SIGNED_IN).is_file()
@@ -306,10 +320,10 @@ def sign_in(reason: str, command: str) -> None:
     terminal = open_terminal()
     if terminal is None:
         raise media_input.MediaError(
-            f"{reason} Downloading it needs a Telegram sign-in, and this run has no terminal that can show the QR code. "
+            f"{reason} Downloading the video needs a Telegram sign-in, and this run has no terminal that can show the QR code. "
             f"Run this command in a terminal; it saves the video and the sign-in for later runs:\n{command}")
     try:
-        core.say(f"{reason} Downloading it needs a Telegram sign-in.")
+        core.say(f"{reason} Downloading the video needs a Telegram sign-in.")
         tdl_program()  # its messages come before the explanation
         with open(terminal, "w", encoding="utf-8", closefd=False) as screen:
             screen.write(SIGN_IN_EXPLANATION.format(folder=SESSION))
@@ -353,8 +367,24 @@ def read_chat_list() -> bool:
 
 # --- The download with the session ---
 
+class SessionRejected(media_input.MediaError):
+    """Telegram does not accept the saved session, for example because the user ended it."""
+
+
 class UnknownChannel(media_input.MediaError):
     """TDL cannot open the link of a private channel: no access, or a channel it has not listed yet."""
+
+
+def download_with_account(post: TelegramPost, scratch: Path, reason: str, command: str) -> tuple[Path, media_input.VideoDetails]:
+    """Download with the saved session, or after at most one sign-in. `reason` and `command`: see sign_in."""
+    with session_lock():
+        if signed_in():  # asked under the lock: another run may have signed in meanwhile
+            try:
+                return download_with_session(post, scratch)
+            except SessionRejected:
+                reason = REJECTED
+        sign_in(reason, command)
+        return download_with_session(post, scratch)
 
 
 def download_with_session(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails]:
@@ -466,7 +496,7 @@ def tdl_failure(error: str) -> media_input.MediaError:
 
     if reports(r"not authorized\. please login first|rpc error code 401\b|AUTH_KEY_DUPLICATED"):
         (SESSION / SIGNED_IN).unlink(missing_ok=True)
-        return media_input.MediaError("Telegram no longer accepts the saved sign-in. Run the command again to sign in.")
+        return SessionRejected(f"{REJECTED} Run the command again to sign in.")
     if reports("failed to get result from "):
         return UnknownChannel(NO_ACCESS)
     if reports("CHANNEL_PRIVATE|CHANNEL_INVALID"):
@@ -476,8 +506,9 @@ def tdl_failure(error: str) -> media_input.MediaError:
     if reports(r"no space left on device|create file: |create dir|permission denied|disk quota exceeded|file too large"):
         return media_input.MediaError(NOT_WRITTEN)
     if reports("Current database is used by another process"):
-        return media_input.MediaError("Another Scribe run is using the Telegram sign-in. Wait until it ends and run the command again.")
-    if reports(r"dial failed|dial tcp|read tcp|i/o timeout|network is unreachable|no route to host|connection reset|\bEOF\b"):
+        return media_input.MediaError("Another program is using the Telegram session, probably a TDL that outlived a "
+                                      "stopped Scribe run. Wait a minute and run the command again.")
+    if reports(r"dial failed|dial tcp|read tcp|write tcp|i/o timeout|network is unreachable|no route to host|connection reset|\bEOF\b"):
         return media_input.MediaError(NO_CONNECTION)
     if reports(r"invalid message \d") or reports("get single message") and not reports("rpc error"):
         return media_input.MediaError(NO_VIDEO)
@@ -518,20 +549,25 @@ def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = 
     The caller holds the post's lock, `media_input.video_lock(TELEGRAM, ...)`, which yields `state`.
     `saved_only` is --summary-only: without an earlier download it raises MediaError.
     """
+    for leftover in state.glob(f"{post.id}-*/"):  # the scratch folder of a run that was killed
+        shutil.rmtree(leftover, ignore_errors=True)
     if reused := media_input.reuse_video(TELEGRAM, post.id, output, state, core.say):
         return reused[0]
     if saved_only:
         raise media_input.MediaError("--summary-only needs a verified local Telegram download and its saved transcript.")
     with tempfile.TemporaryDirectory(prefix=f"{post.id}-", dir=state) as temp:
         found = None
-        if not signed_in():
-            found = download_from_web(post, Path(temp)) if post.public else None
-            if found is None:
-                sign_in("Telegram's public web page does not offer this video: the file is too big for the page, or the "
-                        "post has no video." if post.public else "This post is in a private channel.",
-                        shlex.join([str(core.APP_DIR / "scribe.sh"), "--tg-video-download", post.url,
-                                    "--output-dir", str(output)]))
-        file, details = found or download_with_session(post, Path(temp))
+        if signed_in():
+            reason = REJECTED  # the only way for the session to be gone when its lock is free
+        elif post.public:
+            reason = ("Telegram's public web page does not offer this video: the file is too big for the page, or the post "
+                      "has no video.")
+            found = download_from_web(post, Path(temp))
+        else:
+            reason = "This post is in a private channel."
+        file, details = found or download_with_account(
+            post, Path(temp), reason,
+            shlex.join([str(core.APP_DIR / "scribe.sh"), "--tg-video-download", post.url, "--output-dir", str(output)]))
         return media_input.publish_video(TELEGRAM, file, details, output, state, core.say)[0]
 
 

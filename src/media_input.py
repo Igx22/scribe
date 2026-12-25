@@ -692,16 +692,23 @@ def _state_file(state: Path, video_id: str, suffix: str) -> Path:
 @contextmanager
 def video_lock(source: VideoSource, output: Path, video_id: str, say: Callable[[str], object]) -> Generator[Path]:
     """Hold the lock of one video and yield the source's state folder."""
-    import fcntl
     state = output / source.state_folder
     state.mkdir(parents=True, exist_ok=True)
-    with _state_file(state, video_id, ".lock").open("a") as lock:
+    with waiting_lock(_state_file(state, video_id, ".lock"), f"Waiting for the active {source.name} run for {video_id}...", say):
+        yield state
+
+
+@contextmanager
+def waiting_lock(path: Path, waiting: str, say: Callable[[str], object]) -> Generator[None]:
+    """Hold the lock on a file, saying `waiting` if another run holds it. The system releases it with the process."""
+    import fcntl
+    with path.open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            say(f"Waiting for the active {source.name} run for {video_id}...")
+            say(waiting)
             fcntl.flock(lock, fcntl.LOCK_EX)
-        yield state
+        yield
 
 
 def reuse_video(source: VideoSource, video_id: str, output: Path, state: Path,
