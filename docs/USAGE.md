@@ -144,6 +144,7 @@ python3 src/scribe.py -f "recording.mkv"
 - Scribe reports missing inputs and colliding output names.
 - A file given twice, or reached through a symlink, is processed once.
 - After a successful run the summary opens in the default browser, with the debate judge report when `--judge` is given. A recording that was already complete opens too. A missing report, as with `--offline` or `--transcribe-only`, is not an error; after a failure or Ctrl+C nothing opens. On macOS the reports go to the application that opens web links, so a browser picker such as Velja stays in control; on Linux they open in the desktop's default browser. If they cannot open, Scribe prints their paths.
+- A `--youtube` or `--tg-video` run ends with the path of the downloaded video, `Video:`, followed by the path of each report, `Report:`, also when the recording was already complete. After a failed recognition or report only the video is named: it stays for the next run.
 - With options but no source, such as `./scribe.sh --force`, Scribe stops with an error. Only `--setup`, `--show-prompt` and `--version` need no source.
 
 ## Windows 11 through WSL2

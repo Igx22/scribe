@@ -1068,16 +1068,30 @@ def process_telegram(post: telegram_video.TelegramPost, args: scribe.Options) ->
 
 def process_download(site: media_input.VideoSource, video_id: str, args: scribe.Options,
                      obtain: Callable[[Path], Path]) -> int:
-    """Hold the lock of one video while `obtain` gets it into the output folder and the pipeline processes it."""
+    """Hold the lock of one video while `obtain` gets it into the output folder and the pipeline processes it.
+
+    The run ends with the path of the video, kept also after a failure, and then those of its reports.
+    """
     try:
         with media_input.video_lock(site, args.output_dir, video_id, core.say) as state:
             source = obtain(state)
             result = process_files([source], args)
+            core.say(f"Video: {source}")
             if result == 0:
+                for report in existing_reports([source], args):
+                    core.say(f"Report: {report}")
                 open_reports([source], args)
             return result
     except (media_input.MediaError, OSError) as exc:
         raise core.AppError(str(exc)) from None
+
+
+def existing_reports(sources: Sequence[Path], args: scribe.Options) -> list[Path]:
+    """The summary of each recording and, with --judge, its judge report, as far as they exist."""
+    return [report for source in sources
+            for report in (output_paths(source, args.output_dir)[1],
+                           *([judge_report_path(source, args.output_dir)] if args.judge else []))
+            if report.is_file()]
 
 
 def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
@@ -1086,10 +1100,7 @@ def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
     Reports of a recording that was already complete open as well. A missing report is no error:
     --offline and --transcribe-only write none. --monitor-dir never calls this.
     """
-    reports = [report for source in sources
-               for report in (output_paths(source, args.output_dir)[1],
-                              *([judge_report_path(source, args.output_dir)] if args.judge else []))
-               if report.is_file()]
+    reports = existing_reports(sources, args)
     if reports and not launcher.native_open_reports(reports):
         for report in reports:
             core.say(f"  Open this report in your browser: {report}")

@@ -291,6 +291,18 @@ class TelegramProcessingTests(TelegramCase):
         self.assertEqual(len(self.processed), 1)
         self.assertEqual(self.opened, [[self.output / "A talk part 1 2 [example_talks-123].summary.html"]])
 
+    def test_run_ends_with_the_paths_of_the_video_and_then_the_report(self):
+        video = self.output / "A talk part 1 2 [example_talks-123].mp4"
+        expected = [f"Video: {video}", f"Report: {self.outputs(video)[1]}"]
+        self.assertEqual(self.process()[1].splitlines()[-2:], expected)
+        self.assertEqual(self.process()[1].splitlines()[-2:], expected, "also when the report was ready before")
+
+    def test_failed_run_ends_with_the_path_of_the_video_only(self):
+        self.failure = core.AppError("recognition failed")
+        out = self.process()[1]
+        self.assertEqual(out.splitlines()[-1], f"Video: {self.output / self.videos()[0]}")
+        self.assertNotIn("Report: ", out)
+
     def test_repeated_run_skips_the_complete_recording_and_opens_its_report(self):
         self.process()
         requests = len(self.requests)

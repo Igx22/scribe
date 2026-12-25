@@ -277,9 +277,12 @@ class DownloadTests(unittest.TestCase):
                 patch.object(self.media, "verify_video", side_effect=self.playable), \
                 patch.object(self.media, "download_attempt", side_effect=self.downloaded), \
                 patch.object(recording_pipeline, "process_file", side_effect=publish), \
-                patch.object(launcher, "native_open_reports", return_value=True) as open_reports:
+                patch.object(launcher, "native_open_reports", return_value=True) as open_reports, \
+                patch.object(core, "say") as say:
             self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
             self.assertEqual(app.main(["--youtube", URL, *flags]), 0)
+        self.assertEqual([call.args[0] for call in say.call_args_list][-3:],
+                         [f"Video: {next(self.output.glob('*.webm'))}", *(f"Report: {report}" for report in written)])
         self.assertEqual([call.args[0] for call in open_reports.call_args_list], [written, written])
 
     def test_failed_or_reportless_runs_open_nothing(self):
