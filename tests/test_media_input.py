@@ -69,8 +69,7 @@ class DownloadTests(unittest.TestCase):
         self.state.mkdir()
 
     def obtain(self, video_id=ID):
-        return self.media.obtain_youtube(video_id, self.output, self.state, self.args, say=self.say,
-                                         read_json=core.read_json, save_json=core.save_json, digest_file=core.digest_file)
+        return self.media.obtain_youtube(video_id, self.output, self.state, self.args, say=self.say)
 
     def downloaded(self, url, stage, say, **credentials):
         source = stage / "video.webm"
@@ -120,6 +119,61 @@ class DownloadTests(unittest.TestCase):
             self.assertEqual(download.call_count, 3)
             self.assertEqual(len(list(self.state.glob("*.json"))), 2)
             self.assertFalse(list(self.state.glob("*-*")))
+
+    def test_saved_record_and_file_name_keep_their_published_format(self):
+        """Downloads of earlier versions are found by these names and this text: change neither."""
+        target = self.output / f"Clip test [{ID}].webm"
+        record = f"""{{
+  "id": "{ID}",
+  "url": "{URL}",
+  "title": "Clip / test",
+  "channel": "Test channel",
+  "duration": 132,
+  "streams": [
+    {{
+      "vcodec": "av1"
+    }},
+    {{
+      "acodec": "opus"
+    }}
+  ],
+  "publication_date": "2026-11-20",
+  "filename": "{target.name}",
+  "media_path": "{target}",
+  "sha256": "8d4ac09e86983f3ffc7751d101ec41d243e49012c5e4c4c6b5e617e06cec2252"
+}}"""
+        flags = ["--youtube", URL, "--output-dir", str(self.output), "--transcription-model", "gpt-transcribe-online"]
+        with patch.object(core, "load_env"), patch.dict(os.environ, {}), \
+                patch.object(self.media, "verify_video", side_effect=self.playable), \
+                patch.object(self.media, "download_attempt", side_effect=self.downloaded) as download, \
+                patch.object(recording_pipeline, "process_file"), \
+                patch.object(launcher, "native_open_reports", return_value=True):
+            for _ in ("download", "reuse"):
+                self.assertEqual(app.main(flags), 0)
+                self.assertEqual((self.state / "464c6f4330646859347534.json").read_text().rstrip(), record)
+                self.assertEqual([path.name for path in self.output.glob("*.webm")], [target.name])
+        download.assert_called_once()
+
+    def test_another_source_keeps_its_own_verified_videos(self):
+        source = self.media.VideoSource("Example", ".scribe-example")
+        details: media_input.VideoDetails = {"id": "talks-7", "url": "https://example.test/talks/7", "title": "Clip / test"}
+        scratch = self.root / "video.webm"
+        with patch.object(self.media, "verify_video", side_effect=self.playable), \
+                self.media.video_lock(source, self.output, "talks-7", self.say) as state:
+            self.assertEqual(state, self.output / ".scribe-example")
+            self.assertIsNone(self.media.reuse_video(source, "talks-7", self.output, state, self.say))
+            scratch.write_bytes(b"damaged")
+            with self.assertRaisesRegex(self.media.MediaError, "completed Example download must contain readable video"):
+                self.media.publish_video(source, scratch, details, self.output, state, self.say)
+            self.assertFalse(list(self.output.glob("*.webm")))
+            scratch.write_bytes(b"valid audio and video")
+            path, record = self.media.publish_video(source, scratch, details, self.output, state, self.say)
+            self.assertEqual(path.name, "Clip test [talks-7].webm")
+            self.assertEqual(self.media.reuse_video(source, "talks-7", self.output, state, self.say), (path, record))
+            path.write_bytes(b"damaged")
+            self.assertIsNone(self.media.reuse_video(source, "talks-7", self.output, state, self.say))
+        self.assertEqual(list(self.state.iterdir()), [])
+        self.assertFalse([call for call in self.say.call_args_list if "YouTube" in call.args[0]])
 
     def test_interrupted_or_unplayable_file_never_published(self):
         with patch.object(self.media, "download_attempt", side_effect=self.downloaded), \
@@ -265,7 +319,7 @@ class DownloadTests(unittest.TestCase):
             return self.downloaded(*args, **kwargs)
 
         def run():
-            with self.media.youtube_lock(self.output, ID, self.say):
+            with self.media.video_lock(self.media.YOUTUBE, self.output, ID, self.say):
                 return self.obtain()[0]
 
         with patch.object(self.media, "verify_video", side_effect=self.playable), \

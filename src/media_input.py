@@ -1,8 +1,9 @@
-"""YouTube acquisition and validation for Scribe's ordinary media pipeline."""
+"""YouTube acquisition, and the verified storage of downloaded videos that every video source shares."""
 from __future__ import annotations
 
 from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import date
 import errno
 import importlib.metadata
@@ -69,23 +70,41 @@ class YouTubeStream(TypedDict):
     abr: NotRequired[float]
 
 
-class YouTubeVideoDetails(TypedDict):
-    """What yt-dlp reported about a verified YouTube download, before Scribe publishes the file."""
-    id: str
+@dataclass(frozen=True)
+class VideoSource:
+    """A site Scribe downloads videos from."""
+    name: str  # as messages call it
+    state_folder: str  # holds the locks, records and scratch folders inside the output folder
+
+
+YOUTUBE = VideoSource("YouTube", ".scribe-youtube")
+
+
+class VideoDetails(TypedDict):
+    """What every source tells about a completed download, before Scribe publishes the file."""
+    id: str  # unique within the source; part of the file name, so it holds no path separator
     url: str
     title: NotRequired[str]
-    channel: NotRequired[str]
     duration: NotRequired[float]
+
+
+class VideoRecord(VideoDetails):
+    """`<output>/<state folder>/<hex video ID>.json`: a published video and its details."""
+    filename: str
+    media_path: str
+    sha256: str
+
+
+class YouTubeVideoDetails(VideoDetails):
+    """What yt-dlp reported about a completed YouTube download, before Scribe publishes the file."""
+    channel: NotRequired[str]
     language: NotRequired[str]
     streams: list[YouTubeStream]
     publication_date: NotRequired[str]  # ISO calendar day
 
 
-class YouTubeMetadata(YouTubeVideoDetails):
-    """`<output>/.scribe-youtube/<hex video ID>.json`: a published YouTube recording and its details."""
-    filename: str
-    media_path: str
-    sha256: str
+class YouTubeMetadata(YouTubeVideoDetails, VideoRecord):
+    """The `VideoRecord` of a published YouTube recording."""
 
 
 class YtDlpFormat(TypedDict):
@@ -665,62 +684,92 @@ def _published_name(output: Path, title: str, video_id: str, extension: str) -> 
         number += 1
 
 
-@contextmanager
-def youtube_lock(output: Path, video_id: str, say: Callable[[str], object]) -> Generator[Path]:
-    import fcntl
-    state = output / ".scribe-youtube"
-    state.mkdir(parents=True, exist_ok=True)
+def _state_file(state: Path, video_id: str, suffix: str) -> Path:
     # Video IDs are case-sensitive even on case-insensitive volumes.
-    with (state / f"{video_id.encode().hex()}.lock").open("a") as lock:
+    return state / f"{video_id.encode().hex()}{suffix}"
+
+
+@contextmanager
+def video_lock(source: VideoSource, output: Path, video_id: str, say: Callable[[str], object]) -> Generator[Path]:
+    """Hold the lock of one video and yield the source's state folder."""
+    import fcntl
+    state = output / source.state_folder
+    state.mkdir(parents=True, exist_ok=True)
+    with _state_file(state, video_id, ".lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            say(f"Waiting for the active YouTube run for {video_id}...")
+            say(f"Waiting for the active {source.name} run for {video_id}...")
             fcntl.flock(lock, fcntl.LOCK_EX)
         yield state
 
 
-def obtain_youtube(video_id: str, output: Path, state: Path, args: argparse.Namespace, *,
-                   say: Callable[[str], object], read_json: Callable[[Path, object], object],
-                   save_json: Callable[[Path, object], object], digest_file: Callable[[Path], str]
-                   ) -> tuple[Path, YouTubeMetadata]:  # ty: ignore[invalid-implicit-return]  # the authenticated attempt returns or raises
-    url = watch_url(video_id)
-    metadata_path = state / f"{video_id.encode().hex()}.json"
-    saved = read_json(metadata_path, {})
-    if (isinstance(saved, dict) and saved.get("id") == video_id
-            and re.fullmatch(r"[a-f0-9]{64}", str(saved.get("sha256")))):
-        named = re.compile(rf"(?:{re.escape(video_id)}|.+ \[{re.escape(video_id)}\])")
-        candidates = sorted(output.iterdir(), key=lambda path: path.name != saved.get("filename"))
-        for path in candidates:
-            if (not named.fullmatch(path.stem) or path.suffix.lower() not in MEDIA_EXTENSIONS
-                    or path.is_symlink() or not path.is_file()):
+def reuse_video(source: VideoSource, video_id: str, output: Path, state: Path,
+                say: Callable[[str], object]) -> tuple[Path, VideoRecord] | None:
+    """Find an earlier download by its ID and hash, also after a rename that kept the ID."""
+    record_path = _state_file(state, video_id, ".json")
+    saved = core.read_json(record_path, {})
+    if (not isinstance(saved, dict) or saved.get("id") != video_id
+            or not re.fullmatch(r"[a-f0-9]{64}", str(saved.get("sha256")))):
+        return None
+    named = re.compile(rf"(?:{re.escape(video_id)}|.+ \[{re.escape(video_id)}\])")
+    candidates = sorted(output.iterdir(), key=lambda path: path.name != saved.get("filename"))
+    for path in candidates:
+        if (not named.fullmatch(path.stem) or path.suffix.lower() not in MEDIA_EXTENSIONS
+                or path.is_symlink() or not path.is_file()):
+            continue
+        try:
+            if core.digest_file(path) != saved["sha256"]:
                 continue
-            try:
-                if digest_file(path) != saved["sha256"]:
-                    continue
-            except OSError:
-                continue
-            if str(path) != saved.get("media_path"):
-                saved.update(filename=path.name, media_path=str(path))
-                save_json(metadata_path, saved)
-            say(f"Reusing verified YouTube video: {path.name}")
-            if getattr(args, "summary_only", False) and youtube_publication_day(saved.get("publication_date")) is None:
-                day = lookup_youtube_publication_day(video_id, args, say)
-                if day is not None:
-                    saved["publication_date"] = day.isoformat()
-                    try:
-                        save_json(metadata_path, saved)
-                    except OSError:
-                        say("  Could not save the publication date for future reports.")
-            return path, cast(YouTubeMetadata, saved)  # Scribe's own file, matched by id and media digest above
+        except OSError:
+            continue
+        if str(path) != saved.get("media_path"):
+            saved.update(filename=path.name, media_path=str(path))
+            core.save_json(record_path, saved)
+        say(f"Reusing verified {source.name} video: {path.name}")
+        return path, cast(VideoRecord, saved)  # Scribe's own file, matched by id and media digest above
+    return None
 
-    if getattr(args, "summary_only", False):
+
+def publish_video(source: VideoSource, download: Path, details: VideoDetails, output: Path, state: Path,
+                  say: Callable[[str], object]) -> tuple[Path, VideoRecord]:
+    """Verify a completed download, save its record and move it to the output folder under a free name."""
+    with DownloadProgress(say, initial_stage=f"Verifying {source.name} media"):
+        if not verify_video(download, details.get("duration")):
+            raise MediaError(f"The completed {source.name} download must contain readable video and audio in MKV, MP4 or WebM.")
+    target = _published_name(output, details.get("title") or "", details["id"], download.suffix.lower())
+    record: VideoRecord = {**details, "filename": target.name, "media_path": str(target),
+                           "sha256": core.digest_file(download)}
+    # Publish without replacing unrelated files. Keep the verified media if processing fails.
+    core.save_json(_state_file(state, details["id"], ".json"), record)
+    _publish_media(download, target)
+    say(f"Saved {source.name} video: {target}")
+    return target, record
+
+
+def obtain_youtube(video_id: str, output: Path, state: Path, args: argparse.Namespace, *,
+                   say: Callable[[str], object]
+                   ) -> tuple[Path, YouTubeMetadata]:  # ty: ignore[invalid-implicit-return]  # the authenticated attempt returns or raises
+    summary_only = getattr(args, "summary_only", False)
+    if reused := reuse_video(YOUTUBE, video_id, output, state, say):
+        path, saved = reused[0], cast(YouTubeMetadata, reused[1])  # saved from YouTubeVideoDetails below
+        if summary_only and youtube_publication_day(saved.get("publication_date")) is None:
+            day = lookup_youtube_publication_day(video_id, args, say)
+            if day is not None:
+                saved["publication_date"] = day.isoformat()
+                try:
+                    core.save_json(_state_file(state, video_id, ".json"), saved)
+                except OSError:
+                    say("  Could not save the publication date for future reports.")
+        return path, saved
+
+    if summary_only:
         raise MediaError("--summary-only needs a verified local YouTube download and its saved transcript.")
     for authenticated in (False, True):
         with tempfile.TemporaryDirectory(prefix=f"{video_id}-", dir=state) as temp:
             scratch = Path(temp)
             try:
-                info = download_attempt(url, scratch, say, cookie_file=args.cookies if authenticated else None,
+                info = download_attempt(watch_url(video_id), scratch, say, cookie_file=args.cookies if authenticated else None,
                                         browser=args.cookies_from_browser if authenticated else None)
             except SignInRequired:
                 if authenticated or (args.cookies is None and args.cookies_from_browser is None):
@@ -731,18 +780,8 @@ def obtain_youtube(video_id: str, output: Path, state: Path, args: argparse.Name
             filepath = Path(downloads[0].get("filepath") or "") if len(downloads) == 1 else Path()
             if filepath.parent != scratch or info.get("id") != video_id:
                 raise MediaError("yt-dlp did not return a completed media file for this video.")
-            with DownloadProgress(say, initial_stage="Verifying YouTube media"):
-                if not verify_video(filepath, info.get("duration")):
-                    raise MediaError("The completed YouTube download must contain readable video and audio in MKV, MP4 or WebM.")
-            # The update below adds filename, media_path and sha256 before the metadata is saved or returned.
-            metadata = cast(YouTubeMetadata, _source_metadata(info, video_id))
-            target = _published_name(output, metadata.get("title") or "", video_id, filepath.suffix.lower())
-            metadata.update(filename=target.name, media_path=str(target), sha256=digest_file(filepath))
-            # Publish without replacing unrelated files. Keep the verified media if processing fails.
-            save_json(metadata_path, metadata)
-            _publish_media(filepath, target)
-            say(f"Saved YouTube video: {target}")
-            return target, metadata
+            target, record = publish_video(YOUTUBE, filepath, _source_metadata(info, video_id), output, state, say)
+            return target, cast(YouTubeMetadata, record)  # the YouTubeVideoDetails given above plus the record fields
 
 
 if __name__ == "__main__":

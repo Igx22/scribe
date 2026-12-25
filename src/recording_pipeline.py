@@ -1054,10 +1054,9 @@ def reconcile_final(source: Path, args: scribe.Options, auth: openai_api.Auth | 
 
 def process_youtube(video_id: str, args: scribe.Options) -> int:
     try:
-        with media_input.youtube_lock(args.output_dir, video_id, core.say) as state:
+        with media_input.video_lock(media_input.YOUTUBE, args.output_dir, video_id, core.say) as state:
             source, args.youtube_metadata = media_input.obtain_youtube(
-                video_id, args.output_dir, state, args, say=core.say, read_json=core.read_json,
-                save_json=core.save_json, digest_file=core.digest_file)
+                video_id, args.output_dir, state, args, say=core.say)
             result = process_files([source], args)
             if result == 0:
                 open_reports([source], args)

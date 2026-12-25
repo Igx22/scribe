@@ -246,7 +246,9 @@ local data lives. For one module's scope, read the first line of its docstring:
   the artifact envelope `Artifact` and `ArtifactRef`, the cache `Manifest`, the
   `.summary.err` `DiagnosticsDocument`, and `ModelManifest` for
   `src/resources/models-manifest.json`. `stage_progress.TimingDocument`:
-  `data/.cache/timings.json`. `media_input.YouTubeMetadata`: `.scribe-youtube/*.json`.
+  `data/.cache/timings.json`. `media_input.VideoRecord`: `<hex video ID>.json` in the
+  `VideoSource.state_folder` of the output folder; `YouTubeMetadata` extends it for
+  `.scribe-youtube`.
   `recognition`: the word, voice and GPT chunk payloads and the speaker-assigned `Turn`.
   `reconciliation`: the plan part, its cache key and payload, and `Supplement`.
   `summarization.SummaryBatch`: `summary.combined`. `youtube_comments`: the comment
