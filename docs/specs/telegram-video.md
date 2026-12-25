@@ -318,7 +318,7 @@ Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
 
 Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
 
-- [ ] First, before the rest is built: the pinned TDL release file, downloaded by a program, starts on macOS. If it does not, work stops and the owner decides how to go on. *Open: only a live check proves it. One passed on 2026-12-25, see [Further Notes](#what-was-checked-on-2026-12-25); the start after Scribe's own download is still to be checked.*
+- [x] First, before the rest is built: the pinned TDL release file, downloaded by a program, starts on macOS. If it does not, work stops and the owner decides how to go on.
 - [x] TDL is downloaded only when it is needed. With a wrong checksum nothing is unpacked or started.
 - [ ] Scribe explains the access, shows the QR code and accepts the two-step verification password. Later runs need no sign-in. Without a terminal, Scribe stops with an error. *Open: confirmed with the stand-in; a scan and a password with the real TDL and Telegram need a live check.*
 - [ ] A video from a private channel and a public video that the web page does not offer are downloaded, with progress lines. *Open: confirmed with the stand-in; the real downloads need a live check.*
@@ -368,8 +368,7 @@ These are single observations, not benchmarks:
 - The same version with a saved session downloaded one short public video without an attached terminal. It asked nothing and returned 0. The file passed Scribe's existing video check and was identical, byte for byte, to the file from the public web page.
 - Among 51 public posts with videos from a sample of channels, the web page marked 26 as too big. The largest file it did offer was about 13 MB. Telegram publishes no figure that we found.
 - The installed yt-dlp found the video in 3 of the 6 checked posts whose page contained a direct link. The anonymous route is therefore a convenience, not a guarantee.
-
-- The macOS release file from GitHub, downloaded by a program, matched the pinned checksum and started: `tdl version` returned 0 and reported 0.20.4.
+- The macOS release file from GitHub, downloaded and installed by Scribe, matched the pinned checksum and started. In an empty session folder, Scribe's download with it ended with the message for a session that Telegram does not accept, and only the owner could read the session files.
 - A sign-in through the controlling terminal works while Scribe copies its output to a log. This was tested on macOS with a stand-in for TDL, not with TDL itself.
 
 ### What TDL does
