@@ -261,6 +261,69 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
   - a video from a private channel, a public video that the web page does not offer, and a small public video without a session;
   - one complete `--tg-video` run on a short recording.
 
+## Tickets
+
+The work is split into six tickets under [#56](https://github.com/Igx22/scribe/issues/56). The issues only name the result; the acceptance criteria are here. Every ticket also brings its own tests, usage guide text, README changes and glossary, ADR or code map entries, as described above.
+
+### Share the verified download code: [#57](https://github.com/Igx22/scribe/issues/57)
+
+Blocked by nothing.
+
+- [ ] Verification, publishing without overwriting, the per-video lock, the saved record and the reuse of a file can serve a source other than YouTube.
+- [ ] YouTube downloads made before this change are still reused; their record format and file names are unchanged.
+- [ ] The existing YouTube tests pass without a change in what they expect.
+
+### `--tg-video-download` without a sign-in: [#58](https://github.com/Igx22/scribe/issues/58)
+
+Blocked by [#57](https://github.com/Igx22/scribe/issues/57).
+
+- [ ] A small public video is saved, checked and named by the rules above. Scribe prints its path and the command that processes it.
+- [ ] The run needs no billing source and no speech models, and sends no OpenAI request.
+- [ ] A repeated run reuses the file, also after it was renamed.
+- [ ] Every rejected link and every invalid combination of options fails with its own message before any network access.
+- [ ] When the web page does not offer the file, or the channel is private, Scribe says that this video needs a Telegram sign-in, which is not supported yet. A network error is reported as a network error.
+
+### `--tg-video`: [#59](https://github.com/Igx22/scribe/issues/59)
+
+Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
+
+- [ ] The video goes through the ordinary pipeline, and the reports open after a successful run.
+- [ ] The processing options work as they do with `--youtube`, including `--judge` and `--summary-only`.
+- [ ] A video saved with `--tg-video-download` is not downloaded again.
+- [ ] A failed recognition or report leaves the video in place.
+
+### Sign-in and download with TDL: [#60](https://github.com/Igx22/scribe/issues/60)
+
+Blocked by [#58](https://github.com/Igx22/scribe/issues/58).
+
+- [ ] First, before the rest is built: the pinned TDL release file, downloaded by a program, starts on macOS. If it does not, work stops and the owner decides how to go on.
+- [ ] TDL is downloaded only when it is needed. With a wrong checksum nothing is unpacked or started.
+- [ ] Scribe explains the access, shows the QR code and accepts the two-step verification password. Later runs need no sign-in. Without a terminal, Scribe stops with an error.
+- [ ] A video from a private channel and a public video that the web page does not offer are downloaded, with progress lines.
+- [ ] With a saved session Scribe uses TDL at once; without one it tries the anonymous route first for a public post.
+- [ ] Exit code 0 without a finished file is a failure, and Scribe never publishes an unfinished file.
+- [ ] Only the owner can read the session files. The user's own `~/.tdl` is untouched.
+- [ ] The console log contains no QR code, password, account name or chat name.
+
+### Failures and parallel runs: [#61](https://github.com/Igx22/scribe/issues/61)
+
+Blocked by [#60](https://github.com/Igx22/scribe/issues/60).
+
+- [ ] Each kind of failure listed under "TDL as a separate program" has its own message that says what to do.
+- [ ] When the saved session is no longer authorised, Scribe offers one new sign-in and repeats the download once.
+- [ ] A second run waits for the first and says so.
+- [ ] An interrupted run leaves no scratch files and no lock that blocks the next run.
+
+### Telegram tab in the launcher window: [#62](https://github.com/Igx22/scribe/issues/62)
+
+Blocked by [#59](https://github.com/Igx22/scribe/issues/59) and [#60](https://github.com/Igx22/scribe/issues/60).
+
+- [ ] The tab looks and behaves as described under "The launcher window", in both themes, and the window keeps its size.
+- [ ] Run starts `--tg-video` or, with **Download only**, `--tg-video-download`. The second command never contains `--judge`.
+- [ ] The File and YouTube tabs work as before.
+
+The live checks under "Testing Decisions" remain the condition for closing #56 itself.
+
 ## Out of Scope
 
 - A sign-in inside the launcher window, a Telegram link in `--ui`, a macOS Services item for Telegram links and folder monitoring.
