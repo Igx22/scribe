@@ -1,6 +1,6 @@
 # Telegram video download
 
-Specification, implemented in part (#57–#60), tracked in [#56](https://github.com/Igx22/scribe/issues/56).
+Specification, implemented in part (#57–#60, #62), tracked in [#56](https://github.com/Igx22/scribe/issues/56).
 
 ## Problem Statement
 

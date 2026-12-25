@@ -117,6 +117,10 @@ local data lives. For one module's scope, read the first line of its docstring:
 - Notice of the first model download: `model_setup.missing_download_size` (the same file
   selection as `ensure_models`) → `launcher.models_notice` → `WindowState.notice` → `#notice`
   in the page, which shares the line under the form with `#error`.
+- Telegram tab: `telegram_video.telegram_post` checks the link, `launcher.choice_error` shortens its
+  message to the window's hint, `telegram_video.signed_in` → `WindowState.telegram` → `#telegram`.
+  `showProcessing` in the page switches off what **Download only** does not need. Approved
+  layout: `docs/specs/telegram-launcher-tab.png`.
 - Tests: `tests/test_launcher.py`; installation in `tests/test_setup.py`. Documented in
   USAGE "The launcher window" and README "Quick start" and "Options". Toolkit choice and
   Linux assumptions: `docs/adr/research-launcher-gui.md`.

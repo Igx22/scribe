@@ -1,9 +1,9 @@
 """launcher: the window that builds a scribe.sh command and starts it in a new console window.
 
 `./scribe.sh` without arguments, or with --ui, shows launcher.html in the system web view through
-pywebview. The page chooses a recording or a YouTube link and the options; Run builds an ordinary
-scribe.sh command and starts it in a new console window, so the command line stays the single way a
-run happens. The functions named native_* are the only ones that touch the operating system, and each
+pywebview. The page chooses a recording, a YouTube link or a Telegram post and the options; Run builds
+an ordinary scribe.sh command and starts it in a new console window, so the command line stays the
+single way a run happens. The functions named native_* are the only ones that touch the operating system, and each
 has a macOS and a Linux branch; tests replace them.
 """
 from __future__ import annotations
@@ -25,13 +25,14 @@ import core
 import media_input
 import model_setup
 import recording_monitor
+import telegram_video
 
 PAGE = core.SOURCE_DIR / "launcher.html"
 TITLE = "Scribe"
 WIDTH, HEIGHT = 420, 492  # the content area is 28 px shorter on macOS
 FILE_TYPES = ("Video (*.mkv;*.mp4;*.webm)",)
-# A selected link may lack its scheme, for example youtu.be/VIDEO_ID.
-YOUTUBE_HOSTS = ("youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com")
+# A selected link may lack its scheme, for example youtu.be/VIDEO_ID or t.me/CHANNEL/123.
+LINK_HOSTS = ("youtu.be", "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "t.me")
 # Linux has no one terminal: TERMINAL first, then Debian's alternative, then common ones.
 LINUX_TERMINALS = ("x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "xterm")
 # Asks macOS for the application that opens https links: the default browser, or a browser picker.
@@ -55,6 +56,12 @@ FILE_TYPE = "Scribe takes MKV, MP4 or WebM files."
 URL_MISSING = "Enter a YouTube link first."
 URL_INVALID = "That doesn't look like a YouTube video link."
 BROWSER_MISSING = "Choose a browser for the cookies."
+POST_MISSING = "Enter a Telegram post link first."
+POST_INVITATION = "This is an invitation. Copy the link of a post instead."
+POST_INVALID = "That doesn't look like a Telegram post link."
+
+SIGNED_IN = "Signed in to Telegram"
+NOT_SIGNED_IN = "Not signed in · a QR code may appear in the terminal"
 
 
 class Browser(NamedTuple):
@@ -110,16 +117,18 @@ class WindowState(TypedDict):
     error: str
     notice: str
     billing: BillingLine
+    telegram: str  # whether a Telegram sign-in is saved
 
 
 class Choice(TypedDict):
     """What the page sends when the user presses Run."""
-    mode: Literal["file", "youtube"]
+    mode: Literal["file", "youtube", "telegram"]
     file: str
-    url: str
+    url: str  # the link on the chosen tab
     judge: bool
     cookies: bool
     browser: str
+    download_only: bool  # counts on the Telegram tab only
 
 
 def current_system() -> Literal["darwin", "linux"]:
@@ -175,9 +184,9 @@ def browser_choices(system: str, home: Path, installed: Callable[[Browser], bool
 
 
 def normalize_url(text: str) -> str:
-    """Trim a pasted link and add the https:// a bare youtu.be/… or youtube.com/… link lacks."""
+    """Trim a pasted link and add the https:// a bare youtu.be/…, youtube.com/… or t.me/… link lacks."""
     text = text.strip()
-    if text.lower().startswith(tuple(host + "/" for host in YOUTUBE_HOSTS)):
+    if text.lower().startswith(tuple(host + "/" for host in LINK_HOSTS)):
         text = "https://" + text
     return text
 
@@ -200,6 +209,15 @@ def choice_error(choice: Choice, browsers: Sequence[BrowserChoice]) -> str:
             return FILE_TYPE
         if not path.is_file():
             return f"File not found: {path}"
+    elif choice["mode"] == "telegram":
+        url = normalize_url(choice["url"])
+        if not url:
+            return POST_MISSING
+        try:
+            telegram_video.telegram_post(url)
+        except media_input.MediaError as exc:
+            # The command line's message is too long for the window's one line.
+            return POST_INVITATION if "invitation" in str(exc) else POST_INVALID
     else:
         url = normalize_url(choice["url"])
         if not url:
@@ -219,17 +237,24 @@ def read_choice(value: object) -> Choice:
         raise ValueError("The window sent no options.")
     mode, file, url = value.get("mode"), value.get("file", ""), value.get("url", "")
     judge, cookies, browser = value.get("judge", False), value.get("cookies", False), value.get("browser", "")
-    if (mode not in ("file", "youtube") or not isinstance(file, str) or not isinstance(url, str)
-            or not isinstance(judge, bool) or not isinstance(cookies, bool) or not isinstance(browser, str)):
+    download_only = value.get("download_only", False)
+    if (mode not in ("file", "youtube", "telegram") or not isinstance(file, str) or not isinstance(url, str)
+            or not isinstance(judge, bool) or not isinstance(cookies, bool) or not isinstance(browser, str)
+            or not isinstance(download_only, bool)):
         raise ValueError("The window sent options Scribe does not understand.")
-    return {"mode": "file" if mode == "file" else "youtube", "file": file, "url": url,
-            "judge": judge, "cookies": cookies, "browser": browser}
+    return {"mode": "file" if mode == "file" else "telegram" if mode == "telegram" else "youtube", "file": file,
+            "url": url, "judge": judge, "cookies": cookies, "browser": browser, "download_only": download_only}
 
 
 def scribe_arguments(choice: Choice, data_dir: Path) -> list[str]:
     """The scribe.sh arguments for a valid choice. Every launch saves to the Scribe data folder."""
     if choice["mode"] == "file":
         arguments = ["-f", choice["file"]]
+    elif choice["mode"] == "telegram":
+        url = normalize_url(choice["url"])
+        if choice["download_only"]:  # accepts no processing option
+            return ["--tg-video-download", url, "--output-dir", str(data_dir)]
+        arguments = ["--tg-video", url]
     else:
         arguments = ["--youtube", normalize_url(choice["url"])]
         if choice["cookies"]:
@@ -253,10 +278,12 @@ def initial_state(file: str | None, url: str | None, data_dir: Path,
     state: WindowState = {"mode": "youtube" if url is not None else "file",
                           "file": file_info(file) if file else None, "url": url or "",
                           "data_dir": str(data_dir), "browsers": browsers, "error": "",
-                          "notice": models_notice(missing_models), "billing": {"text": "", "warning": False}}
+                          "notice": models_notice(missing_models), "billing": {"text": "", "warning": False},
+                          "telegram": ""}
     if file is not None or url is not None:
         state["error"] = choice_error({"mode": state["mode"], "file": file or "", "url": url or "",
-                                       "judge": False, "cookies": False, "browser": ""}, browsers)
+                                       "judge": False, "cookies": False, "browser": "",
+                                       "download_only": False}, browsers)
     return state
 
 
@@ -301,6 +328,7 @@ class Api:
     def state(self) -> WindowState:
         text, warning = native_billing_line()
         self._state["billing"] = {"text": text, "warning": warning}
+        self._state["telegram"] = SIGNED_IN if telegram_video.signed_in() else NOT_SIGNED_IN
         return self._state
 
     def choose_file(self, current: str = "") -> FileInfo | None:
