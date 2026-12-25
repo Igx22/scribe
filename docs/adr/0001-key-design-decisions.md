@@ -159,3 +159,19 @@ A silent fallback would spend money the user did not choose to spend; paying per
 instead is an explicit choice in `--setup`. The service's behaviour at the limit comes from
 OpenAI's documentation and was not observed:
 [ChatGPT plan billing research](research-chatgpt-plan-billing.md#not-measured).
+
+## TDL is a pinned separate program
+
+Telegram videos that need an account are downloaded by TDL, a Go program under AGPL-3.0. Scribe,
+under MIT, neither contains nor redistributes it: it downloads one pinned release on first use,
+checks it against a SHA-256 in the code and starts it as a child process, also when the user has
+TDL installed, because it depends on the text this version prints and logs. The alternatives were a
+Go code base in this repository, or Telethon, which makes every user register an application with
+Telegram. The facts Scribe relies on: [Telegram video](../specs/telegram-video.md#what-tdl-does).
+
+## The Telegram session lives outside `data/`
+
+A session gives full access to a Telegram account, and a copy of the Scribe folder is meant to be a
+working installation, so the session is kept in `~/.config/scribe/telegram`, readable only by its
+owner. TDL's own files look the same with and without a sign-in; Scribe therefore writes a marker
+there after Telegram has accepted a request, and only the marker counts as signed in.

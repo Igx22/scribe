@@ -166,7 +166,7 @@ class TelegramVideoTests(TelegramCase):
                 code, _, err = self.download()
                 self.assertEqual(code, 2)
                 self.assertIn("public web page does not offer this video", err)
-                self.assertIn("needs a Telegram sign-in, which is not supported yet", err)
+                self.assertIn("needs a Telegram sign-in, and this run has no terminal", err)
                 self.assertEqual(self.videos(), [])
 
     def test_private_channel_needs_a_sign_in_and_is_not_requested_from_the_web(self):
@@ -175,7 +175,7 @@ class TelegramVideoTests(TelegramCase):
                 code, _, err = self.download(url)
                 self.assertEqual(code, 2)
                 self.assertIn("private channel", err)
-                self.assertIn("needs a Telegram sign-in, which is not supported yet", err)
+                self.assertIn("needs a Telegram sign-in, and this run has no terminal", err)
         self.assertEqual(self.requests, [])
 
     def test_network_errors_are_reported_as_such_and_never_ask_for_a_sign_in(self):

@@ -66,6 +66,38 @@ def isolate_billing() -> None:
 
 isolate_billing()
 
+
+# The real telegram_video.download_release, for the test of its network errors.
+TELEGRAM_DOWNLOAD_RELEASE: Callable[[str], bytes] = lambda url: b""
+
+
+def isolate_telegram() -> None:
+    """No test reaches the real Telegram session or the user's ~/.tdl, the terminal that runs it, or TDL's release page.
+
+    The session and the TDL program live in an empty temporary folder; TDL's HOME is the session
+    folder. A run has no terminal, and downloading TDL fails loudly. A test of the sign-in replaces
+    all of them again.
+    """
+    global TELEGRAM_DOWNLOAD_RELEASE
+    import atexit
+    import shutil
+    import tempfile
+    import telegram_video
+
+    def refuse(url):
+        raise AssertionError("A test reached TDL's release page.")
+
+    folder = tempfile.mkdtemp(prefix="scribe-tests-")
+    atexit.register(shutil.rmtree, folder, True)
+    telegram_video.SESSION = Path(folder) / "telegram"
+    telegram_video.TDL_FOLDER = Path(folder) / "tdl"
+    TELEGRAM_DOWNLOAD_RELEASE = telegram_video.download_release
+    setattr(telegram_video, "open_terminal", lambda: None)
+    setattr(telegram_video, "download_release", refuse)
+
+
+isolate_telegram()
+
 if TYPE_CHECKING:
     from judge import cli as judge_cli
     import recording_pipeline

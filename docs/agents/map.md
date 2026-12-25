@@ -132,8 +132,8 @@ local data lives. For one module's scope, read the first line of its docstring:
 ### Telegram videos
 
 - `src/telegram_video.py` holds the feature: `telegram_post` checks the link, `obtain` picks
-  the way to get the video, `download_from_web` is the anonymous one and `sign_in_required`
-  the answer when it gives no file, `download_only` is `--tg-video-download`.
+  the way to get the video, `download_from_web` is the anonymous one, `sign_in` and
+  `download_with_session` use the TDL program, `download_only` is `--tg-video-download`.
   `scribe.download_telegram_video` checks its options. `--tg-video` is
   `recording_pipeline.process_telegram`; `scribe.main` checks its options beside those of
   `--youtube`.
@@ -141,10 +141,16 @@ local data lives. For one module's scope, read the first line of its docstring:
   `media_input.VideoSource`, `video_lock`, `reuse_video`, `publish_video`.
 - `scribe.sh` repeats the `--offline` check, before it prepares the environment, and installs
   nothing for an option that the Telegram option does not accept.
+- TDL: `tdl_program` installs the pinned release (`TDL_VERSION`, `TDL_RELEASES`), `tdl` starts
+  it with the session folder `SESSION` as its home, `follow` reads its output and `TdlLog` its
+  log, `tdl_failure` sorts the errors. A new version of TDL can change all of this text; what
+  is known about it is in the specification, "What TDL does". `signed_in` is a local check.
 - Tests: `tests/test_telegram_video.py` runs the real yt-dlp extractor on made-up pages and
-  replaces only its network access; `scribe.sh` in `tests/test_setup.py`. Documented in README
-  "Options" and USAGE "Download one Telegram video". Specification:
-  `docs/specs/telegram-video.md`.
+  replaces only its network access. `tests/test_telegram_session.py` starts
+  `tests/tdl_stand_in.py` in place of TDL and signs in on a pseudo-terminal;
+  `tests.isolate_telegram` keeps every other test away from TDL and the session. `scribe.sh`
+  is tested in `tests/test_setup.py`. Documented in README "Options" and USAGE "Download one
+  Telegram video". Specification: `docs/specs/telegram-video.md`.
 
 ### Billing and sign-in
 
@@ -299,6 +305,7 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
 `report.html` and `sections/` from its `report.json`.
 
 - `data/.venv/`, `data/models/`: the Python environment and model weights.
+- `data/tdl/`: the TDL program, downloaded on first use.
 - `data/.cache/<recording sha256>/`: checkpoints for one recording.
   `outputs/<id>/state.json` records the published pair; `judge/<id>/` is one judge
   case with `report.json`, `report.html` and `sections/`.
@@ -314,6 +321,8 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
 - `~/.config/scribe/chatgpt.json`, outside the repository: the user's ChatGPT sign-in with
   its tokens, and `chatgpt.json.lock` beside it. Never print, copy or edit it: the refresh
   token is single-use.
+- `~/.config/scribe/telegram/`, outside the repository: the user's Telegram session. Never
+  read, copy or run anything against it, nor against the user's own `~/.tdl`.
 
 ## Report preview
 

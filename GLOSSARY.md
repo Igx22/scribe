@@ -82,7 +82,12 @@ API key whichever billing source pays for text.
 **Sign-in** is the approval a person gives in their browser, with their ChatGPT account, that
 lets this installation of Scribe spend their **ChatGPT plan**. It lasts until the person signs
 out or it expires unused.
-_Avoid_: login, authorization (as names for it)
+_Avoid_: login, authorization (as names for it); for Telegram say **Telegram sign-in**
+
+**Telegram session** is the access to a person's Telegram account that this installation holds
+after a Telegram sign-in: the approval given by scanning a QR code with the Telegram app. It
+lasts until the person ends it in Telegram.
+_Avoid_: Telegram login, Telegram credentials
 
 **Plan limit** is the amount of usage a **ChatGPT plan** allows within a period. When a request
 meets it, Scribe stops, keeps every finished stage as a **Checkpoint** and never pays with the

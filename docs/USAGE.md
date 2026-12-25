@@ -356,7 +356,7 @@ It accepts only `--output-dir`. Any other option, such as `--judge` or `--offlin
 Both options save the video by the same rules:
 
 - Without `--output-dir`, the video goes to `./data` in the launch directory.
-- The file name is the text of the post, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten.
+- The file name is the text of the post or, after a Telegram sign-in, the original name of the file, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten.
 - Scribe records the link and the verified file hash in `.scribe-telegram` inside the output folder. A repeat run reuses the video, also after you rename it, as long as the name still ends with `[channel-123]` and the file stays in the folder. A damaged or interrupted download is never reused.
 - The file must be a readable MKV, MP4 or WebM video with picture and sound. A video without sound is rejected.
 
@@ -366,21 +366,48 @@ Both options save the video by the same rules:
 | --- | --- |
 | `https://t.me/CHANNEL/123` | In a public channel |
 | `https://t.me/CHANNEL/TOPIC/123` | In a topic of a public group |
-| `https://t.me/c/CHANNEL_ID/123`, `https://t.me/c/CHANNEL_ID/TOPIC/123` | In a private channel or group; [not downloadable yet](#telegram-videos-that-need-a-sign-in) |
+| `https://t.me/c/CHANNEL_ID/123`, `https://t.me/c/CHANNEL_ID/TOPIC/123` | In a private channel or group you belong to; [needs a sign-in](#sign-in-to-telegram) |
 
 - For a post of an album, Scribe downloads only the video of the linked post.
 - Invitation links, links to a channel without a post number and `tg://` links are rejected. So are links with `?comment=`, which point to a video in the discussion under the post.
 
-### Telegram videos that need a sign-in
+### Sign in to Telegram
 
-Scribe downloads the video anonymously from Telegram's public web page. **A public channel does not guarantee that this works.** The page offers only small files: the largest seen in a sample of public posts was about 13 MB, and Telegram publishes no limit. Larger videos, some small ones and everything in a private channel need a Telegram sign-in, which Scribe does not support yet; it says so and stops. Until then, save the video in the Telegram app and process it with `./scribe.sh -f FILE`.
+Without a saved sign-in, Scribe first tries to download a public video anonymously from Telegram's public web page. **A public channel does not guarantee that this works.** The page offers only small files: the largest seen in a sample of public posts was about 13 MB, and Telegram publishes no limit. Larger videos, some small ones and everything in a private channel need a Telegram sign-in. Scribe asks for it only then, and once: later runs use the saved session at once.
+
+Run the command in a terminal. Scribe says why it needs the sign-in and shows a QR code:
+
+1. In Telegram on your phone, open **Settings → Devices → Link Desktop Device** and scan the code. The code renews itself until you scan it. `Ctrl+C` cancels.
+2. If your account has two-step verification, type your Telegram password in the terminal when asked. After a wrong password, run the command again.
+3. Scribe checks the session, saves it and downloads the video.
+
+A run without a terminal, for example from a script or in the background, does not wait. It stops with an error that contains the command to run in a terminal.
+
+What you agree to:
+
+- **Full access.** The session can do everything your Telegram account can. Scribe uses it only to download the videos you name.
+- **The list of your chats.** After the sign-in, and again when it cannot find a private channel, Scribe has TDL request the list of your chats. TDL needs it to open links to private channels, and keeps identifiers and access keys of the chats in the session folder. Scribe discards the list itself: it never shows, logs or reads it.
+- **Unofficial client.** Telegram [puts accounts used through unofficial clients under observation](https://core.telegram.org/api/obtaining_api_id) and bans them for abuse.
+
+**Where the session is.** In `~/.config/scribe/telegram`, outside the Scribe folder, so a copy of the Scribe folder does not contain it. Only your user account can read the folder. Do not copy or share it: whoever holds it can use your Telegram account.
+
+**How to sign out.** End the session in Telegram under **Settings → Devices**, then delete `~/.config/scribe/telegram`. According to its source, TDL registers as Telegram Desktop, so look for that name and the date of the sign-in, not for Scribe. Deleting only the folder leaves the session open in Telegram.
+
+**TDL.** Telegram videos that need a sign-in are downloaded by [TDL](https://github.com/iyear/tdl), a separate open-source program. Scribe downloads the pinned version 0.20.4 from its GitHub release page when it is first needed, about 14 MB, compares it with a checksum stored in Scribe's code and keeps it in `data/tdl`. If you have TDL yourself, Scribe leaves your copy, its settings and its `~/.tdl` alone. TDL ignores the usual proxy variables: behind a proxy, set `TDL_PROXY`, for example `TDL_PROXY=socks5://localhost:1080`.
 
 | Message | What to do |
 | --- | --- |
-| Telegram's public web page does not offer this video | Check that the linked post holds a video. If it does, save it in the Telegram app. |
-| This post is in a private channel | Save the video in the Telegram app. |
+| Downloading it needs a Telegram sign-in, and this run has no terminal | Run the printed command in a terminal. Later runs then need no terminal. |
+| The Telegram sign-in did not succeed | Run the command again. If you typed a password, check it. |
+| Telegram no longer accepts the saved sign-in | Run the command again and sign in. |
+| Your Telegram account has no access to the channel of this post | Open the link in Telegram with the same account. Join the channel, then run the command again. |
+| This post was deleted or holds no video | Open the link in Telegram and copy the link of the post that holds the video. |
+| No data arrived from Telegram for 10 minutes | Telegram may be limiting your requests, or the connection may be down. Check the network and try again later. |
+| Another Scribe run is using the Telegram sign-in | Wait until that run ends. |
 | The connection to Telegram failed | Check the network, and whether `https://t.me` opens in your browser, then run the command again. |
 | Telegram's web server answered with HTTP … | Try again later. |
+| The downloaded TDL file does not match the checksum | Run the command again. If the message repeats, do not download TDL by hand into Scribe's folder; report the problem. |
+| TDL … did not download a complete video | Run the command again. If the message repeats, look for the cause in the log file it names. That file can contain chat names. |
 | The completed Telegram download must contain readable video and audio | Run the command again. If the message repeats, the video has no sound or an unsupported format. |
 
 ## Finder Quick Action (macOS)
@@ -574,6 +601,7 @@ data/log/2026-11-08_151005-345678_4162_c3d4e5f6.log
 - Each run has its own file, named by the local date, start time, PID and a random suffix. A run that crosses midnight continues in a new file for the new date.
 - Scribe never overwrites, deletes or compresses these files.
 - The file holds what the console shows, with ANSI codes removed and progress updates on separate lines.
+- A [Telegram sign-in](#sign-in-to-telegram) uses the terminal directly. The file gets only its outcome: no QR code, password or account name. Chat names are neither shown nor logged.
 - A run that is not `--offline` and has a recording to process starts with one line that names what pays for its OpenAI requests, in the console and in the log:
 
   ```text
@@ -985,5 +1013,7 @@ Third-party libraries and downloaded models retain their respective licenses.
 Nemotron 3 weights use [OpenMDW-1.1](https://huggingface.co/nvidia/Nemotron-3-Diarization);
 the [NeMo-Speech.cpp runtime](https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.3.0)
 includes Apache-2.0 code and bundled third-party notices retained during setup.
+[TDL](https://github.com/iyear/tdl), a separate program downloaded only for Telegram videos that
+need a sign-in, is licensed under AGPL-3.0.
 The judge report embeds three [Tabler Icons](https://tabler.io/icons) under the
 [MIT License](../src/judge/sections/scores/icons/LICENSE).

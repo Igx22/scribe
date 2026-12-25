@@ -1,14 +1,33 @@
-"""Telegram acquisition: the link of one post, the ways to get its video, and --tg-video-download."""
+"""Telegram acquisition: the link of one post, the ways to get its video, and --tg-video-download.
+
+Scribe gets a video from Telegram's public web page without a sign-in, or through TDL
+(github.com/iyear/tdl) with the user's Telegram session. TDL is a separate program: Scribe downloads
+a pinned release, starts it as a child process and reads its text output and its log.
+"""
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
+import hashlib
+import http.client
+import io
+import json
+import mimetypes
+import os
 from pathlib import Path
 import re
+import selectors
 import shlex
+import signal
+import subprocess
+import tarfile
 import tempfile
+import termios
+import time
 from typing import cast
 from urllib.parse import parse_qs, urlsplit
+import urllib.request
 
 import core
 import media_input
@@ -18,6 +37,53 @@ TELEGRAM = media_input.VideoSource("Telegram", ".scribe-telegram")
 CHANNEL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{3,31}")
 NUMBER = re.compile(r"[1-9][0-9]{0,18}")
 OFFLINE_ERROR = "A Telegram download requires online mode. Use -f with the saved video in --offline mode."
+
+
+# TDL and its release files by core.platform_id(), each with its SHA-256. Scribe depends on what this
+# version prints and logs: check follow() and tdl_failure() against the source before changing it.
+TDL_VERSION = "v0.20.4"
+TDL_RELEASES = {
+    "macos-arm64": ("tdl_MacOS_arm64.tar.gz", "7ea79e68c3f46a5dccdbd0356220a3a689cc00d715fbce9dcabde7f18bb99365"),
+    "linux-x86_64": ("tdl_Linux_64bit.tar.gz", "be251adca3ff96c14fd0417f179e9ff119b8073ed3b3c0ac6fe43ec05ebbda77")}
+TDL_FOLDER = core.APP_DATA / "tdl"
+# The only variables TDL gets. Scribe's own hold API keys, and TDL_STORAGE or TDL_NS would lead TDL
+# to another session. TDL_PROXY stays: TDL ignores the usual proxy variables.
+TDL_ENVIRONMENT = ("PATH", "TERM", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "TZ", "TDL_PROXY")
+
+# The home folder of TDL, which keeps the Telegram session in .tdl inside it. Not under data/: a copy
+# of the Scribe folder must not hand over a Telegram account.
+SESSION = Path.home() / ".config" / "scribe" / "telegram"
+# Exists while the session is known to work; TDL's own files look the same without a sign-in.
+SIGNED_IN = "signed-in"
+
+STOP_WAIT = 5  # seconds TDL gets to end after an interrupt
+CHAT_LIST_LIMIT = 600  # seconds
+STALL_LIMIT = 600  # seconds without new data; Telegram can make a client wait for minutes
+
+# TDL's output, without its terminal codes.
+ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
+PROGRESS_LINE = re.compile(r" \.\.\. +(\d{1,3}\.\d)% \[[^\]]*\] \[(\d+(?:\.\d+)?) (B|KB|MB|GB|TB) in ")
+DONE_LINE = re.compile(r" \.\.\. done! \[\d+(?:\.\d+)? (?:B|KB|MB|GB|TB) in [^\]]*\]$")
+UNITS = {unit: 1024 ** power for power, unit in enumerate(("B", "KB", "MB", "GB", "TB"))}
+
+NO_CONNECTION = "The connection to Telegram failed. Check the network and try again."
+NOT_WRITTEN = "Could not write the Telegram download. Check the output directory permissions and disk space."
+NO_VIDEO = "This post was deleted or holds no video. Check in Telegram that the link is that of the post with the video."
+NO_ACCESS = ("Your Telegram account has no access to the channel of this post. Open the link in Telegram, join the channel "
+             "if you can, and run the command again.")
+SIGN_IN_EXPLANATION = """
+The sign-in gives this computer a session with full access to your Telegram account. Scribe uses it
+only to download the videos you ask for. The session is kept in {folder},
+readable only by you. TDL, the program that reads Telegram for Scribe, also requests the list of your
+chats, because it cannot open links to private channels without it. Scribe discards the list.
+To withdraw the access, end the session in Telegram: Settings > Devices. It should be listed there as
+Telegram Desktop, not as Scribe.
+
+To sign in, open Telegram on your phone, choose Settings > Devices > Link Desktop Device and scan the
+QR code. The code renews itself until you scan it; Ctrl+C cancels. If your account has two-step
+verification, type your Telegram password here when asked.
+
+"""
 
 
 @dataclass(frozen=True)
@@ -74,12 +140,11 @@ def web_failure(message: str) -> media_input.MediaError:
     """Name the cause of a failed web download without forwarding the text yt-dlp reported."""
     reason = media_input.DownloadMessages.reason(message)
     if reason == "disk":
-        return media_input.MediaError(
-            "Could not write the Telegram download. Check the output directory permissions and disk space.")
+        return media_input.MediaError(NOT_WRITTEN)
     if status := re.search(r"\bHTTP Error (\d{3})\b", message):
         return media_input.MediaError(f"Telegram's web server answered with HTTP {status[1]}. Try again later.")
     if reason == "network" or re.search(r"unable to download|got error|content too short|did not get any data", message, re.I):
-        return media_input.MediaError("The connection to Telegram failed. Check the network and try again.")
+        return media_input.MediaError(NO_CONNECTION)
     return media_input.MediaError("yt-dlp could not download this Telegram video.")
 
 
@@ -124,6 +189,329 @@ def download_from_web(post: TelegramPost, scratch: Path) -> tuple[Path, media_in
     return file, details
 
 
+# --- The TDL program ---
+
+def tdl_program() -> Path:
+    """The pinned TDL release in the application's data folder, downloaded and checked on first use."""
+    program = TDL_FOLDER / f"tdl-{TDL_VERSION}"
+    if program.is_file():
+        return program
+    release = TDL_RELEASES.get(core.platform_id() or "")
+    if release is None:
+        raise media_input.MediaError("Telegram downloads with a sign-in need macOS on Apple Silicon or Linux x86_64.")
+    file, checksum = release
+    core.say(f"Downloading TDL {TDL_VERSION}, the program that reads Telegram (about 14 MB, once)...")
+    archive = download_release(f"https://github.com/iyear/tdl/releases/download/{TDL_VERSION}/{file}")
+    if hashlib.sha256(archive).hexdigest() != checksum:
+        raise media_input.MediaError(
+            "The downloaded TDL file does not match the checksum stored in Scribe. Nothing was unpacked or started. "
+            "Run the command again; if the message repeats, the file on the release page or your connection is not to be trusted.")
+    try:
+        with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
+            content = tar.extractfile("tdl")
+            if content is None:
+                raise KeyError("tdl")
+            TDL_FOLDER.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="install-", dir=TDL_FOLDER) as temp:
+                unpacked = Path(temp) / "tdl"
+                unpacked.write_bytes(content.read())
+                unpacked.chmod(0o755)
+                os.replace(unpacked, program)
+    except (tarfile.TarError, KeyError):
+        raise media_input.MediaError(f"The TDL release file {file} holds no program.") from None
+    return program
+
+
+def download_release(url: str) -> bytes:
+    try:
+        with urllib.request.urlopen(url, timeout=90, context=core.ssl_context()) as response:
+            return cast(bytes, response.read())
+    except (OSError, http.client.HTTPException):  # URLError is an OSError
+        raise media_input.MediaError("Could not download TDL from github.com. Check the network and try again.") from None
+
+
+@contextmanager
+def tdl(*arguments: str, output: int = subprocess.DEVNULL, terminal: int | None = None) -> Generator[subprocess.Popen[bytes]]:
+    """Run TDL on Scribe's session; it is stopped when the block ends.
+
+    On a `terminal` it stays in Scribe's process group, or it could not read the password. Otherwise
+    it gets a session of its own, so that it can never ask anything.
+    """
+    program = tdl_program()
+    SESSION.mkdir(parents=True, exist_ok=True, mode=0o700)
+    make_private()
+    try:
+        process = subprocess.Popen(
+            [program, *arguments], stdin=subprocess.DEVNULL if terminal is None else terminal,
+            stdout=output if terminal is None else terminal, stderr=subprocess.STDOUT,
+            env={**{name: os.environ[name] for name in TDL_ENVIRONMENT if name in os.environ}, "HOME": str(SESSION)},
+            umask=0o077, start_new_session=terminal is None)
+    except OSError as exc:
+        raise media_input.MediaError(f"The TDL program could not be started: {exc.strerror}. Delete {program} "
+                                     "to download it again.") from None
+    try:
+        yield process
+    finally:
+        if process.poll() is None:
+            process.send_signal(signal.SIGINT)
+            try:
+                process.wait(STOP_WAIT)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        if process.stdout is not None:
+            process.stdout.close()
+        make_private()
+
+
+# --- The session ---
+
+def signed_in() -> bool:
+    """Whether a sign-in is saved. Only a request can tell whether Telegram still accepts it."""
+    return (SESSION / SIGNED_IN).is_file()
+
+
+def make_private() -> None:
+    """TDL creates its files readable by everyone; the umask does not cover files of an earlier run."""
+    for folder, _, files in os.walk(SESSION):
+        os.chmod(folder, 0o700)
+        for name in files:
+            path = Path(folder, name)
+            if not path.is_symlink():
+                path.chmod(0o600)
+
+
+def open_terminal() -> int | None:
+    """The controlling terminal, or None for a run without one or in the background, which may not read it."""
+    try:
+        terminal = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
+    except OSError:
+        return None
+    try:
+        if os.tcgetpgrp(terminal) == os.getpgrp():
+            return terminal
+    except OSError:
+        pass
+    os.close(terminal)
+    return None
+
+
+def sign_in(reason: str, command: str) -> None:
+    """Show the QR code on the terminal and save the session, or raise MediaError.
+
+    TDL, the explanation and the password use the terminal directly, because standard output is
+    copied to a log. `reason` says why the video needs a sign-in; `command` is what to run in a
+    terminal when this run has none.
+    """
+    terminal = open_terminal()
+    if terminal is None:
+        raise media_input.MediaError(
+            f"{reason} Downloading it needs a Telegram sign-in, and this run has no terminal that can show the QR code. "
+            f"Run this command in a terminal; it saves the video and the sign-in for later runs:\n{command}")
+    try:
+        core.say(f"{reason} Downloading it needs a Telegram sign-in.")
+        tdl_program()  # its messages come before the explanation
+        with open(terminal, "w", encoding="utf-8", closefd=False) as screen:
+            screen.write(SIGN_IN_EXPLANATION.format(folder=SESSION))
+        # TDL replaces the old session as soon as it connects, before the code is scanned.
+        (SESSION / SIGNED_IN).unlink(missing_ok=True)
+        settings = termios.tcgetattr(terminal)
+        try:
+            with tdl("login", "-T", "qr", terminal=terminal) as process:
+                code = process.wait()
+        finally:
+            # TDL stopped at the password question leaves the terminal without echo and Ctrl+C.
+            termios.tcsetattr(terminal, termios.TCSANOW, settings)
+            termios.tcflush(terminal, termios.TCIFLUSH)
+        # TDL also exits with 0 after an interrupted sign-in, so only an accepted request proves it.
+        if code or not read_chat_list():
+            raise media_input.MediaError(
+                "The Telegram sign-in did not succeed: it was cancelled, the password was wrong or the connection failed. "
+                "Run the command again to repeat it.")
+    except KeyboardInterrupt:
+        core.say("The Telegram sign-in was cancelled.")
+        raise
+    finally:
+        os.close(terminal)
+    (SESSION / SIGNED_IN).touch(mode=0o600)
+    core.say(f"Signed in to Telegram. The session is saved in {SESSION}, so later runs need no sign-in.")
+
+
+def read_chat_list() -> bool:
+    """Whether Telegram accepts the session. The list itself is discarded unread.
+
+    TDL keeps the access key of each listed chat in the session, and it cannot open the link of a
+    private channel without that key.
+    """
+    with media_input.DownloadProgress(core.say, initial_stage="Checking access to your Telegram chats"), \
+            tdl("chat", "ls", "-o", "json") as process:
+        try:
+            return process.wait(CHAT_LIST_LIMIT) == 0
+        except subprocess.TimeoutExpired:
+            return False
+
+
+# --- The download with the session ---
+
+class UnknownChannel(media_input.MediaError):
+    """TDL cannot open the link of a private channel: no access, or a channel it has not listed yet."""
+
+
+def download_with_session(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails]:
+    try:
+        return tdl_download(post, scratch)
+    except UnknownChannel:
+        # The account may have joined the channel after TDL read the list of chats.
+        read_chat_list()
+        return tdl_download(post, scratch)
+
+
+def tdl_download(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails]:
+    """Download the file of one post with TDL and check that it is complete.
+
+    Exit code 0 proves nothing: TDL also returns it for a post without a file and after an
+    interrupted download, which can leave an incomplete file under its final name.
+    """
+    folder = Path(tempfile.mkdtemp(prefix="tdl-", dir=scratch))
+    log = TdlLog()
+    with media_input.DownloadProgress(core.say, initial_stage="Telegram download") as progress, \
+            tdl("dl", "-u", post.url, "-d", str(folder), "--restart", "--disable-progress-ps", "--reconnect-timeout", "0",
+                "--template", "{{ .MessageID }}_{{ filenamify .FileName 50 }}", output=subprocess.PIPE) as process:
+        finished, error = follow(process, log, progress)
+        code = process.wait()
+    files = list(folder.iterdir())
+    if code == 0 and not files and re.search(r"\t(?:Message may be deleted|Message has no media)", log.text):
+        raise media_input.MediaError(NO_VIDEO)
+    if code or not finished or len(files) != 1 or files[0].suffix == ".tmp" or not files[0].is_file():
+        raise tdl_failure(error)
+    return named_video(files[0], post)
+
+
+def follow(process: subprocess.Popen[bytes], log: TdlLog, progress: media_input.DownloadProgress) -> tuple[bool, str]:
+    """Report the progress until TDL ends: whether it wrote the whole file, and the error it printed.
+
+    Its output holds chat names and is never forwarded. After a failure inside the file TDL waits
+    forever and only its log names the error; a wait that Telegram asked for is silent.
+    """
+    assert process.stdout is not None
+    pending, received, finished, error = b"", "", False, ""
+    changed = time.monotonic()
+    with selectors.DefaultSelector() as selector:
+        selector.register(process.stdout, selectors.EVENT_READ)
+        while True:
+            if selector.select(.5):
+                data = os.read(process.stdout.fileno(), 65536)
+                *lines, pending = (pending + (data or b"\n")).split(b"\n")
+                for raw in lines:
+                    line = ANSI.sub("", raw.decode(errors="replace")).rstrip()
+                    if match := PROGRESS_LINE.search(line):
+                        percent, amount, unit = match.groups()
+                        if amount + unit != received:
+                            received, changed = amount + unit, time.monotonic()
+                            done = int(float(amount) * UNITS[unit])
+                            status: media_input.TransferStatus = {"status": "downloading", "downloaded_bytes": done}
+                            if share := float(percent) / 100:
+                                status["total_bytes_estimate"] = done / share
+                            progress.transfer(status)
+                    elif DONE_LINE.search(line):
+                        finished = True
+                    elif error or line.startswith(("Error: ", "Current database is used")):
+                        error = (error + "\n" + line)[:10_000]
+            else:
+                data = None
+            if failure := log.download_error():
+                raise tdl_failure(failure)
+            if data == b"":
+                return finished, error
+            if time.monotonic() - changed > STALL_LIMIT:
+                raise media_input.MediaError(
+                    f"No data arrived from Telegram for {STALL_LIMIT // 60} minutes. Telegram may be limiting requests, or the "
+                    "connection may be down. Check the network and try again later.")
+
+
+class TdlLog:
+    """What one run of TDL appends to its log file. It stays in the session folder and is never shown."""
+
+    def __init__(self) -> None:
+        self.path = SESSION / ".tdl/log/latest.log"
+        self.position = self.path.stat().st_size if self.path.is_file() else 0
+        self.text = ""
+
+    def download_error(self) -> str:
+        """The error that ended the transfer of the file, or ""."""
+        try:
+            with self.path.open("rb") as file:
+                if os.fstat(file.fileno()).st_size < self.position:
+                    self.position = 0  # TDL started a new log file
+                file.seek(self.position)
+                data = file.read()
+        except FileNotFoundError:
+            return ""
+        complete = data[:data.rfind(b"\n") + 1]
+        self.position += len(complete)
+        self.text += complete.decode(errors="replace")
+        found = re.search(r"\tDownload error\t(.*)", self.text)
+        if found is None:
+            return ""
+        try:
+            return str(json.loads(found[1])["error"])
+        except (ValueError, KeyError, TypeError):
+            return "Download error"
+
+
+def tdl_failure(error: str) -> media_input.MediaError:
+    """Name the cause of a failed TDL run without forwarding its text, which can hold chat names."""
+    def reports(pattern: str) -> bool:
+        return re.search(pattern, error) is not None
+
+    if reports(r"not authorized\. please login first|rpc error code 401\b|AUTH_KEY_DUPLICATED"):
+        (SESSION / SIGNED_IN).unlink(missing_ok=True)
+        return media_input.MediaError("Telegram no longer accepts the saved sign-in. Run the command again to sign in.")
+    if reports("failed to get result from "):
+        return UnknownChannel(NO_ACCESS)
+    if reports("CHANNEL_PRIVATE|CHANNEL_INVALID"):
+        return media_input.MediaError(NO_ACCESS)
+    if reports("USERNAME_NOT_OCCUPIED|USERNAME_INVALID|validate domain"):
+        return media_input.MediaError("Telegram knows no channel with the name in this link. Copy the link of the post again.")
+    if reports(r"no space left on device|create file: |create dir|permission denied|disk quota exceeded|file too large"):
+        return media_input.MediaError(NOT_WRITTEN)
+    if reports("Current database is used by another process"):
+        return media_input.MediaError("Another Scribe run is using the Telegram sign-in. Wait until it ends and run the command again.")
+    if reports(r"dial failed|dial tcp|read tcp|i/o timeout|network is unreachable|no route to host|connection reset|\bEOF\b"):
+        return media_input.MediaError(NO_CONNECTION)
+    if reports(r"invalid message \d") or reports("get single message") and not reports("rpc error"):
+        return media_input.MediaError(NO_VIDEO)
+    return media_input.MediaError("TDL, the program that reads Telegram, did not download a complete video. Try again. "
+                                  f"Its own log may name the cause: {SESSION / '.tdl/log/latest.log'}")
+
+
+def named_video(file: Path, post: TelegramPost) -> tuple[Path, media_input.VideoDetails]:
+    """The downloaded file with an extension Scribe knows, and its original name as the title."""
+    details: media_input.VideoDetails = {"id": post.id, "url": post.url}
+    name = file.name.removeprefix(f"{post.number}_")
+    kind = file.suffix.lower()
+    video_name = kind in media_input.MEDIA_EXTENSIONS or (mimetypes.guess_type(name)[0] or "").startswith("video/")
+    title = name.removesuffix(file.suffix) if video_name else name
+    if not re.fullmatch(r"\d{15,}", title):  # TDL's own name for a video without one: Telegram's number of the file
+        details["title"] = title
+    if kind not in media_input.MEDIA_EXTENSIONS:
+        # A long name loses its extension, and a sender can give any name.
+        with file.open("rb") as content:
+            head = content.read(64)
+        if head[4:8] == b"ftyp" and head[8:12] != b"qt  ":
+            kind = ".mp4"
+        elif head.startswith(b"\x1a\x45\xdf\xa3"):
+            kind = ".webm" if b"webm" in head else ".mkv"
+        elif not video_name:
+            raise media_input.MediaError(NO_VIDEO)
+        file = file.rename(file.with_name(f"video{kind}"))
+    # The umask of TDL protects the session. The video gets the permissions of an ordinary new file.
+    ordinary = file.with_name("ordinary")
+    ordinary.touch()
+    file.chmod(ordinary.stat().st_mode & 0o777)
+    return file, details
+
+
 def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = False) -> Path:
     """The verified video of a post in the output folder, saved earlier or downloaded now.
 
@@ -135,19 +523,16 @@ def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = 
     if saved_only:
         raise media_input.MediaError("--summary-only needs a verified local Telegram download and its saved transcript.")
     with tempfile.TemporaryDirectory(prefix=f"{post.id}-", dir=state) as temp:
-        found = download_from_web(post, Path(temp)) if post.public else None
-        if found is None:
-            raise sign_in_required(post)
-        file, details = found
+        found = None
+        if not signed_in():
+            found = download_from_web(post, Path(temp)) if post.public else None
+            if found is None:
+                sign_in("Telegram's public web page does not offer this video: the file is too big for the page, or the "
+                        "post has no video." if post.public else "This post is in a private channel.",
+                        shlex.join([str(core.APP_DIR / "scribe.sh"), "--tg-video-download", post.url,
+                                    "--output-dir", str(output)]))
+        file, details = found or download_with_session(post, Path(temp))
         return media_input.publish_video(TELEGRAM, file, details, output, state, core.say)[0]
-
-
-def sign_in_required(post: TelegramPost) -> media_input.MediaError:
-    """Why the anonymous route gave no file."""
-    cause = ("Telegram's public web page does not offer this video: the file is too big for the page, or the post "
-             "has no video." if post.public else "This post is in a private channel.")
-    return media_input.MediaError(f"{cause} Downloading it needs a Telegram sign-in, which is not supported yet. "
-                                  "You can save the video in the Telegram app and pass the file with -f.")
 
 
 def download_only(post: TelegramPost, output: Path) -> int:

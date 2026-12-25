@@ -1,6 +1,6 @@
 # Telegram video download
 
-Specification, not implemented yet, tracked in [#56](https://github.com/Igx22/scribe/issues/56).
+Specification, implemented in part (#57–#60), tracked in [#56](https://github.com/Igx22/scribe/issues/56).
 
 ## Problem Statement
 
@@ -61,11 +61,15 @@ group#DBEAFE #EFF6FF Telegram video additions
         Scribe -> User : explain the access, show the QR code
         User -> API : approve in the Telegram app
         API --> TDL : session, saved for later runs
+        Scribe -> TDL : list the chats
+        TDL -> API : read the chats
+        API --> TDL : access keys of the channels
+        TDL --> Scribe : exit code; the list is discarded
       end
       Scribe -> TDL : download one post into a scratch folder
       TDL -> API : read the post and its file
       API --> TDL : video
-      TDL --> Scribe : exit code and file
+      TDL --> Scribe : output, log, exit code and file
     end
     Scribe -> Scribe : verify the video, publish it\nto the output folder
   end
@@ -189,17 +193,25 @@ end
 - TDL is downloaded from the project's GitHub release page, about 14 MB, only when a Telegram download needs it. `--setup` does not fetch it. The archive is checked before it is unpacked, only the program file is taken from it, and it is installed under the application's `data/` folder in one atomic step.
 - Scribe always uses its own copy, even when TDL is installed on the system. One pinned version means one tested behaviour. This differs from FFmpeg on purpose: Scribe depends on the text TDL prints, which can change between versions.
 - TDL runs without an attached terminal, with its question about resuming turned off, for one post, into a new scratch folder. Every attempt starts from the beginning.
-- **The exit code alone does not prove success.** In its source, TDL skips a deleted post or a post without media and still exits with 0. Success means exit code 0 and exactly one finished file in the scratch folder, which then passes Scribe's check.
+- TDL gets only the environment variables it needs. Scribe's own hold API keys, and `TDL_STORAGE` or `TDL_NS` would lead TDL to another session. `TDL_PROXY` is passed on, because TDL ignores the usual proxy variables.
+- **The exit code alone does not prove success.** [TDL exits with 0](#what-tdl-does) for a deleted post, for a post without media and after an interrupt, which can leave an incomplete file under its final name. Success means all of these: exit code 0, no signal from Scribe, a line in the output that reports the end of the transfer, no download error in the log of this run, and exactly one finished file in the scratch folder, which then passes Scribe's check.
+- Scribe follows TDL's log while TDL runs. After an error inside the file TDL would wait forever, so Scribe stops it, deletes the scratch folder and names the cause from the log.
 - TDL redraws a coloured progress bar several times a second. Scribe reads the output, shows its own progress lines at its usual interval and never forwards the raw text, because it contains chat names. If the progress cannot be parsed, Scribe reports the elapsed time only.
-- Failures are sorted into a short list with one message each: not signed in, no access to the channel, post deleted or without a video, Telegram asks to wait, network, disk, anything else. The last message names the location of TDL's own log.
+- TDL reconnects without a time limit, and Scribe ends a download when the number of received bytes has not changed for 10 minutes. TDL does not say when Telegram asks to wait, so this message names both possible causes: Telegram may be limiting requests, or the connection may be down.
+- Failures are sorted into a short list with one message each: not signed in, no access to the channel, no such channel, post deleted or without a video, no data for 10 minutes, network, disk, anything else. The last message names the location of TDL's own log.
+- A photo or another file that is not a video gets the message for a post without a video.
 
 ### Session
 
 - The session is stored in the user's configuration folder, in its own folder beside the saved ChatGPT sign-in, not under `data/`. A copy of the Scribe folder is meant to be a working installation, and copying it must not hand over a Telegram account.
 - TDL keeps its files under the home folder, so Scribe starts it with that private folder as its home. Scribe never reads or changes the user's own `~/.tdl`.
 - TDL creates its session file readable by everyone. Scribe therefore creates the folder for the owner only, starts TDL with a restrictive file mask and corrects the permissions after each run.
+- TDL's files look the same with and without a sign-in, so Scribe keeps a marker file of its own in the session folder. A session counts as saved only while the marker exists. Scribe removes it before every sign-in, because TDL overwrites the old session as soon as it connects, and when Telegram rejects the session.
+- TDL exits with 0 after a cancelled sign-in too. Scribe writes the marker only after a following request, `tdl chat ls`, was accepted. The same request gives TDL the access keys without which it cannot open links to private channels. Scribe discards the list unread and tells the user about it before the QR code appears.
+- When TDL cannot find a private channel, Scribe has it list the chats once more and repeats the download once, because the user may have joined the channel after the sign-in. Then it reports that the account has no access.
 - The sign-in talks directly to the controlling terminal instead of Scribe's standard output, because Scribe copies its output to a log file. The log receives one line saying that the sign-in succeeded or failed, without the account name.
-- Without a terminal, a required sign-in is an error that names the command to run in a terminal.
+- The QR code renews itself until the user scans it or presses Ctrl+C, and Scribe says so. Ctrl+C means a cancelled sign-in, whatever TDL's exit code is. Scribe restores the terminal settings after every sign-in, because TDL stopped at the password question leaves the terminal without echo.
+- Without a terminal, or in the background, a required sign-in is an error that names the command to run in a terminal.
 - If TDL reports that the saved session is not authorised, Scribe offers one new sign-in and repeats the download once.
 - Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so.
 
@@ -227,7 +239,7 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
   - what each of the two options does, with an example of each, and when to choose which;
   - which links are accepted and how to copy a post link in Telegram;
   - when a sign-in is needed, including the size limit for public channels;
-  - the sign-in steps, what the session gives access to, where it is stored and how to sign out: end the session in Telegram's list of devices, then delete the folder;
+  - the sign-in steps, what the session gives access to, where it is stored and how to sign out: end the session in Telegram's list of devices, where it should appear as Telegram Desktop, then delete the folder;
   - that Telegram watches accounts used through unofficial clients, with a link to [its statement](https://core.telegram.org/api/obtaining_api_id);
   - the known limits and what to do about each error.
 - The usage guide's sections on offline mode, outputs and console logs mention the new options where they list sources.
@@ -240,7 +252,7 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
 
 - A good test here checks what the user can observe: the exit code, the files in the output folder, the messages and whether processing started. It does not check which internal function was called.
 - **One seam:** tests call the command-line entry point with real arguments. The outside programs are replaced where Scribe meets them. A small stand-in script takes the place of the TDL binary and is started as a real child process, so the arguments, environment, file permissions, output parsing and exit codes are all exercised. yt-dlp is replaced at its public class, as existing tests do. The step that processes one recording is replaced as in the YouTube tests, so no model or API is used.
-- The stand-in TDL plays these cases: success, success without a file, a rejected session, no access, a request to wait, a partial file, unreadable output and an interrupted run.
+- The stand-in TDL plays these cases: success, success without a file, a rejected session, no access, a private link that works only after the chats were listed, a stall, a partial file, an endless wait after an error inside the file with an incomplete file under its final name, unreadable output, and exit code 0 after an interrupt. The time limits can be shortened in tests.
 - Behaviour to cover:
   - `--tg-video` processes and opens the report; `--tg-video-download` does neither and works with no billing source;
   - each invalid combination of options fails before any network access;
@@ -347,12 +359,30 @@ These are single observations, not benchmarks:
 - Among 51 public posts with videos from a sample of channels, the web page marked 26 as too big. The largest file it did offer was about 13 MB. Telegram publishes no figure that we found.
 - The installed yt-dlp found the video in 3 of the 6 checked posts whose page contained a direct link. The anonymous route is therefore a convenience, not a guarantee.
 
+- The macOS release file from GitHub, downloaded by a program, matched the pinned checksum and started: `tdl version` returned 0 and reported 0.20.4.
+- A sign-in through the controlling terminal works while Scribe copies its output to a log. This was tested on macOS with a stand-in for TDL, not with TDL itself.
+
+### What TDL does
+
+These facts about v0.20.4 shaped the decisions above. "Source" means read in the source code at that tag. "Offline" means measured on macOS without a Telegram server, with a build of that source or with its download code over a simulated Telegram. None of them has been seen with the real service.
+
+| Behaviour | Evidence |
+| --- | --- |
+| After an error inside the file, for example a full disk or an ended session, TDL waits forever and leaves an incomplete file under its final name. Only the log names the error. | Source, offline |
+| An interrupt ends a download and a QR sign-in with exit code 0 and no message. | Source, offline |
+| A deleted post and a post without media end with exit code 0 and no file. | Source, offline |
+| When Telegram asks to wait, TDL waits silently for the full time, without an upper limit. | Source, offline |
+| A link to a private channel needs the channel's access key in TDL's database. A new sign-in has none; `tdl chat ls` stores them. | Source |
+| The three causes of an unknown private channel, no access, a wrong number and a missing access key, print the same text. | Source, offline |
+| The session database exists also after a failed sign-in, and a new sign-in overwrites the old session before the code is scanned. | Source; the first part offline |
+| The password question works only when standard input and output are a terminal. | Source, offline |
+| TDL registers as Telegram Desktop on Windows, not under its own name. | Source |
+| By default TDL gives up when the connection drops more than 5 minutes after the last connect. | Source |
+
 ### Not checked yet
 
-- The TDL file from the GitHub release page. Only the Homebrew build was run.
-- Linux.
-- A sign-in through the controlling terminal while Scribe copies its output to a log.
-- What exactly TDL prints when a session was ended from Telegram, when the account has no access and when Telegram asks to wait. The implementation starts by observing these messages where that is possible without harming the account.
+- Linux, including the Linux release file.
+- Everything that needs Telegram's servers: the sign-in with a QR code and a password, a private channel right after the sign-in, how Telegram lists the session, and what TDL prints when a session was ended, when the account has no access and when Telegram asks to wait.
 
 ### Alternatives considered
 
@@ -364,4 +394,4 @@ These are single observations, not benchmarks:
 ### Risks accepted
 
 - Scribe trusts the TDL author's build. The checksum proves that the file has not changed since we pinned it, not that it is harmless.
-- According to Telegram, accounts that sign in through unofficial clients are placed under observation, and abuse leads to a ban. Scribe downloads one post per run and performs no other action.
+- According to Telegram, accounts that sign in through unofficial clients are placed under observation, and abuse leads to a ban. Scribe downloads one post per run. Apart from that it only requests the list of the user's chats, after a sign-in and when a private channel cannot be found.

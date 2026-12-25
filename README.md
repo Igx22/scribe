@@ -84,7 +84,7 @@ New here? [Install](#install) first.
 # Or from the command line: summarize a YouTube video
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
 
-# Summarize the video of a public Telegram post
+# Summarize the video of a Telegram post; most videos need a one-time Telegram sign-in
 ./scribe.sh --tg-video "https://t.me/CHANNEL/123"
 
 # Or only save that video, without processing it
@@ -229,6 +229,7 @@ short test request counts against the plan. A repeat run reuses valid downloads.
 | YouTube JavaScript support (`yt-dlp-ejs`) | `0.8.0` | 53 KB |
 | Deno | `2.9.8` | 38.8 MB |
 | FFmpeg | Existing `6+`, or bundled `9.0` from `imageio-ffmpeg` `0.8.1` | 0 MB when reused, otherwise 22.6 MB |
+| [TDL](https://github.com/iyear/tdl) | `0.20.4` | 13.8 MB, only with the first Telegram video that needs a sign-in; `--setup` does not download it |
 
 Scribe uses FFmpeg to verify media, merge tracks and extract audio. It does not need ffprobe.
 For installation without Homebrew, on Linux and for Community-1 setup, see [the usage guide](docs/USAGE.md#setup-from-github-start-here).
@@ -402,8 +403,8 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
 | `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux. The reports open in the default browser after a successful run. |
 | `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
-| `--tg-video URL` | Off | Download the video of one public Telegram post and process it like a local recording. The reports open in the default browser after a successful run. Has the same limit on public videos as `--tg-video-download`. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
-| `--tg-video-download URL` | Off | Save the video of one public Telegram post and stop: no transcript, no report, no OpenAI request. Works without a Telegram sign-in, so only for the small files Telegram's web page offers. Accepts only `--output-dir`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
+| `--tg-video URL` | Off | Download the video of one Telegram post, public or in a private channel you belong to, and process it like a local recording. The reports open in the default browser after a successful run. Needs a Telegram sign-in in the same cases as `--tg-video-download`. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
+| `--tg-video-download URL` | Off | Save the video of one Telegram post and stop: no transcript, no report, no OpenAI request. Small public videos need no sign-in; for the others Scribe shows a QR code in the terminal once. Accepts only `--output-dir`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
 | `--cookies-from-browser BROWSER[:PROFILE]`, `--cookies FILE` | Anonymous | Browser session or Netscape cookie file for YouTube sign-in. Scribe tries anonymously first. |
 | `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f`, `--youtube` or a Telegram option. |
 | `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. `mlx` and `all` are Apple Silicon only. Every mode then runs GPT text reconciliation. |
