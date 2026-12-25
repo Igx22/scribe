@@ -8,7 +8,7 @@ import os
 import platform
 import tempfile
 import time
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NotRequired, Protocol, TypedDict, cast, overload
 
@@ -1054,22 +1054,24 @@ def reconcile_final(source: Path, args: scribe.Options, auth: openai_api.Auth | 
 
 
 def process_youtube(video_id: str, args: scribe.Options) -> int:
-    try:
-        with media_input.video_lock(media_input.YOUTUBE, args.output_dir, video_id, core.say) as state:
-            source, args.youtube_metadata = media_input.obtain_youtube(
-                video_id, args.output_dir, state, args, say=core.say)
-            result = process_files([source], args)
-            if result == 0:
-                open_reports([source], args)
-            return result
-    except (media_input.MediaError, OSError) as exc:
-        raise core.AppError(str(exc)) from None
+    def obtain(state: Path) -> Path:
+        source, args.youtube_metadata = media_input.obtain_youtube(video_id, args.output_dir, state, args, say=core.say)
+        return source
+
+    return process_download(media_input.YOUTUBE, video_id, args, obtain)
 
 
 def process_telegram(post: telegram_video.TelegramPost, args: scribe.Options) -> int:
+    return process_download(telegram_video.TELEGRAM, post.id, args, lambda state: telegram_video.obtain(
+        post, args.output_dir, state, saved_only=args.summary_only))
+
+
+def process_download(site: media_input.VideoSource, video_id: str, args: scribe.Options,
+                     obtain: Callable[[Path], Path]) -> int:
+    """Hold the lock of one video while `obtain` gets it into the output folder and the pipeline processes it."""
     try:
-        with media_input.video_lock(telegram_video.TELEGRAM, args.output_dir, post.id, core.say) as state:
-            source = telegram_video.obtain(post, args.output_dir, state, saved_only=args.summary_only)
+        with media_input.video_lock(site, args.output_dir, video_id, core.say) as state:
+            source = obtain(state)
             result = process_files([source], args)
             if result == 0:
                 open_reports([source], args)

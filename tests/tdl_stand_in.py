@@ -18,6 +18,9 @@ CONTROL = HOME.parent.parent / "control"
 SESSION = HOME / ".tdl" / "data" / "default"
 LOG = HOME / ".tdl" / "log" / "latest.log"
 CHAT = "Alice & Bob: secret chat na~"
+# Scribe's name template; TDL measures the first name in bytes and cuts the second to characters.
+TEMPLATE = ("{{ .MessageID }}_{{ $name := filenamify .FileName 1000 }}{{ if gt (len $name) 240 }}"
+            "{{ filenamify .FileName 60 }}{{ else }}{{ $name }}{{ end }}")
 
 plan = json.loads((CONTROL / "plan.json").read_text())
 arguments = sys.argv[1:]
@@ -63,6 +66,20 @@ def session():
         return {}
 
 
+def wait_silently():
+    """Print nothing until the test lets TDL go on. An interrupt ends TDL with exit code 0, unless it is stubborn."""
+    def interrupted(*_):
+        (CONTROL / "interrupted").touch()
+        if not plan["stubborn"]:
+            os._exit(0)
+
+    signal.signal(signal.SIGINT, interrupted)
+    (CONTROL / "pid").write_text(str(os.getpid()))
+    deadline = time.monotonic() + 30  # should a failed test leave it behind
+    while not (CONTROL / "go on").exists() and time.monotonic() < deadline:
+        time.sleep(.01)
+
+
 def interrupt_scribe():
     """Ctrl+C in the terminal reaches Scribe too, here while it waits for TDL."""
     time.sleep(.1)
@@ -79,6 +96,8 @@ def login():
         raise SystemExit(0)
     if plan["login"] == "not scanned":
         raise SystemExit(0)
+    if plan["login"] == "silent":
+        wait_silently()
     if plan["login"] == "scanned later":
         while not (CONTROL / "scanned").exists():
             time.sleep(.01)
@@ -100,6 +119,8 @@ def login():
 
 
 def list_chats():
+    if plan["chats"] == "silent":
+        wait_silently()
     known = session()
     if not known.get("authorized"):
         fail("not authorized. please login first")
@@ -129,7 +150,9 @@ def download():
         log("Message has no media", message_id=123)
         return
     video = (CONTROL / "video").read_bytes()
-    target = folder / f"{link.rpartition('/')[2]}_{plan['name'][:50]}"
+    assert arguments[arguments.index("--template") + 1] == TEMPLATE
+    name = plan["name"] if len(plan["name"].encode()) <= 240 else plan["name"][:60]
+    target = folder / f"{link.rpartition('/')[2]}_{name}"
     partial = target.with_name(target.name + ".tmp")
     partial.write_bytes(video[:5])
     progress("10.0", "4.00 MB")
@@ -146,6 +169,15 @@ def download():
         while True:
             progress("10.0", "4.00 MB")
             time.sleep(.02)
+    if play == "silent":
+        wait_silently()
+    if play == "grows without readable output":
+        (CONTROL / "pid").write_text(str(os.getpid()))
+        while not (CONTROL / "go on").exists():
+            say("4,00 MiB of 40,00 MiB")
+            with partial.open("ab") as file:
+                file.write(b"more")
+            time.sleep(.01)
     if play == "interrupted":
         def stop(*_):
             partial.unlink()

@@ -230,6 +230,12 @@ def open_launcher(parser: argparse.ArgumentParser, args: Options) -> int:
     return launcher.run(file=file, url=args.youtube[0] if args.youtube else None)
 
 
+def output_directory(args: Options) -> Path:
+    """--output-dir, or the monitored folder, or ./data in the launch directory."""
+    default = args.monitor_dir if args.monitor_dir is not None else Path.cwd() / "data"
+    return (args.output_dir if args.output_dir is not None else default).expanduser().resolve()
+
+
 def telegram_post(parser: argparse.ArgumentParser, option: str, urls: Sequence[str]) -> telegram_video.TelegramPost:
     """The post named by the one URL of a Telegram option."""
     if len(urls) != 1:
@@ -252,8 +258,7 @@ def download_telegram_video(parser: argparse.ArgumentParser, args: Options, argv
         parser.error("--tg-video-download only saves the video: it accepts --output-dir and cannot be combined with "
                      f"{', '.join(others)}.")
     post = telegram_post(parser, "--tg-video-download", args.tg_video_download or [])
-    output = args.output_dir if args.output_dir is not None else Path.cwd() / "data"
-    return telegram_video.download_only(post, output.expanduser().resolve())
+    return telegram_video.download_only(post, output_directory(args))
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -310,8 +315,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.monitor_dir = recording_monitor.default_monitor_directory()
     if args.monitor_dir is not None:
         args.monitor_dir = args.monitor_dir.expanduser().resolve()
-    default_output = args.monitor_dir if args.monitor_dir is not None else Path.cwd() / "data"
-    args.output_dir = (args.output_dir if args.output_dir is not None else default_output).expanduser().resolve()
+    args.output_dir = output_directory(args)
     if args.summary_only and args.summarize_model is None:
         core.say("Report generation is disabled; nothing to do.")
         return 0

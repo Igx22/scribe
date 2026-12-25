@@ -6,7 +6,7 @@ a pinned release, starts it as a child process and reads its text output and its
 """
 from __future__ import annotations
 
-from collections.abc import Generator, Mapping
+from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
@@ -25,7 +25,9 @@ import subprocess
 import tarfile
 import tempfile
 import termios
+import threading
 import time
+from types import FrameType
 from typing import cast
 from urllib.parse import parse_qs, urlsplit
 import urllib.request
@@ -61,6 +63,12 @@ STOP_WAIT = 5  # seconds TDL gets to end after an interrupt
 CHAT_LIST_LIMIT = 600  # seconds
 STALL_LIMIT = 600  # seconds without new data; Telegram can make a client wait for minutes
 
+# The name of the scratch file: the post's number and the original name. A file name may have 255 bytes;
+# 240 remain beside the number, TDL's ".tmp" and "_". `len` counts bytes, and filenamify cuts to
+# characters of at most 4 bytes, so a name that fits stays whole and only a longer one is cut.
+NAME_TEMPLATE = ("{{ .MessageID }}_{{ $name := filenamify .FileName 1000 }}{{ if gt (len $name) 240 }}"
+                 "{{ filenamify .FileName 60 }}{{ else }}{{ $name }}{{ end }}")
+
 # TDL's output, without its terminal codes.
 ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 PROGRESS_LINE = re.compile(r" \.\.\. +(\d{1,3}\.\d)% \[[^\]]*\] \[(\d+(?:\.\d+)?) (B|KB|MB|GB|TB) in ")
@@ -71,6 +79,8 @@ NO_CONNECTION = "The connection to Telegram failed. Check the network and try ag
 NOT_WRITTEN = "Could not write the Telegram download. Check the output directory permissions and disk space."
 NO_VIDEO = "This post was deleted or holds no video. Check in Telegram that the link is that of the post with the video."
 REJECTED = "Telegram no longer accepts the saved sign-in."
+NOT_ON_PAGE = ("Telegram's public web page does not offer this video: the file is too big for the page, or the post "
+               "has no video.")
 NO_ACCESS = ("Your Telegram account has no access to the channel of this post. Open the link in Telegram, join the channel "
              "if you can, and run the command again.")
 SIGN_IN_EXPLANATION = """
@@ -107,6 +117,10 @@ class TelegramPost:
         return f"https://t.me/{'' if self.public else 'c/'}{self.channel}/{self.number}"
 
 
+class InvitationLink(media_input.MediaError):
+    """The link invites to a channel instead of naming a post."""
+
+
 def telegram_post(url: str) -> TelegramPost:
     """Read the link of one post, or raise MediaError saying which kind of link it is instead."""
     try:
@@ -119,7 +133,7 @@ def telegram_post(url: str) -> TelegramPost:
         raise _rejected("tg:// links are not supported.")
     if parts.scheme == "https" and parts.netloc.lower() == "t.me":
         if path[0].startswith("+") or path[0] == "joinchat":
-            raise _rejected("This is an invitation, not the link of a post.")
+            raise _rejected("This is an invitation, not the link of a post.", InvitationLink)
         private = path[0] == "c"
         channel, *numbers = path[1:] if private and len(path) > 1 else path
         if (NUMBER if private else CHANNEL_NAME).fullmatch(channel):
@@ -132,8 +146,8 @@ def telegram_post(url: str) -> TelegramPost:
     raise _rejected("This is not the link of a Telegram post.")
 
 
-def _rejected(problem: str) -> media_input.MediaError:
-    return media_input.MediaError(
+def _rejected(problem: str, kind: type[media_input.MediaError] = media_input.MediaError) -> media_input.MediaError:
+    return kind(
         f"{problem} In Telegram, open the menu of the post that holds the video and choose Copy Link or Copy Post Link. "
         "A post link looks like https://t.me/CHANNEL/123 or https://t.me/c/CHANNEL_ID/123.")
 
@@ -178,10 +192,7 @@ def download_from_web(post: TelegramPost, scratch: Path) -> tuple[Path, media_in
             raise media_input.MediaError("yt-dlp could not read or write the download files.") from None
     if info is None:
         return None
-    downloads = cast("list[media_input.YtDlpDownload]", info.get("requested_downloads") or [])
-    file = Path(downloads[0].get("filepath") or "") if len(downloads) == 1 else Path()
-    if file.parent != scratch or info.get("id") != post.number:
-        raise media_input.MediaError("yt-dlp did not return a completed media file for this Telegram post.")
+    file = media_input.downloaded_file(info, post.number, scratch)
     details: media_input.VideoDetails = {"id": post.id, "url": post.url}
     # For a post without text "title" is a name yt-dlp made up; "fulltitle" is what the page had.
     if isinstance(title := info.get("fulltitle"), str) and title:
@@ -233,6 +244,59 @@ def download_release(url: str) -> bytes:
 
 
 @contextmanager
+def signals_to(handler: Callable[[int, FrameType | None], object]) -> Generator[None]:
+    """Give Ctrl+C, SIGTERM and SIGHUP to `handler` in this block. One that this run ignores, as after nohup, stays ignored."""
+    previous = {}
+    if threading.current_thread() is threading.main_thread():  # no other thread can receive a signal
+        previous = {number: signal.signal(number, handler) for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+                    if signal.getsignal(number) is not signal.SIG_IGN}
+    try:
+        yield
+    finally:
+        for number, handler_before in previous.items():
+            signal.signal(number, handler_before)
+
+
+@contextmanager
+def uninterrupted() -> Generator[None]:
+    """Hold back these signals until the block ends."""
+    arrived: list[int] = []
+    try:
+        with signals_to(lambda number, _: arrived.append(number)):
+            yield
+    finally:
+        for number in arrived:
+            signal.raise_signal(number)
+
+
+@contextmanager
+def cleaned_up(scratch: Path) -> Generator[None]:
+    """Let a signal end Scribe only after TDL is stopped and the scratch folder deleted. Every use of TDL needs this block.
+
+    Elsewhere SIGTERM and SIGHUP end Scribe at once. Here TDL would live on and keep the session locked,
+    so they first unwind the block like Ctrl+C, and then end Scribe as they always do. Only the first signal
+    interrupts: a closed window sends several, and none may cut the cleanup short.
+    """
+    received: list[int] = []
+
+    def interrupt(number: int, _: FrameType | None) -> None:
+        received.append(number)
+        if len(received) == 1:
+            raise KeyboardInterrupt
+
+    try:
+        with signals_to(interrupt):
+            try:
+                yield
+            finally:
+                if received:
+                    shutil.rmtree(scratch, ignore_errors=True)
+    finally:
+        if received and received[0] != signal.SIGINT:
+            signal.raise_signal(received[0])
+
+
+@contextmanager
 def tdl(*arguments: str, output: int = subprocess.DEVNULL, terminal: int | None = None) -> Generator[subprocess.Popen[bytes]]:
     """Run TDL on Scribe's session; it is stopped when the block ends.
 
@@ -242,28 +306,33 @@ def tdl(*arguments: str, output: int = subprocess.DEVNULL, terminal: int | None 
     program = tdl_program()
     SESSION.mkdir(parents=True, exist_ok=True, mode=0o700)
     make_private()
+    process = None
     try:
-        process = subprocess.Popen(
-            [program, *arguments], stdin=subprocess.DEVNULL if terminal is None else terminal,
-            stdout=output if terminal is None else terminal, stderr=subprocess.STDOUT,
-            env={**{name: os.environ[name] for name in TDL_ENVIRONMENT if name in os.environ}, "HOME": str(SESSION)},
-            umask=0o077, start_new_session=terminal is None)
+        with uninterrupted():  # a TDL that has started must be known here
+            process = subprocess.Popen(
+                [program, *arguments], stdin=subprocess.DEVNULL if terminal is None else terminal,
+                stdout=output if terminal is None else terminal, stderr=subprocess.STDOUT,
+                env={**{name: os.environ[name] for name in TDL_ENVIRONMENT if name in os.environ}, "HOME": str(SESSION)},
+                umask=0o077, start_new_session=terminal is None)
+        yield process
     except OSError as exc:
+        if process is not None:
+            raise
         raise media_input.MediaError(f"The TDL program could not be started: {exc.strerror}. Delete {program} "
                                      "to download it again.") from None
-    try:
-        yield process
     finally:
-        if process.poll() is None:
-            process.send_signal(signal.SIGINT)
-            try:
-                process.wait(STOP_WAIT)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-        if process.stdout is not None:
-            process.stdout.close()
-        make_private()
+        with uninterrupted():
+            if process is not None:
+                if process.poll() is None:
+                    process.send_signal(signal.SIGINT)
+                    try:
+                        process.wait(STOP_WAIT)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait()
+                if process.stdout is not None:
+                    process.stdout.close()
+            make_private()
 
 
 # --- The session ---
@@ -375,10 +444,21 @@ class UnknownChannel(media_input.MediaError):
     """TDL cannot open the link of a private channel: no access, or a channel it has not listed yet."""
 
 
-def download_with_account(post: TelegramPost, scratch: Path, reason: str, command: str) -> tuple[Path, media_input.VideoDetails]:
-    """Download with the saved session, or after at most one sign-in. `reason` and `command`: see sign_in."""
-    with session_lock():
-        if signed_in():  # asked under the lock: another run may have signed in meanwhile
+def download_with_saved_session(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails] | None:
+    """Download with the saved session. None: there is none, or Telegram no longer accepts it."""
+    with cleaned_up(scratch), session_lock():
+        if signed_in():  # asked under the lock: another run may have signed in or lost the session meanwhile
+            try:
+                return download_with_session(post, scratch)
+            except SessionRejected:
+                pass
+    return None
+
+
+def download_after_sign_in(post: TelegramPost, scratch: Path, reason: str, command: str) -> tuple[Path, media_input.VideoDetails]:
+    """Download after the one sign-in of this run. `reason` and `command`: see sign_in."""
+    with cleaned_up(scratch), session_lock():
+        if signed_in():  # another run signed in since this one looked
             try:
                 return download_with_session(post, scratch)
             except SessionRejected:
@@ -388,12 +468,17 @@ def download_with_account(post: TelegramPost, scratch: Path, reason: str, comman
 
 
 def download_with_session(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails]:
+    """Download with the session as it is. After SessionRejected it no longer counts as saved."""
     try:
-        return tdl_download(post, scratch)
-    except UnknownChannel:
-        # The account may have joined the channel after TDL read the list of chats.
-        read_chat_list()
-        return tdl_download(post, scratch)
+        try:
+            return tdl_download(post, scratch)
+        except UnknownChannel:
+            # The account may have joined the channel after TDL read the list of chats.
+            read_chat_list()
+            return tdl_download(post, scratch)
+    except SessionRejected:
+        (SESSION / SIGNED_IN).unlink(missing_ok=True)
+        raise
 
 
 def tdl_download(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.VideoDetails]:
@@ -406,8 +491,8 @@ def tdl_download(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.V
     log = TdlLog()
     with media_input.DownloadProgress(core.say, initial_stage="Telegram download") as progress, \
             tdl("dl", "-u", post.url, "-d", str(folder), "--restart", "--disable-progress-ps", "--reconnect-timeout", "0",
-                "--template", "{{ .MessageID }}_{{ filenamify .FileName 50 }}", output=subprocess.PIPE) as process:
-        finished, error = follow(process, log, progress)
+                "--template", NAME_TEMPLATE, output=subprocess.PIPE) as process:
+        finished, error = follow(process, log, folder, progress)
         code = process.wait()
     files = list(folder.iterdir())
     if code == 0 and not files and re.search(r"\t(?:Message may be deleted|Message has no media)", log.text):
@@ -417,14 +502,16 @@ def tdl_download(post: TelegramPost, scratch: Path) -> tuple[Path, media_input.V
     return named_video(files[0], post)
 
 
-def follow(process: subprocess.Popen[bytes], log: TdlLog, progress: media_input.DownloadProgress) -> tuple[bool, str]:
+def follow(process: subprocess.Popen[bytes], log: TdlLog, folder: Path,
+           progress: media_input.DownloadProgress) -> tuple[bool, str]:
     """Report the progress until TDL ends: whether it wrote the whole file, and the error it printed.
 
     Its output holds chat names and is never forwarded. After a failure inside the file TDL waits
-    forever and only its log names the error; a wait that Telegram asked for is silent.
+    forever and only its log names the error; a wait that Telegram asked for is silent. New data shows in
+    the output or, should Scribe fail to read that, in the size of the file in `folder`.
     """
     assert process.stdout is not None
-    pending, received, finished, error = b"", "", False, ""
+    pending, received, written, finished, error = b"", "", 0, False, ""
     changed = time.monotonic()
     with selectors.DefaultSelector() as selector:
         selector.register(process.stdout, selectors.EVENT_READ)
@@ -453,10 +540,19 @@ def follow(process: subprocess.Popen[bytes], log: TdlLog, progress: media_input.
                 raise tdl_failure(failure)
             if data == b"":
                 return finished, error
+            if (size := folder_size(folder)) > written:
+                written, changed = size, time.monotonic()
             if time.monotonic() - changed > STALL_LIMIT:
                 raise media_input.MediaError(
                     f"No data arrived from Telegram for {STALL_LIMIT // 60} minutes. Telegram may be limiting requests, or the "
                     "connection may be down. Check the network and try again later.")
+
+
+def folder_size(folder: Path) -> int:
+    try:
+        return sum(path.stat().st_size for path in folder.iterdir())
+    except FileNotFoundError:  # TDL has just renamed the file
+        return 0
 
 
 class TdlLog:
@@ -495,7 +591,6 @@ def tdl_failure(error: str) -> media_input.MediaError:
         return re.search(pattern, error) is not None
 
     if reports(r"not authorized\. please login first|rpc error code 401\b|AUTH_KEY_DUPLICATED"):
-        (SESSION / SIGNED_IN).unlink(missing_ok=True)
         return SessionRejected(f"{REJECTED} Run the command again to sign in.")
     if reports("failed to get result from "):
         return UnknownChannel(NO_ACCESS)
@@ -526,11 +621,11 @@ def named_video(file: Path, post: TelegramPost) -> tuple[Path, media_input.Video
     if not re.fullmatch(r"\d{15,}", title):  # TDL's own name for a video without one: Telegram's number of the file
         details["title"] = title
     if kind not in media_input.MEDIA_EXTENSIONS:
-        # A long name loses its extension, and a sender can give any name.
+        # A cut name has no extension, and a sender can give any name.
         with file.open("rb") as content:
             head = content.read(64)
-        if head[4:8] == b"ftyp" and head[8:12] != b"qt  ":
-            kind = ".mp4"
+        if head[4:8] == b"ftyp" and (video_name or has_video_track(file)):
+            kind = ".mov" if head[8:12] == b"qt  " else ".mp4"
         elif head.startswith(b"\x1a\x45\xdf\xa3"):
             kind = ".webm" if b"webm" in head else ".mkv"
         elif not video_name:
@@ -541,6 +636,23 @@ def named_video(file: Path, post: TelegramPost) -> tuple[Path, media_input.Video
     ordinary.touch()
     file.chmod(ordinary.stat().st_mode & 0o777)
     return file, details
+
+
+def has_video_track(file: Path) -> bool:
+    """Whether an MP4 or MOV file has a video track, silent or not. Voice (.m4a) and photos (.heic) use the same container."""
+    with file.open("rb") as content:
+        while len(head := content.read(16)) >= 8:  # one box after another: its length, its kind, its content
+            size, start = int.from_bytes(head[:4]), 8
+            if size == 1:
+                size, start = int.from_bytes(head[8:16]), 16
+            if size < start:
+                break
+            content.seek(start - len(head), os.SEEK_CUR)
+            if head[4:8] == b"moov":  # the index, a few MB for a video of many hours
+                index = content.read(min(size - start, 1 << 26))
+                return re.search(rb"hdlr.{8}vide", index, re.DOTALL) is not None
+            content.seek(size - start, os.SEEK_CUR)
+    return False
 
 
 def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = False) -> Path:
@@ -556,16 +668,15 @@ def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = 
     if saved_only:
         raise media_input.MediaError("--summary-only needs a verified local Telegram download and its saved transcript.")
     with tempfile.TemporaryDirectory(prefix=f"{post.id}-", dir=state) as temp:
-        found = None
-        if signed_in():
-            reason = REJECTED  # the only way for the session to be gone when its lock is free
-        elif post.public:
-            reason = ("Telegram's public web page does not offer this video: the file is too big for the page, or the post "
-                      "has no video.")
+        saved = signed_in()
+        found = download_with_saved_session(post, Path(temp)) if saved else None
+        reason = REJECTED if saved else "This post is in a private channel."
+        if found is None and post.public:
+            if saved:
+                core.say(f"{REJECTED} Trying Telegram's public web page.")
+            reason = NOT_ON_PAGE
             found = download_from_web(post, Path(temp))
-        else:
-            reason = "This post is in a private channel."
-        file, details = found or download_with_account(
+        file, details = found or download_after_sign_in(
             post, Path(temp), reason,
             shlex.join([str(core.APP_DIR / "scribe.sh"), "--tg-video-download", post.url, "--output-dir", str(output)]))
         return media_input.publish_video(TELEGRAM, file, details, output, state, core.say)[0]

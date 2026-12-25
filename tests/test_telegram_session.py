@@ -43,6 +43,21 @@ PROGRAM = f"#!{sys.executable} -IBS\n" + Path(__file__).with_name("tdl_stand_in.
 SECRETS = ("QR-CODE", "█", "correct horse", "alice_account", "secret chat", "Alice & Bob")
 
 
+# Lets a program given with -c import Scribe's modules.
+SOURCES = f"import sys; sys.dont_write_bytecode = True; sys.path.insert(0, {str(core.SOURCE_DIR)!r})"
+
+
+def box(kind, content=b""):
+    """One box of an MP4 file: its length, its kind and its content."""
+    return (8 + len(content)).to_bytes(4, "big") + kind + content
+
+
+def mp4(*tracks, brand=b"isom"):
+    """The outline of an MP4 file with tracks of these kinds; the word "vide" in its data means nothing."""
+    return box(b"ftyp", brand + bytes(4)) + box(b"mdat", VIDEO) + box(b"moov", b"".join(
+        box(b"trak", box(b"mdia", box(b"hdlr", bytes(8) + kind + bytes(12)))) for kind in tracks))
+
+
 def release():
     """A TDL release archive whose program is the stand-in."""
     archive = io.BytesIO()
@@ -111,7 +126,8 @@ class SessionCase(test_telegram_video.TelegramCase):
         self.control = root / "control"
         self.control.mkdir()
         (self.control / "video").write_bytes(VIDEO)
-        self.plan(login="ok", password="", download="ok", name="Alice talks.mp4", lists_needed=1, pause=0)
+        self.plan(login="ok", password="", chats="ok", download="ok", name="Alice talks.mp4", lists_needed=1, pause=0,
+                  stubborn=False)
         self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123", link=False))
         self.archive = release()
         # A test run started in the background ignores Ctrl+C, which some tests send.
@@ -124,7 +140,6 @@ class SessionCase(test_telegram_video.TelegramCase):
 
         self.replace(patch.object(telegram_video, "SESSION", self.session), patch.object(telegram_video, "TDL_FOLDER", self.programs),
                      patch.object(telegram_video, "download_release", download_release),
-                     patch.object(telegram_video, "STOP_WAIT", 5),
                      patch.dict(telegram_video.TDL_RELEASES, {
                          platform: (file, hashlib.sha256(self.archive).hexdigest())
                          for platform, (file, _) in telegram_video.TDL_RELEASES.items()}))
@@ -171,10 +186,42 @@ class SessionCase(test_telegram_video.TelegramCase):
             self.assertLess(time.monotonic(), deadline, "waited in vain")
             time.sleep(.005)
 
-    def assert_nothing_left(self):
-        """No video, no scratch folder and no secret of the run."""
+    def assert_nothing_left(self, printed):
+        """No video, no scratch folder, and no secret of the run in the output folder or in what it printed."""
         self.assertEqual(self.videos(), [])
         self.assertEqual([path for path in (self.output / ".scribe-telegram").iterdir() if path.is_dir()], [])
+        saved = [f"{path.name}\n{path.read_text(errors='replace') if path.is_file() else ''}" for path in self.output.rglob("*")]
+        for secret in SECRETS:
+            for text in (printed, *saved):
+                self.assertNotIn(secret, text)
+
+    def tdl_pid(self):
+        """The process of a stand-in that waits for the test."""
+        path = self.control / "pid"
+        self.until(lambda: path.exists() and path.read_text())
+        return int(path.read_text())
+
+    def assert_tdl_is_gone(self, pid):
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+        with (self.session / ".tdl/data/default").open() as database:
+            fcntl.flock(database, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def worker(self, *setup):
+        """The source of a program that runs --tg-video-download as a process of its own, with the replacements of these tests."""
+        archive = self.control / "release.tar.gz"
+        archive.write_bytes(self.archive)
+        return "\n".join((f"""{SOURCES}
+import hashlib, os, signal
+from pathlib import Path
+import core, media_input, scribe, telegram_video
+archive = Path({str(archive)!r}).read_bytes()
+telegram_video.SESSION, telegram_video.TDL_FOLDER = Path({str(self.session)!r}), Path({str(self.programs)!r})
+telegram_video.download_release = lambda url: archive
+telegram_video.TDL_RELEASES = {{core.platform_id(): ("tdl.tar.gz", hashlib.sha256(archive).hexdigest())}}
+core.load_env = lambda: None
+media_input.verify_video = lambda path, duration=None: True""", *setup,
+            f"""raise SystemExit(scribe.main(["--tg-video-download", {PRIVATE!r}, "--output-dir", {str(self.output)!r}]))"""))
 
 
 class SignInTests(SessionCase):
@@ -254,7 +301,7 @@ class SignInTests(SessionCase):
                 self.assertNotIn("Signed in", out)
                 self.assertEqual(termios.tcgetattr(self.terminal.slave), settings)
                 self.assertEqual(self.calls("dl"), [])
-                self.assert_nothing_left()
+                self.assert_nothing_left(out + err)
         self.plan(login="ok", password="")
         self.assertEqual(self.download(PRIVATE)[0], 0)
 
@@ -267,7 +314,7 @@ class SignInTests(SessionCase):
         self.assertIn("The Telegram sign-in was cancelled.", out.getvalue())
         self.assertFalse(telegram_video.signed_in())
         self.assertEqual(self.commands(), ["login"])
-        self.assert_nothing_left()
+        self.assert_nothing_left(out.getvalue())
 
     def test_when_telegram_ended_the_session_one_new_sign_in_repeats_the_download(self):
         self.signed_in()
@@ -285,29 +332,77 @@ class SignInTests(SessionCase):
     def test_a_session_rejected_after_a_new_sign_in_is_an_error_and_never_a_loop(self):
         self.plan(download="session ended")
         self.open_terminal()
-        for expected in (["login", "chat", "dl"], ["dl", "login", "chat", "dl"]):
-            with self.subTest(expected):
-                code, _, err = self.download(PRIVATE)
+        for url, expected in ((PRIVATE, ["login", "chat", "dl"]), (PRIVATE, ["dl", "login", "chat", "dl"]),
+                              (PUBLIC, ["dl", "login", "chat", "dl"])):
+            with self.subTest(url=url, expected=expected):
+                code, out, err = self.download(url)
                 self.assertEqual(code, 2)
                 self.assertIn("Telegram no longer accepts the saved sign-in", err)
                 self.assertEqual(self.commands(), expected)
                 self.assertFalse(telegram_video.signed_in())
-                self.assert_nothing_left()
+                self.assert_nothing_left(out + err)
             self.signed_in()
             (self.control / "calls.jsonl").unlink()
+
+    def test_a_rejected_session_leaves_a_small_public_video_to_the_web_page(self):
+        self.signed_in()
+        self.save_session()
+        self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123"))
+        code, out, err = self.download(PUBLIC)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("Telegram no longer accepts the saved sign-in.", out)
+        self.assertEqual(self.commands(), ["dl"])
+        self.assertEqual(len(self.videos()), 1)
+        self.assertFalse(telegram_video.signed_in())
+
+    def test_a_rejected_session_asks_for_a_sign_in_only_after_the_web_page(self):
+        self.signed_in()
+        self.save_session()
+        code, out, err = self.download(PUBLIC)
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(len(self.requests), 1)
+        self.assertLess(out.index("no longer accepts the saved sign-in"), out.index("public web page does not offer this video"))
+        self.assertEqual(self.commands(), ["dl", "login", "chat", "dl"])
+
+    def test_after_a_rejected_session_a_failed_web_download_never_asks_for_a_sign_in(self):
+        self.signed_in()
+        self.save_session()
+        self.page = 429
+        code, out, err = self.download(PUBLIC)
+        self.assertEqual(code, 2)
+        self.assertIn("HTTP 429", err)
+        self.assertEqual(self.commands(), ["dl"])
+        self.assert_nothing_left(out + err)
+
+    def test_a_sign_in_of_another_run_during_the_web_download_is_used(self):
+        self.signed_in()
+        self.save_session()
+
+        def other_run(post, scratch):
+            with (self.session.parent / "telegram.lock").open() as lock:  # the session is free meanwhile
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertFalse(telegram_video.signed_in())
+                self.save_session(authorized=True, lists=1)
+                (self.session / telegram_video.SIGNED_IN).touch()
+
+        with patch.object(telegram_video, "download_from_web", side_effect=other_run) as web:
+            code, _, err = self.download(PUBLIC)
+        self.assertEqual((code, err), (0, ""))
+        web.assert_called_once()
+        self.assertEqual(self.commands(), ["dl", "dl"])
 
     def test_without_a_terminal_a_rejected_session_is_an_error_that_names_the_command(self):
         self.signed_in()
         self.save_session()
         with patch.object(telegram_video, "open_terminal", lambda: None):
-            code, _, err = self.download(PRIVATE)
+            code, out, err = self.download(PRIVATE)
         self.assertEqual(code, 2)
         self.assertIn("Telegram no longer accepts the saved sign-in.", err)
         self.assertIn("this run has no terminal", err)
         self.assertEqual(shlex.split(err.splitlines()[-1])[1:3], ["--tg-video-download", PRIVATE])
         self.assertEqual(self.commands(), ["dl"])
         self.assertFalse(telegram_video.signed_in())
-        self.assert_nothing_left()
+        self.assert_nothing_left(out + err)
 
     def test_only_the_owner_can_read_the_session(self):
         old = os.umask(0)
@@ -371,26 +466,12 @@ print(found)
     def test_the_console_log_of_a_real_terminal_run_holds_no_secret(self):
         """scribe.sh's way: the console logger mirrors the output of a worker that signs in on /dev/tty."""
         self.plan(password="correct horse")
-        archive, logs = self.control / "release.tar.gz", self.control / "log"
-        archive.write_bytes(self.archive)
-        sources = f"import sys; sys.dont_write_bytecode = True; sys.path.insert(0, {str(core.SOURCE_DIR)!r})"
-        worker = f"""{sources}
-import hashlib
-from pathlib import Path
-import core, media_input, scribe, telegram_video
-archive = Path({str(archive)!r}).read_bytes()
-telegram_video.SESSION, telegram_video.TDL_FOLDER = Path({str(self.session)!r}), Path({str(self.programs)!r})
-telegram_video.download_release = lambda url: archive
-telegram_video.TDL_RELEASES = {{core.platform_id(): ("tdl.tar.gz", hashlib.sha256(archive).hexdigest())}}
-core.load_env = lambda: None
-media_input.verify_video = lambda path, duration=None: True
-raise SystemExit(scribe.main(["--tg-video-download", {PRIVATE!r}, "--output-dir", {str(self.output)!r}]))
-"""
-        logger = f"""{sources}
+        logs = self.control / "log"
+        logger = f"""{SOURCES}
 import fcntl, os, termios
 fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 import console_log
-raise SystemExit(console_log.mirror([sys.executable, "-I", "-B", "-c", {worker!r}], console_log.DailyRunLog({str(logs)!r})))
+raise SystemExit(console_log.mirror([sys.executable, "-I", "-B", "-c", {self.worker()!r}], console_log.DailyRunLog({str(logs)!r})))
 """
         self.open_terminal(installed=False)
         slave = self.terminal.slave
@@ -461,9 +542,10 @@ class ParallelRunTests(SessionCase):
                 run = self.start(pool, PUBLIC)
                 self.until(lambda: WAITING in out.getvalue() or run.done())
                 (self.session / telegram_video.SIGNED_IN).unlink()
-            with self.assertRaisesRegex(core.AppError, "no longer accepts the saved sign-in(?s:.*)this run has no terminal"):
+            with self.assertRaisesRegex(core.AppError, "this run has no terminal"):
                 run.result()
-        self.assertEqual((self.requests, self.calls()), ([], []))
+        self.assertIn("no longer accepts the saved sign-in", out.getvalue())
+        self.assertEqual((len(self.requests), self.calls()), (1, []))
 
     def test_ctrl_c_ends_the_wait(self):
         self.signed_in()
@@ -478,7 +560,7 @@ class ParallelRunTests(SessionCase):
             pool.submit(interrupt)
             with self.assertRaises(KeyboardInterrupt):
                 app.main(self.arguments(PRIVATE))
-        self.assert_nothing_left()
+        self.assert_nothing_left(out.getvalue())
         self.assertEqual(self.download(PRIVATE)[0], 0)
 
 
@@ -525,9 +607,7 @@ class SessionDownloadTests(SessionCase):
         code, out, err = self.download(url)
         self.assertEqual(code, 2, play)
         self.assertIn(expected, err, play)
-        self.assert_nothing_left()
-        for secret in SECRETS:
-            self.assertNotIn(secret, out + err)
+        self.assert_nothing_left(out + err)
 
     def test_exit_code_0_without_a_complete_file_is_a_failure(self):
         for play in ("exits early with the file", "partial file"):
@@ -539,9 +619,21 @@ class SessionDownloadTests(SessionCase):
         for play in ("deleted", "no media", "error: resolve message: invalid message 123", "error: resolve message: get single message"):
             with self.subTest(play):
                 self.fails(play, "This post was deleted or holds no video")
-        (self.control / "video").write_bytes(b"\xff\xd8\xff\xe0 a photo")
-        self.plan(name="987654321.jpg")
-        self.fails("ok", "This post was deleted or holds no video")
+        sound, picture = mp4(b"soun"), box(b"ftyp", b"heic" + bytes(4)) + box(b"meta", box(b"hdlr", bytes(8) + b"pict"))
+        for name, content in (("987654321.jpg", b"\xff\xd8\xff\xe0 a photo"), ("voice.m4a", sound), ("voice", sound),
+                              ("IMG_1.heic", picture), ("IMG_1", picture)):
+            with self.subTest(name):
+                (self.control / "video").write_bytes(content)
+                self.plan(name=name)
+                self.fails("ok", "This post was deleted or holds no video")
+
+    def test_a_silent_video_and_another_container_keep_their_own_message(self):
+        for name, content in (("clip.mp4", mp4(b"vide")), ("clip.m4v", mp4(b"vide")), ("clip", mp4(b"vide")),
+                              ("clip.mov", mp4(b"vide", brand=b"qt  "))):
+            with self.subTest(name):
+                (self.control / "video").write_bytes(content)
+                self.plan(name=name)
+                self.fails("ok", "must contain readable video and audio")
 
     def test_a_failure_inside_the_file_ends_tdl_which_would_wait_forever(self):
         for error, expected in (("write: no space left on device", "Could not write the Telegram download"),
@@ -573,15 +665,31 @@ class SessionDownloadTests(SessionCase):
         with patch.multiple(telegram_video, STALL_LIMIT=600, STOP_WAIT=.05), ThreadPoolExecutor(1) as pool:
             pool.submit(run_out_of_time)
             self.fails("stalled", "No data arrived from Telegram for")
-        with self.assertRaises(ProcessLookupError):
-            os.kill(int(pid.read_text()), 0)
+        self.assert_tdl_is_gone(int(pid.read_text()))
+
+    def test_a_growing_file_is_progress_although_the_output_cannot_be_read(self):
+        self.plan(download="grows without readable output")
+
+        def finish():
+            self.tdl_pid()
+            with patch.object(telegram_video, "STALL_LIMIT", .4):
+                time.sleep(1.2)
+                (self.control / "go on").touch()
+                time.sleep(.2)
+
+        with ThreadPoolExecutor(1) as pool:
+            finished = pool.submit(finish)
+            code, _, err = self.download(PRIVATE)
+            finished.result()
+        self.assertEqual((code, err), (0, ""))
 
     def test_an_interrupted_run_stops_tdl_and_leaves_nothing(self):
         self.plan(download="interrupted")
-        with self.assertRaises(KeyboardInterrupt), redirect_stdout(io.StringIO()):
+        out = io.StringIO()
+        with self.assertRaises(KeyboardInterrupt), redirect_stdout(out):
             app.main(["--tg-video-download", PRIVATE, "--output-dir", str(self.output)])
         self.assertTrue((self.control / "stopped").exists())
-        self.assert_nothing_left()
+        self.assert_nothing_left(out.getvalue())
         self.assertTrue(telegram_video.signed_in())
         self.plan(download="ok")
         code, out, _ = self.download(PRIVATE)
@@ -620,18 +728,168 @@ class SessionDownloadTests(SessionCase):
         self.assertEqual(self.download("https://t.me/c/1234567890/124")[0], 0)
 
     def test_the_video_is_named_by_its_original_file_name(self):
-        mp4, webm = b"\0\0\0\x18ftypisom" + VIDEO, b"\x1a\x45\xdf\xa3 webm " + VIDEO
-        for number, (name, video, expected) in enumerate((
-                ("Talk 5. Part.mp4", mp4, "Talk 5. Part [1234567890-{}].mp4"),
-                ("5301234567890123456.mp4", mp4, "1234567890-{}.mp4"),  # Telegram's number: the sender gave no name
-                ("A very long name of a talk that Alice gave to Bob in 2026.mp4", mp4,
-                 "A very long name of a talk that Alice gave to Bob [1234567890-{}].mp4"),
+        video, webm = mp4(b"vide", b"soun"), b"\x1a\x45\xdf\xa3 webm " + VIDEO
+        for number, (name, content, expected) in enumerate((
+                ("Talk 5. Part.mp4", video, "Talk 5. Part [1234567890-{}].mp4"),
+                ("5301234567890123456.mp4", video, "1234567890-{}.mp4"),  # Telegram's number: the sender gave no name
+                ("Upload.m4v", video, "Upload [1234567890-{}].mp4"),
+                ("A very long name of a talk that Alice gave to Bob in 2026.mp4", video,
+                 "A very long name of a talk that Alice gave to Bob in 2026 [1234567890-{}].mp4"),
+                # A name that TDL could not write as a file is cut, and its extension goes with the rest.
+                ("Alice talks. " * 20 + ".mp4", video, f"{('Alice talks. ' * 5)[:60].strip()} [1234567890-{{}}].mp4"),
+                ("\N{GRINNING FACE}" * 59 + ".webm", webm, "\N{GRINNING FACE}" * 37 + " [1234567890-{}].webm"),
                 ("recording.unknown", webm, "recording.unknown [1234567890-{}].webm")), 200):
             with self.subTest(name), patch.object(media_input, "verify_video", return_value=True):
-                (self.control / "video").write_bytes(video)
+                (self.control / "video").write_bytes(content)
                 self.plan(name=name)
                 self.assertEqual(self.download(f"https://t.me/c/1234567890/{number}")[0], 0)
                 self.assertIn(expected.format(number), self.videos())
+
+
+class StopTests(SessionCase):
+    """However a run is ended while TDL works, TDL ends with it and leaves nothing behind."""
+
+    def stages(self):
+        """Each command of TDL, waiting without output."""
+        self.open_terminal()
+        for command, changes in (("dl", {"download": "silent"}), ("chat", {"chats": "silent"}), ("login", {"login": "silent"})):
+            self.plan(**{"download": "ok", "chats": "ok", "login": "ok", **changes})
+            for name in ("pid", "interrupted", "calls.jsonl"):
+                (self.control / name).unlink(missing_ok=True)
+            self.save_session(authorized=True, lists=1)
+            marker = self.session / telegram_video.SIGNED_IN
+            marker.touch() if command == "dl" else marker.unlink(missing_ok=True)
+            yield command
+
+    def start(self, *setup, **options):
+        """Scribe as a process of its own, on the terminal of the test."""
+        terminal = f"telegram_video.open_terminal = lambda: os.open({os.ttyname(self.terminal.slave)!r}, os.O_RDWR | os.O_NOCTTY)"
+        process = subprocess.Popen([sys.executable, "-I", "-B", "-c", self.worker(terminal, *setup)], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **options)
+        self.addCleanup(lambda: (process.kill(), process.communicate()) if process.poll() is None else None)
+        return process
+
+    def test_a_kill_or_a_closed_window_stops_tdl_and_cleans_up(self):
+        for number in (signal.SIGTERM, signal.SIGHUP):
+            for command in self.stages():
+                with self.subTest(command, signal=number.name):
+                    settings = termios.tcgetattr(self.terminal.slave)
+                    process = self.start()
+                    pid = self.tdl_pid()
+                    process.send_signal(number)
+                    printed, _ = process.communicate(timeout=20)
+                    self.assertEqual(process.returncode, -number, printed)  # as Scribe ends everywhere else
+                    self.assert_tdl_is_gone(pid)
+                    self.assert_nothing_left(printed)
+                    self.assertEqual(self.commands()[-1], command)
+                    self.assertEqual(telegram_video.signed_in(), command == "dl")
+                    self.assertEqual(termios.tcgetattr(self.terminal.slave), settings)
+
+    def test_a_kill_of_scribe_sh_reaches_the_run_behind_the_console_log(self):
+        self.signed_in()
+        self.plan(download="silent")
+        logger = f"""{SOURCES}
+import console_log
+command = [sys.executable, "-I", "-B", "-c", {self.worker()!r}]
+raise SystemExit(console_log.mirror(command, console_log.DailyRunLog({str(self.control / "log")!r})))
+"""
+        process = subprocess.Popen([sys.executable, "-I", "-B", "-c", logger], stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.addCleanup(lambda: (process.kill(), process.communicate()) if process.poll() is None else None)
+        pid = self.tdl_pid()
+        process.terminate()
+        printed, _ = process.communicate(timeout=20)
+        self.assertEqual(process.returncode, 128 + signal.SIGTERM, printed)
+        self.assert_tdl_is_gone(pid)
+        self.assert_nothing_left(printed)
+
+    def test_more_signals_do_not_cut_the_cleanup_short(self):
+        self.signed_in()
+        self.plan(download="silent", stubborn=True)
+        process = self.start("telegram_video.STOP_WAIT = .5")
+        pid = self.tdl_pid()
+        process.send_signal(signal.SIGHUP)
+        self.until((self.control / "interrupted").exists)
+        for number in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
+            process.send_signal(number)
+        printed, _ = process.communicate(timeout=20)
+        self.assertEqual(process.returncode, -signal.SIGHUP, printed)
+        self.assert_tdl_is_gone(pid)
+        self.assert_nothing_left(printed)
+
+    def test_the_terminal_window_of_a_sign_in_is_closed(self):
+        self.open_terminal()
+        self.plan(login="silent")
+        window = Terminal("")
+        program = self.worker("import fcntl, termios", "fcntl.ioctl(0, termios.TIOCSCTTY, 0)")
+        process = subprocess.Popen([sys.executable, "-I", "-B", "-c", program], stdin=window.slave, stdout=window.slave,
+                                   stderr=window.slave, start_new_session=True)
+        self.addCleanup(lambda: (process.kill(), process.wait()) if process.poll() is None else None)
+        pid = self.tdl_pid()
+        window.close()
+        self.assertEqual(process.wait(20), -signal.SIGHUP)
+        self.assert_tdl_is_gone(pid)
+        self.assert_nothing_left("")  # the window showed the code
+
+    def test_a_run_started_with_nohup_survives_a_closed_window(self):
+        self.signed_in()
+        self.plan(download="silent")
+        process = self.start("signal.signal(signal.SIGHUP, signal.SIG_IGN)")
+        self.tdl_pid()
+        process.send_signal(signal.SIGHUP)
+        time.sleep(.1)
+        (self.control / "go on").touch()
+        printed, _ = process.communicate(timeout=20)
+        self.assertEqual(process.returncode, 0, printed)
+        self.assertEqual(len(self.videos()), 1)
+
+    def test_ctrl_c_while_tdl_is_being_stopped_skips_neither_the_kill_nor_the_permissions(self):
+        """The first Ctrl+C stops TDL, or the stall limit does; the next one comes while Scribe waits for it."""
+        main = threading.get_ident()
+        self.signed_in()
+        self.plan(download="silent", stubborn=True)
+        for stalled in (False, True):
+            with self.subTest(stalled=stalled):
+                for name in ("pid", "interrupted"):
+                    (self.control / name).unlink(missing_ok=True)
+                readable = self.session / ".tdl/readable"
+
+                def interrupt():
+                    self.tdl_pid()
+                    readable.touch()
+                    readable.chmod(0o666)
+                    if stalled:
+                        setattr(telegram_video, "STALL_LIMIT", 0)
+                    else:
+                        signal.pthread_kill(main, signal.SIGINT)
+                    self.until((self.control / "interrupted").exists)
+                    signal.pthread_kill(main, signal.SIGINT)
+
+                out = io.StringIO()
+                with patch.multiple(telegram_video, STOP_WAIT=.5, STALL_LIMIT=600), ThreadPoolExecutor(1) as pool, \
+                        redirect_stdout(out):
+                    sent = pool.submit(interrupt)
+                    with self.assertRaises(KeyboardInterrupt):
+                        app.main(["--tg-video-download", PRIVATE, "--output-dir", str(self.output)])
+                    sent.result()
+                self.assert_tdl_is_gone(self.tdl_pid())
+                self.assertEqual(readable.stat().st_mode & 0o777, 0o600)
+                self.assert_nothing_left(out.getvalue())
+
+    def test_ctrl_c_while_tdl_starts_stops_it(self):
+        self.signed_in()
+        self.plan(download="silent")
+        start, started = subprocess.Popen, []
+
+        def interrupted_start(*arguments, **options):
+            started.append(start(*arguments, **options))
+            signal.raise_signal(signal.SIGINT)
+            return started[0]
+
+        with patch("subprocess.Popen", interrupted_start), redirect_stdout(io.StringIO()), self.assertRaises(KeyboardInterrupt):
+            app.main(["--tg-video-download", PRIVATE, "--output-dir", str(self.output)])
+        self.assertIsNotNone(started[0].returncode)
+        self.assert_tdl_is_gone(started[0].pid)
 
 
 if __name__ == "__main__":

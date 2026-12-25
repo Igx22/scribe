@@ -21,8 +21,8 @@ def isolate_launcher() -> None:
     """No test shows a window, opens a console window or a browser, or exits the test process.
 
     Every launcher native_* function is replaced before any test runs: a report opens nowhere, the
-    window's payment line is a fixed API key line, and the rest fail loudly. A test that exercises
-    one patches it again.
+    window's payment line is a fixed API key line, no Telegram sign-in is saved, and the rest fail
+    loudly. A test that exercises one patches it again.
     """
     import launcher
 
@@ -35,6 +35,7 @@ def isolate_launcher() -> None:
             setattr(launcher, name, refuse)
     setattr(launcher, "native_open_reports", lambda paths: True)
     setattr(launcher, "native_billing_line", lambda: ("Pays with API key · per request", False))
+    setattr(launcher, "native_telegram_line", lambda: launcher.NOT_SIGNED_IN)
 
 
 isolate_launcher()

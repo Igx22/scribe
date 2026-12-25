@@ -97,6 +97,7 @@ if $LAUNCHER && [[ "$SYSTEM" == Linux && -z "${DISPLAY:-}" && -z "${WAYLAND_DISP
     echo "Run Scribe from the command line instead, for example:" >&2
     echo "  ./scribe.sh -f ~/Videos/meeting.mkv" >&2
     echo "  ./scribe.sh --youtube \"https://www.youtube.com/watch?v=VIDEO_ID\"" >&2
+    echo "  ./scribe.sh --tg-video \"https://t.me/CHANNEL/123\"" >&2
     echo "See ./scribe.sh --help for every option." >&2
     exit 2
 fi
@@ -164,7 +165,7 @@ prepare_launcher() {
         return
     fi
     echo "Cannot install the launcher window. Connect to the internet and run ./scribe.sh --setup," >&2
-    echo "or pass -f FILE or --youtube URL to run without the window." >&2
+    echo "or pass -f FILE, --youtube URL or --tg-video URL to run without the window." >&2
     exit 2
 }
 
@@ -184,10 +185,10 @@ linux_launcher_unavailable() {
     fi
     echo "Then run ./scribe.sh --setup again." >&2
     if ! $LAUNCHER; then
-        echo "WARNING: Setup continues without the window; pass -f FILE or --youtube URL to run Scribe." >&2
+        echo "WARNING: Setup continues without the window; pass -f FILE, --youtube URL or --tg-video URL to run Scribe." >&2
         return
     fi
-    echo "Until then, pass -f FILE or --youtube URL to run without the window." >&2
+    echo "Until then, pass -f FILE, --youtube URL or --tg-video URL to run without the window." >&2
     exit 2
 }
 

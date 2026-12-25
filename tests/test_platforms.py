@@ -445,6 +445,7 @@ exec {sys.executable!r} "$@"
                     self.assertIn("needs a graphical session", result.stderr)
                     self.assertIn("./scribe.sh -f ~/Videos/meeting.mkv", result.stderr)
                     self.assertIn("./scribe.sh --youtube", result.stderr)
+                    self.assertIn("./scribe.sh --tg-video", result.stderr)
                     self.assertNotIn("Installing", result.stdout)
                 for variable in ("DISPLAY", "WAYLAND_DISPLAY"):
                     for tools in (False, True):
@@ -457,7 +458,7 @@ exec {sys.executable!r} "$@"
                             self.assertEqual(result.returncode, 2)
                             self.assertEqual("Installing the launcher window" in result.stdout, tools)
                             self.assertIn("libgirepository1.0-dev", result.stderr)
-                            self.assertIn("Until then, pass -f FILE or --youtube URL", result.stderr)
+                            self.assertIn("Until then, pass -f FILE, --youtube URL or --tg-video URL", result.stderr)
                             self.assertNotIn("WARNING: Setup continues", result.stderr)
                             self.assertNotIn("READY", result.stdout)
                     for name in ("cc", "pkg-config"):

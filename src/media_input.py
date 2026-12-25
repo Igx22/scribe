@@ -630,6 +630,15 @@ def lookup_youtube_publication_day(video_id: str, args: argparse.Namespace,
     return None
 
 
+def downloaded_file(info: Mapping[str, object], video_id: str, scratch: Path) -> Path:
+    """The one file yt-dlp says it saved for this video, or MediaError."""
+    downloads = cast("list[YtDlpDownload]", info.get("requested_downloads") or [])
+    file = Path(downloads[0].get("filepath") or "") if len(downloads) == 1 else Path()
+    if file.parent != scratch or info.get("id") != video_id:
+        raise MediaError("yt-dlp did not return a completed media file for this video.")
+    return file
+
+
 def _source_metadata(info: YtDlpInfo, video_id: str) -> YouTubeVideoDetails:
     fields = ("format_id", "ext", "vcodec", "acodec", "width", "height", "fps", "language", "abr")
     streams = info.get("requested_formats") or [info]
@@ -783,10 +792,7 @@ def obtain_youtube(video_id: str, output: Path, state: Path, args: argparse.Name
                     raise
                 say("YouTube requires sign-in; retrying with the supplied cookie source.")
                 continue
-            downloads = (info.get("requested_downloads") or []) if isinstance(info, dict) else []
-            filepath = Path(downloads[0].get("filepath") or "") if len(downloads) == 1 else Path()
-            if filepath.parent != scratch or info.get("id") != video_id:
-                raise MediaError("yt-dlp did not return a completed media file for this video.")
+            filepath = downloaded_file(info if isinstance(info, dict) else {}, video_id, scratch)
             target, record = publish_video(YOUTUBE, filepath, _source_metadata(info, video_id), output, state, say)
             return target, cast(YouTubeMetadata, record)  # the YouTubeVideoDetails given above plus the record fields
 

@@ -215,9 +215,10 @@ def choice_error(choice: Choice, browsers: Sequence[BrowserChoice]) -> str:
             return POST_MISSING
         try:
             telegram_video.telegram_post(url)
-        except media_input.MediaError as exc:
-            # The command line's message is too long for the window's one line.
-            return POST_INVITATION if "invitation" in str(exc) else POST_INVALID
+        except telegram_video.InvitationLink:  # the command line's messages are too long for the window's one line
+            return POST_INVITATION
+        except media_input.MediaError:
+            return POST_INVALID
     else:
         url = normalize_url(choice["url"])
         if not url:
@@ -328,7 +329,7 @@ class Api:
     def state(self) -> WindowState:
         text, warning = native_billing_line()
         self._state["billing"] = {"text": text, "warning": warning}
-        self._state["telegram"] = SIGNED_IN if telegram_video.signed_in() else NOT_SIGNED_IN
+        self._state["telegram"] = native_telegram_line()
         return self._state
 
     def choose_file(self, current: str = "") -> FileInfo | None:
@@ -397,7 +398,7 @@ def native_show_window(api: Api) -> None:
         import webview
     except ImportError:
         raise core.AppError("The launcher window needs pywebview, which is not installed. Run ./scribe.sh --setup "
-                            "with internet access, or pass -f FILE or --youtube URL.") from None
+                            "with internet access, or pass -f FILE, --youtube URL or --tg-video URL.") from None
     window = webview.create_window(TITLE, str(PAGE), js_api=api, width=WIDTH, height=HEIGHT, resizable=False)
     if window is None:
         raise core.AppError("pywebview could not create the launcher window.")
@@ -424,6 +425,11 @@ def native_show_window(api: Api) -> None:
 def native_billing_line() -> tuple[str, bool]:
     """What pays for a run: the saved choice, the API key and the ChatGPT sign-in file; no network request."""
     return billing.launcher_line()
+
+
+def native_telegram_line() -> str:
+    """Whether a Telegram sign-in is saved, from a local file; no network request."""
+    return SIGNED_IN if telegram_video.signed_in() else NOT_SIGNED_IN
 
 
 def native_exit(status: int) -> NoReturn:

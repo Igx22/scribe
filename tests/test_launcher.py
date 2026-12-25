@@ -196,7 +196,8 @@ class ApiTests(unittest.TestCase):
         self.assertIsNone(self.api._result())
 
     def test_the_window_tells_whether_a_telegram_session_is_saved(self):
-        with patch.object(telegram_video, "SESSION", self.root / "telegram"):
+        with patch.object(telegram_video, "SESSION", self.root / "telegram"), \
+                patch.object(launcher, "native_telegram_line", LAUNCHER_NATIVES["native_telegram_line"]):
             self.assertEqual(self.api.state()["telegram"], "Not signed in · a QR code may appear in the terminal")
             self.assertFalse(telegram_video.SESSION.exists(), "looking must not create the folder")
             telegram_video.SESSION.mkdir()
