@@ -1,6 +1,10 @@
 # Issue tracker: GitHub
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+Issues for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+
+Specs live as files in `docs/specs/`, not in issues. An issue says in a few sentences
+what is wanted; it neither repeats the spec nor links to it. The spec names its issue
+at the top.
 
 ## Ticket IDs
 
@@ -40,8 +44,12 @@ File issues only into the user's own repo. Never file into `mattpocock/skills` (
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue.
+- **A spec** (for example from `to-spec`): write it to `docs/specs/<feature>.md`. Create a
+  short GitHub issue for the feature, or use its existing one, put the triage label there,
+  and name the issue at the top of the file.
+- **Anything else**: create a GitHub issue.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read it as in **Read an issue** above.
+Read it as in **Read an issue** above. Then look for its spec, because the issue does not
+mention it: `grep -rl 'issues/<number>)' docs/specs`.

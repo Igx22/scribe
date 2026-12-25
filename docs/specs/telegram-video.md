@@ -22,6 +22,8 @@ Scribe gets two new source options. Both take the link of one Telegram post that
 ./scribe.sh --tg-video-download "https://t.me/c/CHANNEL_ID/123"
 ```
 
+The launcher window offers the same two choices on a new **Telegram** tab beside **File** and **YouTube**: a field for the link and a **Download only** checkbox.
+
 The downloading is done by [TDL](https://github.com/iyear/tdl), an open-source Telegram downloader written in Go. Scribe fetches a pinned TDL release by itself when it first needs it and runs it as a separate program. The user never installs or calls TDL.
 
 Scribe asks the user to sign in to Telegram only when it has to:
@@ -134,6 +136,14 @@ end
 36. As a user who combines a Telegram option with `--offline`, I want an immediate error, so that offline mode never touches the network.
 37. As a user, I want both options described in the usage guide, so that I can find out how they behave without reading the code.
 
+### The launcher window
+
+38. As a user of the launcher window, I want a Telegram tab where I paste a post link, so that I do not have to use the command line.
+39. As a user of the launcher window, I want a **Download only** checkbox, so that I can save a video without processing it.
+40. As a user who ticked **Download only**, I want the options and notes about processing to switch off, so that I can see that nothing will be transcribed or paid for.
+41. As a user of the launcher window, I want to see whether Telegram is signed in before I press Run, so that a QR code in the terminal does not surprise me.
+42. As a user who pastes a wrong link, I want the hint in the window itself, so that I can correct it before a terminal opens.
+
 ## Implementation Decisions
 
 ### Command line
@@ -193,8 +203,26 @@ end
 - If TDL reports that the saved session is not authorised, Scribe offers one new sign-in and repeats the download once.
 - Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so.
 
+### The launcher window
+
+The owner approved this layout from an interactive mockup on 2026-12-25. The picture shows three states of the Telegram tab: before the first sign-in, with **Download only** ticked, and after Run with an invitation link.
+
+![Mockup of the launcher window with the Telegram tab in three states: not signed in, download only, and a hint about a wrong link](telegram-launcher-tab.png)
+
+- The switch at the top gets a third tab, **Telegram**, after File and YouTube. The window keeps its size, its shared options and its buttons.
+- The tab holds, from top to bottom:
+  - a link field with the placeholder `https://t.me/CHANNEL/123`. An address without `https://` is accepted, as on the YouTube tab;
+  - a checkbox **Download only** with the note "Save the video without a transcript or report". Like the other checkboxes, it starts unchecked each time;
+  - one line about the sign-in: "Signed in to Telegram" or "Not signed in · a QR code may appear in the terminal".
+- The sign-in line only tells whether a saved session exists. The window makes no network request, does not start TDL and cannot tell whether the session still works.
+- While **Download only** is ticked on the Telegram tab, **Run AI judge** is unticked and disabled, the line about the billing source and the notice about downloading speech models are hidden, and the button **Run** reads **Download**. The other tabs are not affected.
+- Run checks the link by the same rules as the command line and shows one hint under the form: "Enter a Telegram post link first.", "This is an invitation. Copy the link of a post instead." or "That doesn't look like a Telegram post link."
+- The window still only builds a `scribe.sh` command and starts it in a console window. Without **Download only** the command uses `--tg-video`, with it `--tg-video-download`. The QR code and the password question appear in that console window: showing them in the launcher would make it run TDL and handle the Telegram password itself.
+- `--ui` does not take a Telegram link in this version. Only the Finder and Services items fill in a source, and neither offers Telegram.
+
 ### Documentation
 
+- The usage guide's section on the launcher window describes the Telegram tab, and README's description of the window names three tabs. The glossary entry **Launcher window** mentions a Telegram link.
 - The usage guide gets a section "Download one Telegram video" after the YouTube section. It contains:
   - what each of the two options does, with an example of each, and when to choose which;
   - which links are accepted and how to copy a post link in Telegram;
@@ -224,6 +252,7 @@ end
   - no chat name, account name or QR code in the console log;
   - a wrong checksum: nothing is unpacked or started;
   - an unchanged record format and reuse for YouTube downloads made before this change.
+- The launcher window keeps its existing seam: tests send the page's choice to the object the page calls and check the hint or the `scribe.sh` arguments. They cover both Telegram commands, each hint, a choice with both **Download only** and the judge, and the sign-in line with and without a saved session. The page itself is checked in a browser in both themes, on all three tabs.
 - The shared test setup must make it impossible for a test to reach the real session, the user's `~/.tdl`, the real terminal or the TDL release page. It already does this for the launcher and the ChatGPT sign-in.
 - Prior art: the YouTube download tests in the media input test file, the isolation in the test package's setup, and the console log tests.
 - Live checks before closing the issue. They need the owner's Telegram account, so the owner runs them or approves each one:
@@ -234,7 +263,7 @@ end
 
 ## Out of Scope
 
-- Telegram links in the launcher window, a macOS Services item and folder monitoring.
+- A sign-in inside the launcher window, a Telegram link in `--ui`, a macOS Services item for Telegram links and folder monitoring.
 - Several links in one run, whole channels, whole albums and videos in the comments under a post.
 - Post text, publication date, comments and a link back to Telegram in the report.
 - Audio messages, round video messages, photos and other files; conversion of other containers such as MOV.

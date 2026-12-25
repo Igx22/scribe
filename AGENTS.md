@@ -107,6 +107,7 @@
     named under "Where to look", replacing the entry it supersedes;
   - a file chain or local data location you had to search for in
     `docs/agents/map.md`;
+  - a feature's specification in `docs/specs/<feature>.md`, never in the GitHub issue;
   - research, meaning the reading, experiments and observations behind a rule, in a
     Markdown file beside the documents it informs and linked from them; for the
     judge, `docs/specs/research-<topic>.md`;
@@ -120,7 +121,7 @@
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues of `Igx22/scribe`, managed with `gh`. Refer to tickets as `#N`; `SCR-NNN` IDs are historical and not assigned to new tickets. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues of `Igx22/scribe`, managed with `gh`; an issue says briefly what is wanted, without details. A spec, including one a skill publishes, is a file: `docs/specs/<feature>.md`. Refer to tickets as `#N`; `SCR-NNN` IDs are historical and not assigned to new tickets. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
