@@ -59,9 +59,10 @@
   .head p { margin: 1px 0 0; color: var(--text-2); font-size: 12px; }
 
   /* Segmented switch */
-  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--seg); border-radius: 9px; padding: 3px; margin-bottom: 14px; }
-  .seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transition: transform .18s ease; }
+  .seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--seg); border-radius: 9px; padding: 3px; margin-bottom: 14px; }
+  .seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 7px; background: var(--seg-thumb); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transition: transform .18s ease; }
   .seg[data-mode="youtube"]::before { transform: translateX(100%); }
+  .seg[data-mode="telegram"]::before { transform: translateX(200%); }
   .seg button { position: relative; border: 0; background: none; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--text-2); cursor: default; }
   .seg button[aria-selected="true"] { color: var(--text); font-weight: 600; }
 
@@ -78,7 +79,7 @@
   .file .sub { color: var(--text-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hint { color: var(--text-2); font-size: 12px; margin: 8px 0 0; }
 
-  /* YouTube pane */
+  /* YouTube and Telegram panes */
   .url { position: relative; margin-bottom: 12px; }
   .url svg { position: absolute; left: 10px; top: 9px; color: var(--text-2); }
   .url input { width: 100%; height: 34px; padding: 0 10px 0 34px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--field); outline: none; }
@@ -106,8 +107,14 @@
   .dest b { font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; user-select: text; -webkit-user-select: text; }
   /* The payment line repeats the look of .dest; the window only shows it, setup changes it. */
   .dest.billing { margin-top: 5px; }
-  .dest.billing span { overflow: hidden; text-overflow: ellipsis; }
+  .dest span { overflow: hidden; text-overflow: ellipsis; }
   .dest.billing.warning, .dest.billing.warning b { color: var(--warning); }
+
+  /* A Telegram download without processing: nothing is paid for and no speech model is needed.
+     The lines keep their room, so that the buttons stay in place. */
+  .download-only #billing, .download-only .notice { visibility: hidden; }
+  .download-only #judge { opacity: .4; }
+  .download-only #run { padding: 0; }  /* "Download" fits the width of "Run" */
 
   /* One line under the form: the error, or the notice while there is no error. */
   .status { font-size: 12px; min-height: 18px; margin-top: 8px; overflow-wrap: anywhere; }
@@ -126,7 +133,7 @@
 </head>
 <body>
 
-<div class="content">
+<div class="content" id="content">
   <div class="head">
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>
@@ -143,6 +150,9 @@
     </button>
     <button role="tab" id="tab-youtube" aria-selected="false">
       <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>YouTube
+    </button>
+    <button role="tab" id="tab-telegram" aria-selected="false">
+      <svg viewBox="0 0 24 24"><path d="M15 10l-4 4l6 6l4 -16l-18 7l4 2l2 6l3 -4"/></svg>Telegram
     </button>
   </div>
 
@@ -172,6 +182,21 @@
     <div class="browser off" id="browser-row">
       <span>Browser</span>
       <select id="browser" aria-label="Browser" disabled></select>
+    </div>
+  </div>
+
+  <div class="pane" id="pane-telegram" role="tabpanel" hidden>
+    <div class="url">
+      <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <input type="text" id="post-url" placeholder="https://t.me/CHANNEL/123" aria-label="Telegram post link" spellcheck="false" autocomplete="off">
+    </div>
+    <label class="check">
+      <input type="checkbox" id="download-only">
+      <span>Download only<small>Save the video without a transcript or report</small></span>
+    </label>
+    <div class="dest">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span id="telegram"></span>
     </div>
   </div>
 
@@ -207,16 +232,28 @@ let api = null;
 let mode = "file";
 let filePath = "";
 let busy = false;
+let judge = false;  // the user's choice, kept while Download only switches the checkbox off
 
 function setMode(next) {
   mode = next;
   $("seg").dataset.mode = next;
-  for (const m of ["file", "youtube"]) {
+  for (const m of ["file", "youtube", "telegram"]) {
     $("tab-" + m).setAttribute("aria-selected", String(m === next));
     $("pane-" + m).hidden = m !== next;
   }
   $("error").textContent = "";
+  showProcessing();
   if (next === "youtube") $("url").focus();
+  if (next === "telegram") $("post-url").focus();
+}
+
+// Download only, on the Telegram tab, switches off what concerns processing.
+function showProcessing() {
+  const downloadOnly = mode === "telegram" && $("download-only").checked;
+  $("content").classList.toggle("download-only", downloadOnly);
+  $("judge").disabled = downloadOnly;
+  $("judge").checked = judge && !downloadOnly;
+  $("run").textContent = downloadOnly ? "Download" : "Run";
 }
 
 function showFile(info) {
@@ -273,8 +310,8 @@ async function run() {
   busy = true;
   try {
     const result = await api.run({
-      mode, file: filePath, url: $("url").value, judge: $("judge").checked,
-      cookies: $("cookies").checked, browser: $("browser").value,
+      mode, file: filePath, url: $(mode === "telegram" ? "post-url" : "url").value, judge: $("judge").checked,
+      cookies: $("cookies").checked, browser: $("browser").value, download_only: $("download-only").checked,
     });
     $("error").textContent = result && result.error ? result.error : "";
   } catch (error) {
@@ -290,9 +327,13 @@ function cancel() {
 
 $("tab-file").addEventListener("click", () => setMode("file"));
 $("tab-youtube").addEventListener("click", () => setMode("youtube"));
+$("tab-telegram").addEventListener("click", () => setMode("telegram"));
 $("choose").addEventListener("click", chooseFile);
 $("change").addEventListener("click", chooseFile);
 $("url").addEventListener("input", () => { $("error").textContent = ""; });
+$("post-url").addEventListener("input", () => { $("error").textContent = ""; });
+$("download-only").addEventListener("change", () => { $("error").textContent = ""; showProcessing(); });
+$("judge").addEventListener("change", (e) => { judge = e.target.checked; });
 $("cookies").addEventListener("change", (e) => {
   $("browser-row").classList.toggle("off", !e.target.checked);
   $("browser").disabled = !e.target.checked;
@@ -319,6 +360,7 @@ async function start() {
   $("dest").textContent = state.data_dir;
   $("dest").title = state.data_dir;
   showBilling(state.billing);
+  $("telegram").textContent = state.telegram;
   showBrowsers(state.browsers);
   showFile(state.file);
   $("url").value = state.url;

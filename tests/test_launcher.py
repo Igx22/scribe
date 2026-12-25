@@ -16,14 +16,17 @@ import launcher
 import model_setup
 import recording_pipeline
 import scribe as app
+import telegram_video
 from tests import LAUNCHER_NATIVES, partial_options
 
 URL = "https://youtu.be/FLoC0dhY4u4"
+POST = "https://t.me/CHANNEL/123"
 CHROME = launcher.BROWSERS[0]
 
 
 def choice(**values):
-    base = {"mode": "file", "file": "", "url": "", "judge": False, "cookies": False, "browser": ""}
+    base = {"mode": "file", "file": "", "url": "", "judge": False, "cookies": False, "browser": "",
+            "download_only": False}
     return cast(launcher.Choice, {**base, **values})
 
 
@@ -110,7 +113,8 @@ class ChoiceTests(unittest.TestCase):
     def test_page_options_are_narrowed(self):
         self.assertEqual(launcher.read_choice({"mode": "youtube", "url": URL, "judge": True}),
                          choice(mode="youtube", url=URL, judge=True))
-        for value in (None, [], {"mode": "folder"}, {"mode": "file", "file": 3}, {"mode": "file", "judge": "yes"}):
+        for value in (None, [], {"mode": "folder"}, {"mode": "file", "file": 3}, {"mode": "file", "judge": "yes"},
+                      {"mode": "telegram", "download_only": "yes"}):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 launcher.read_choice(value)
 
@@ -159,6 +163,45 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.api.run({"mode": "file", "file": str(self.video), "judge": True}), {})
         self.close.assert_called_once()
         self.assertEqual(self.api._result(), ["-f", str(self.video), "--judge", "--output-dir", str(self.root / "data")])
+
+    def test_a_telegram_post_is_processed_or_only_downloaded(self):
+        output = ["--output-dir", str(self.root / "data")]
+        private = "https://t.me/c/1234567890/7/123?single"
+        for options, expected in (({"url": POST}, ["--tg-video", POST]),
+                                  ({"url": " t.me/CHANNEL/123 "}, ["--tg-video", POST]),
+                                  ({"url": private, "judge": True}, ["--tg-video", private, "--judge"]),
+                                  ({"url": POST, "download_only": True}, ["--tg-video-download", POST]),
+                                  ({"url": POST, "download_only": True, "judge": True}, ["--tg-video-download", POST])):
+            with self.subTest(options=options):
+                self.assertEqual(self.api.run({"mode": "telegram", **options}), {})
+                self.assertEqual(self.api._result(), [*expected, *output])
+
+    def test_download_only_belongs_to_the_telegram_tab(self):
+        self.assertEqual(self.api.run({"mode": "youtube", "url": URL, "judge": True, "download_only": True}), {})
+        self.assertEqual(self.api._result(), ["--youtube", URL, "--judge", "--output-dir", str(self.root / "data")])
+
+    def test_a_wrong_telegram_link_keeps_the_window_open_with_a_hint(self):
+        missing = "Enter a Telegram post link first."
+        invitation = "This is an invitation. Copy the link of a post instead."
+        invalid = "That doesn't look like a Telegram post link."
+        for url, hint in (("", missing), ("  ", missing), ("https://t.me/+INVITATION", invitation),
+                          ("t.me/joinchat/INVITATION", invitation), ("https://t.me/CHANNEL", invalid),
+                          ("https://t.me/CHANNEL/123?comment=4", invalid), ("https://example.com/+INVITATION", invalid),
+                          ("tg://resolve?domain=CHANNEL&post=123", invalid), (URL, invalid)):
+            for download_only in (False, True):
+                with self.subTest(url=url, download_only=download_only):
+                    self.assertEqual(self.api.run({"mode": "telegram", "url": url, "download_only": download_only}),
+                                     {"error": hint})
+        self.close.assert_not_called()
+        self.assertIsNone(self.api._result())
+
+    def test_the_window_tells_whether_a_telegram_session_is_saved(self):
+        with patch.object(telegram_video, "SESSION", self.root / "telegram"):
+            self.assertEqual(self.api.state()["telegram"], "Not signed in · a QR code may appear in the terminal")
+            self.assertFalse(telegram_video.SESSION.exists(), "looking must not create the folder")
+            telegram_video.SESSION.mkdir()
+            (telegram_video.SESSION / telegram_video.SIGNED_IN).touch()
+            self.assertEqual(self.api.state()["telegram"], "Signed in to Telegram")
 
     def test_cancel_closes_without_arguments(self):
         self.api.cancel()

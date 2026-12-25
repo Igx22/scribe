@@ -122,7 +122,7 @@ For Community-1 in place of Nemotron, run `./scribe.sh --setup --diarization-mod
 
 ### 4. Transcribe recordings
 
-Run Scribe without arguments to choose a recording or a YouTube link in the [launcher window](#the-launcher-window), or pass the recordings with `-f` from the project folder:
+Run Scribe without arguments to choose a recording, a YouTube link or a Telegram post in the [launcher window](#the-launcher-window), or pass the recordings with `-f` from the project folder:
 
 ```bash
 ./scribe.sh
@@ -244,6 +244,9 @@ The value is an example, not a measured requirement. Run `wsl --shutdown` in Pow
 
 - **File** opens the system file dialog for an MKV, MP4 or WebM video.
 - **YouTube** takes a video link; an address without `https://`, such as `youtu.be/VIDEO_ID`, is accepted. **Use browser cookies if sign-in is required** adds [`--cookies-from-browser`](#download-one-youtube-video) with the browser chosen in the list. The list holds the installed browsers Scribe can read cookies from, your default browser first, and a Chromium-family browser carries the profile of its last used window.
+- **Telegram** takes the [link of a post](#download-one-telegram-video) that holds a video; `t.me/CHANNEL/123` without `https://` is accepted.
+  - **Download only** saves the video without a transcript or report: the command uses `--tg-video-download` instead of `--tg-video`. While it is ticked, **Run AI judge** is off, the lines about the payment and the speech models are hidden, and **Run** reads **Download**. The other tabs are not affected.
+  - The line below tells whether a [Telegram sign-in](#sign-in-to-telegram) is saved: `Signed in to Telegram` or `Not signed in · a QR code may appear in the terminal`. It comes from a local file, with no network request, so it does not tell whether Telegram still accepts the sign-in. The QR code and the password question appear in the console window, not here.
 - **Run AI judge** adds [`--judge`](#debate-judge-in-the-pipeline).
 - **Saves to** shows the `data` folder inside Scribe: every run from the window saves there.
 - The line under it names what pays for the run's OpenAI requests. It has three states:
@@ -255,17 +258,17 @@ The value is an example, not a measured requirement. Run `wsl --shutdown` in Pow
 
 While the default models are not yet in `data/models`, a line under the form gives the size of their download, for example `The first run downloads about 3.4 GB of speech models.` The run started from the window downloads them in its console window before recognition; [`./scribe.sh --setup`](#3-prepare-dependencies-and-models) does it ahead of time.
 
-Both options start unchecked each time; the window remembers nothing. **Run** checks the choice and shows a hint under the form when a file is missing or not a video, or the link does not name one YouTube video. Otherwise the window closes and a new Terminal window runs the ordinary command from the Scribe folder, for example:
+All checkboxes start unchecked each time; the window remembers nothing. **Run** checks the choice and shows a hint under the form when a file is missing or not a video, or the link does not name one YouTube video or Telegram post. Otherwise the window closes and a new Terminal window runs the ordinary command from the Scribe folder, for example:
 
 ```bash
 cd ~/scribe && ~/scribe/scribe.sh --youtube https://youtu.be/VIDEO_ID --judge --output-dir ~/scribe/data
 ```
 
-The terminal you started the window from prints this command, so you can repeat or edit the run there. **Cancel**, Escape or the close button ends without a run. The reports open in the default browser when the run succeeds, as after any `-f` or `--youtube` run.
+The terminal you started the window from prints this command, so you can repeat or edit the run there. **Cancel**, Escape or the close button ends without a run. The reports open in the default browser when the run succeeds, as after any `-f`, `--youtube` or `--tg-video` run; **Download only** opens none.
 
-`--ui` opens the same window with its source filled in: `./scribe.sh --ui -f FILE` on the File tab, `./scribe.sh --ui --youtube URL` on the YouTube tab. The Finder and Services items use it. `--ui` accepts one source and no other option, so the window has no second, hidden set of settings. A filled-in value is not checked beforehand: the window opens with it and shows the same hint Run would.
+`--ui` opens the same window with its source filled in: `./scribe.sh --ui -f FILE` on the File tab, `./scribe.sh --ui --youtube URL` on the YouTube tab. The Finder and Services items use it. It does not take a Telegram link. `--ui` accepts one source and no other option, so the window has no second, hidden set of settings. A filled-in value is not checked beforehand: the window opens with it and shows the same hint Run would.
 
-The window's libraries come with `./scribe.sh --setup`. An installation without them, made before the window existed or by a run without `--setup`, installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f` and `--youtube` keep working without the window.
+The window's libraries come with `./scribe.sh --setup`. An installation without them, made before the window existed or by a run without `--setup`, installs them, with internet access, the first time the window opens. If they cannot be installed, Scribe asks you to run `./scribe.sh --setup` with internet access and processes nothing; `-f`, `--youtube` and the Telegram options keep working without the window.
 
 On the first Run, macOS asks to let Scribe, or the application that started it, control Terminal: allow it. If it was denied, allow **Terminal** under **System Settings → Privacy & Security → Automation**, or run the printed command yourself.
 

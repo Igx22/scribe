@@ -78,7 +78,7 @@ New here? [Install](#install) first.
 # Choose how to pay for OpenAI requests, install dependencies and download the models
 ./scribe.sh --setup
 
-# Open the Scribe window: choose a video file or paste a YouTube link
+# Open the Scribe window: choose a video file or paste a YouTube or Telegram link
 ./scribe.sh
 
 # Or from the command line: summarize a YouTube video
@@ -100,8 +100,9 @@ New here? [Install](#install) first.
 ./scribe.sh --monitor-dir ~/Movies
 ```
 
-The window has two tabs. **File** picks an MKV, MP4 or WebM video; **YouTube** takes a
-link and can use your browser's cookies if YouTube asks to sign in. **Run AI judge** adds
+The window has three tabs. **File** picks an MKV, MP4 or WebM video; **YouTube** takes a
+link and can use your browser's cookies if YouTube asks to sign in; **Telegram** takes the
+link of a post and can only save its video, without processing it. **Run AI judge** adds
 the debate judge report. Run starts the ordinary command in a new Terminal window and
 prints it where you started the window, so that you can repeat it; the results go to the
 `data` folder inside Scribe. A line under **Saves to** names what pays for the run. Details: [the launcher window](docs/USAGE.md#the-launcher-window).
@@ -399,7 +400,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | Option | Default | Behavior |
 | --- | --- | --- |
 | `-h`, `--help` | — | Show English help. |
-| (no options) | — | Open the Scribe window to choose a file or a YouTube link and the options. |
+| (no options) | — | Open the Scribe window to choose a file, a YouTube link or a Telegram post and the options. |
 | `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
 | `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux. The reports open in the default browser after a successful run. |
 | `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
