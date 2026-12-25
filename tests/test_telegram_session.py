@@ -114,6 +114,8 @@ class SessionCase(test_telegram_video.TelegramCase):
         self.plan(login="ok", password="", download="ok", name="Alice talks.mp4", lists_needed=1, pause=0)
         self.page = test_telegram_video.web_page(test_telegram_video.video_player("Example_Talks/123", link=False))
         self.archive = release()
+        # A test run started in the background ignores Ctrl+C, which some tests send.
+        self.addCleanup(signal.signal, signal.SIGINT, signal.signal(signal.SIGINT, signal.default_int_handler))
         self.releases = []
 
         def download_release(url):

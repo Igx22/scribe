@@ -149,6 +149,9 @@ local data lives. For one module's scope, read the first line of its docstring:
   it with the session folder `SESSION` as its home, `follow` reads its output and `TdlLog` its
   log, `tdl_failure` sorts the errors. A new version of TDL can change all of this text; what
   is known about it is in the specification, "What TDL does". `signed_in` is a local check.
+- `download_with_account` holds `session_lock` around every start of TDL and allows one new
+  sign-in per run. A run takes the lock of its post first, then that of the session; both are
+  `media_input.waiting_lock`.
 - Tests: `tests/test_telegram_video.py` runs the real yt-dlp extractor on made-up pages and
   replaces only its network access. `tests/test_telegram_session.py` starts
   `tests/tdl_stand_in.py` in place of TDL and signs in on a pseudo-terminal;
@@ -325,8 +328,9 @@ derived files is fine: `./judge.sh render` on a cache case rewrites that case's
 - `~/.config/scribe/chatgpt.json`, outside the repository: the user's ChatGPT sign-in with
   its tokens, and `chatgpt.json.lock` beside it. Never print, copy or edit it: the refresh
   token is single-use.
-- `~/.config/scribe/telegram/`, outside the repository: the user's Telegram session. Never
-  read, copy or run anything against it, nor against the user's own `~/.tdl`.
+- `~/.config/scribe/telegram/`, outside the repository: the user's Telegram session, and the
+  empty `telegram.lock` beside it. Never read, copy or run anything against it, nor against
+  the user's own `~/.tdl`.
 
 ## Report preview
 

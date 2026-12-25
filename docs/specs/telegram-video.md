@@ -1,6 +1,6 @@
 # Telegram video download
 
-Specification, implemented in part (#57–#60, #62), tracked in [#56](https://github.com/Igx22/scribe/issues/56).
+Specification, implemented (#57–#62), tracked in [#56](https://github.com/Igx22/scribe/issues/56). Still open: the owner's live checks, listed at the end of [Testing Decisions](#testing-decisions).
 
 ## Problem Statement
 
@@ -195,7 +195,7 @@ end
 - TDL runs without an attached terminal, with its question about resuming turned off, for one post, into a new scratch folder. Every attempt starts from the beginning.
 - TDL gets only the environment variables it needs. Scribe's own hold API keys, and `TDL_STORAGE` or `TDL_NS` would lead TDL to another session. `TDL_PROXY` is passed on, because TDL ignores the usual proxy variables.
 - **The exit code alone does not prove success.** [TDL exits with 0](#what-tdl-does) for a deleted post, for a post without media and after an interrupt, which can leave an incomplete file under its final name. Success means all of these: exit code 0, no signal from Scribe, a line in the output that reports the end of the transfer, no download error in the log of this run, and exactly one finished file in the scratch folder, which then passes Scribe's check.
-- Scribe follows TDL's log while TDL runs. After an error inside the file TDL would wait forever, so Scribe stops it, deletes the scratch folder and names the cause from the log.
+- Scribe follows TDL's log while TDL runs. After an error inside the file TDL would wait forever, so Scribe stops it, deletes the scratch folder and names the cause from the log. The scratch folder of a run that was killed is deleted by the next run for the same post.
 - TDL redraws a coloured progress bar several times a second. Scribe reads the output, shows its own progress lines at its usual interval and never forwards the raw text, because it contains chat names. If the progress cannot be parsed, Scribe reports the elapsed time only.
 - TDL reconnects without a time limit, and Scribe ends a download when the number of received bytes has not changed for 10 minutes. TDL does not say when Telegram asks to wait, so this message names both possible causes: Telegram may be limiting requests, or the connection may be down.
 - Failures are sorted into a short list with one message each: not signed in, no access to the channel, no such channel, post deleted or without a video, no data for 10 minutes, network, disk, anything else. The last message names the location of TDL's own log.
@@ -213,7 +213,7 @@ end
 - The QR code renews itself until the user scans it or presses Ctrl+C, and Scribe says so. Ctrl+C means a cancelled sign-in, whatever TDL's exit code is. Scribe restores the terminal settings after every sign-in, because TDL stopped at the password question leaves the terminal without echo.
 - Without a terminal, or in the background, a required sign-in is an error that names the command to run in a terminal.
 - If TDL reports that the saved session is not authorised, Scribe offers one new sign-in and repeats the download once.
-- Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so.
+- Only one process can use the session at a time, so Scribe takes one lock for the whole session. A second run waits and says so. After the wait it uses the sign-in that the first run saved. The lock is held only while TDL is needed: the public web page, a saved video and the processing of a video do not wait for it.
 
 ### The launcher window
 

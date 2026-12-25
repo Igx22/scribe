@@ -386,6 +386,10 @@ Run the command in a terminal. Scribe says why it needs the sign-in and shows a 
 
 A run without a terminal, for example from a script or in the background, does not wait. It stops with an error that contains the command to run in a terminal.
 
+If you ended the session in Telegram, Scribe asks for one new sign-in during the next download and then repeats the download.
+
+Only one run at a time can use the sign-in. A second run says that it is waiting, continues when the first has finished signing in and downloading, and needs no sign-in of its own if the first one saved it. Small public videos downloaded without a sign-in, videos saved earlier and the processing of a video do not wait.
+
 What you agree to:
 
 - **Full access.** The session can do everything your Telegram account can. Scribe uses it only to download the videos you name.
@@ -400,13 +404,16 @@ What you agree to:
 
 | Message | What to do |
 | --- | --- |
-| Downloading it needs a Telegram sign-in, and this run has no terminal | Run the printed command in a terminal. Later runs then need no terminal. |
+| Downloading the video needs a Telegram sign-in, and this run has no terminal | Run the printed command in a terminal. Later runs then need no terminal. |
 | The Telegram sign-in did not succeed | Run the command again. If you typed a password, check it. |
-| Telegram no longer accepts the saved sign-in | Run the command again and sign in. |
+| Telegram no longer accepts the saved sign-in | Scan the new QR code. If the run ended with this message, run the command again in a terminal and sign in. |
 | Your Telegram account has no access to the channel of this post | Open the link in Telegram with the same account. Join the channel, then run the command again. |
 | This post was deleted or holds no video | Open the link in Telegram and copy the link of the post that holds the video. |
 | No data arrived from Telegram for 10 minutes | Telegram may be limiting your requests, or the connection may be down. Check the network and try again later. |
-| Another Scribe run is using the Telegram sign-in | Wait until that run ends. |
+| Telegram knows no channel with the name in this link | Copy the link of the post in Telegram again. The channel may have been renamed or deleted. |
+| Another Scribe run is using the Telegram session. Waiting until it ends | Nothing: this run continues by itself. If the other run shows a QR code, scan it or cancel it with `Ctrl+C`. |
+| Another program is using the Telegram session | Wait a minute and run the command again. If the message repeats, end the leftover `tdl` process from Scribe's `data/tdl` folder. |
+| Could not write the Telegram download | Free disk space, or choose a folder you can write to with `--output-dir`. |
 | The connection to Telegram failed | Check the network, and whether `https://t.me` opens in your browser, then run the command again. |
 | Telegram's web server answered with HTTP … | Try again later. |
 | The downloaded TDL file does not match the checksum | Run the command again. If the message repeats, do not download TDL by hand into Scribe's folder; report the problem. |
