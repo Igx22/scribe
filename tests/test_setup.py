@@ -227,7 +227,8 @@ class SetupTests(unittest.TestCase):
 
             url = "https://t.me/CHANNEL/123"
             # No environment exists yet: the offline check comes before its preparation.
-            for option in (("--tg-video-download", url), (f"--tg-video-download={url}",)):
+            for option in (("--tg-video-download", url), (f"--tg-video-download={url}",),
+                           ("--tg-video", url), (f"--tg-video={url}",)):
                 with self.subTest(option=option):
                     result = run("--offline", *option)
                     self.assertEqual((result.returncode, result.stdout), (2, ""))
@@ -239,10 +240,15 @@ class SetupTests(unittest.TestCase):
                             str(environment)], check=True, capture_output=True)
             (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
             # scribe.py rejects these options; the packages they would need are not installed first.
-            for option in ("--judge", "--setup", "--ui"):
-                with self.subTest(option=option):
-                    result = run("--tg-video-download", url, option)
-                    self.assertEqual((result.returncode, result.stdout.strip()), (0, f"READY --tg-video-download {url} {option}"))
+            for source, option in (("--tg-video-download", "--judge"), ("--tg-video-download", "--setup"),
+                                   ("--tg-video-download", "--ui"), ("--tg-video", "--setup"), ("--tg-video", "--ui")):
+                with self.subTest(source=source, option=option):
+                    result = run(source, url, option)
+                    self.assertEqual((result.returncode, result.stdout.strip()), (0, f"READY {source} {url} {option}"))
+            # --tg-video accepts the judge, so its packages are prepared; this environment has no pip to install them.
+            result = run("--tg-video", url, "--judge")
+            self.assertIn("Installing debate judge dependencies", result.stdout)
+            self.assertNotIn("READY", result.stdout)
 
     @unittest.skipUnless(shutil.which("git"), "Git is needed to verify Git exclusions")
     def test_git_excludes_private_and_generated_files_but_keeps_sources(self):

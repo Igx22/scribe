@@ -43,6 +43,7 @@ class Options(argparse.Namespace):
     """
     file: list[str]
     youtube: list[str] | None
+    tg_video: list[str] | None
     tg_video_download: list[str] | None
     cookies_from_browser: str | None
     cookies: Path | None
@@ -146,17 +147,19 @@ def build_parser() -> argparse.ArgumentParser:
         prog="scribe.py",
         allow_abbrev=False,
         description="scribe: media to a speaker-labeled transcript and an OpenAI summary. "
-                    "Select --youtube, -f files, or --monitor-dir for OBS; --tg-video-download only saves a video. "
+                    "Select --youtube, --tg-video, -f files, or --monitor-dir for OBS; --tg-video-download only saves a video. "
                     "Without arguments, or with --ui, a window chooses the source and the options. "
                     "Bare -f names search ./data and ~/Movies on macOS or ~/Videos on Linux. "
                     "Outputs default to the monitored folder in monitor mode, otherwise ./data relative to the launch directory. "
-                    "After a successful -f or --youtube run the reports open in the default browser.",
+                    "After a successful -f, --youtube or --tg-video run the reports open in the default browser.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     inputs = p.add_mutually_exclusive_group()
     inputs.add_argument("-f", "--file", action="append", default=[],
                         help="MKV, MP4 or WebM filename or explicit path; repeat -f to process multiple files")
     inputs.add_argument("--youtube", action="append", metavar="URL",
                         help="Download one completed YouTube video with audio to the output directory; requires online mode")
+    inputs.add_argument("--tg-video", action="append", metavar="URL",
+                        help="Download the video of one Telegram post to the output directory and process it; requires online mode")
     inputs.add_argument("--tg-video-download", action="append", metavar="URL",
                         help="Save the video of one Telegram post to the output directory and stop: no transcript, no report "
                              "and no OpenAI request. Accepts only --output-dir; requires online mode")
@@ -204,7 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
     group = p.add_mutually_exclusive_group()
     group.add_argument("--transcribe-only", action="store_true", help="Alias for --summarize-model none; final GPT reconciliation still uses the API unless --offline")
     group.add_argument("--summary-only", action="store_true", help="Generate HTML reports from internal final JSON; preserve existing log exports")
-    p.add_argument("--offline", action="store_true", help="Force local recognition; no API calls, downloads, HTML reports, --youtube or --tg-video-download; retain explicit mlx, otherwise use whisperx")
+    p.add_argument("--offline", action="store_true", help="Force local recognition; no API calls, downloads, HTML reports, --youtube, --tg-video or --tg-video-download; retain explicit mlx, otherwise use whisperx")
     p.add_argument("--setup", action="store_true",
                    help="Ask how to pay for OpenAI text requests (ChatGPT plan or API key), prepare media tools and "
                         "local models, and exit; scribe.sh also prepares data/.venv. No recordings required; "
@@ -227,6 +230,16 @@ def open_launcher(parser: argparse.ArgumentParser, args: Options) -> int:
     return launcher.run(file=file, url=args.youtube[0] if args.youtube else None)
 
 
+def telegram_post(parser: argparse.ArgumentParser, option: str, urls: Sequence[str]) -> telegram_video.TelegramPost:
+    """The post named by the one URL of a Telegram option."""
+    if len(urls) != 1:
+        parser.error(f"{option} takes exactly one URL.")
+    try:
+        return telegram_video.telegram_post(urls[0])
+    except media_input.MediaError as exc:
+        parser.error(str(exc))
+
+
 def download_telegram_video(parser: argparse.ArgumentParser, args: Options, argv: Sequence[str]) -> int:
     """--tg-video-download: save one video and stop. No billing source, model or processing option takes part."""
     if args.offline:
@@ -238,13 +251,7 @@ def download_telegram_video(parser: argparse.ArgumentParser, args: Options, argv
     if others:
         parser.error("--tg-video-download only saves the video: it accepts --output-dir and cannot be combined with "
                      f"{', '.join(others)}.")
-    urls = args.tg_video_download or []
-    if len(urls) != 1:
-        parser.error("--tg-video-download takes exactly one URL.")
-    try:
-        post = telegram_video.telegram_post(urls[0])
-    except media_input.MediaError as exc:
-        parser.error(str(exc))
+    post = telegram_post(parser, "--tg-video-download", args.tg_video_download or [])
     output = args.output_dir if args.output_dir is not None else Path.cwd() / "data"
     return telegram_video.download_only(post, output.expanduser().resolve())
 
@@ -270,6 +277,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             video_id = media_input.youtube_id(args.youtube[0])
         except media_input.MediaError as exc:
             parser.error(str(exc))
+    if args.tg_video and args.offline:
+        parser.error(telegram_video.OFFLINE_ERROR)
+    if args.tg_video and (args.setup or args.show_prompt):
+        parser.error("--tg-video cannot be combined with --setup or --show-prompt.")
+    post = telegram_post(parser, "--tg-video", args.tg_video) if args.tg_video else None
     if args.judge_model is not None and not args.judge:
         parser.error("--judge-model requires --judge.")
     if args.judge and args.offline:
@@ -279,8 +291,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                      "Choose another --transcription-model.")
     if args.monitor_dir is not None and (args.summary_only or args.force or args.setup or args.show_prompt):
         raise core.AppError("--monitor-dir cannot be combined with --summary-only, --force, --setup, or --show-prompt.")
-    if not (args.file or args.youtube or args.monitor_dir is not None or args.setup or args.show_prompt):
-        parser.error("Choose a source with -f FILE, --youtube URL, --tg-video-download URL or --monitor-dir [DIR], "
+    if not (args.file or args.youtube or post or args.monitor_dir is not None or args.setup or args.show_prompt):
+        parser.error("Choose a source with -f FILE, --youtube URL, --tg-video URL, --tg-video-download URL or --monitor-dir [DIR], "
                      "or run ./scribe.sh without arguments to choose one in a window.")
     if args.show_prompt:
         levels = summarization.summary_levels(args.report_tabs)
@@ -330,6 +342,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return recording_monitor.monitor_directory(args)
     if args.youtube:
         return recording_pipeline.process_youtube(video_id, args)
+    if post is not None:
+        return recording_pipeline.process_telegram(post, args)
     files = collect_files(args.file, Path.cwd())
     result = recording_pipeline.process_files(files, args)
     if result == 0:

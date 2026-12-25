@@ -333,16 +333,29 @@ To add comments to an existing report or change its levels, regenerate it:
 
 ## Download one Telegram video
 
-Pass the link of one post that holds a video:
+Pass the link of one post that holds a video. `--tg-video` downloads the video and processes it; `--tg-video-download` only saves it:
 
 ```bash
-./scribe.sh --tg-video-download "https://t.me/CHANNEL/123"
+./scribe.sh --tg-video "https://t.me/CHANNEL/123"
 ./scribe.sh --tg-video-download "https://t.me/CHANNEL/123" --output-dir ~/Movies/talks
 ```
 
+Choose `--tg-video` for a transcript and a report, and `--tg-video-download` when you need the file itself or want to decide about processing later. Nothing is downloaded twice: with the same output folder, `--tg-video` reuses a video saved with `--tg-video-download`, and the other way round.
+
+`--tg-video` treats the video as a local recording:
+
+- It takes the processing options of an `-f` or `--youtube` run, including [`--judge`](#debate-judge-in-the-pipeline), `--transcribe-only` and `--force`. `--summary-only` works from an earlier download and its saved transcript and downloads nothing. `--offline`, `--setup`, `--show-prompt`, `--ui` and the YouTube cookie options are errors.
+- The video, the transcript and the report share the output folder. The report has no link to Telegram, no post text and no comments.
+- A completed recording is skipped. A failed recognition or report leaves the verified video in place, and the next run continues from it.
+- After a successful run the report opens in the default browser, also for a recording that was already complete; with `--judge`, the debate judge report opens with it.
+
 `--tg-video-download` saves the video, checks it and stops. It needs no billing source and no speech models, sends no OpenAI request and opens nothing. At the end it prints the path of the file and the `./scribe.sh -f` command that processes it.
 
-- It accepts only `--output-dir`; without it, the video goes to `./data` in the launch directory. Any other option, such as `--judge` or `--offline`, is an error that names the option. Settings in `.env` are not.
+It accepts only `--output-dir`. Any other option, such as `--judge` or `--offline`, is an error that names the option. Settings in `.env` are not.
+
+Both options save the video by the same rules:
+
+- Without `--output-dir`, the video goes to `./data` in the launch directory.
 - The file name is the text of the post, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten.
 - Scribe records the link and the verified file hash in `.scribe-telegram` inside the output folder. A repeat run reuses the video, also after you rename it, as long as the name still ends with `[channel-123]` and the file stays in the folder. A damaged or interrupted download is never reused.
 - The file must be a readable MKV, MP4 or WebM video with picture and sound. A video without sound is rejected.
@@ -449,7 +462,7 @@ Start Scribe before or during an OBS recording:
 - Monitoring itself makes no API calls; processing may. With `--offline`, Scribe writes local logs only.
 - The monitor prints the [`Billing:` line](#console-logs) once, when it starts, and every recording it processes is paid the same way. With a ChatGPT subscription it spends your plan's limits in the background, with nobody at the screen, for as long as it runs. When the [plan limit is reached](#usage-and-the-plan-limit), the requests of the recording being processed stop with `ChatGPT plan limit reached` and nothing is paid with the API key instead. The monitor does not retry a failed recording: process it with `-f` later.
 - Stop with Ctrl+C. Completed outputs stay. Monitoring opens no reports.
-- `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--tg-video-download`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
+- `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--tg-video`, `--tg-video-download`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 
 ## Outputs and completed recordings
 
@@ -718,7 +731,7 @@ Requests paid by a ChatGPT subscription are not charged per request. The footer,
 - `--offline` overrides the transcription and summary selections. It uses `whisperx` unless you selected `mlx`.
 - It writes only the log, with no reconciliation, summary or downloads. No audio or text goes to OpenAI.
 - `data/.venv` and the selected models must already be in place; otherwise Scribe stops with an error. Run `./scribe.sh --setup` online once beforehand.
-- `--offline --summary-only` is rejected. So are `--youtube` and `--tg-video-download`, which need the network: pass a saved video with `-f`.
+- `--offline --summary-only` is rejected. So are `--youtube`, `--tg-video` and `--tg-video-download`, which need the network: pass a saved video with `-f`.
 
 A local recognizer alone is not offline. `--transcription-model mlx` still sends the text to the API for reconciliation and the summary, and `--summarize-model none` removes only the summary. Use `--offline` to keep the text on your machine.
 

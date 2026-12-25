@@ -21,6 +21,7 @@ import model_setup
 import openai_api
 import recording_pipeline
 import scribe as app
+from tests import apple_silicon
 
 
 VIDEO = b"valid audio and video"
@@ -38,7 +39,7 @@ def web_page(*videos, text="A talk: part 1/2"):
     return "".join((*videos, body)).encode()
 
 
-class TelegramVideoTests(unittest.TestCase):
+class TelegramCase(unittest.TestCase):
     """The real yt-dlp with its Telegram extractor runs; only its network access is replaced."""
 
     def setUp(self):
@@ -65,13 +66,12 @@ class TelegramVideoTests(unittest.TestCase):
         def playable(path, duration=None):
             return path.is_file() and path.read_bytes() == VIDEO
 
-        # Saving a video must not reach any of these, nor need what they provide.
-        processing = {patch.object(owner, name, side_effect=AssertionError(f"{name} was called")) for owner, name in (
-            (recording_pipeline, "process_files"), (recording_pipeline, "configure_mode"), (launcher, "native_open_reports"),
-            (billing, "resolve"), (billing, "console_line"), (model_setup, "ensure_models"), (openai_api, "api_request"))}
-        for replaced in (*processing, patch.object(core, "load_env"), patch("yt_dlp.YoutubeDL", WebServer),
-                         patch.object(media_input, "verify_video", side_effect=playable),
-                         patch.object(media_input, "ffmpeg_executable", return_value="unused-ffmpeg")):
+        self.replace(patch.object(core, "load_env"), patch("yt_dlp.YoutubeDL", WebServer),
+                     patch.object(media_input, "verify_video", side_effect=playable),
+                     patch.object(media_input, "ffmpeg_executable", return_value="unused-ffmpeg"))
+
+    def replace(self, *patches):
+        for replaced in patches:
             replaced.start()
             self.addCleanup(replaced.stop)
 
@@ -93,6 +93,17 @@ class TelegramVideoTests(unittest.TestCase):
 
     def videos(self):
         return sorted(path.name for path in self.output.glob("*.*") if path.is_file())
+
+
+class TelegramVideoTests(TelegramCase):
+    """--tg-video-download: the video is saved and nothing processes it."""
+
+    def setUp(self):
+        super().setUp()
+        # Saving a video must not reach any of these, nor need what they provide.
+        self.replace(*(patch.object(owner, name, side_effect=AssertionError(f"{name} was called")) for owner, name in (
+            (recording_pipeline, "process_files"), (recording_pipeline, "configure_mode"), (launcher, "native_open_reports"),
+            (billing, "resolve"), (billing, "console_line"), (model_setup, "ensure_models"), (openai_api, "api_request"))))
 
     def test_small_public_video_is_saved_with_the_command_that_processes_it(self):
         code, out, err = self.download()
@@ -241,6 +252,132 @@ class TelegramVideoTests(unittest.TestCase):
         with patch.object(Path, "cwd", return_value=self.output):
             self.assertEqual(self.run_scribe("--tg-video-download=https://t.me/Example_Talks/123")[0], 0)
         self.assertTrue((self.output / "data" / "A talk part 1 2 [example_talks-123].mp4").is_file())
+
+
+class TelegramProcessingTests(TelegramCase):
+    """--tg-video: the saved video goes through the pipeline, whose work on one recording is replaced."""
+
+    def setUp(self):
+        super().setUp()
+        self.processed = []
+        self.failure = None
+        self.opened = []
+
+        def process(source, args, auth, *, prepare_models):
+            self.processed.append(args)
+            if self.failure:
+                raise self.failure
+            for path in self.outputs(source, judge=args.judge):
+                path.write_text("finished")
+
+        self.replace(patch.dict(os.environ, {"OPENAI_API_KEY": "test-key", "SCRIBE_BILLING": "api-key"}),
+                     patch.object(recording_pipeline, "process_file", side_effect=process),
+                     patch.object(launcher, "native_open_reports", side_effect=lambda paths: self.opened.append(paths) or True))
+
+    def outputs(self, source, *, judge=False):
+        return [self.output / f"{source.stem}{suffix}" for suffix in
+                (".log.md", ".summary.html", *([".judge.html"] if judge else []))]
+
+    def process(self, *options, url="https://t.me/Example_Talks/123"):
+        # The cloud recognizer needs neither this computer's platform nor local models.
+        return self.run_scribe("--tg-video", url, "--output-dir", str(self.output),
+                               "--transcription-model", "gpt-transcribe-online", *options)
+
+    def test_video_is_processed_as_a_recording_and_its_report_opens(self):
+        code, out, err = self.process()
+        self.assertEqual((code, err), (0, ""))
+        saved = self.output / "A talk part 1 2 [example_talks-123].mp4"
+        self.assertEqual(saved.read_bytes(), VIDEO)
+        self.assertEqual(len(self.processed), 1)
+        self.assertEqual(self.opened, [[self.output / "A talk part 1 2 [example_talks-123].summary.html"]])
+
+    def test_repeated_run_skips_the_complete_recording_and_opens_its_report(self):
+        self.process()
+        requests = len(self.requests)
+        code, out, _ = self.process()
+        self.assertEqual(code, 0)
+        self.assertIn("Skipping", out)
+        self.assertEqual((len(self.requests), len(self.processed)), (requests, 1))
+        self.assertEqual(self.opened[1], self.opened[0])
+
+    def test_video_saved_with_download_only_is_not_downloaded_again(self):
+        self.download()
+        requests = len(self.requests)
+        saved = self.output / self.videos()[0]
+        renamed = saved.rename(self.output / "Better title [example_talks-123].mp4")
+        self.assertEqual(self.process()[0], 0)
+        self.assertEqual(len(self.requests), requests)
+        self.assertEqual(self.opened, [[self.output / "Better title [example_talks-123].summary.html"]])
+        self.assertTrue(renamed.is_file())
+        # The other way round: a processed video is not downloaded again only to save it.
+        self.assertEqual(self.download()[0], 0)
+        self.assertEqual(len(self.requests), requests)
+
+    def test_failed_processing_leaves_the_video_for_the_next_run(self):
+        self.failure = core.AppError("recognition failed")
+        code, out, _ = self.process()
+        self.assertEqual(code, 1)
+        self.assertIn("recognition failed", out)
+        self.assertEqual(self.videos(), ["A talk part 1 2 [example_talks-123].mp4"])
+        self.assertEqual(self.opened, [])
+        requests = len(self.requests)
+        self.failure = None
+        self.assertEqual(self.process()[0], 0)
+        self.assertEqual(len(self.requests), requests)
+        self.assertEqual(len(self.opened), 1)
+
+    @apple_silicon()
+    def test_judge_report_opens_beside_the_summary(self):
+        self.assertEqual(self.process("--transcription-model", "whisperx", "--judge")[0], 0)
+        stem = "A talk part 1 2 [example_talks-123]"
+        self.assertEqual(self.opened, [[self.output / f"{stem}.summary.html", self.output / f"{stem}.judge.html"]])
+
+    def test_processing_options_reach_the_pipeline(self):
+        self.assertEqual(self.process("--transcribe-only", "--force", "--report-tabs", "1", "5")[0], 0)
+        args = self.processed[0]
+        self.assertEqual((args.summarize_model, args.force, args.report_tabs), (None, True, [1, 5]))
+
+    def test_summary_only_uses_an_earlier_download_and_never_downloads(self):
+        code, _, err = self.process("--summary-only")
+        self.assertEqual(code, 2)
+        self.assertIn("--summary-only needs a verified local Telegram download", err)
+        self.assertEqual((self.requests, self.processed, self.videos()), ([], [], []))
+
+        self.process()
+        requests = len(self.requests)
+        self.assertEqual(self.process("--summary-only")[0], 0)
+        self.assertEqual((len(self.requests), len(self.processed)), (requests, 2))
+        self.assertTrue(self.processed[1].summary_only)
+
+    def test_video_that_needs_a_sign_in_is_not_processed(self):
+        self.page = web_page(video_player("Example_Talks/123", link=False))
+        code, _, err = self.process()
+        self.assertEqual(code, 2)
+        self.assertIn("needs a Telegram sign-in", err)
+        self.assertEqual((self.processed, self.opened), ([], []))
+
+    def test_invalid_links_and_options_fail_before_any_network_access(self):
+        url = "https://t.me/Example_Talks/123"
+        for options, expected in (
+                (["--offline"], "requires online mode"), (["--offline", "--summary-only"], "requires online mode"),
+                (["--tg-video", url], "--tg-video takes exactly one URL"),
+                (["--setup"], "cannot be combined with --setup or --show-prompt"),
+                (["--show-prompt"], "cannot be combined with --setup or --show-prompt"), (["--ui"], "no other option"),
+                (["--cookies", "cookies.txt"], "require --youtube"), (["--cookies-from-browser", "brave"], "require --youtube"),
+                (["--judge"], "--judge needs speaker-labelled turns"), (["--judge-model", "gpt-6.3-astra"], "requires --judge"),
+                (["-f", "talk.mp4"], "-f/--file"), (["--youtube", "https://youtu.be/FLoC0dhY4u4"], "--youtube"),
+                (["--monitor-dir"], "--monitor-dir"), (["--tg-video-download", url], "--tg-video-download")):
+            with self.subTest(options=options):
+                code, out, err = self.process(*options)
+                self.assertEqual((code, out), (2, ""))
+                self.assertIn(expected, err.rpartition("error: ")[2])
+        for url, expected in (("https://t.me/+AbCdEf123456", "an invitation"), ("https://t.me/Example_Talks", "without a post")):
+            with self.subTest(url=url):
+                code, _, err = self.process(url=url)
+                self.assertEqual(code, 2)
+                self.assertIn(expected, err)
+        self.assertEqual((self.requests, self.processed), ([], []))
+        self.assertFalse(self.output.exists())
 
 
 if __name__ == "__main__":

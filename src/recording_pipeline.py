@@ -25,6 +25,7 @@ import report_html
 import report_usage
 import stage_progress
 import summarization
+import telegram_video
 import youtube_comments
 
 if TYPE_CHECKING:
@@ -1065,8 +1066,20 @@ def process_youtube(video_id: str, args: scribe.Options) -> int:
         raise core.AppError(str(exc)) from None
 
 
+def process_telegram(post: telegram_video.TelegramPost, args: scribe.Options) -> int:
+    try:
+        with media_input.video_lock(telegram_video.TELEGRAM, args.output_dir, post.id, core.say) as state:
+            source = telegram_video.obtain(post, args.output_dir, state, saved_only=args.summary_only)
+            result = process_files([source], args)
+            if result == 0:
+                open_reports([source], args)
+            return result
+    except (media_input.MediaError, OSError) as exc:
+        raise core.AppError(str(exc)) from None
+
+
 def open_reports(sources: Sequence[Path], args: scribe.Options) -> None:
-    """After a successful -f or --youtube run, open each summary and, with --judge, each judge report.
+    """After a successful -f, --youtube or --tg-video run, open each summary and, with --judge, each judge report.
 
     Reports of a recording that was already complete open as well. A missing report is no error:
     --offline and --transcribe-only write none. --monitor-dir never calls this.

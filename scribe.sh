@@ -29,6 +29,7 @@ fi
 OFFLINE=false
 SETUP=false
 YOUTUBE=false
+TG_VIDEO=false
 TG_DOWNLOAD=false
 JUDGE=false
 # No arguments open the launcher window, like --ui.
@@ -41,6 +42,7 @@ for option in "$@"; do
         --setup) SETUP=true ;;
         --ui) LAUNCHER=true ;;
         --youtube|--youtube=*) YOUTUBE=true ;;
+        --tg-video|--tg-video=*) TG_VIDEO=true ;;
         --tg-video-download|--tg-video-download=*) TG_DOWNLOAD=true ;;
     esac
 done
@@ -49,14 +51,16 @@ if $OFFLINE && $YOUTUBE; then
     echo "ERROR: --youtube requires online mode. Use -f with the saved video in --offline mode." >&2
     exit 2
 fi
-if $OFFLINE && $TG_DOWNLOAD; then
-    echo "ERROR: --tg-video-download requires online mode. Use -f with the saved video in --offline mode." >&2
+if $OFFLINE && { $TG_VIDEO || $TG_DOWNLOAD; }; then
+    echo "ERROR: A Telegram download requires online mode. Use -f with the saved video in --offline mode." >&2
     exit 2
 fi
-# --tg-video-download only saves a video and accepts none of these options. scribe.py rejects
-# them with a message; install nothing for them before that.
+# --tg-video-download only saves a video and accepts none of these options, --tg-video only the
+# judge. scribe.py rejects the others with a message; install nothing for them before that.
 if $TG_DOWNLOAD; then
     JUDGE=false
+fi
+if $TG_VIDEO || $TG_DOWNLOAD; then
     SETUP=false
     LAUNCHER=false
 fi

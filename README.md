@@ -84,7 +84,10 @@ New here? [Install](#install) first.
 # Or from the command line: summarize a YouTube video
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
 
-# Save the video of a public Telegram post without processing it
+# Summarize the video of a public Telegram post
+./scribe.sh --tg-video "https://t.me/CHANNEL/123"
+
+# Or only save that video, without processing it
 ./scribe.sh --tg-video-download "https://t.me/CHANNEL/123"
 
 # Summarize an OBS recording or any other MKV, MP4 or WebM video
@@ -103,7 +106,7 @@ the debate judge report. Run starts the ordinary command in a new Terminal windo
 prints it where you started the window, so that you can repeat it; the results go to the
 `data` folder inside Scribe. A line under **Saves to** names what pays for the run. Details: [the launcher window](docs/USAGE.md#the-launcher-window).
 
-After a successful `-f` or `--youtube` run, the report opens in your default browser, with
+After a successful `-f`, `--youtube` or `--tg-video` run, the report opens in your default browser, with
 the debate judge report when you pass `--judge`. This includes a recording that was already
 complete. `--monitor-dir` opens no reports.
 
@@ -399,9 +402,10 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
 | `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux. The reports open in the default browser after a successful run. |
 | `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
+| `--tg-video URL` | Off | Download the video of one public Telegram post and process it like a local recording. The reports open in the default browser after a successful run. Has the same limit on public videos as `--tg-video-download`. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
 | `--tg-video-download URL` | Off | Save the video of one public Telegram post and stop: no transcript, no report, no OpenAI request. Works without a Telegram sign-in, so only for the small files Telegram's web page offers. Accepts only `--output-dir`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
 | `--cookies-from-browser BROWSER[:PROFILE]`, `--cookies FILE` | Anonymous | Browser session or Netscape cookie file for YouTube sign-in. Scribe tries anonymously first. |
-| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f` or `--youtube`. |
+| `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f`, `--youtube` or a Telegram option. |
 | `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. `mlx` and `all` are Apple Silicon only. Every mode then runs GPT text reconciliation. |
 | `--diarization-model nemotron\|community-1` | `nemotron` | Local speaker segmentation model. Downloading Community-1 needs Hugging Face access. Ignored for API-only recognition. |
 | `--summarize-model MODEL[:EFFORT]\|none` | `gpt-6.2-sol:xhigh` for summaries | Model and effort for summaries and final reconciliation. `none` disables reports; reconciliation still runs. |
@@ -418,7 +422,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--version` | — | Print the version. |
 | `--setup` | Off | Ask how to pay for OpenAI text requests, then prepare the Python environment, media tools and selected models. Needs no recordings. With `--offline`, or outside a terminal, the question is skipped. |
 
-- With options but without `-f`, `--youtube`, `--tg-video-download` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
+- With options but without `-f`, `--youtube`, `--tg-video`, `--tg-video-download` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
 - `--transcribe-only` and `--summary-only` cannot be combined.
 - `--monitor-dir` also cannot be combined with `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 - Write long options in full: abbreviations are not accepted.

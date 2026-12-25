@@ -17,7 +17,7 @@ import media_input
 TELEGRAM = media_input.VideoSource("Telegram", ".scribe-telegram")
 CHANNEL_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{3,31}")
 NUMBER = re.compile(r"[1-9][0-9]{0,18}")
-OFFLINE_ERROR = "--tg-video-download requires online mode. Use -f with the saved video in --offline mode."
+OFFLINE_ERROR = "A Telegram download requires online mode. Use -f with the saved video in --offline mode."
 
 
 @dataclass(frozen=True)
@@ -124,13 +124,16 @@ def download_from_web(post: TelegramPost, scratch: Path) -> tuple[Path, media_in
     return file, details
 
 
-def obtain(post: TelegramPost, output: Path, state: Path) -> Path:
+def obtain(post: TelegramPost, output: Path, state: Path, *, saved_only: bool = False) -> Path:
     """The verified video of a post in the output folder, saved earlier or downloaded now.
 
     The caller holds the post's lock, `media_input.video_lock(TELEGRAM, ...)`, which yields `state`.
+    `saved_only` is --summary-only: without an earlier download it raises MediaError.
     """
     if reused := media_input.reuse_video(TELEGRAM, post.id, output, state, core.say):
         return reused[0]
+    if saved_only:
+        raise media_input.MediaError("--summary-only needs a verified local Telegram download and its saved transcript.")
     with tempfile.TemporaryDirectory(prefix=f"{post.id}-", dir=state) as temp:
         found = download_from_web(post, Path(temp)) if post.public else None
         if found is None:

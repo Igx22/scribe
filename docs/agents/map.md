@@ -110,8 +110,8 @@ local data lives. For one module's scope, read the first line of its docstring:
   the only ones that touch the system, each with a macOS and a Linux branch.
   `tests/__init__.py` replaces all of them before any test runs; `tests.LAUNCHER_NATIVES`
   keeps the real ones for tests that replace the system calls inside them.
-- Report opening after `-f` and `--youtube`: `recording_pipeline.open_reports`, called from
-  `scribe.main` and `recording_pipeline.process_youtube`, and
+- Report opening after `-f`, `--youtube` and `--tg-video`: `recording_pipeline.open_reports`, called from
+  `scribe.main`, `recording_pipeline.process_youtube` and `process_telegram`, and
   `launcher.native_open_reports`. `--monitor-dir` calls `process_files` directly and opens
   nothing.
 - Notice of the first model download: `model_setup.missing_download_size` (the same file
@@ -134,11 +134,13 @@ local data lives. For one module's scope, read the first line of its docstring:
 - `src/telegram_video.py` holds the feature: `telegram_post` checks the link, `obtain` picks
   the way to get the video, `download_from_web` is the anonymous one and `sign_in_required`
   the answer when it gives no file, `download_only` is `--tg-video-download`.
-  `scribe.download_telegram_video` checks its options.
+  `scribe.download_telegram_video` checks its options. `--tg-video` is
+  `recording_pipeline.process_telegram`; `scribe.main` checks its options beside those of
+  `--youtube`.
 - The lock, verification, publishing, record and reuse are shared with YouTube:
   `media_input.VideoSource`, `video_lock`, `reuse_video`, `publish_video`.
 - `scribe.sh` repeats the `--offline` check, before it prepares the environment, and installs
-  nothing for an option that `--tg-video-download` does not accept.
+  nothing for an option that the Telegram option does not accept.
 - Tests: `tests/test_telegram_video.py` runs the real yt-dlp extractor on made-up pages and
   replaces only its network access; `scribe.sh` in `tests/test_setup.py`. Documented in README
   "Options" and USAGE "Download one Telegram video". Specification:
