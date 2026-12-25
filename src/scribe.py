@@ -30,6 +30,7 @@ import reconciliation
 import recording_monitor
 import recording_pipeline
 import summarization
+import telegram_video
 
 VERSION = "0.3"
 
@@ -42,6 +43,7 @@ class Options(argparse.Namespace):
     """
     file: list[str]
     youtube: list[str] | None
+    tg_video_download: list[str] | None
     cookies_from_browser: str | None
     cookies: Path | None
     monitor_dir: Path | None
@@ -144,8 +146,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="scribe.py",
         allow_abbrev=False,
         description="scribe: media to a speaker-labeled transcript and an OpenAI summary. "
-                    "Select --youtube, -f files, or --monitor-dir for OBS; without arguments, or with --ui, "
-                    "a window chooses the source and the options. "
+                    "Select --youtube, -f files, or --monitor-dir for OBS; --tg-video-download only saves a video. "
+                    "Without arguments, or with --ui, a window chooses the source and the options. "
                     "Bare -f names search ./data and ~/Movies on macOS or ~/Videos on Linux. "
                     "Outputs default to the monitored folder in monitor mode, otherwise ./data relative to the launch directory. "
                     "After a successful -f or --youtube run the reports open in the default browser.",
@@ -155,6 +157,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="MKV, MP4 or WebM filename or explicit path; repeat -f to process multiple files")
     inputs.add_argument("--youtube", action="append", metavar="URL",
                         help="Download one completed YouTube video with audio to the output directory; requires online mode")
+    inputs.add_argument("--tg-video-download", action="append", metavar="URL",
+                        help="Save the video of one Telegram post to the output directory and stop: no transcript, no report "
+                             "and no OpenAI request. Accepts only --output-dir; requires online mode")
     cookies = p.add_mutually_exclusive_group()
     cookies.add_argument("--cookies-from-browser", metavar="BROWSER[:PROFILE]",
                          help="Use the selected browser session if a YouTube download requires sign-in")
@@ -199,7 +204,7 @@ def build_parser() -> argparse.ArgumentParser:
     group = p.add_mutually_exclusive_group()
     group.add_argument("--transcribe-only", action="store_true", help="Alias for --summarize-model none; final GPT reconciliation still uses the API unless --offline")
     group.add_argument("--summary-only", action="store_true", help="Generate HTML reports from internal final JSON; preserve existing log exports")
-    p.add_argument("--offline", action="store_true", help="Force local recognition; no API calls, downloads, HTML reports or --youtube; retain explicit mlx, otherwise use whisperx")
+    p.add_argument("--offline", action="store_true", help="Force local recognition; no API calls, downloads, HTML reports, --youtube or --tg-video-download; retain explicit mlx, otherwise use whisperx")
     p.add_argument("--setup", action="store_true",
                    help="Ask how to pay for OpenAI text requests (ChatGPT plan or API key), prepare media tools and "
                         "local models, and exit; scribe.sh also prepares data/.venv. No recordings required; "
@@ -222,6 +227,28 @@ def open_launcher(parser: argparse.ArgumentParser, args: Options) -> int:
     return launcher.run(file=file, url=args.youtube[0] if args.youtube else None)
 
 
+def download_telegram_video(parser: argparse.ArgumentParser, args: Options, argv: Sequence[str]) -> int:
+    """--tg-video-download: save one video and stop. No billing source, model or processing option takes part."""
+    if args.offline:
+        parser.error(telegram_video.OFFLINE_ERROR)
+    # Read from argv: an option set to its default value is an error too, a default from .env is not.
+    # Abbreviations are disabled, so an option appears there under its full name.
+    given = dict.fromkeys(word.partition("=")[0] for word in argv if word.startswith("--"))
+    others = [option for option in given if option not in ("--tg-video-download", "--output-dir")]
+    if others:
+        parser.error("--tg-video-download only saves the video: it accepts --output-dir and cannot be combined with "
+                     f"{', '.join(others)}.")
+    urls = args.tg_video_download or []
+    if len(urls) != 1:
+        parser.error("--tg-video-download takes exactly one URL.")
+    try:
+        post = telegram_video.telegram_post(urls[0])
+    except media_input.MediaError as exc:
+        parser.error(str(exc))
+    output = args.output_dir if args.output_dir is not None else Path.cwd() / "data"
+    return telegram_video.download_only(post, output.expanduser().resolve())
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     core.load_env()
     argv = sys.argv[1:] if argv is None else list(argv)
@@ -229,6 +256,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv, namespace=Options())
     if args.ui or not argv:
         return open_launcher(parser, args)
+    if args.tg_video_download:
+        return download_telegram_video(parser, args, argv)
     if args.youtube and args.offline:
         parser.error(media_input.YOUTUBE_OFFLINE_ERROR)
     if args.youtube and (len(args.youtube) != 1 or args.setup or args.show_prompt):
@@ -251,7 +280,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.monitor_dir is not None and (args.summary_only or args.force or args.setup or args.show_prompt):
         raise core.AppError("--monitor-dir cannot be combined with --summary-only, --force, --setup, or --show-prompt.")
     if not (args.file or args.youtube or args.monitor_dir is not None or args.setup or args.show_prompt):
-        parser.error("Choose a source with -f FILE, --youtube URL or --monitor-dir [DIR], "
+        parser.error("Choose a source with -f FILE, --youtube URL, --tg-video-download URL or --monitor-dir [DIR], "
                      "or run ./scribe.sh without arguments to choose one in a window.")
     if args.show_prompt:
         levels = summarization.summary_levels(args.report_tabs)

@@ -17,6 +17,7 @@ import media_input
 import model_setup
 import recording_pipeline
 import scribe as app
+import telegram_video
 import urllib.error
 import urllib.request
 from tests import runtime_paths
@@ -210,6 +211,39 @@ class SetupTests(unittest.TestCase):
                     result = run(*arguments)
                     self.assertEqual((result.returncode, result.stdout.strip()), (0, " ".join(("READY", *arguments))))
 
+    def test_telegram_download_is_checked_before_anything_is_installed_for_it(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "src").mkdir()
+            (root / "src/scribe.py").write_text('import sys\nprint("READY", *sys.argv[1:])\n')
+            requirements = root / "requirements.txt"
+            requirements.write_text("")
+            launcher = root / "scribe.sh"
+            shutil.copy2(core.APP_DIR / "scribe.sh", launcher)
+            shutil.copy2(core.SOURCE_DIR / "console_log.py", root / "src/console_log.py")
+
+            def run(*arguments):
+                return subprocess.run(["/bin/bash", str(launcher), *arguments], cwd=root, capture_output=True, text=True)
+
+            url = "https://t.me/CHANNEL/123"
+            # No environment exists yet: the offline check comes before its preparation.
+            for option in (("--tg-video-download", url), (f"--tg-video-download={url}",)):
+                with self.subTest(option=option):
+                    result = run("--offline", *option)
+                    self.assertEqual((result.returncode, result.stdout), (2, ""))
+                    self.assertIn(telegram_video.OFFLINE_ERROR, result.stderr)
+            self.assertFalse((root / "data/.venv").exists())
+
+            environment = root / "data/.venv"
+            subprocess.run([sys._base_executable, "-I", "-B", "-m", "venv", "--without-pip", "--symlinks",  # ty: ignore[missing-attribute]  # CPython private, absent from typeshed
+                            str(environment)], check=True, capture_output=True)
+            (environment / ".requirements-sha256").write_text(hashlib.sha256(requirements.read_bytes()).hexdigest())
+            # scribe.py rejects these options; the packages they would need are not installed first.
+            for option in ("--judge", "--setup", "--ui"):
+                with self.subTest(option=option):
+                    result = run("--tg-video-download", url, option)
+                    self.assertEqual((result.returncode, result.stdout.strip()), (0, f"READY --tg-video-download {url} {option}"))
+
     @unittest.skipUnless(shutil.which("git"), "Git is needed to verify Git exclusions")
     def test_git_excludes_private_and_generated_files_but_keeps_sources(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -220,7 +254,7 @@ class SetupTests(unittest.TestCase):
                          "data/.cache/stage.json", "data/recording.mkv", "data/comparison/usage.json",
                          "data/notes.txt", "data/.env", "data/.gitkeep.copy", "data/log/session.log",
                          "nested/data/log/session.log", "exports/video.MP4", "exports/video.webm",
-                         "exports/.scribe-youtube/id.json", "exports/meeting.summary.html"):
+                         "exports/.scribe-youtube/id.json", "exports/.scribe-telegram/id.json", "exports/meeting.summary.html"):
                 self.assertEqual(subprocess.run(["git", "check-ignore", "-q", name], cwd=root).returncode, 0, name)
             for name in (".env.example", "requirements.txt", "scribe.sh", "src/scribe.py",
                          "src/resources/models-manifest.json", "src/resources/summary.html", "tests/test_setup.py",

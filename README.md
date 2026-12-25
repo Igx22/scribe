@@ -84,6 +84,9 @@ New here? [Install](#install) first.
 # Or from the command line: summarize a YouTube video
 ./scribe.sh --youtube "https://www.youtube.com/watch?v=VIDEO_ID"
 
+# Save the video of a public Telegram post without processing it
+./scribe.sh --tg-video-download "https://t.me/CHANNEL/123"
+
 # Summarize an OBS recording or any other MKV, MP4 or WebM video
 ./scribe.sh -f ./talk.mp4
 
@@ -396,6 +399,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--ui` | Off | Open the Scribe window. One `-f FILE` or one `--youtube URL` fills in its source; any other option is an error. |
 | `-f FILE`, `--file FILE` | — | Process one MKV, MP4 or WebM file. Repeat for several files. A bare name is searched in `./data` and in `~/Movies` on macOS or `~/Videos` on Linux. The reports open in the default browser after a successful run. |
 | `--youtube URL` | Off | Download and process one completed video at default quality. The reports open in the default browser after a successful run. Cannot be combined with `-f`, `--monitor-dir` or `--offline`. |
+| `--tg-video-download URL` | Off | Save the video of one public Telegram post and stop: no transcript, no report, no OpenAI request. Works without a Telegram sign-in, so only for the small files Telegram's web page offers. Accepts only `--output-dir`. See [Telegram videos](docs/USAGE.md#download-one-telegram-video). |
 | `--cookies-from-browser BROWSER[:PROFILE]`, `--cookies FILE` | Anonymous | Browser session or Netscape cookie file for YouTube sign-in. Scribe tries anonymously first. |
 | `--monitor-dir [DIR]` | Off | Watch a folder for growing OBS MKVs. Process each one after 30 seconds without growth and OBS-style finalization checks. Without DIR: `~/Movies` on macOS, `~/Videos` on Linux. Results go to the watched folder by default. Opens no reports. Cannot be combined with `-f` or `--youtube`. |
 | `--transcription-model gpt-transcribe-online\|whisperx\|mlx\|gpt-transcribe+whisperx\|all` | `whisperx` | Recognizer: API only, WhisperX Turbo, MLX Turbo, GPT + WhisperX, or all three. `mlx` and `all` are Apple Silicon only. Every mode then runs GPT text reconciliation. |
@@ -404,8 +408,8 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--report-tabs LEVEL [LEVEL ...]` | `SCRIBE_REPORT_TABS`, or `1,3,5,10` | Summary levels 1–10 in display order, separated by spaces or commas. Every HTML report also includes Transcript. |
 | `--judge` | Off | Also assess the conversation as a debate and write `NAME.judge.html` beside the summary. One research request with web search. Needs speaker-labelled turns and online mode. |
 | `--judge-model MODEL[:EFFORT]` | `SCRIBE_JUDGE_MODEL`, or `gpt-6.3-astra:max` | Model and reasoning effort for `--judge`. |
-| `--offline` | Off | Recognize locally, with no summaries, API calls or downloads. For a saved YouTube video, use `-f`. |
-| `--output-dir DIR` | `./data`; with `--monitor-dir`: the watched folder | Folder for transcripts, reports, error files and YouTube downloads. |
+| `--offline` | Off | Recognize locally, with no summaries, API calls or downloads. For a saved YouTube or Telegram video, use `-f`. |
+| `--output-dir DIR` | `./data`; with `--monitor-dir`: the watched folder | Folder for transcripts, reports, error files and YouTube and Telegram downloads. |
 | `--force` | Off | Reprocess completed recordings and bypass the recognition and API caches. May repeat paid calls. |
 | `--transcribe-only` | Off | Write only the log; same as `--summarize-model none`. Reconciliation still runs unless offline. |
 | `--summary-only` | Off | Regenerate the HTML from the saved internal transcript, without audio processing or reconciliation. An existing log is kept; a missing one is recreated. |
@@ -414,7 +418,7 @@ See [report details](docs/USAGE.md#report-tabs-and-summary-detail).
 | `--version` | — | Print the version. |
 | `--setup` | Off | Ask how to pay for OpenAI text requests, then prepare the Python environment, media tools and selected models. Needs no recordings. With `--offline`, or outside a terminal, the question is skipped. |
 
-- With options but without `-f`, `--youtube` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
+- With options but without `-f`, `--youtube`, `--tg-video-download` or `--monitor-dir`, Scribe stops with an error; `--setup`, `--show-prompt` and `--version` need no source.
 - `--transcribe-only` and `--summary-only` cannot be combined.
 - `--monitor-dir` also cannot be combined with `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 - Write long options in full: abbreviations are not accepted.

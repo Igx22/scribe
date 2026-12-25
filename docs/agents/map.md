@@ -129,6 +129,21 @@ local data lives. For one module's scope, read the first line of its docstring:
   `--window-size=420,464`, the window's content area on macOS. The screenshot is taken before CSS transitions end, so a checkbox
   a script checks still looks clear: write `checked` into the copied markup instead.
 
+### Telegram videos
+
+- `src/telegram_video.py` holds the feature: `telegram_post` checks the link, `obtain` picks
+  the way to get the video, `download_from_web` is the anonymous one and `sign_in_required`
+  the answer when it gives no file, `download_only` is `--tg-video-download`.
+  `scribe.download_telegram_video` checks its options.
+- The lock, verification, publishing, record and reuse are shared with YouTube:
+  `media_input.VideoSource`, `video_lock`, `reuse_video`, `publish_video`.
+- `scribe.sh` repeats the `--offline` check, before it prepares the environment, and installs
+  nothing for an option that `--tg-video-download` does not accept.
+- Tests: `tests/test_telegram_video.py` runs the real yt-dlp extractor on made-up pages and
+  replaces only its network access; `scribe.sh` in `tests/test_setup.py`. Documented in README
+  "Options" and USAGE "Download one Telegram video". Specification:
+  `docs/specs/telegram-video.md`.
+
 ### Billing and sign-in
 
 - `src/billing.py` holds the feature: the sign-in (`sign_in`, `refresh`, `access_token`,
@@ -248,7 +263,7 @@ local data lives. For one module's scope, read the first line of its docstring:
   `src/resources/models-manifest.json`. `stage_progress.TimingDocument`:
   `data/.cache/timings.json`. `media_input.VideoRecord`: `<hex video ID>.json` in the
   `VideoSource.state_folder` of the output folder; `YouTubeMetadata` extends it for
-  `.scribe-youtube`.
+  `.scribe-youtube`; `.scribe-telegram` holds the plain record.
   `recognition`: the word, voice and GPT chunk payloads and the speaker-assigned `Turn`.
   `reconciliation`: the plan part, its cache key and payload, and `Supplement`.
   `summarization.SummaryBatch`: `summary.combined`. `youtube_comments`: the comment

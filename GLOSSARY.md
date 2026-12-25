@@ -1,10 +1,15 @@
 # Scribe glossary
 
 **Recording** is a media file Scribe processes: a local video or audio capture, or
-a downloaded YouTube video. Its identity is its content, so a renamed or copied
-file is the same recording.
+a downloaded YouTube or Telegram video. Its identity is its content, so a renamed or
+copied file is the same recording.
 _Avoid_: source, input (a source is what one recognizer or diarizer produced; see
 **Source view**)
+
+**Telegram post** is one message in a Telegram channel or group, named by its channel and
+its number. Scribe downloads the video of exactly one post; the other posts of an album
+and the comments under a post are posts of their own.
+_Avoid_: message, Telegram video (as names for the post)
 
 **Summary** is a condensed account of the content Scribe extracts from a source.
 Its detail level ranges from 1 to 10. **Key points** (1/10) captures the essentials,

@@ -23,6 +23,7 @@ __pycache__/
 *.[mM][pP]4
 *.[wW][eE][bB][mM]
 .scribe-youtube/
+.scribe-telegram/
 *.download
 # Local Claude Code settings
 /.claude/settings.json

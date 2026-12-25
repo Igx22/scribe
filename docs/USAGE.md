@@ -331,6 +331,45 @@ To add comments to an existing report or change its levels, regenerate it:
 - An ordinary `--force` also tries to refresh the snapshots from YouTube and can fall back to the last usable one.
 - If a digest fails, the report still shows the original discussion and the digests that succeeded. The next regeneration retries the rest.
 
+## Download one Telegram video
+
+Pass the link of one post that holds a video:
+
+```bash
+./scribe.sh --tg-video-download "https://t.me/CHANNEL/123"
+./scribe.sh --tg-video-download "https://t.me/CHANNEL/123" --output-dir ~/Movies/talks
+```
+
+`--tg-video-download` saves the video, checks it and stops. It needs no billing source and no speech models, sends no OpenAI request and opens nothing. At the end it prints the path of the file and the `./scribe.sh -f` command that processes it.
+
+- It accepts only `--output-dir`; without it, the video goes to `./data` in the launch directory. Any other option, such as `--judge` or `--offline`, is an error that names the option. Settings in `.env` are not.
+- The file name is the text of the post, shortened if it is long, followed by the channel and the post number: `Talk title [channel-123].mp4`. Existing files are never overwritten.
+- Scribe records the link and the verified file hash in `.scribe-telegram` inside the output folder. A repeat run reuses the video, also after you rename it, as long as the name still ends with `[channel-123]` and the file stays in the folder. A damaged or interrupted download is never reused.
+- The file must be a readable MKV, MP4 or WebM video with picture and sound. A video without sound is rejected.
+
+**Which links work.** To copy a link in Telegram, open the menu of the post that holds the video and choose **Copy Link** or **Copy Post Link**. Scribe accepts:
+
+| Link | Post |
+| --- | --- |
+| `https://t.me/CHANNEL/123` | In a public channel |
+| `https://t.me/CHANNEL/TOPIC/123` | In a topic of a public group |
+| `https://t.me/c/CHANNEL_ID/123`, `https://t.me/c/CHANNEL_ID/TOPIC/123` | In a private channel or group; [not downloadable yet](#telegram-videos-that-need-a-sign-in) |
+
+- For a post of an album, Scribe downloads only the video of the linked post.
+- Invitation links, links to a channel without a post number and `tg://` links are rejected. So are links with `?comment=`, which point to a video in the discussion under the post.
+
+### Telegram videos that need a sign-in
+
+Scribe downloads the video anonymously from Telegram's public web page. **A public channel does not guarantee that this works.** The page offers only small files: the largest seen in a sample of public posts was about 13 MB, and Telegram publishes no limit. Larger videos, some small ones and everything in a private channel need a Telegram sign-in, which Scribe does not support yet; it says so and stops. Until then, save the video in the Telegram app and process it with `./scribe.sh -f FILE`.
+
+| Message | What to do |
+| --- | --- |
+| Telegram's public web page does not offer this video | Check that the linked post holds a video. If it does, save it in the Telegram app. |
+| This post is in a private channel | Save the video in the Telegram app. |
+| The connection to Telegram failed | Check the network, and whether `https://t.me` opens in your browser, then run the command again. |
+| Telegram's web server answered with HTTP … | Try again later. |
+| The completed Telegram download must contain readable video and audio | Run the command again. If the message repeats, the video has no sound or an unsupported format. |
+
 ## Finder Quick Action (macOS)
 
 After the normal setup, register the action from the project folder:
@@ -410,11 +449,11 @@ Start Scribe before or during an OBS recording:
 - Monitoring itself makes no API calls; processing may. With `--offline`, Scribe writes local logs only.
 - The monitor prints the [`Billing:` line](#console-logs) once, when it starts, and every recording it processes is paid the same way. With a ChatGPT subscription it spends your plan's limits in the background, with nobody at the screen, for as long as it runs. When the [plan limit is reached](#usage-and-the-plan-limit), the requests of the recording being processed stop with `ChatGPT plan limit reached` and nothing is paid with the API key instead. The monitor does not retry a failed recording: process it with `-f` later.
 - Stop with Ctrl+C. Completed outputs stay. Monitoring opens no reports.
-- `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
+- `--monitor-dir` cannot be combined with `-f`, `--youtube`, `--tg-video-download`, `--force`, `--summary-only`, `--setup` or `--show-prompt`.
 
 ## Outputs and completed recordings
 
-For `meeting.mkv`, Scribe writes plain-text `meeting.log.md` and standalone `meeting.summary.html`. They go to `--output-dir`; without it, to `./data` in the launch directory, or to the watched folder with `--monitor-dir`. With reports disabled, only the log is written.
+For `meeting.mkv`, Scribe writes plain-text `meeting.log.md` and standalone `meeting.summary.html`. They go to `--output-dir`; without it, to `./data` in the launch directory, or to the watched folder with `--monitor-dir`. With reports disabled, only the log is written. [`--tg-video-download`](#download-one-telegram-video) writes only the video.
 
 **Completed recordings.** A log plus an HTML summary, or a legacy Markdown summary, counts as complete. Scribe skips it with no API calls and no changes, even if the source or the settings have changed. With `--judge`, a recording is complete once `meeting.judge.html` exists as well; see [the debate judge in the pipeline](#debate-judge-in-the-pipeline). A log without a summary resumes only if the cached source, the settings and the output ownership match.
 
@@ -532,7 +571,7 @@ data/log/2026-11-08_151005-345678_4162_c3d4e5f6.log
   Billing: not set up · run ./scribe.sh --setup
   ```
 
-  The second and third forms appear in the modes that send audio to GPT-Transcribe: the second when `.env` holds a usable key, the third when it holds none, so that cloud recognition cannot run. The e-mail is masked to its first character and its domain, so the full address is not in the log; a sign-in that carries no e-mail shows `Billing: ChatGPT plan` without an account. `--monitor-dir` prints the line once at its start, and `./judge.sh` prints it for `research` and `revise`. The line comes from the saved settings alone, with no network request. Details: [payment](#payment-and-configuration).
+  The second and third forms appear in the modes that send audio to GPT-Transcribe: the second when `.env` holds a usable key, the third when it holds none, so that cloud recognition cannot run. The e-mail is masked to its first character and its domain, so the full address is not in the log; a sign-in that carries no e-mail shows `Billing: ChatGPT plan` without an account. `--monitor-dir` prints the line once at its start, and `./judge.sh` prints it for `research` and `revise`. `--tg-video-download` processes nothing and prints no such line. The line comes from the saved settings alone, with no network request. Details: [payment](#payment-and-configuration).
 - When a ChatGPT subscription pays, a second line follows with the models the account offers at that moment, the same list setup prints:
 
   ```text
@@ -679,7 +718,7 @@ Requests paid by a ChatGPT subscription are not charged per request. The footer,
 - `--offline` overrides the transcription and summary selections. It uses `whisperx` unless you selected `mlx`.
 - It writes only the log, with no reconciliation, summary or downloads. No audio or text goes to OpenAI.
 - `data/.venv` and the selected models must already be in place; otherwise Scribe stops with an error. Run `./scribe.sh --setup` online once beforehand.
-- `--offline --summary-only` is rejected.
+- `--offline --summary-only` is rejected. So are `--youtube` and `--tg-video-download`, which need the network: pass a saved video with `-f`.
 
 A local recognizer alone is not offline. `--transcription-model mlx` still sends the text to the API for reconciliation and the summary, and `--summarize-model none` removes only the summary. Use `--offline` to keep the text on your machine.
 
