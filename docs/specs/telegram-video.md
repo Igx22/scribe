@@ -1,6 +1,6 @@
 # Telegram video download
 
-Specification, implemented ([#57](https://github.com/Igx22/scribe/issues/57)–[#62](https://github.com/Igx22/scribe/issues/62)), tracked in [#56](https://github.com/Igx22/scribe/issues/56). Still open: the owner's live checks, listed at the end of [Testing Decisions](#testing-decisions).
+Specification, implemented ([#57](https://github.com/Igx22/scribe/issues/57)–[#62](https://github.com/Igx22/scribe/issues/62)), tracked in [#56](https://github.com/Igx22/scribe/issues/56). The owner accepted it on 2026-12-25 without the remaining live checks; what nobody has tried yet is listed under [Not checked yet](#not-checked-yet).
 
 ## Problem Statement
 
@@ -275,7 +275,7 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
 - The launcher window keeps its existing seam: tests send the page's choice to the object the page calls and check the hint or the `scribe.sh` arguments. They cover both Telegram commands, each hint, a choice with both **Download only** and the judge, and the sign-in line with and without a saved session. The page itself is checked in a browser in both themes, on all three tabs.
 - The shared test setup must make it impossible for a test to reach the real session, the user's `~/.tdl`, the real terminal or the TDL release page. It already does this for the launcher and the ChatGPT sign-in.
 - Prior art: the YouTube download tests in the media input test file, the isolation in the test package's setup, and the console log tests.
-- Live checks before closing the issue. They need the owner's Telegram account, so the owner runs them or approves each one:
+- Live checks. They need the owner's Telegram account, so the owner runs them or approves each one. They were planned as the condition for closing the issue; the owner waived the ones still missing on 2026-12-25 and reports problems as they appear in use:
   - the TDL release file starts on macOS after Scribe downloaded it, and on Linux;
   - the first sign-in with a QR code and a two-step verification password, started through `./scribe.sh`;
   - a video from a private channel, a public video that the web page does not offer, and a small public video without a session;
@@ -344,8 +344,6 @@ Blocked by [#59](https://github.com/Igx22/scribe/issues/59) and [#60](https://gi
 - [x] Run starts `--tg-video` or, with **Download only**, `--tg-video-download`. The second command never contains `--judge`.
 - [x] The File and YouTube tabs work as before.
 
-The live checks under "Testing Decisions" remain the condition for closing [#56](https://github.com/Igx22/scribe/issues/56) itself.
-
 ## Out of Scope
 
 - A sign-in inside the launcher window, a Telegram link in `--ui`, a macOS Services item for Telegram links and folder monitoring.
@@ -369,6 +367,7 @@ These are single observations, not benchmarks:
 - Among 51 public posts with videos from a sample of channels, the web page marked 26 as too big. The largest file it did offer was about 13 MB. Telegram publishes no figure that we found.
 - The installed yt-dlp found the video in 3 of the 6 checked posts whose page contained a direct link. The anonymous route is therefore a convenience, not a guarantee.
 - The macOS release file from GitHub, downloaded and installed by Scribe, matched the pinned checksum and started. In an empty session folder, Scribe's download with it ended with the message for a session that Telegram does not accept, and only the owner could read the session files.
+- The owner signed in with a QR code and downloaded a video from a private channel with TDL itself, outside Scribe.
 - A sign-in through the controlling terminal works while Scribe copies its output to a log. This was tested on macOS with a stand-in for TDL, not with TDL itself.
 
 ### What TDL does
@@ -378,7 +377,9 @@ The facts about v0.20.4 that shaped the decisions above, each with its evidence,
 ### Not checked yet
 
 - Linux, including the Linux release file.
-- Everything that needs Telegram's servers: the sign-in with a QR code and a password, a private channel right after the sign-in, how Telegram lists the session, and what TDL prints when a session was ended, when the account has no access and when Telegram asks to wait.
+- Scribe with a real Telegram session: the sign-in with a QR code and a password, a private channel right after the sign-in, a public video that the web page does not offer, how Telegram lists the session, and what TDL prints when a session was ended, when the account has no access and when Telegram asks to wait.
+- One complete `--tg-video` run with a real transcript and report.
+- A run started from the real launcher window.
 
 ### Alternatives considered
 
