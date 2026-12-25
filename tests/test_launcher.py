@@ -176,6 +176,11 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(self.api.run({"mode": "telegram", **options}), {})
                 self.assertEqual(self.api._result(), [*expected, *output])
 
+    def test_only_download_only_starts_ticked(self):
+        page = launcher.PAGE.read_text(encoding="utf-8")
+        self.assertIn('<input type="checkbox" id="download-only" checked>', page)
+        self.assertIn('<input type="checkbox" id="judge">', page)
+
     def test_download_only_belongs_to_the_telegram_tab(self):
         self.assertEqual(self.api.run({"mode": "youtube", "url": URL, "judge": True, "download_only": True}), {})
         self.assertEqual(self.api._result(), ["--youtube", URL, "--judge", "--output-dir", str(self.root / "data")])

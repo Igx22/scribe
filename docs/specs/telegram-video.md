@@ -231,7 +231,7 @@ The owner approved this layout from an interactive mockup on 2026-12-25. The pic
 - The switch at the top gets a third tab, **Telegram**, after File and YouTube. The window keeps its size, its shared options and its buttons.
 - The tab holds, from top to bottom:
   - a link field with the placeholder `https://t.me/CHANNEL/123`. An address without `https://` is accepted, as on the YouTube tab;
-  - a checkbox **Download only** with the note "Save the video without a transcript or report". Like the other checkboxes, it starts unchecked each time;
+  - a checkbox **Download only** with the note "Save the video without a transcript or report". Unlike the other checkboxes, it starts checked each time: the owner asked for this on 2026-12-25, after approving the mockup above;
   - one line about the sign-in: "Signed in to Telegram" or "Not signed in · a QR code may appear in the terminal".
 - The sign-in line only tells whether a saved session exists. The window makes no network request, does not start TDL and cannot tell whether the session still works.
 - While **Download only** is ticked on the Telegram tab, **Run AI judge** is unticked and disabled, the line about the billing source and the notice about downloading speech models are hidden, and the button **Run** reads **Download**. The other tabs are not affected.
